@@ -3,7 +3,6 @@ import { Activity, BaggageClaim, Crown, UserRoundCog } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Card } from "@/components/ui/card";
 import Image from "next/image";
 
 export default function Third() {
@@ -12,7 +11,7 @@ export default function Third() {
       <div className="py-16 bg-subtle lg:rounded-e-4xl px-6 flex flex-col items-start justify-between gap-6">
         <div className="w-full text-center lg:text-start">
           <Link href="/" className="text-2xl font-semibold">
-            <span className="text-3xl bg-gradient-to-b from-primary via-primary/70 to-primary bg-clip-text text-transparent">
+            <span className="text-3xl bg-linear-to-b from-primary via-primary/70 to-primary bg-clip-text text-transparent">
               O
             </span>
             rdexe

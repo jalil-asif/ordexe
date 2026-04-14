@@ -8,10 +8,10 @@ import { Card } from "@/components/ui/card";
 export default function Home() {
   return (
     <div className="bg-subtle min-h-screen">
-      <div className="border-b border-border-light absolute w-full top-25"></div>
-      <div className="hidden lg:block border-e border-border-light fixed h-full w-px top-0 left-25"></div>
-      <div className="hidden lg:block border-e border-border-light fixed h-full w-px top-0 right-25"></div>
-      {/* <div className="border border-border-light absolute w-full bottom-25"></div> */}
+      <div className="border-b border-border absolute w-full top-25"></div>
+      <div className="hidden lg:block border-e border-border fixed h-full w-px top-0 left-25"></div>
+      <div className="hidden lg:block border-e border-border fixed h-full w-px top-0 right-25"></div>
+      {/* <div className="border border-border absolute w-full bottom-25"></div> */}
       <div className="flex items-center justify-center h-25">
         <Link href="/" className="text-2xl font-semibold">
           <span className="text-3xl bg-gradient-to-b from-primary via-primary/70 to-primary bg-clip-text text-transparent">
@@ -74,7 +74,7 @@ export default function Home() {
           </Card>
         </div>
       </div>
-      <div className="border-t border-border-light lg:w-[calc(100%-12.5rem)] mt-25 mx-auto px-6 h-25 flex max-sm:flex-col items-center justify-center sm:justify-between text-sm text-foreground/70 text-center">
+      <div className="border-t border-border lg:w-[calc(100%-12.5rem)] mt-25 mx-auto px-6 h-25 flex max-sm:flex-col items-center justify-center sm:justify-between text-sm text-foreground/70 text-center">
         <a
           href="mailto:info@ordexe.app"
           className="text-foreground/70 hover:text-foreground"
