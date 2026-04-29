@@ -19,7 +19,7 @@ export default function Third() {
         </div>
         <div className="w-full text-center lg:text-start">
           <Badge variant="outline">
-            Lancing this summer
+            Launching this summer
             <Crown data-icon="inline-end" />
           </Badge>
           <h1 className="text-3xl font-heading md:text-5xl font-medium pt-10 mb-4">
