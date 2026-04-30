@@ -1,7 +1,6 @@
 import SignInForm from "@/components/features/auth/SignInForm";
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
 
 const SignIn = () => {
   return (

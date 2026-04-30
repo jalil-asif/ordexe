@@ -9,9 +9,16 @@ import { LoginInput, loginSchema } from "./SignInForm.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signin } from "@/services/auth.service";
 import { ApiError } from "@/lib/https";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 const SignInForm = () => {
-  const { register, handleSubmit, formState, setError } = useForm<LoginInput>({
+  const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
+  const { register, handleSubmit, formState } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
@@ -23,13 +30,16 @@ const SignInForm = () => {
     try {
       const res = await signin(data);
       localStorage.setItem("token", res.accessToken);
+      router.push("/");
     } catch (error) {
       if (error instanceof ApiError) {
-        console.log(error.message); // message from backend
-        console.log(error.status); // status code
-        console.log(error.data); // full error body
+        toast.error(error.message || "An error occurred", {
+          position: "top-center",
+        });
       } else {
-        console.log("Unexpected error", error);
+        toast.error("Unexpected error", {
+          position: "top-center",
+        });
       }
     }
   };
@@ -55,19 +65,29 @@ const SignInForm = () => {
         </Field>
         <Field>
           <FieldLabel htmlFor="Password">Password</FieldLabel>
-          <Input
-            id="Password"
-            type="password"
-            placeholder="Password"
-            {...register("password")}
-          />
+          <div className="relative">
+            <Input
+              id="Password"
+              type={showPassword ? "text" : "password"}
+              placeholder="Password"
+              {...register("password")}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              {showPassword ? (
+                <EyeOff className="size-4" />
+              ) : (
+                <Eye className="size-4" />
+              )}
+            </button>
+          </div>
           {formState.errors.password && (
             <FieldError errors={[formState.errors.password]} />
           )}
         </Field>
-        {formState.errors.root && (
-          <FieldError errors={[formState.errors.root]} />
-        )}
         <Button type="submit" className="w-full">
           Sign In
         </Button>
@@ -84,6 +104,11 @@ const SignInForm = () => {
         <Google />
         Sign In with Google
       </Button>
+      <div className="flex items-center justify-center mt-4">
+        <Button variant="link" asChild>
+          <Link href="/signup">Sign Up</Link>
+        </Button>
+      </div>
     </div>
   );
 };
