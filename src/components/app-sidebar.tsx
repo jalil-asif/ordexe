@@ -53,7 +53,7 @@ const data = {
           url: "/admin/store/payments",
         },
         {
-          title: "Summery",
+          title: "Summary",
           url: "#",
         },
       ],
