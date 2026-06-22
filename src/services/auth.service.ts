@@ -21,3 +21,9 @@ export const signup = (data: SignupInput) => {
     body: JSON.stringify(data),
   });
 };
+
+export const getMe = () => {
+  return apiFetch<any>("/auth/me", {
+    credentials: "include",
+  });
+};

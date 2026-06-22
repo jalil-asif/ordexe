@@ -17,7 +17,7 @@ const SignUp = () => {
         <div className="bg-linear-to-t from-primary/30 to-primary/10 h-full w-full rounded-3xl flex items-center justify-center">
           <Image
             className="w-100 text-white"
-            src="/images/login.svg"
+            src="/images/signup.svg"
             alt="Sign Up Background"
             width={500}
             height={500}
