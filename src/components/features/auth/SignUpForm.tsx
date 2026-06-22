@@ -3,17 +3,15 @@
 import Google from "@/components/icons/Google";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { getMe } from "@/services/auth.service";
 
 const SignUpForm = () => {
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
   const handleGoogleSignUp = () => {
     setIsLoading(true);
-    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000/api";
-    window.location.href = `${baseUrl}/auth/google`;
+    const baseUrl =
+      process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000/api";
+    window.location.href = `${baseUrl}/auth/google?action=signup`;
   };
 
   return (
