@@ -21,9 +21,23 @@ const SignUpForm = () => {
         Create an account using Google to get started.
       </p>
 
-      <Button variant="outline" className="w-full" onClick={handleGoogleSignUp}>
-        <Google />
-        Sign Up with Google
+      <Button
+        variant="outline"
+        className="w-full"
+        onClick={handleGoogleSignUp}
+        disabled={isLoading}
+      >
+        {isLoading ? (
+          <div className="flex items-center space-x-2">
+            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary" />
+            <span>Redirecting...</span>
+          </div>
+        ) : (
+          <>
+            <Google />
+            <span>Sign Up with Google</span>
+          </>
+        )}
       </Button>
       <div className="flex items-center justify-center mt-4">
         <Button variant="link" asChild>
