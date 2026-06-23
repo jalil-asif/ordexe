@@ -9,8 +9,7 @@ const SignInForm = () => {
   const [isLoading, setIsLoading] = useState(false);
   const handleGoogleSignIn = () => {
     setIsLoading(true);
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000/api";
+    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
     window.location.href = `${baseUrl}/auth/google`;
   };
 
