@@ -6,3 +6,10 @@ export const getMe = () => {
     credentials: "include",
   });
 };
+
+export const logout = () => {
+  return apiFetch("/auth/logout", {
+    method: "POST",
+    credentials: "include",
+  });
+};
