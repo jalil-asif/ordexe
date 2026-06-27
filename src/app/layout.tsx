@@ -4,7 +4,8 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/providers/auth.provider";
+
+import { QueryProvider } from "@/providers/query.provider";
 
 const dmSansHeading = DM_Sans({
   subsets: ["latin"],
@@ -42,10 +43,10 @@ export default function RootLayout({
       )}
     >
       <body className="min-h-full flex flex-col">
-        <AuthProvider>
+        <QueryProvider>
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster />
-        </AuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );

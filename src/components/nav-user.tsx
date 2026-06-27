@@ -17,8 +17,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { useAuthStore } from "@/store/auth.store";
-import { User } from "@/types/user";
+import { useAuth } from "@/hooks/use-auth";
 import {
   ChevronsUpDownIcon,
   SparklesIcon,
@@ -30,7 +29,7 @@ import {
 
 export function NavUser() {
   const { isMobile } = useSidebar();
-  const user: User | null = useAuthStore((state) => state.user);
+  const { user } = useAuth();
   if (!user) return null;
   return (
     <SidebarMenu>

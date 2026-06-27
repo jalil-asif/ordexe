@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/store/auth.store";
+import { useAuthActions } from "@/hooks/use-auth";
 import { logout as logoutService } from "@/services/auth.service";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,7 +16,7 @@ import { Loader2 } from "lucide-react";
 
 export default function SignOut() {
   const router = useRouter();
-  const logout = useAuthStore((state) => state.logout);
+  const { clearAuth } = useAuthActions();
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogout = async () => {
@@ -26,7 +26,7 @@ export default function SignOut() {
     } catch (error) {
       console.error("Logout failed:", error);
     } finally {
-      logout();
+      clearAuth();
       router.push("/signin");
     }
   };
