@@ -1,15 +1,10 @@
 import type { User } from "@/types/user";
-import { apiFetch } from "@/lib/https";
+import { api } from "@/lib/https";
 
 export const getMe = () => {
-  return apiFetch<User>("/auth/me", {
-    credentials: "include",
-  });
+  return api.get<User>("/auth/me");
 };
 
 export const logout = () => {
-  return apiFetch("/auth/logout", {
-    method: "POST",
-    credentials: "include",
-  });
+  return api.post("/auth/logout");
 };
