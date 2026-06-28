@@ -1,0 +1,116 @@
+"use client";
+
+import React from "react";
+import { Menu, Search, ShoppingBag, ShoppingCart } from "lucide-react";
+import type { BrandTheme } from "./StoreCreateForm";
+
+interface StoreMobilePreviewProps {
+  storeName: string;
+  slug: string;
+  selectedTheme: BrandTheme;
+}
+
+export function StoreMobilePreview({
+  storeName,
+  slug,
+  selectedTheme,
+}: StoreMobilePreviewProps) {
+  const displayTitle = storeName.trim() || "Khayrul Technext";
+  const displaySlug = slug.trim() || "khayrultechnext";
+
+  return (
+    <div className="hidden lg:flex lg:col-span-6 bg-muted/30 p-8 sm:p-12 flex-col items-center justify-center relative overflow-hidden border-l border-border min-h-160">
+      {/* Subtle background glow reactive to selected theme */}
+      <div
+        className={`absolute -top-20 -right-20 size-72 rounded-full ${selectedTheme.bg} opacity-10 blur-3xl pointer-events-none transition-all duration-500`}
+      />
+      <div className="absolute -bottom-20 -left-20 size-72 rounded-full bg-chart-1 opacity-10 blur-3xl pointer-events-none" />
+
+      {/* Smartphone Device Mockup Frame */}
+      <div className="w-75 bg-card border-2 border-border rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col relative h-140 z-10 transition-all duration-300">
+        {/* Device Top Bar */}
+        <div className="px-5 pt-4 pb-2 flex items-center justify-between text-foreground/80 bg-card z-20">
+          <Menu className="size-4" />
+          <div className="flex items-center gap-3">
+            <Search className="size-4" />
+            <ShoppingBag className="size-4" />
+          </div>
+        </div>
+
+        {/* Store Banner Area */}
+        <div
+          className={`h-24 ${selectedTheme.bg}/15 relative flex items-end justify-center pb-0 transition-colors duration-300`}
+        >
+          {/* Overlapping Round Logo */}
+          <div className="size-16 rounded-full bg-card border-2 border-border shadow-md flex items-center justify-center -mb-8 z-10 text-foreground">
+            <ShoppingCart
+              className={`size-7 ${selectedTheme.text} transition-colors duration-300`}
+            />
+          </div>
+        </div>
+
+        {/* Store Info */}
+        <div className="pt-10 px-4 text-center space-y-1">
+          <h2 className="font-heading font-bold text-lg text-foreground truncate">
+            {displayTitle}
+          </h2>
+          <p className="text-xs text-muted-foreground font-mono truncate">
+            ordexe.store/{displaySlug}
+          </p>
+        </div>
+
+        {/* Dummy Product Cards Skeletons */}
+        <div className="p-4 space-y-2.5 flex-1 overflow-y-auto mt-2">
+          {/* Product 1 */}
+          <div className="bg-muted/40 rounded-xl p-2.5 flex items-center gap-3 border border-border/60">
+            <div className="size-12 rounded-lg bg-muted shrink-0" />
+            <div className="flex-1 space-y-1.5 min-w-0">
+              <div className="h-3.5 w-3/4 bg-muted-foreground/20 rounded-md" />
+              <div className="h-3 w-1/2 bg-muted-foreground/10 rounded-md" />
+            </div>
+            <div className={`text-xs font-bold ${selectedTheme.text} shrink-0`}>
+              ৳1,250
+            </div>
+          </div>
+
+          {/* Product 2 */}
+          <div className="bg-muted/40 rounded-xl p-2.5 flex items-center gap-3 border border-border/60">
+            <div className="size-12 rounded-lg bg-muted shrink-0" />
+            <div className="flex-1 space-y-1.5 min-w-0">
+              <div className="h-3.5 w-2/3 bg-muted-foreground/20 rounded-md" />
+              <div className="h-3 w-1/3 bg-muted-foreground/10 rounded-md" />
+            </div>
+            <div className={`text-xs font-bold ${selectedTheme.text} shrink-0`}>
+              ৳850
+            </div>
+          </div>
+
+          {/* Product 3 */}
+          <div className="bg-muted/40 rounded-xl p-2.5 flex items-center gap-3 border border-border/60">
+            <div className="size-12 rounded-lg bg-muted shrink-0" />
+            <div className="flex-1 space-y-1.5 min-w-0">
+              <div className="h-3.5 w-4/5 bg-muted-foreground/20 rounded-md" />
+              <div className="h-3 w-2/5 bg-muted-foreground/10 rounded-md" />
+            </div>
+            <div className={`text-xs font-bold ${selectedTheme.text} shrink-0`}>
+              ৳2,400
+            </div>
+          </div>
+        </div>
+
+        {/* Live Bottom Cart Floating Bar */}
+        <div className="p-4 bg-card/80 backdrop-blur-md border-t border-border mt-auto">
+          <div
+            className={`w-full ${selectedTheme.bg} text-primary-foreground rounded-xl py-3 px-4 shadow-md flex items-center justify-between text-xs font-semibold transition-colors duration-300`}
+          >
+            <span className="size-5 rounded-full bg-background/20 flex items-center justify-center text-[10px]">
+              1
+            </span>
+            <span>View Cart</span>
+            <span>৳1,250</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

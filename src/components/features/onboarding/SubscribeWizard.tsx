@@ -15,7 +15,7 @@ export function SubscribeWizard() {
       <div className="absolute bottom-10 right-10 w-75 h-75 bg-chart-2/10 rounded-full blur-3xl pointer-events-none" />
 
       {/* Top Navigation */}
-      <OnboardingNavbar step={2} totalSteps={3} stepTitle="Activate Trial" />
+      <OnboardingNavbar step={3} totalSteps={3} stepTitle="Activate Trial" />
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 md:p-10 z-10">

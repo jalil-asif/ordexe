@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ChevronsUpDown, Check, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -28,6 +29,7 @@ const INDUSTRIES = [
 ];
 
 export function OnboardingWizard() {
+  const router = useRouter();
   const [selectedIndustry, setSelectedIndustry] = useState<string>("");
 
   return (
@@ -110,8 +112,10 @@ export function OnboardingWizard() {
               </span>
               <Button
                 size="lg"
+                variant="default"
+                onClick={() => router.push("/onboarding/store")}
                 disabled={!selectedIndustry}
-                className="w-full sm:w-auto bg-primary text-primary-foreground font-semibold px-8 h-11 hover:bg-primary/90 transition-all gap-2 cursor-pointer ml-auto"
+                className="w-full sm:w-auto px-8 h-11 gap-2 cursor-pointer ml-auto font-semibold"
               >
                 <span>Continue</span>
                 <ArrowRight className="size-4" />
