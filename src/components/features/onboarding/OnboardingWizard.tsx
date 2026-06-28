@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { OnboardingNavbar } from "./OnboardingNavbar";
 import { OnboardingShowcase } from "./OnboardingShowcase";
+import { OnboardingFooter } from "./OnboardingFooter";
 
 const INDUSTRIES = [
   "Metaverse & Virtual Goods",
@@ -124,10 +125,7 @@ export function OnboardingWizard() {
       </main>
 
       {/* Footer */}
-      <footer className="py-6 text-center text-xs text-muted-foreground">
-        Ordexe Platform &copy; {new Date().getFullYear()} &bull; Meta Oriented
-        Commerce
-      </footer>
+      <OnboardingFooter />
     </div>
   );
 }

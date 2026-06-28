@@ -4,7 +4,17 @@ import { Command, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-export function OnboardingNavbar() {
+interface OnboardingNavbarProps {
+  step?: number;
+  totalSteps?: number;
+  stepTitle?: string;
+}
+
+export function OnboardingNavbar({
+  step = 1,
+  totalSteps = 3,
+  stepTitle = "Storefront setup",
+}: OnboardingNavbarProps = {}) {
   return (
     <header className="w-full border-b border-border bg-card sticky top-0 z-30 px-6 py-4 flex items-center justify-between">
       <div className="flex items-center gap-3">
@@ -21,7 +31,7 @@ export function OnboardingNavbar() {
       
       <div className="flex items-center gap-4">
         <span className="text-xs font-medium text-muted-foreground hidden md:inline-block">
-          Step 1 of 3: Storefront setup
+          Step {step} of {totalSteps}: {stepTitle}
         </span>
         <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer" asChild>
           <Link href="#">
