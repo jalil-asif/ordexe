@@ -7,6 +7,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { Button } from "@/components/ui/button";
 
 export function SubscribeFeaturesCollapsible() {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,17 +20,14 @@ export function SubscribeFeaturesCollapsible() {
         className="w-full flex flex-col items-center"
       >
         <CollapsibleTrigger asChild>
-          <button
-            type="button"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-card border border-border hover:bg-muted/60 text-sm font-medium text-foreground transition-all cursor-pointer shadow-2xs group"
-          >
+          <Button type="button" variant="outline" size="lg" className="group">
             <span>What&apos;s included</span>
             <ChevronDown
               className={`size-4 text-muted-foreground transition-transform duration-200 ${
                 isOpen ? "rotate-180" : "group-hover:translate-y-0.5"
               }`}
             />
-          </button>
+          </Button>
         </CollapsibleTrigger>
 
         <CollapsibleContent className="w-full mt-4 space-y-2 overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down transition-all">

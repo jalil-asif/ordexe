@@ -22,9 +22,9 @@ export function SubscribeActions() {
   };
 
   const handleSkip = () => {
-    toast.info("Skipped for now", {
+    toast.info("Free Plan Activated", {
       description:
-        "You can activate your ৳100 trial anytime from account settings.",
+        "You are now on Basic plan. You can upgrade anytime from account settings.",
     });
     router.push("/admin/store");
   };
@@ -36,23 +36,15 @@ export function SubscribeActions() {
         variant="default"
         onClick={handleSubscribe}
         disabled={isLoading}
-        className="w-full h-12 gap-2.5 cursor-pointer font-semibold text-base"
+        className="w-full h-12 gap-2.5 cursor-pointer text-base"
       >
         <CreditCard className="size-5 shrink-0" />
         <span>Start for ৳100</span>
-        <span className="line-through opacity-70 text-sm font-normal">
-          ৳5,000/mo
-        </span>
+        <span className="line-through opacity-70 text-sm">৳5,000/mo</span>
       </Button>
 
       <div className="text-center">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={handleSkip}
-          className="text-muted-foreground hover:text-foreground cursor-pointer"
-        >
+        <Button type="button" variant="ghost" size="sm" onClick={handleSkip}>
           Skip for now
         </Button>
       </div>
