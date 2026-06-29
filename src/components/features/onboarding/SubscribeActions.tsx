@@ -13,7 +13,8 @@ export function SubscribeActions() {
   const handleSubscribe = () => {
     setIsLoading(true);
     toast.success("Trial activated!", {
-      description: "Welcome to Ordexe Meta Storefronts. Your ৳100 trial is now active.",
+      description:
+        "Welcome to Ordexe Meta Storefronts. Your ৳100 trial is now active.",
     });
     setTimeout(() => {
       router.push("/dashboard");
@@ -22,9 +23,10 @@ export function SubscribeActions() {
 
   const handleSkip = () => {
     toast.info("Skipped for now", {
-      description: "You can activate your ৳100 trial anytime from account settings.",
+      description:
+        "You can activate your ৳100 trial anytime from account settings.",
     });
-    router.push("/dashboard");
+    router.push("/admin/store");
   };
 
   return (

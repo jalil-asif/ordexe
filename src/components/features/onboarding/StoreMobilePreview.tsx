@@ -27,7 +27,7 @@ export function StoreMobilePreview({
       <div className="absolute -bottom-20 -left-20 size-72 rounded-full bg-chart-1 opacity-10 blur-3xl pointer-events-none" />
 
       {/* Smartphone Device Mockup Frame */}
-      <div className="w-75 bg-card border-2 border-border rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col relative h-140 z-10 transition-all duration-300">
+      <div className="w-75 bg-card border border-border rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col relative h-140 z-10 transition-all duration-300">
         {/* Device Top Bar */}
         <div className="px-5 pt-4 pb-2 flex items-center justify-between text-foreground/80 bg-card z-20">
           <Menu className="size-4" />
@@ -99,7 +99,7 @@ export function StoreMobilePreview({
         </div>
 
         {/* Live Bottom Cart Floating Bar */}
-        <div className="p-4 bg-card/80 backdrop-blur-md border-t border-border mt-auto">
+        <div className="p-4 bg-card/80 backdrop-blur-md border-t rounded-b-[2.5rem] border-border mt-auto">
           <div
             className={`w-full ${selectedTheme.bg} text-primary-foreground rounded-xl py-3 px-4 shadow-md flex items-center justify-between text-xs font-semibold transition-colors duration-300`}
           >

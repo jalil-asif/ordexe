@@ -16,12 +16,48 @@ export interface BrandTheme {
 }
 
 export const BRAND_THEMES: BrandTheme[] = [
-  { id: "primary", name: "Ordexe Blue", bg: "bg-primary", text: "text-primary", border: "border-primary" },
-  { id: "chart-2", name: "Emerald Tech", bg: "bg-chart-2", text: "text-chart-2", border: "border-chart-2" },
-  { id: "chart-3", name: "Amber Gold", bg: "bg-chart-3", text: "text-chart-3", border: "border-chart-3" },
-  { id: "chart-4", name: "Violet Meta", bg: "bg-chart-4", text: "text-chart-4", border: "border-chart-4" },
-  { id: "destructive", name: "Crimson Bold", bg: "bg-destructive", text: "text-destructive", border: "border-destructive" },
-  { id: "chart-5", name: "Slate Modern", bg: "bg-chart-5", text: "text-chart-5", border: "border-chart-5" },
+  {
+    id: "primary",
+    name: "Ordexe Blue",
+    bg: "bg-primary",
+    text: "text-primary",
+    border: "border-primary",
+  },
+  {
+    id: "indigo",
+    name: "Indigo Rich",
+    bg: "bg-indigo-500",
+    text: "text-indigo-500",
+    border: "border-indigo-500",
+  },
+  {
+    id: "teal",
+    name: "Teal",
+    bg: "bg-teal-500",
+    text: "text-teal-500",
+    border: "border-teal-500",
+  },
+  {
+    id: "cyan",
+    name: "Cyan Rich",
+    bg: "bg-cyan-500",
+    text: "text-cyan-500",
+    border: "border-cyan-500",
+  },
+  {
+    id: "destructive",
+    name: "Crimson Bold",
+    bg: "bg-destructive",
+    text: "text-destructive",
+    border: "border-destructive",
+  },
+  {
+    id: "chart-5",
+    name: "Slate Modern",
+    bg: "bg-chart-5",
+    text: "text-chart-5",
+    border: "border-chart-5",
+  },
 ];
 
 interface StoreCreateFormProps {
@@ -62,7 +98,8 @@ export function StoreCreateForm({
           Create a new store
         </h1>
         <p className="text-sm text-muted-foreground">
-          Set up your brand identity and launch your Bangladeshi Meta storefront in seconds.
+          Set up your brand identity and launch your Bangladeshi Meta storefront
+          in seconds.
         </p>
       </div>
 
@@ -178,7 +215,7 @@ export function StoreCreateForm({
             variant="default"
             onClick={onSubmit}
             disabled={!storeName.trim() || isLoading}
-            className="w-full sm:w-auto min-w-36 h-12 px-8 font-semibold text-base cursor-pointer"
+            className="w-full h-12 px-8"
           >
             {isLoading ? "Creating..." : "Create Storefront"}
           </Button>
