@@ -1,94 +1,105 @@
 "use client";
 
-import React from "react";
+import { useEffect } from "react";
 import { Camera, Check, Store } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
+import { useOnboardingStore, BRAND_THEMES } from "@/store/use-onboarding-store";
+import {
+  storeFormSchema,
+  type StoreFormValues,
+} from "@/schemas/onboarding.schema";
 
-export interface BrandTheme {
-  id: string;
-  name: string;
-  bg: string;
-  text: string;
-  border: string;
-}
+export { BRAND_THEMES, type BrandTheme } from "@/store/use-onboarding-store";
 
-export const BRAND_THEMES: BrandTheme[] = [
-  {
-    id: "primary",
-    name: "Ordexe Blue",
-    bg: "bg-primary",
-    text: "text-primary",
-    border: "border-primary",
-  },
-  {
-    id: "indigo",
-    name: "Indigo Rich",
-    bg: "bg-indigo-500",
-    text: "text-indigo-500",
-    border: "border-indigo-500",
-  },
-  {
-    id: "teal",
-    name: "Teal",
-    bg: "bg-teal-500",
-    text: "text-teal-500",
-    border: "border-teal-500",
-  },
-  {
-    id: "cyan",
-    name: "Cyan Rich",
-    bg: "bg-cyan-500",
-    text: "text-cyan-500",
-    border: "border-cyan-500",
-  },
-  {
-    id: "destructive",
-    name: "Crimson Bold",
-    bg: "bg-destructive",
-    text: "text-destructive",
-    border: "border-destructive",
-  },
-  {
-    id: "chart-5",
-    name: "Slate Modern",
-    bg: "bg-chart-5",
-    text: "text-chart-5",
-    border: "border-chart-5",
-  },
-];
+export function StoreCreateForm() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const {
+    name,
+    phone,
+    slug,
+    brandColor,
+    category,
+    isLoading,
+    isInitialized,
+    setName,
+    setPhone,
+    setSlug,
+    setBrandColor,
+    setIsLoading,
+    initFromAuth,
+  } = useOnboardingStore();
+  const {
+    register,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm<StoreFormValues>({
+    resolver: zodResolver(storeFormSchema),
+    defaultValues: {
+      name,
+      phone,
+      slug,
+    },
+  });
 
-interface StoreCreateFormProps {
-  storeName: string;
-  onStoreNameChange: (val: string) => void;
-  phone: string;
-  onPhoneChange: (val: string) => void;
-  slug: string;
-  onSlugChange: (val: string) => void;
-  selectedTheme: BrandTheme;
-  onThemeChange: (theme: BrandTheme) => void;
-  onSubmit: () => void;
-  isLoading?: boolean;
-}
+  // Initialize store from auth when user arrives
+  useEffect(() => {
+    if (user && !isInitialized) {
+      initFromAuth(user);
+    }
+  }, [user, isInitialized, initFromAuth]);
 
-export function StoreCreateForm({
-  storeName,
-  onStoreNameChange,
-  phone,
-  onPhoneChange,
-  slug,
-  onSlugChange,
-  selectedTheme,
-  onThemeChange,
-  onSubmit,
-  isLoading = false,
-}: StoreCreateFormProps) {
+  // Sync form values whenever store is initialized with default values
+  useEffect(() => {
+    if (isInitialized) {
+      reset({
+        name: useOnboardingStore.getState().name,
+        phone: useOnboardingStore.getState().phone,
+        slug: useOnboardingStore.getState().slug,
+      });
+    }
+  }, [isInitialized, reset]);
+
+  // Watch form inputs and update store for live mobile preview
+  useEffect(() => {
+    const subscription = watch((value, { name: fieldName }) => {
+      if (fieldName === "name" && typeof value.name === "string") {
+        setName(value.name);
+      }
+      if (fieldName === "phone" && typeof value.phone === "string") {
+        setPhone(value.phone);
+      }
+      if (fieldName === "slug" && typeof value.slug === "string") {
+        setSlug(value.slug);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, setName, setPhone, setSlug]);
+
   const handleLogoUpload = () => {
     toast.success("Logo uploaded!", {
       description: "Your storefront brand mark has been updated successfully.",
     });
+  };
+
+  const onSubmitForm = (data: StoreFormValues) => {
+    setIsLoading(true);
+    toast.success("Storefront Created!", {
+      description: `Ordexe environment for "${data.name}" has been provisioned.`,
+    });
+    setTimeout(() => {
+      setIsLoading(false);
+      router.push("/onboarding/subscribe");
+    }, 1000);
   };
 
   return (
@@ -103,7 +114,7 @@ export function StoreCreateForm({
         </p>
       </div>
 
-      <div className="space-y-6">
+      <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-6">
         {/* Logo Upload Avatar */}
         <div>
           <Label className="mb-2 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -134,11 +145,19 @@ export function StoreCreateForm({
           </Label>
           <Input
             id="store-name"
-            placeholder="e.g. Khayrul Technext"
-            value={storeName}
-            onChange={(e) => onStoreNameChange(e.target.value)}
-            className="h-11 px-3.5 text-base sm:text-sm"
+            placeholder="e.g. Blue Sky Shop"
+            {...register("name")}
+            className={`h-11 px-3.5 text-base sm:text-sm ${
+              errors.name
+                ? "border-destructive focus-visible:ring-destructive"
+                : ""
+            }`}
           />
+          {errors.name && (
+            <p className="text-xs text-destructive font-medium mt-1">
+              {errors.name.message}
+            </p>
+          )}
         </div>
 
         {/* Phone Number with Bangladeshi +880 Prefix */}
@@ -152,12 +171,19 @@ export function StoreCreateForm({
             </span>
             <Input
               id="phone-number"
-              placeholder="1712-345678"
-              value={phone}
-              onChange={(e) => onPhoneChange(e.target.value)}
-              className="h-11 rounded-l-none px-3.5 text-base sm:text-sm font-mono"
+              {...register("phone")}
+              className={`h-11 rounded-l-none px-3.5 text-base sm:text-sm font-mono ${
+                errors.phone
+                  ? "border-destructive focus-visible:ring-destructive"
+                  : ""
+              }`}
             />
           </div>
+          {errors.phone && (
+            <p className="text-xs text-destructive font-medium mt-1">
+              {errors.phone.message}
+            </p>
+          )}
         </div>
 
         {/* Store Slug / URL */}
@@ -167,31 +193,36 @@ export function StoreCreateForm({
           </Label>
           <div className="flex items-center">
             <span className="h-11 px-3.5 bg-muted border border-r-0 border-input rounded-l-lg flex items-center text-xs sm:text-sm text-muted-foreground select-none shrink-0">
-              ordexe.store/
+              ordexe.app/
             </span>
             <Input
               id="store-slug"
-              placeholder="khayrultechnext"
-              value={slug}
-              onChange={(e) => onSlugChange(e.target.value)}
-              className="h-11 rounded-l-none px-3.5 text-base sm:text-sm font-mono lowercase"
+              placeholder="Your unique store link"
+              {...register("slug")}
+              className={`h-11 rounded-l-none px-3.5 text-base sm:text-sm font-mono lowercase ${
+                errors.slug
+                  ? "border-destructive focus-visible:ring-destructive"
+                  : ""
+              }`}
             />
           </div>
+          {errors.slug && (
+            <p className="text-xs text-destructive font-medium mt-1">
+              {errors.slug.message}
+            </p>
+          )}
         </div>
 
-        {/* Theme Accent Color Swatches */}
         <div className="space-y-3">
-          <Label className="text-sm font-medium block">
-            Theme accent color
-          </Label>
+          <Label className="text-sm font-medium block">Brand color</Label>
           <div className="flex items-center gap-3 flex-wrap">
             {BRAND_THEMES.map((theme) => {
-              const isSelected = selectedTheme.id === theme.id;
+              const isSelected = brandColor === theme.id;
               return (
                 <button
                   key={theme.id}
                   type="button"
-                  onClick={() => onThemeChange(theme)}
+                  onClick={() => setBrandColor(theme.id)}
                   aria-label={theme.name}
                   className={`size-9 rounded-full ${theme.bg} flex items-center justify-center cursor-pointer transition-all ${
                     isSelected
@@ -211,16 +242,16 @@ export function StoreCreateForm({
         {/* Submit CTA */}
         <div className="pt-4">
           <Button
+            type="submit"
             size="lg"
             variant="default"
-            onClick={onSubmit}
-            disabled={!storeName.trim() || isLoading}
+            disabled={isLoading}
             className="w-full h-12 px-8"
           >
             {isLoading ? "Creating..." : "Create Storefront"}
           </Button>
         </div>
-      </div>
+      </form>
     </div>
   );
 }

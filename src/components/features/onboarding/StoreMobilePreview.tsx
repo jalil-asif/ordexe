@@ -1,22 +1,14 @@
 "use client";
 
-import React from "react";
 import { Menu, Search, ShoppingBag, ShoppingCart } from "lucide-react";
-import type { BrandTheme } from "./StoreCreateForm";
+import { useOnboardingStore, BRAND_THEMES } from "@/store/use-onboarding-store";
 
-interface StoreMobilePreviewProps {
-  storeName: string;
-  slug: string;
-  selectedTheme: BrandTheme;
-}
-
-export function StoreMobilePreview({
-  storeName,
-  slug,
-  selectedTheme,
-}: StoreMobilePreviewProps) {
-  const displayTitle = storeName.trim() || "Khayrul Technext";
-  const displaySlug = slug.trim() || "khayrultechnext";
+export function StoreMobilePreview() {
+  const { name, slug, brandColor } = useOnboardingStore();
+  const displayName = name.trim() || "Blue Sky Shop";
+  const displaySlug = slug.trim() || "blue-sky-shop";
+  const selectedTheme =
+    BRAND_THEMES.find((t) => t.id === brandColor) || BRAND_THEMES[0];
 
   return (
     <div className="hidden lg:flex lg:col-span-6 bg-muted/30 p-8 sm:p-12 flex-col items-center justify-center relative overflow-hidden border-l border-border min-h-160">
@@ -52,7 +44,7 @@ export function StoreMobilePreview({
         {/* Store Info */}
         <div className="pt-10 px-4 text-center space-y-1">
           <h2 className="font-heading font-bold text-lg text-foreground truncate">
-            {displayTitle}
+            {displayName}
           </h2>
           <p className="text-xs text-muted-foreground font-mono truncate">
             ordexe.store/{displaySlug}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
 import { ChevronsUpDown, Check, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
 import { OnboardingNavbar } from "./OnboardingNavbar";
 import { OnboardingShowcase } from "./OnboardingShowcase";
 import { OnboardingFooter } from "./OnboardingFooter";
+import { useOnboardingStore } from "@/store/use-onboarding-store";
 
 const INDUSTRIES = [
   "Metaverse & Virtual Goods",
@@ -30,7 +31,7 @@ const INDUSTRIES = [
 
 export function OnboardingWizard() {
   const router = useRouter();
-  const [selectedIndustry, setSelectedIndustry] = useState<string>("");
+  const { category, setCategory } = useOnboardingStore();
 
   return (
     <div className="min-h-screen bg-subtle dark:bg-background flex flex-col font-sans selection:bg-primary/20 selection:text-primary">
@@ -69,23 +70,23 @@ export function OnboardingWizard() {
                       >
                         <span
                           className={
-                            selectedIndustry
+                            category
                               ? "font-medium text-foreground"
                               : "text-muted-foreground"
                           }
                         >
-                          {selectedIndustry || "Select industry..."}
+                          {category || "Select industry..."}
                         </span>
                         <ChevronsUpDown className="size-4 text-muted-foreground shrink-0" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="max-h-70">
                       {INDUSTRIES.map((industry) => {
-                        const isSelected = selectedIndustry === industry;
+                        const isSelected = category === industry;
                         return (
                           <DropdownMenuItem
                             key={industry}
-                            onClick={() => setSelectedIndustry(industry)}
+                            onClick={() => setCategory(industry)}
                             className={`cursor-pointer py-2.5 px-3 rounded-lg flex items-center justify-between text-sm ${
                               isSelected
                                 ? "bg-muted font-medium text-foreground"
@@ -114,7 +115,7 @@ export function OnboardingWizard() {
                 size="lg"
                 variant="default"
                 onClick={() => router.push("/onboarding/store")}
-                disabled={!selectedIndustry}
+                disabled={!category}
                 className="w-full sm:w-auto px-8 h-11 gap-2 cursor-pointer ml-auto font-semibold"
               >
                 <span>Continue</span>
@@ -124,7 +125,7 @@ export function OnboardingWizard() {
           </div>
 
           {/* Right Column: Tailored Ordexe Showcase (Hidden on mobile) */}
-          <OnboardingShowcase selectedIndustry={selectedIndustry} />
+          <OnboardingShowcase selectedIndustry={category} />
         </Card>
       </main>
 
