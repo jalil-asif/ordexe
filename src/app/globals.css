@@ -122,3 +122,8 @@
   --sidebar-border: #dee3e9;
   --sidebar-ring: oklch(0.556 0 0);
 }
+
+.cn-toast [data-content] [data-description],
+.cn-toast [data-description] {
+  @apply text-muted-foreground!;
+}
