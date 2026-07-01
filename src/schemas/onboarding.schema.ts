@@ -17,6 +17,7 @@ export const storeFormSchema = z.object({
       /^[a-z0-9-]+$/,
       "Store link can only contain lowercase letters, numbers, or hyphens",
     ),
+  brandColor: z.string().min(1, "Brand color is required"),
 });
 
 export type StoreFormValues = z.infer<typeof storeFormSchema>;

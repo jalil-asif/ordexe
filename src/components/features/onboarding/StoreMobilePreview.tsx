@@ -1,12 +1,19 @@
 "use client";
 
 import { Menu, Search, ShoppingBag, ShoppingCart } from "lucide-react";
-import { useOnboardingStore, BRAND_THEMES } from "@/store/use-onboarding-store";
+import { useFormContext } from "react-hook-form";
+import { BRAND_THEMES } from "@/config/brand-themes";
+import type { StoreFormValues } from "@/schemas/onboarding.schema";
 
 export function StoreMobilePreview() {
-  const { name, slug, brandColor } = useOnboardingStore();
-  const displayName = name.trim() || "Blue Sky Shop";
-  const displaySlug = slug.trim() || "blue-sky-shop";
+  const { watch } = useFormContext<StoreFormValues>();
+
+  const name = watch("name");
+  const slug = watch("slug");
+  const brandColor = watch("brandColor");
+
+  const displayName = name?.trim() || "Blue Sky Shop";
+  const displaySlug = slug?.trim() || "blue-sky-shop";
   const selectedTheme =
     BRAND_THEMES.find((t) => t.id === brandColor) || BRAND_THEMES[0];
 
@@ -47,7 +54,7 @@ export function StoreMobilePreview() {
             {displayName}
           </h2>
           <p className="text-xs text-muted-foreground font-mono truncate">
-            ordexe.store/{displaySlug}
+            ordexe.app/{displaySlug}
           </p>
         </div>
 

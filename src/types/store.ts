@@ -1,0 +1,18 @@
+export interface Store {
+  id: string;
+  name: string;
+  phone: string;
+  slug: string;
+  brandColor: string;
+  category: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateStorePayload {
+  name: string;
+  phone: string;
+  slug: string;
+  brandColor: string;
+  category: string;
+}

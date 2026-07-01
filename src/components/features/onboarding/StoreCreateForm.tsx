@@ -1,105 +1,68 @@
 "use client";
 
-import { useEffect } from "react";
 import { Camera, Check, Store } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useFormContext } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/hooks/use-auth";
-import { useOnboardingStore, BRAND_THEMES } from "@/store/use-onboarding-store";
-import {
-  storeFormSchema,
-  type StoreFormValues,
-} from "@/schemas/onboarding.schema";
-
-export { BRAND_THEMES, type BrandTheme } from "@/store/use-onboarding-store";
+import { useCreateStore } from "@/hooks/use-create-store";
+import { useOnboardingStore } from "@/store/use-onboarding-store";
+import { BRAND_THEMES } from "@/config/brand-themes";
+import type { StoreFormValues } from "@/schemas/onboarding.schema";
 
 export function StoreCreateForm() {
   const router = useRouter();
-  const { user } = useAuth();
-  const {
-    name,
-    phone,
-    slug,
-    brandColor,
-    category,
-    isLoading,
-    isInitialized,
-    setName,
-    setPhone,
-    setSlug,
-    setBrandColor,
-    setIsLoading,
-    initFromAuth,
-  } = useOnboardingStore();
+  const { category } = useOnboardingStore();
+
   const {
     register,
     handleSubmit,
     watch,
-    reset,
+    setValue,
     formState: { errors },
-  } = useForm<StoreFormValues>({
-    resolver: zodResolver(storeFormSchema),
-    defaultValues: {
-      name,
-      phone,
-      slug,
+    setError,
+  } = useFormContext<StoreFormValues>();
+
+  const brandColor = watch("brandColor");
+
+  const { mutate: createStore, isPending } = useCreateStore({
+    onSuccess: (store) => {
+      toast.success("Storefront Created!", {
+        description: `Ordexe environment for "${store.name}" has been provisioned.`,
+      });
+      router.push("/onboarding/subscribe");
+    },
+    onError: (error) => {
+      if (error.details?.length) {
+        error.details.forEach(({ field, message }) => {
+          setError(field as keyof StoreFormValues, { message });
+        });
+      } else {
+        toast.error("Something went wrong", {
+          description: error.message,
+        });
+      }
     },
   });
 
-  // Initialize store from auth when user arrives
-  useEffect(() => {
-    if (user && !isInitialized) {
-      initFromAuth(user);
-    }
-  }, [user, isInitialized, initFromAuth]);
-
-  // Sync form values whenever store is initialized with default values
-  useEffect(() => {
-    if (isInitialized) {
-      reset({
-        name: useOnboardingStore.getState().name,
-        phone: useOnboardingStore.getState().phone,
-        slug: useOnboardingStore.getState().slug,
-      });
-    }
-  }, [isInitialized, reset]);
-
-  // Watch form inputs and update store for live mobile preview
-  useEffect(() => {
-    const subscription = watch((value, { name: fieldName }) => {
-      if (fieldName === "name" && typeof value.name === "string") {
-        setName(value.name);
-      }
-      if (fieldName === "phone" && typeof value.phone === "string") {
-        setPhone(value.phone);
-      }
-      if (fieldName === "slug" && typeof value.slug === "string") {
-        setSlug(value.slug);
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, [watch, setName, setPhone, setSlug]);
-
+  // TODO: Implement actual logo upload (file picker + API call)
   const handleLogoUpload = () => {
     toast.success("Logo uploaded!", {
       description: "Your storefront brand mark has been updated successfully.",
     });
   };
 
+  /** Returns error border classes when a field has a validation error. */
+  const fieldErrorClass = (field: keyof StoreFormValues) =>
+    errors[field] ? "border-destructive focus-visible:ring-destructive" : "";
+
   const onSubmitForm = (data: StoreFormValues) => {
-    setIsLoading(true);
-    toast.success("Storefront Created!", {
-      description: `Ordexe environment for "${data.name}" has been provisioned.`,
+    createStore({
+      ...data,
+      category,
     });
-    setTimeout(() => {
-      setIsLoading(false);
-      router.push("/onboarding/subscribe");
-    }, 1000);
   };
 
   return (
@@ -147,11 +110,7 @@ export function StoreCreateForm() {
             id="store-name"
             placeholder="e.g. Blue Sky Shop"
             {...register("name")}
-            className={`h-11 px-3.5 text-base sm:text-sm ${
-              errors.name
-                ? "border-destructive focus-visible:ring-destructive"
-                : ""
-            }`}
+            className={`h-11 px-3.5 text-base sm:text-sm ${fieldErrorClass("name")}`}
           />
           {errors.name && (
             <p className="text-xs text-destructive font-medium mt-1">
@@ -172,11 +131,7 @@ export function StoreCreateForm() {
             <Input
               id="phone-number"
               {...register("phone")}
-              className={`h-11 rounded-l-none px-3.5 text-base sm:text-sm font-mono ${
-                errors.phone
-                  ? "border-destructive focus-visible:ring-destructive"
-                  : ""
-              }`}
+              className={`h-11 rounded-l-none px-3.5 text-base sm:text-sm font-mono ${fieldErrorClass("phone")}`}
             />
           </div>
           {errors.phone && (
@@ -199,11 +154,7 @@ export function StoreCreateForm() {
               id="store-slug"
               placeholder="Your unique store link"
               {...register("slug")}
-              className={`h-11 rounded-l-none px-3.5 text-base sm:text-sm font-mono lowercase ${
-                errors.slug
-                  ? "border-destructive focus-visible:ring-destructive"
-                  : ""
-              }`}
+              className={`h-11 rounded-l-none px-3.5 text-base sm:text-sm font-mono lowercase ${fieldErrorClass("slug")}`}
             />
           </div>
           {errors.slug && (
@@ -222,7 +173,7 @@ export function StoreCreateForm() {
                 <button
                   key={theme.id}
                   type="button"
-                  onClick={() => setBrandColor(theme.id)}
+                  onClick={() => setValue("brandColor", theme.id)}
                   aria-label={theme.name}
                   className={`size-9 rounded-full ${theme.bg} flex items-center justify-center cursor-pointer transition-all ${
                     isSelected
@@ -245,10 +196,10 @@ export function StoreCreateForm() {
             type="submit"
             size="lg"
             variant="default"
-            disabled={isLoading}
+            disabled={isPending}
             className="w-full h-12 px-8"
           >
-            {isLoading ? "Creating..." : "Create Storefront"}
+            {isPending ? "Creating..." : "Create Storefront"}
           </Button>
         </div>
       </form>

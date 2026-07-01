@@ -1,20 +1,44 @@
 import axios, {
   AxiosError,
-  AxiosHeaders,
   type AxiosRequestConfig,
   type AxiosResponse,
 } from "axios";
 
-export class ApiError extends Error {
+export interface ApiErrorDetail {
+  field: string;
+  message: string;
+}
+
+export interface ApiErrorPayload {
+  success?: boolean;
+  code?: string;
+  message?: string;
+  error?: string;
+  detail?: string;
+  status?: number;
+  timestamp?: string;
+  details?: ApiErrorDetail[];
+  [key: string]: unknown;
+}
+
+export class ApiError extends Error implements ApiErrorPayload {
+  readonly success?: boolean;
+  readonly code?: string;
   readonly status: number;
-  readonly data: unknown;
+  readonly timestamp?: string;
+  readonly details?: ApiErrorDetail[];
+  readonly data?: ApiErrorPayload;
+  [key: string]: unknown;
 
-  constructor(message: string, status = 500, data?: unknown) {
-    super(message);
-
+  constructor(payload: ApiErrorPayload = {}, status = 500) {
+    super(payload.message ?? payload.error ?? payload.detail ?? "Unknown Error");
     this.name = "ApiError";
-    this.status = status;
-    this.data = data;
+    this.status = payload.status ?? status;
+    this.success = payload.success;
+    this.code = payload.code;
+    this.timestamp = payload.timestamp;
+    this.details = payload.details;
+    this.data = payload;
   }
 }
 
@@ -30,53 +54,24 @@ export const apiClient = axios.create({
 });
 
 /**
- * Request Interceptor
- * Attach authentication here.
- * Replace this later with Auth.js, cookies(), Clerk, etc.
- */
-apiClient.interceptors.request.use(
-  async (config) => {
-    if (typeof window === "undefined") {
-      const token = process.env.API_TOKEN;
-
-      if (token) {
-        const headers = AxiosHeaders.from(config.headers);
-        headers.set("Authorization", `Bearer ${token}`);
-        config.headers = headers;
-      }
-    }
-
-    return config;
-  },
-  (error) => Promise.reject(error),
-);
-
-/**
  * Response Interceptor
  * Normalize every error into ApiError.
  */
-interface ApiErrorResponse {
-  message?: string;
-  error?: string;
-  detail?: string;
-}
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
-  (error: AxiosError<ApiErrorResponse>) => {
+  (error: AxiosError<ApiErrorPayload>) => {
     if (!error.response) {
-      return Promise.reject(new ApiError("Network Error", 0));
+      return Promise.reject(
+        new ApiError({ message: "Network Error", status: 0 }, 0),
+      );
     }
 
-    const data = error.response.data;
-
-    const message =
-      data?.message ??
-      data?.error ??
-      data?.detail ??
-      error.message ??
-      "Unknown Error";
-
-    return Promise.reject(new ApiError(message, error.response.status, data));
+    return Promise.reject(
+      new ApiError(
+        error.response.data ?? { message: error.message },
+        error.response.status,
+      ),
+    );
   },
 );
 
