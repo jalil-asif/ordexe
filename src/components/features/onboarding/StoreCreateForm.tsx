@@ -7,7 +7,10 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useFormContext } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { useCreateStore } from "@/hooks/use-create-store";
+import { useMutation } from "@tanstack/react-query";
+import { createStore as createStoreService } from "@/services/store.service";
+import type { CreateStorePayload } from "@/types/store";
+import type { ApiError } from "@/lib/https";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
 import { BRAND_THEMES } from "@/config/brand-themes";
 import type { StoreFormValues } from "@/schemas/onboarding.schema";
@@ -16,6 +19,7 @@ export function StoreCreateForm() {
   const router = useRouter();
   const { category } = useOnboardingStore();
 
+  // hook form
   const {
     register,
     handleSubmit,
@@ -27,7 +31,13 @@ export function StoreCreateForm() {
 
   const brandColor = watch("brandColor");
 
-  const { mutate: createStore, isPending } = useCreateStore({
+  // create store with mutation
+  const { mutate: createStore, isPending } = useMutation<
+    Awaited<ReturnType<typeof createStoreService>>,
+    ApiError,
+    CreateStorePayload
+  >({
+    mutationFn: (payload) => createStoreService(payload),
     onSuccess: (store) => {
       toast.success("Storefront Created!", {
         description: `Ordexe environment for "${store.name}" has been provisioned.`,
@@ -58,6 +68,7 @@ export function StoreCreateForm() {
   const fieldErrorClass = (field: keyof StoreFormValues) =>
     errors[field] ? "border-destructive focus-visible:ring-destructive" : "";
 
+  // submit form handler
   const onSubmitForm = (data: StoreFormValues) => {
     createStore({
       ...data,
