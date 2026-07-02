@@ -7,10 +7,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useFormContext } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { useMutation } from "@tanstack/react-query";
-import { createStore as createStoreService } from "@/services/store.service";
-import type { CreateStorePayload } from "@/types/store";
-import type { ApiError } from "@/lib/https";
+import { useCreateStore } from "@/hooks/use-stores";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
 import { BRAND_THEMES } from "@/config/brand-themes";
 import type { StoreFormValues } from "@/schemas/onboarding.schema";
@@ -31,13 +28,8 @@ export function StoreCreateForm() {
 
   const brandColor = watch("brandColor");
 
-  // create store with mutation
-  const { mutate: createStore, isPending } = useMutation<
-    Awaited<ReturnType<typeof createStoreService>>,
-    ApiError,
-    CreateStorePayload
-  >({
-    mutationFn: (payload) => createStoreService(payload),
+  // create store mutation
+  const { mutate: createStore, isPending } = useCreateStore({
     onSuccess: (store) => {
       toast.success("Storefront Created!", {
         description: `Ordexe environment for "${store.name}" has been provisioned.`,
@@ -56,6 +48,7 @@ export function StoreCreateForm() {
       }
     },
   });
+
 
   // TODO: Implement actual logo upload (file picker + API call)
   const handleLogoUpload = () => {

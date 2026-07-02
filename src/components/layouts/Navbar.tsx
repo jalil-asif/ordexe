@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-
 import { cn } from "@/lib/utils";
 import {
   NavigationMenu,
@@ -14,6 +13,7 @@ import {
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 const components: { title: string; href: string; description: string }[] = [
   {
@@ -40,9 +40,14 @@ export function Navbar() {
       <div className="container mx-auto flex h-16 max-w-screen-2xl items-center justify-between px-4 md:px-8">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center space-x-2">
-            <span className="font-heading text-xl font-bold tracking-tight">
-              Ordexe
-            </span>
+            <Image
+              src="/images/logo/logo.svg"
+              className="w-auto h-9"
+              width={50}
+              height={100}
+              alt="Ordexe Logo"
+            />
+            <h4 className="text-xl font-semibold text-foreground">Ordexe</h4>
           </Link>
           <div className="hidden md:flex">
             <NavigationMenu>

@@ -26,7 +26,7 @@ export function SubscribeActions() {
       description:
         "You are now on Basic plan. You can upgrade anytime from account settings.",
     });
-    router.push("/admin/store");
+    router.push("/admin/stores");
   };
 
   return (

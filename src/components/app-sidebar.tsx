@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { useParams } from "next/navigation";
 import { NavMain } from "@/components/nav-main";
 import { NavProjects } from "@/components/nav-projects";
 import { NavUser } from "@/components/nav-user";
@@ -24,35 +25,9 @@ import {
   Shirt,
 } from "lucide-react";
 
-// This is sample data.
+// Base sample data.
 const data = {
-  navMain: [
-    {
-      title: "Dashboard",
-      url: "/admin/store",
-      icon: <HomeIcon />,
-      directLink: true,
-    },
-    {
-      title: "Orders",
-      url: "#",
-      icon: <ListOrderedIcon />,
-      isActive: true,
-      items: [
-        {
-          title: "All",
-          url: "/admin/store/orders",
-        },
-        {
-          title: "Payments",
-          url: "/admin/store/payments",
-        },
-        {
-          title: "Summary",
-          url: "#",
-        },
-      ],
-    },
+  navMainRest: [
     {
       title: "Products",
       url: "#",
@@ -145,13 +120,56 @@ const data = {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const params = useParams();
+  const storeId = params?.storeId as string | undefined;
+
+  const dynamicNavMain = [
+    {
+      title: "Stores",
+      url: "/admin/stores",
+      icon: <HomeIcon />,
+      directLink: true,
+    },
+    ...(storeId
+      ? [
+          {
+            title: "Store Overview",
+            url: `/admin/stores/${storeId}`,
+            icon: <PieChartIcon />,
+            directLink: true,
+          },
+        ]
+      : []),
+    {
+      title: "Orders",
+      url: "#",
+      icon: <ListOrderedIcon />,
+      isActive: true,
+      items: [
+        {
+          title: "All",
+          url: storeId ? `/admin/stores/${storeId}/orders` : "/admin/stores",
+        },
+        {
+          title: "Payments",
+          url: storeId ? `/admin/stores/${storeId}/payments` : "/admin/stores",
+        },
+        {
+          title: "Summary",
+          url: "#",
+        },
+      ],
+    },
+    ...data.navMainRest,
+  ];
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarBrand />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain items={dynamicNavMain} />
         <NavProjects projects={data.projects} />
       </SidebarContent>
       <SidebarFooter>
