@@ -14,7 +14,7 @@ const SignInForm = () => {
   };
 
   return (
-    <div>
+    <div className="text-center">
       <h2 className="text-xl font-heading font-semibold mb-2">Sign In</h2>
       <p className="text-sm text-muted-foreground mb-6">
         Sign in to your account using Google.

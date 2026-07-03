@@ -14,7 +14,7 @@ const SignUpForm = () => {
   };
 
   return (
-    <div>
+    <div className="text-center">
       <h2 className="text-xl font-heading font-semibold mb-2">Sign Up</h2>
       <p className="text-sm text-muted-foreground mb-6">
         Create an account using Google to get started.

@@ -6,8 +6,17 @@ const SignIn = () => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 min-h-screen">
       <div className="p-6 w-full h-full flex flex-col gap-6">
-        <Link href="/" className="text-2xl font-bold">
-          Ordexe
+        <Link href="/" className="flex items-center space-x-2.5">
+          <Image
+            src="/images/logo/logo.svg"
+            className="h-8 w-auto"
+            width={40}
+            height={40}
+            alt="Ordexe Logo"
+          />
+          <span className="text-xl font-semibold tracking-tight text-foreground">
+            Ordexe
+          </span>
         </Link>
         <div className="my-auto mx-auto w-full max-w-85">
           <SignInForm />
