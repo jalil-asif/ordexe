@@ -17,7 +17,7 @@ export function RecentOrdersWidget({ storeId }: RecentOrdersWidgetProps) {
 
   if (isLoading) {
     return (
-      <Card className="md:col-span-2 p-6 flex flex-col justify-between min-h-[320px] space-y-4">
+      <Card className="md:col-span-2 p-6 flex flex-col justify-between min-h-80 space-y-4">
         <div className="space-y-2">
           <Skeleton className="h-6 w-36" />
           <Skeleton className="h-4 w-64" />
@@ -35,7 +35,7 @@ export function RecentOrdersWidget({ storeId }: RecentOrdersWidgetProps) {
   }
 
   return (
-    <Card className="md:col-span-2 p-6 flex flex-col justify-between min-h-[320px] border border-border">
+    <Card className="md:col-span-2 p-6 flex flex-col justify-between min-h-80">
       <div>
         <h3 className="font-semibold text-base tracking-tight text-foreground">
           Recent Orders
@@ -53,7 +53,9 @@ export function RecentOrdersWidget({ storeId }: RecentOrdersWidgetProps) {
         <div className="flex size-14 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground mb-3">
           <ShoppingBag className="size-6" />
         </div>
-        <p className="text-sm font-medium text-foreground">No recent orders found</p>
+        <p className="text-sm font-medium text-foreground">
+          No recent orders found
+        </p>
         <p className="text-xs text-muted-foreground max-w-xs mt-1">
           When customers purchase items from your Meta storefront, they will
           appear right here.

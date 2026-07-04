@@ -32,7 +32,7 @@ export function QuickShortcutsWidget({ storeId }: QuickShortcutsWidgetProps) {
   }
 
   return (
-    <Card className="p-6 space-y-6 flex flex-col justify-between border border-border">
+    <Card className="p-6 space-y-6 flex flex-col justify-between">
       <div className="space-y-4">
         <div>
           <h3 className="font-semibold text-base tracking-tight text-foreground">
@@ -42,9 +42,12 @@ export function QuickShortcutsWidget({ storeId }: QuickShortcutsWidgetProps) {
             Manage critical storefront operations.
           </p>
         </div>
-        
+
         <div className="space-y-2.5">
-          <Link href={`/admin/stores/${storeId}/orders`} className="block group">
+          <Link
+            href={`/admin/stores/${storeId}/orders`}
+            className="block group"
+          >
             <div className="p-3.5 rounded-xl border border-border hover:border-primary/40 hover:bg-primary/5 transition-all flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-primary/10 text-primary group-hover:scale-105 transition-transform">
@@ -63,7 +66,10 @@ export function QuickShortcutsWidget({ storeId }: QuickShortcutsWidgetProps) {
             </div>
           </Link>
 
-          <Link href={`/admin/stores/${storeId}/payments`} className="block group">
+          <Link
+            href={`/admin/stores/${storeId}/payments`}
+            className="block group"
+          >
             <div className="p-3.5 rounded-xl border border-border hover:border-primary/40 hover:bg-primary/5 transition-all flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-primary/10 text-primary group-hover:scale-105 transition-transform">

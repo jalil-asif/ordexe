@@ -1,6 +1,5 @@
-import React from "react";
 import Link from "next/link";
-import { Command, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";

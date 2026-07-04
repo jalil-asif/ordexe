@@ -4,6 +4,7 @@ export interface Store {
   phone: string;
   slug: string;
   brandColor: string;
+  logo?: string;
   category: string;
   createdAt: string;
   updatedAt: string;

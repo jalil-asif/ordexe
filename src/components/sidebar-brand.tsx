@@ -4,24 +4,94 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
-import { Command } from "lucide-react";
+import { ExternalLink, ListCheck, Plus, SparklesIcon } from "lucide-react";
+import Link from "next/link";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ChevronsUpDownIcon } from "lucide-react";
+import { useStore } from "@/hooks/use-stores";
 
-export function SidebarBrand() {
+export function SidebarBrand({ storeId }: { storeId: string }) {
+  const { isMobile } = useSidebar();
+  const { store } = useStore(storeId);
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <SidebarMenuButton className="p-2" size="lg" asChild>
-          <a href="#">
-            <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-              <Command className="size-4" />
-            </div>
-            <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-medium">Acme Inc</span>
-              <span className="truncate text-xs">Enterprise</span>
-            </div>
-          </a>
-        </SidebarMenuButton>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <SidebarMenuButton
+              size="lg"
+              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+            >
+              <Avatar className="h-8 w-8 rounded-lg">
+                <AvatarImage src={store?.logo ?? undefined} alt={store?.name} />
+                <AvatarFallback className="rounded-lg">
+                  {store?.name?.substring(0, 2).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="grid flex-1 text-left text-sm leading-tight">
+                <span className="truncate font-medium">{store?.name}</span>
+                <span className="truncate text-xs">{store?.slug}</span>
+              </div>
+              <ChevronsUpDownIcon className="ml-auto size-4" />
+            </SidebarMenuButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+            side={isMobile ? "bottom" : "right"}
+            align="end"
+            sideOffset={4}
+          >
+            <DropdownMenuGroup>
+              <DropdownMenuItem>
+                <SparklesIcon />
+                Upgrade to Pro
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem asChild>
+                <Link
+                  href={`/${store?.slug}`}
+                  className="w-full cursor-pointer"
+                  target="_blank"
+                >
+                  <ExternalLink />
+                  View Storefront
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/admin/stores" className="w-full cursor-pointer">
+                  <ListCheck />
+                  All Stores
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/onboarding" className="w-full cursor-pointer">
+                  <Plus />
+                  Create New Store
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+            {/* <DropdownMenuSeparator /> */}
+            {/* <DropdownMenuItem asChild>
+              <Link href="/signout" className="w-full cursor-pointer">
+                <LogOutIcon />
+                Log out
+              </Link>
+            </DropdownMenuItem> */}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </SidebarMenuItem>
     </SidebarMenu>
   );

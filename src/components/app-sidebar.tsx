@@ -124,16 +124,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const storeId = params?.storeId as string | undefined;
 
   const dynamicNavMain = [
-    {
-      title: "Stores",
-      url: "/admin/stores",
-      icon: <HomeIcon />,
-      directLink: true,
-    },
     ...(storeId
       ? [
           {
-            title: "Store Overview",
+            title: "Dashboard",
             url: `/admin/stores/${storeId}`,
             icon: <PieChartIcon />,
             directLink: true,
@@ -166,7 +160,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <SidebarBrand />
+        <SidebarBrand storeId={storeId ?? ""} />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={dynamicNavMain} />

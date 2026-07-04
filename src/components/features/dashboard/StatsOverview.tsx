@@ -18,7 +18,7 @@ export function StatsOverview({ storeId }: StatsOverviewProps) {
     return (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[1, 2, 3, 4].map((i) => (
-          <Card key={i} className="p-5 space-y-3 border border-border">
+          <Card key={i} className="p-5 space-y-3">
             <div className="flex items-center justify-between">
               <Skeleton className="h-4 w-24" />
               <Skeleton className="size-4 rounded" />
@@ -33,7 +33,7 @@ export function StatsOverview({ storeId }: StatsOverviewProps) {
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <Card className="p-5 space-y-2 border border-border hover:border-primary/30 transition-all duration-200">
+      <Card className="p-5 space-y-2 hover:border-primary/30 transition-all duration-200">
         <div className="flex items-center justify-between text-muted-foreground">
           <span className="text-xs font-semibold uppercase tracking-wider">
             Total Revenue
@@ -43,7 +43,9 @@ export function StatsOverview({ storeId }: StatsOverviewProps) {
           </div>
         </div>
         <div className="flex items-baseline justify-between">
-          <span className="text-2xl font-bold tracking-tight text-foreground">৳0.00</span>
+          <span className="text-2xl font-bold tracking-tight text-foreground">
+            ৳0.00
+          </span>
           <Badge
             variant="outline"
             className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-xs font-normal"
@@ -56,7 +58,7 @@ export function StatsOverview({ storeId }: StatsOverviewProps) {
         </p>
       </Card>
 
-      <Card className="p-5 space-y-2 border border-border hover:border-primary/30 transition-all duration-200">
+      <Card className="p-5 space-y-2 hover:border-primary/30 transition-all duration-200">
         <div className="flex items-center justify-between text-muted-foreground">
           <span className="text-xs font-semibold uppercase tracking-wider">
             Total Orders
@@ -66,7 +68,9 @@ export function StatsOverview({ storeId }: StatsOverviewProps) {
           </div>
         </div>
         <div className="flex items-baseline justify-between">
-          <span className="text-2xl font-bold tracking-tight text-foreground">0</span>
+          <span className="text-2xl font-bold tracking-tight text-foreground">
+            0
+          </span>
           <span className="text-xs text-muted-foreground">All time</span>
         </div>
         <p className="text-xs text-muted-foreground">
@@ -74,7 +78,7 @@ export function StatsOverview({ storeId }: StatsOverviewProps) {
         </p>
       </Card>
 
-      <Card className="p-5 space-y-2 border border-border hover:border-primary/30 transition-all duration-200">
+      <Card className="p-5 space-y-2 hover:border-primary/30 transition-all duration-200">
         <div className="flex items-center justify-between text-muted-foreground">
           <span className="text-xs font-semibold uppercase tracking-wider">
             Active Customers
@@ -84,7 +88,9 @@ export function StatsOverview({ storeId }: StatsOverviewProps) {
           </div>
         </div>
         <div className="flex items-baseline justify-between">
-          <span className="text-2xl font-bold tracking-tight text-foreground">0</span>
+          <span className="text-2xl font-bold tracking-tight text-foreground">
+            0
+          </span>
           <span className="text-xs text-muted-foreground">Unique</span>
         </div>
         <p className="text-xs text-muted-foreground">
@@ -92,7 +98,7 @@ export function StatsOverview({ storeId }: StatsOverviewProps) {
         </p>
       </Card>
 
-      <Card className="p-5 space-y-2 border border-border hover:border-primary/30 transition-all duration-200">
+      <Card className="p-5 space-y-2 hover:border-primary/30 transition-all duration-200">
         <div className="flex items-center justify-between text-muted-foreground">
           <span className="text-xs font-semibold uppercase tracking-wider">
             Conversion Rate
@@ -102,7 +108,9 @@ export function StatsOverview({ storeId }: StatsOverviewProps) {
           </div>
         </div>
         <div className="flex items-baseline justify-between">
-          <span className="text-2xl font-bold tracking-tight text-foreground">0.0%</span>
+          <span className="text-2xl font-bold tracking-tight text-foreground">
+            0.0%
+          </span>
           <span className="text-xs text-muted-foreground">Average</span>
         </div>
         <p className="text-xs text-muted-foreground">

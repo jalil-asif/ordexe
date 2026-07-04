@@ -1,12 +1,12 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
-import { Store as StoreIcon, ShoppingBag, CreditCard, ExternalLink } from "lucide-react";
+import { ShoppingBag, CreditCard, ExternalLink } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface StoreHeaderProps {
   storeId: string;
@@ -36,50 +36,45 @@ export function StoreHeader({ storeId }: StoreHeaderProps) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-6">
       <div className="flex items-center gap-4">
-        <div
-          className="flex size-14 shrink-0 items-center justify-center rounded-2xl font-bold text-white text-xl shadow-sm transition-transform hover:scale-105 duration-200"
-          style={{ backgroundColor: store?.brandColor || "var(--primary)" }}
-        >
-          {store?.name ? (
-            store.name.charAt(0).toUpperCase()
-          ) : (
-            <StoreIcon className="size-6" />
-          )}
-        </div>
+        <Avatar className="size-12">
+          <AvatarImage src={store?.logo} />
+          <AvatarFallback className="size-12 text-lg font-semibold">
+            {store?.name ? store.name.charAt(0).toUpperCase() : ""}
+          </AvatarFallback>
+        </Avatar>
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            <h1 className="text-lg font-medium">
               {store?.name || "Store Overview"}
             </h1>
             {store?.category && (
               <Badge
                 variant="secondary"
-                className="capitalize text-xs font-medium bg-muted/60"
+                className="capitalize text-xs font-medium"
               >
                 {store.category}
               </Badge>
             )}
           </div>
           <p className="text-sm text-muted-foreground mt-0.5 flex items-center gap-2">
-            <span>Store ID: <span className="font-mono text-xs">{storeId}</span></span>
             {store?.slug && (
               <>
                 <span>•</span>
-                <a
-                  href={`https://ordexe.com/${store.slug}`}
+                <Link
+                  href={`/${store.slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-primary transition-colors inline-flex items-center gap-1"
+                  className="hover:text-primary transition-colors inline-flex items-center gap-1 text-xs"
                 >
                   <span>ordexe.com/{store.slug}</span>
                   <ExternalLink className="size-3" />
-                </a>
+                </Link>
               </>
             )}
           </p>
         </div>
       </div>
-      
+
       <div className="flex items-center gap-2.5 shrink-0">
         <Link href={`/admin/stores/${storeId}/orders`}>
           <Button
