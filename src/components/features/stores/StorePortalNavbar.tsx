@@ -2,20 +2,27 @@
 
 import React from "react";
 import Link from "next/link";
-import { Command, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import Image from "next/image";
 
 export function StorePortalNavbar() {
   return (
     <header className="w-full border-b border-border bg-card sticky top-0 z-30 px-6 py-4 flex items-center justify-between">
       <div className="flex items-center gap-3">
-        <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-          <Command className="size-4" />
-        </div>
-        <span className="font-heading font-bold text-lg tracking-tight text-foreground">
-          Ordexe
-        </span>
+        <Link href="/" className="flex items-center space-x-2.5">
+          <Image
+            src="/images/logo/logo.svg"
+            className="h-8 w-auto"
+            width={40}
+            height={40}
+            alt="Ordexe Logo"
+          />
+          <span className="text-xl font-semibold tracking-tight text-foreground">
+            Ordexe
+          </span>
+        </Link>
         <Badge
           variant="outline"
           className="hidden sm:inline-flex border-border text-muted-foreground ml-2"
