@@ -10,8 +10,10 @@ import {
   getStores,
   getStoreById,
   createStore as createStoreService,
+  updateStore as updateStoreService,
+  deleteStore as deleteStoreService,
 } from "@/services/store.service";
-import type { CreateStorePayload, Store } from "@/types/store";
+import type { CreateStorePayload, Store, UpdateStorePayload } from "@/types/store";
 import type { ApiError } from "@/lib/https";
 
 export const storesQueryKey = ["stores"] as const;
@@ -69,6 +71,50 @@ export function useCreateStore(
     ...options,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: storesQueryKey });
+      options?.onSuccess?.(...args);
+    },
+  });
+}
+
+/**
+ * Hook to update an existing storefront and automatically invalidate cached store lists and details.
+ */
+export function useUpdateStore(
+  options?: UseMutationOptions<Store, ApiError, { storeId: string; payload: UpdateStorePayload }>
+) {
+  const queryClient = useQueryClient();
+
+  return useMutation<Store, ApiError, { storeId: string; payload: UpdateStorePayload }>({
+    mutationFn: ({ storeId, payload }) => updateStoreService(storeId, payload),
+    ...options,
+    onSuccess: (...args) => {
+      queryClient.invalidateQueries({ queryKey: storesQueryKey });
+      const [, variables] = args;
+      if (variables?.storeId) {
+        queryClient.invalidateQueries({ queryKey: storeQueryKey(variables.storeId) });
+      }
+      options?.onSuccess?.(...args);
+    },
+  });
+}
+
+/**
+ * Hook to delete a storefront and automatically invalidate cached store lists.
+ */
+export function useDeleteStore(
+  options?: UseMutationOptions<void, ApiError, string>
+) {
+  const queryClient = useQueryClient();
+
+  return useMutation<void, ApiError, string>({
+    mutationFn: (storeId) => deleteStoreService(storeId),
+    ...options,
+    onSuccess: (...args) => {
+      queryClient.invalidateQueries({ queryKey: storesQueryKey });
+      const [, storeId] = args;
+      if (storeId) {
+        queryClient.removeQueries({ queryKey: storeQueryKey(storeId) });
+      }
       options?.onSuccess?.(...args);
     },
   });

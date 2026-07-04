@@ -2,7 +2,7 @@
 
 import { Menu, Search, ShoppingBag, ShoppingCart } from "lucide-react";
 import { useFormContext } from "react-hook-form";
-import { BRAND_THEMES } from "@/config/brand-themes";
+import { BRAND_THEMES } from "@/data/brand-themes";
 import type { StoreFormValues } from "@/schemas/onboarding.schema";
 
 export function StoreMobilePreview() {

@@ -17,3 +17,12 @@ export interface CreateStorePayload {
   brandColor: string;
   category: string;
 }
+
+export interface UpdateStorePayload {
+  name?: string;
+  phone?: string;
+  slug?: string;
+  brandColor?: string;
+  category?: string;
+  storeLogo?: string;
+}

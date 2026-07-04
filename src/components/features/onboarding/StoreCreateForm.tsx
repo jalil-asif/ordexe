@@ -9,7 +9,7 @@ import { useFormContext } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useCreateStore } from "@/hooks/use-stores";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
-import { BRAND_THEMES } from "@/config/brand-themes";
+import { BRAND_THEMES } from "@/data/brand-themes";
 import type { StoreFormValues } from "@/schemas/onboarding.schema";
 
 export function StoreCreateForm() {
@@ -48,7 +48,6 @@ export function StoreCreateForm() {
       }
     },
   });
-
 
   // TODO: Implement actual logo upload (file picker + API call)
   const handleLogoUpload = () => {
