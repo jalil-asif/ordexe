@@ -32,12 +32,11 @@ of the useful local guidance from #1659.
 Before coding, choose a specific direction:
 
 1. Purpose: what job does the interface do?
-2. Audience: who repeats this workflow, and what do they need to scan first?
+2. Audience & Mobile-First Priority: The primary customer of the app is a mobile user. Design every screen, component, and interaction **mobile-first**. The experience must feel native, effortless, and comfortable on mobile phones (thumb-friendly touch targets, responsive bottom/side drawers, fluid scrolling, zero horizontal overflow).
 3. Tone: utilitarian, editorial, playful, industrial, refined, technical,
    maximal, minimal, dense, calm, or another explicit direction.
 4. Memorable detail: one design idea that makes the result feel intentional.
-5. Constraints: framework, accessibility, performance, responsiveness, and
-   existing design system.
+5. Constraints: mobile-first responsiveness, touch ergonomics, framework, accessibility, performance, and existing design system.
 
 Match the direction to the domain. A SaaS operations tool should usually be
 dense, quiet, and scannable. A portfolio, launch page, game, or editorial piece
@@ -46,6 +45,8 @@ needs repeated daily use.
 
 ## Implementation Guidance
 
+- **Mobile-First & Touch Ergonomics**: Design from mobile viewports up (`sm:`, `md:`, `lg:` as desktop enhancements, never retrofitted fallbacks). All interactive controls, buttons, and form inputs must have comfortable touch targets (at least 40x40px / `h-10` or larger). Ensure inputs do not trigger mobile browser zoom or layout shifting.
+- **Responsive Navigation & Drawers**: On mobile phones, prefer slide-over sheets (`Sheet`), full-width action buttons, and easily reachable bottom/top navigation bars over cramped desktop layouts.
 - Build the actual usable experience as the first screen unless the user
   explicitly asks for marketing copy.
 - Use existing project components, tokens, icon libraries, and routing patterns
@@ -69,6 +70,9 @@ needs repeated daily use.
 
 ## Anti-Patterns
 
+- Do not design desktop-first layouts and retrofit them for mobile with horizontal scrollbars, squished elements, or overlapping text.
+- Do not use tiny touch targets for primary interactive buttons or links on mobile phones.
+- Do not require hover states (`group-hover`, `hover:`) as the *only* way to reveal critical actions or information, as mobile touchscreen users cannot hover.
 - Do not default to common generated patterns: purple gradients, decorative
   blobs, oversized cards, vague hero copy, or stock-like atmospheric media.
 - Do not hardcode arbitrary hex colors (`#EEF2FF`, `#F8FAFC`) bypassing established theme variables.
@@ -86,6 +90,9 @@ needs repeated daily use.
 
 ## Review Checklist
 
+- The design is strictly **mobile-first**, feeling effortless and native on mobile phones.
+- Touch targets are comfortable and ergonomic for thumb reach on mobile screens.
+- No critical actions or information are hidden exclusively behind hover states.
 - Route pages are clean Server Components exporting SEO metadata, delegating interactivity to feature subcomponents.
 - All colors are strictly derived from canonical design tokens (`globals.css`), with zero hardcoded external hex codes.
 - Responsive screens (`< md`) cleanly omit secondary desktop visual showcases to prioritize core forms.
