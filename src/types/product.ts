@@ -1,0 +1,67 @@
+export type ProductType = "PHYSICAL" | "DIGITAL";
+
+export interface ProductImage {
+  url: string;
+  alt?: string;
+}
+
+export interface ProductLink {
+  url: string;
+  title?: string;
+}
+
+export interface ProductCategory {
+  id: string;
+  storeId: string;
+  name: string;
+  slug: string;
+  description?: string;
+  image?: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface ProductVariant {
+  id: string;
+  productId: string;
+  name: string;
+  price: number;
+  originalPrice?: number | null;
+  sku?: string;
+  weight?: number | null;
+  stock: number;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface Product {
+  id: string;
+  storeId: string;
+  categoryId?: string | null;
+  category?: ProductCategory | null;
+  name: string;
+  slug: string;
+  description?: string | null;
+  type: ProductType;
+  sku?: string | null;
+  weight?: number | null;
+  price: number;
+  originalPrice?: number | null;
+  costPerItem?: number | null;
+  displayAsEstimatedPrice: boolean;
+  images: ProductImage[];
+  links: ProductLink[];
+  tags: string[];
+  isVisible: boolean;
+  isSoldOut: boolean;
+  scheduledLaunchAt?: string | null;
+  trackQuantity: boolean;
+  stock: number;
+  dailyCapacity?: number | null;
+  maxOrderQuantity?: number | null;
+  minOrderQuantity?: number | null;
+  sortOrder: number;
+  variants?: ProductVariant[];
+  createdAt: string;
+  updatedAt: string;
+}

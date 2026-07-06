@@ -54,7 +54,7 @@ needs repeated daily use.
 - **Strict Design Token Adherence**: Never introduce external hex colors or ad-hoc color utilities when canonical CSS variables or Tailwind tokens exist (e.g., `globals.css`). Derive all backgrounds, text, borders, and charts from semantic tokens (`bg-subtle`, `bg-card`, `bg-muted`, `bg-popover`, `bg-primary`, `bg-chart-*`, `border-border`) to guarantee flawless dark mode coherence.
 - **Modular App Router Architecture**: Route pages (`page.tsx`) should remain minimal Server Components that export canonical SEO `metadata`. Client interactivity (`"use client"`), layout containers, and stateful widgets must be extracted into modular subcomponents located in dedicated feature directories (e.g., `/components/features/<feature-name>/`).
 - **Responsive Showcase Restraint**: In split-screen or multi-column layouts featuring a visual showcase or graphic preview on desktop, explicitly hide the graphic container on mobile viewports (`hidden md:flex`) rather than stacking it vertically. This ensures immediate mobile access to core interactive forms without vertical scroll fatigue.
-- **Shadcn Component Integration**: Prioritize standard shadcn UI primitives (`Card`, `Button`, `DropdownMenu`, `Badge`) for UI structure before inventing custom DOM hierarchies.
+- **Shadcn Component Integration & CLI Mandate**: Prioritize standard shadcn UI primitives (`Card`, `Button`, `DropdownMenu`, `Badge`) for UI structure before inventing custom DOM hierarchies. When adding a new shadcn component (e.g. `checkbox`, `switch`, `dialog`), **ALWAYS run the official shadcn CLI command** (`pnpm dlx shadcn@latest add <component> -y` or `npx shadcn@latest add <component> -y`) to generate the component code. Never hand-write or guess shadcn component files from memory, as this project relies on specific preset styles (like `"radix-maia"` in `components.json`) that include custom Radix primitive wrappers, data attributes (`data-checked:`, `data-size=`), and sizing variants that hand-written code will miss.
 - **Punchy Copy & Layout Cleanliness**: Keep user workflows focused. Trim verbose instructions into concise, scannable typography. Avoid crowding forms with redundant selector widgets when a clean dropdown menu suffices.
 - Use real or generated visual assets when the interface depends on images,
   products, places, people, gameplay, charts, or inspectable media.
@@ -70,6 +70,7 @@ needs repeated daily use.
 
 ## Anti-Patterns
 
+- Do not hand-write or manually invent shadcn UI component files (`src/components/ui/*.tsx`) from memory or templates. Always run the official shadcn CLI command (`pnpm dlx shadcn@latest add <component> -y`) to ensure exact adherence to the project's configured style preset (e.g., `"radix-maia"`).
 - Do not design desktop-first layouts and retrofit them for mobile with horizontal scrollbars, squished elements, or overlapping text.
 - Do not use tiny touch targets for primary interactive buttons or links on mobile phones.
 - Do not require hover states (`group-hover`, `hover:`) as the *only* way to reveal critical actions or information, as mobile touchscreen users cannot hover.
@@ -87,9 +88,12 @@ needs repeated daily use.
   itself.
 - Do not describe the UI's features inside the UI when the controls can speak
   for themselves.
+- Do not over-style or override default styles for shadcn UI components (like `Input`, `Button`, `Select`, `Textarea`, `Card`). Trust the project's default theme! Avoid adding redundant or conflicting classes like `h-10`, `rounded-xl`, `bg-background`, `border-input`, or custom focus rings (`focus-visible:ring-...`) to standard shadcn inputs and buttons unless explicitly needed for layout positioning or a unique variant.
 
 ## Review Checklist
 
+- All shadcn UI components (`src/components/ui/*`) were installed via the official shadcn CLI command rather than being hand-written or approximated.
+- Standard shadcn UI components (`Input`, `Button`, `Select`, `Textarea`) use clean theme defaults without excessive style overrides or redundant classes.
 - The design is strictly **mobile-first**, feeling effortless and native on mobile phones.
 - Touch targets are comfortable and ergonomic for thumb reach on mobile screens.
 - No critical actions or information are hidden exclusively behind hover states.

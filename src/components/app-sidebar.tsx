@@ -29,25 +29,6 @@ import {
 const data = {
   navMainRest: [
     {
-      title: "Products",
-      url: "#",
-      icon: <Shirt />,
-      items: [
-        {
-          title: "All",
-          url: "#",
-        },
-        {
-          title: "Category",
-          url: "#",
-        },
-        {
-          title: "Discount",
-          url: "#",
-        },
-      ],
-    },
-    {
       title: "Customer",
       url: "/dashboard/customer",
       icon: <HomeIcon />,
@@ -151,6 +132,30 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {
           title: "Summary",
           url: "#",
+        },
+      ],
+    },
+    {
+      title: "Products",
+      url: "#",
+      icon: <Shirt />,
+      isActive: true,
+      items: [
+        {
+          title: "All",
+          url: storeId ? `/admin/stores/${storeId}/products` : "/admin/stores",
+        },
+        {
+          title: "Category",
+          url: storeId
+            ? `/admin/stores/${storeId}/product-categories`
+            : "/admin/stores",
+        },
+        {
+          title: "Discount",
+          url: storeId
+            ? `/admin/stores/${storeId}/product-discounts`
+            : "/admin/stores",
         },
       ],
     },
