@@ -1,8 +1,24 @@
-import type { Product } from "@/types/product";
+import type {
+  Product,
+  ProductsQuery,
+  PaginatedProductsResponse,
+} from "@/types/product";
 import { api } from "@/lib/https";
 
-export const getProducts = (storeId: string) => {
-  return api.get<Product[]>(`/stores/${storeId}/products`);
+export const getProducts = (storeId: string, query?: ProductsQuery) => {
+  const params = new URLSearchParams();
+  if (query) {
+    Object.entries(query).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") {
+        params.append(key, String(value));
+      }
+    });
+  }
+  const queryString = params.toString();
+  const url = `/stores/${storeId}/products${
+    queryString ? `?${queryString}` : ""
+  }`;
+  return api.get<PaginatedProductsResponse>(url);
 };
 
 export const getProductById = (storeId: string, productId: string) => {

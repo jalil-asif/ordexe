@@ -1,3 +1,4 @@
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { ProductsView } from "@/components/features/products/ProductsView";
 
@@ -22,7 +23,16 @@ export default async function ProductsPage({
 
   return (
     <div className="py-6">
-      <ProductsView storeId={storeId} />
+      <Suspense
+        fallback={
+          <div className="p-12 text-center text-sm font-medium text-muted-foreground animate-pulse">
+            Loading products...
+          </div>
+        }
+      >
+        <ProductsView storeId={storeId} />
+      </Suspense>
     </div>
   );
 }
+

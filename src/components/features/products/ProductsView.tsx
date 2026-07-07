@@ -1,13 +1,19 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { ProductsHeader } from "./ProductsHeader";
 import { ProductsToolbar } from "./ProductsToolbar";
 import { ProductsTable } from "./ProductsTable";
 import { ProductsFooter } from "./ProductsFooter";
 import { useProducts } from "@/hooks/use-products";
+import {
+  useProductFilterStore,
+  parseProductFiltersFromURL,
+  serializeProductFiltersToURL,
+} from "@/store/use-product-filter-store";
 import { toast } from "sonner";
+import type { ProductsQuery } from "@/types/product";
 
 interface ProductsViewProps {
   storeId: string;
@@ -15,42 +21,150 @@ interface ProductsViewProps {
 
 export function ProductsView({ storeId }: ProductsViewProps) {
   const router = useRouter();
-  const { products, isLoading, isError } = useProducts(storeId);
-  const [searchQuery, setSearchQuery] = useState("");
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const searchParamsString = searchParams.toString();
+  const searchParamsRef = useRef(searchParams);
+  const isInitialMount = useRef(true);
+
+  useEffect(() => {
+    searchParamsRef.current = searchParams;
+  }, [searchParams]);
+
+  // Pull state & actions from Zustand store for query construction and URL syncing
+  const {
+    searchQuery,
+    sortBy,
+    sortOrder,
+    selectedCategories,
+    selectedVisibility,
+    selectedTypes,
+    selectedTags,
+    pageSize,
+    currentPage,
+    setCurrentPage,
+    setAllFilters,
+  } = useProductFilterStore();
+
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [pageSize, setPageSize] = useState(50);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [sortAsc, setSortAsc] = useState(true);
 
-  // Filter and sort products
-  const filteredProducts = useMemo(() => {
-    const result = products.filter((p) => {
-      if (!searchQuery.trim()) return true;
-      const q = searchQuery.toLowerCase();
-      const matchName = p.name.toLowerCase().includes(q);
-      const matchSlug = p.slug.toLowerCase().includes(q);
-      const matchSku = p.sku?.toLowerCase().includes(q);
-      const matchCategory = p.category?.name.toLowerCase().includes(q);
-      return matchName || matchSlug || matchSku || matchCategory;
+  // Sync URL query parameters -> Zustand store (handles initial load & browser Back/Forward navigation)
+  useEffect(() => {
+    const parsed = parseProductFiltersFromURL(searchParams);
+    const current = useProductFilterStore.getState();
+
+    const isSame =
+      current.searchQuery === parsed.searchQuery &&
+      current.sortBy === parsed.sortBy &&
+      current.sortOrder === parsed.sortOrder &&
+      current.currentPage === parsed.currentPage &&
+      current.pageSize === parsed.pageSize &&
+      current.selectedCategories.join(",") ===
+        (parsed.selectedCategories?.join(",") || "") &&
+      current.selectedVisibility.join(",") ===
+        (parsed.selectedVisibility?.join(",") || "") &&
+      current.selectedTypes.join(",") ===
+        (parsed.selectedTypes?.join(",") || "") &&
+      current.selectedTags.join(",") === (parsed.selectedTags?.join(",") || "");
+
+    if (!isSame) {
+      queueMicrotask(() => {
+        setAllFilters(parsed);
+        setDebouncedSearch(parsed.searchQuery || "");
+      });
+    }
+  }, [searchParamsString, searchParams, setAllFilters]);
+
+  // Debounce search query changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+      if (searchQuery !== debouncedSearch) {
+        setCurrentPage(1);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery, debouncedSearch, setCurrentPage]);
+
+  // Sync store changes back to URL query parameters
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+
+    const queryString = serializeProductFiltersToURL({
+      searchQuery: debouncedSearch,
+      sortBy,
+      sortOrder,
+      selectedCategories,
+      selectedVisibility,
+      selectedTypes,
+      selectedTags,
+      currentPage,
+      pageSize,
     });
 
-    result.sort((a, b) => {
-      const cmp = a.name.localeCompare(b.name);
-      return sortAsc ? cmp : -cmp;
-    });
+    // Only update if the URL actually changed to avoid router loop / extra pushes
+    if (searchParamsRef.current.toString() !== queryString) {
+      const newUrl = `${pathname}${queryString ? `?${queryString}` : ""}`;
+      router.replace(newUrl, { scroll: false });
+    }
+  }, [
+    debouncedSearch,
+    sortBy,
+    sortOrder,
+    selectedCategories,
+    selectedVisibility,
+    selectedTypes,
+    selectedTags,
+    currentPage,
+    pageSize,
+    pathname,
+    router,
+  ]);
 
-    return result;
-  }, [products, searchQuery, sortAsc]);
+  // Construct backend query params
+  const queryParams: ProductsQuery = useMemo(
+    () => ({
+      search: debouncedSearch || undefined,
+      categoryId:
+        selectedCategories.length > 0
+          ? selectedCategories.join(",")
+          : undefined,
+      visibility:
+        selectedVisibility.length > 0
+          ? selectedVisibility.join(",")
+          : undefined,
+      type: selectedTypes.length > 0 ? selectedTypes.join(",") : undefined,
+      tags: selectedTags.length > 0 ? selectedTags.join(",") : undefined,
+      sortBy,
+      sortOrder,
+      page: currentPage,
+      limit: pageSize,
+    }),
+    [
+      debouncedSearch,
+      selectedCategories,
+      selectedVisibility,
+      selectedTypes,
+      selectedTags,
+      sortBy,
+      sortOrder,
+      currentPage,
+      pageSize,
+    ],
+  );
 
-  // Paginate products
-  const paginatedProducts = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredProducts.slice(start, start + pageSize);
-  }, [filteredProducts, currentPage, pageSize]);
+  const { products, meta, isLoading, isError } = useProducts(
+    storeId,
+    queryParams,
+  );
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
-      setSelectedIds(filteredProducts.map((p) => p.id));
+      setSelectedIds(products.map((p) => p.id));
     } else {
       setSelectedIds([]);
     }
@@ -76,7 +190,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
 
   const handleExport = () => {
     toast.success("Export Started", {
-      description: `Exporting ${filteredProducts.length} products to CSV.`,
+      description: `Exporting ${meta.total} products to CSV.`,
     });
   };
 
@@ -87,18 +201,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
 
       {/* Main Table Card Container */}
       <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
-        <ProductsToolbar
-          searchQuery={searchQuery}
-          onSearchChange={(val) => {
-            setSearchQuery(val);
-            setCurrentPage(1);
-          }}
-          onSortClick={() => setSortAsc(!sortAsc)}
-          onExportClick={handleExport}
-          onFilterClick={() =>
-            toast.info("Filters", { description: "Filter drawer coming soon." })
-          }
-        />
+        <ProductsToolbar storeId={storeId} onExportClick={handleExport} />
 
         {isError ? (
           <div className="p-8 text-center bg-destructive/5 text-destructive font-medium text-sm">
@@ -107,7 +210,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
         ) : (
           <ProductsTable
             storeId={storeId}
-            products={paginatedProducts}
+            products={products}
             isLoading={isLoading}
             selectedIds={selectedIds}
             onSelectAll={handleSelectAll}
@@ -115,16 +218,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
           />
         )}
 
-        <ProductsFooter
-          totalCount={filteredProducts.length}
-          pageSize={pageSize}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          }}
-          currentPage={currentPage}
-          onPageChange={setCurrentPage}
-        />
+        <ProductsFooter totalCount={meta.total} />
       </div>
     </div>
   );

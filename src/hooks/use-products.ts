@@ -13,29 +13,32 @@ import {
   updateProduct as updateProductService,
   deleteProduct as deleteProductService,
 } from "@/services/product.service";
-import type { Product } from "@/types/product";
+import type { Product, ProductsQuery } from "@/types/product";
 import type { ApiError } from "@/lib/https";
 
-export const productsQueryKey = (storeId: string) =>
-  ["stores", storeId, "products"] as const;
+export const productsQueryKey = (storeId: string, query?: ProductsQuery) =>
+  ["stores", storeId, "products", query] as const;
 export const productQueryKey = (storeId: string, productId: string) =>
   ["stores", storeId, "products", productId] as const;
 
 /**
- * Hook to fetch all products for a specific store.
+ * Hook to fetch products for a specific store with backend pagination, search, and sorting.
  */
-export function useProducts(storeId: string) {
-  const { data: products, isLoading, isError, error } = useQuery({
-    queryKey: productsQueryKey(storeId),
-    queryFn: () => getProducts(storeId),
+export function useProducts(storeId: string, query?: ProductsQuery) {
+  const { data, isLoading, isError, error, isFetching } = useQuery({
+    queryKey: productsQueryKey(storeId, query),
+    queryFn: () => getProducts(storeId, query),
     enabled: Boolean(storeId),
+    placeholderData: (previousData) => previousData,
     retry: 1,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 60 * 1000,
   });
 
   return {
-    products: products ?? [],
+    products: data?.data ?? [],
+    meta: data?.meta ?? { total: 0, page: 1, limit: 50, totalPages: 1 },
     isLoading,
+    isFetching,
     isError,
     error,
   };
@@ -45,7 +48,12 @@ export function useProducts(storeId: string) {
  * Hook to fetch a single product by storeId and productId.
  */
 export function useProduct(storeId: string, productId: string) {
-  const { data: product, isLoading, isError, error } = useQuery({
+  const {
+    data: product,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
     queryKey: productQueryKey(storeId, productId),
     queryFn: () => getProductById(storeId, productId),
     enabled: Boolean(storeId && productId),
@@ -69,7 +77,7 @@ export function useCreateProduct(
     Product,
     ApiError,
     { storeId: string; payload: Partial<Product> }
-  >
+  >,
 ) {
   const queryClient = useQueryClient();
 
@@ -78,7 +86,8 @@ export function useCreateProduct(
     ApiError,
     { storeId: string; payload: Partial<Product> }
   >({
-    mutationFn: ({ storeId, payload }) => createProductService(storeId, payload),
+    mutationFn: ({ storeId, payload }) =>
+      createProductService(storeId, payload),
     ...options,
     onSuccess: (...args) => {
       const [, variables] = args;
@@ -98,7 +107,7 @@ export function useUpdateProduct(
     Product,
     ApiError,
     { storeId: string; productId: string; payload: Partial<Product> }
-  >
+  >,
 ) {
   const queryClient = useQueryClient();
 
@@ -133,15 +142,11 @@ export function useDeleteProduct(
     void,
     ApiError,
     { storeId: string; productId: string }
-  >
+  >,
 ) {
   const queryClient = useQueryClient();
 
-  return useMutation<
-    void,
-    ApiError,
-    { storeId: string; productId: string }
-  >({
+  return useMutation<void, ApiError, { storeId: string; productId: string }>({
     mutationFn: ({ storeId, productId }) =>
       deleteProductService(storeId, productId),
     ...options,

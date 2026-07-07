@@ -9,24 +9,18 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useProductFilterStore } from "@/store/use-product-filter-store";
 
 interface ProductsFooterProps {
   totalCount: number;
-  pageSize: number;
-  onPageSizeChange: (size: number) => void;
-  currentPage: number;
-  onPageChange: (page: number) => void;
 }
 
 const PAGE_SIZES = [10, 25, 50, 100];
 
-export function ProductsFooter({
-  totalCount,
-  pageSize,
-  onPageSizeChange,
-  currentPage,
-  onPageChange,
-}: ProductsFooterProps) {
+export function ProductsFooter({ totalCount }: ProductsFooterProps) {
+  const { pageSize, currentPage, setPageSize, setCurrentPage } =
+    useProductFilterStore();
+
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   const canPrev = currentPage > 1;
   const canNext = currentPage < totalPages;
@@ -54,7 +48,7 @@ export function ProductsFooter({
             {PAGE_SIZES.map((size) => (
               <DropdownMenuItem
                 key={size}
-                onSelect={() => onPageSizeChange(size)}
+                onSelect={() => setPageSize(size)}
                 className="cursor-pointer justify-between"
               >
                 <span>{size}</span>
@@ -71,7 +65,7 @@ export function ProductsFooter({
             variant="outline"
             size="icon"
             disabled={!canPrev}
-            onClick={() => onPageChange(currentPage - 1)}
+            onClick={() => setCurrentPage(currentPage - 1)}
             aria-label="Previous page"
           >
             <ChevronLeft className="size-4" />
@@ -81,7 +75,7 @@ export function ProductsFooter({
             variant="outline"
             size="icon"
             disabled={!canNext}
-            onClick={() => onPageChange(currentPage + 1)}
+            onClick={() => setCurrentPage(currentPage + 1)}
             aria-label="Next page"
           >
             <ChevronRight className="size-4" />

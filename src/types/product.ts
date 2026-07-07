@@ -1,4 +1,31 @@
-export type ProductType = "PHYSICAL" | "DIGITAL";
+export type ProductType =
+  | "PHYSICAL"
+  | "DIGITAL"
+  | "SUBSCRIPTION"
+  | "BOOKING"
+  | "OTHERS";
+
+export interface ProductsQuery {
+  search?: string;
+  categoryId?: string;
+  visibility?: string;
+  type?: string;
+  tags?: string;
+  sortBy?: string;
+  sortOrder?: "ASC" | "DESC";
+  page?: number;
+  limit?: number;
+}
+
+export interface PaginatedProductsResponse {
+  data: Product[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
 
 export interface ProductImage {
   url: string;

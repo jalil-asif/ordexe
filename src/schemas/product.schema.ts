@@ -22,7 +22,9 @@ export const productVariantSchema = z.object({
 export const createProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().optional(),
-  type: z.enum(["PHYSICAL", "DIGITAL"]).default("PHYSICAL"),
+  type: z
+    .enum(["PHYSICAL", "DIGITAL", "SUBSCRIPTION", "BOOKING", "OTHERS"])
+    .default("PHYSICAL"),
   categoryId: z.string().optional(),
   sku: z.string().optional(),
   weight: z.coerce.number().min(0).optional(),
