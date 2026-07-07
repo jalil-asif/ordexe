@@ -233,7 +233,7 @@ export function ProductVariantsCard({
                             updateVariant(
                               idx,
                               "stock",
-                              e.target.value ? parseInt(e.target.value, 10) : 0
+                              e.target.value === "" ? 0 : parseInt(e.target.value, 10)
                             )
                           }
                         />

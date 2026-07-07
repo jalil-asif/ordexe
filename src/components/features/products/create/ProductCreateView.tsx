@@ -34,7 +34,9 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
     setValue,
     formState: { errors },
   } = useForm<CreateProductFormValues>({
-    resolver: zodResolver(createProductSchema) as Resolver<CreateProductFormValues>,
+    resolver: zodResolver(
+      createProductSchema,
+    ) as Resolver<CreateProductFormValues>,
     defaultValues: {
       name: "",
       description: "",
@@ -53,7 +55,7 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
       isSoldOut: false,
       scheduledLaunchAt: undefined,
       trackQuantity: false,
-      stock: 0,
+      stock: undefined,
       dailyCapacity: undefined,
       maxOrderQuantity: undefined,
       minOrderQuantity: undefined,
@@ -63,10 +65,19 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
   });
 
   const onSubmit = (values: CreateProductFormValues) => {
+    const cleanedValues = {
+      ...values,
+      categoryId:
+        values.categoryId && values.categoryId.trim() !== ""
+          ? values.categoryId
+          : undefined,
+      sku: values.sku && values.sku.trim() !== "" ? values.sku : undefined,
+    };
+
     createProduct(
       {
         storeId,
-        payload: values as unknown as Record<string, unknown>,
+        payload: cleanedValues as unknown as Record<string, unknown>,
       },
       {
         onSuccess: () => {
@@ -92,6 +103,7 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
         {/* Left Column: Core Product Details (Takes 2 columns on desktop) */}
         <div className="lg:col-span-2 space-y-6">
           <ProductBasicCard
+            storeId={storeId}
             register={register}
             setValue={setValue}
             watch={watch}
@@ -108,7 +120,11 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
             setValue={setValue}
             watch={watch}
           />
-          <ProductMediaCards setValue={setValue} watch={watch} />
+          <ProductMediaCards
+            storeId={storeId}
+            setValue={setValue}
+            watch={watch}
+          />
           <ProductVariantsCard setValue={setValue} watch={watch} />
         </div>
 

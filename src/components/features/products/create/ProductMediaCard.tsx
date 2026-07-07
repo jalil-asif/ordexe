@@ -1,50 +1,85 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import React, { useRef } from "react";
+import React, { useCallback } from "react";
 import type { UseFormSetValue, UseFormWatch } from "react-hook-form";
+import { useDropzone } from "react-dropzone";
 import type { CreateProductFormValues } from "@/schemas/product.schema";
-import { Image as ImageIcon, Plus, Trash2, Link as LinkIcon } from "lucide-react";
+import {
+  Image as ImageIcon,
+  Plus,
+  Trash2,
+  Link as LinkIcon,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { toast } from "sonner";
+import { useImageUpload } from "@/hooks/use-media";
 
 interface ProductMediaCardsProps {
+  storeId: string;
   setValue: UseFormSetValue<CreateProductFormValues>;
   watch: UseFormWatch<CreateProductFormValues>;
 }
 
 export function ProductMediaCards({
+  storeId,
   setValue,
   watch,
 }: ProductMediaCardsProps) {
   const images = watch("images") || [];
   const links = watch("links") || [];
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { uploadMultiple, removeUploaded, uploadingFiles, isUploading } =
+    useImageUpload(storeId, "products");
 
-  // Handle image selection
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  // Handle image selection via dropzone → upload to R2
+  const onDrop = useCallback(
+    async (acceptedFiles: File[]) => {
+      if (!acceptedFiles || acceptedFiles.length === 0) return;
 
-    // Convert file to object URL or simulate upload
-    const newImages = Array.from(files).map((file) => ({
-      url: URL.createObjectURL(file),
-      alt: file.name,
-    }));
+      const uploadedUrls = await uploadMultiple(acceptedFiles);
 
-    setValue("images", [...images, ...newImages], { shouldValidate: true });
-    toast.success(`${newImages.length} image(s) added!`);
-  };
+      if (uploadedUrls.length > 0) {
+        const newImages = uploadedUrls.map((url) => ({
+          url,
+          alt: "",
+        }));
+        setValue("images", [...images, ...newImages], { shouldValidate: true });
+      }
+    },
+    [images, setValue, uploadMultiple],
+  );
 
-  const removeImage = (index: number) => {
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      "image/jpeg": [".jpeg", ".jpg"],
+      "image/png": [".png"],
+      "image/webp": [".webp"],
+      "image/gif": [".gif"],
+    },
+    multiple: true,
+    disabled: isUploading,
+  });
+
+  const removeImage = async (index: number) => {
+    const imageUrl = images[index]?.url;
     const updated = images.filter((_, i) => i !== index);
     setValue("images", updated, { shouldValidate: true });
+
+    // Delete from R2 in the background (non-blocking)
+    if (imageUrl && !imageUrl.startsWith("blob:")) {
+      removeUploaded(imageUrl);
+    }
   };
 
   // Links Handlers
   const addLink = () => {
-    setValue("links", [...links, { url: "", title: "" }], { shouldValidate: true });
+    setValue("links", [...links, { url: "", title: "" }], {
+      shouldValidate: true,
+    });
   };
 
   const updateLink = (index: number, field: "url" | "title", val: string) => {
@@ -67,30 +102,70 @@ export function ProductMediaCards({
         </h2>
 
         {/* Dropzone */}
-        <input
-          type="file"
-          ref={fileInputRef}
-          onChange={handleFileSelect}
-          accept="image/*"
-          multiple
-          className="hidden"
-        />
         <div
-          onClick={() => fileInputRef.current?.click()}
-          className="rounded-2xl border-2 border-dashed border-border/80 bg-background/50 hover:bg-muted/30 p-6 sm:p-8 cursor-pointer transition-colors flex flex-col sm:flex-row items-center justify-center gap-4 text-center sm:text-left group"
+          {...getRootProps()}
+          className={`rounded-2xl border-2 border-dashed p-6 sm:p-8 cursor-pointer transition-all duration-200 flex flex-col sm:flex-row items-center justify-center gap-4 text-center sm:text-left group ${
+            isDragActive
+              ? "border-primary bg-primary/5 scale-[0.99]"
+              : "border-border/80 bg-background/50 hover:bg-muted/30 hover:border-border"
+          } ${isUploading ? "opacity-60 pointer-events-none" : ""}`}
         >
-          <div className="size-10 rounded-xl bg-muted/60 group-hover:bg-muted flex items-center justify-center shrink-0 text-muted-foreground transition-colors">
-            <ImageIcon className="size-5" />
+          <input {...getInputProps()} />
+          <div
+            className={`size-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+              isDragActive
+                ? "bg-primary/10 text-primary"
+                : "bg-muted/60 group-hover:bg-muted text-muted-foreground"
+            }`}
+          >
+            {isUploading ? (
+              <Loader2 className="size-5 animate-spin text-primary" />
+            ) : (
+              <ImageIcon className="size-5" />
+            )}
           </div>
           <div>
             <p className="text-sm font-semibold text-foreground">
-              Drag a file here or click to select one
+              {isUploading
+                ? "Uploading..."
+                : isDragActive
+                  ? "Drop images here to upload..."
+                  : "Drag a file here or click to select one"}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
               File should not exceed 10mb. Recommended ratio is 1:1.
             </p>
           </div>
         </div>
+
+        {/* Uploading Files Progress */}
+        {uploadingFiles.length > 0 && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 pt-2">
+            {uploadingFiles.map((uf) => (
+              <div
+                key={uf.id}
+                className="relative aspect-square rounded-xl overflow-hidden border border-border bg-muted/30 shadow-2xs"
+              >
+                <img
+                  src={uf.preview}
+                  alt="Uploading"
+                  className="w-full h-full object-cover opacity-50"
+                />
+                <div className="absolute inset-0 flex items-center justify-center bg-background/40 backdrop-blur-xs">
+                  {uf.progress === "uploading" && (
+                    <Loader2 className="size-5 text-primary animate-spin" />
+                  )}
+                  {uf.progress === "done" && (
+                    <CheckCircle2 className="size-5 text-green-500" />
+                  )}
+                  {uf.progress === "error" && (
+                    <AlertCircle className="size-5 text-destructive" />
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Image Gallery Thumbnails */}
         {images.length > 0 && (
@@ -113,6 +188,11 @@ export function ProductMediaCards({
                 >
                   <Trash2 className="size-3.5" />
                 </button>
+                {idx === 0 && (
+                  <span className="absolute bottom-1.5 left-1.5 text-[10px] font-semibold bg-primary text-primary-foreground px-1.5 py-0.5 rounded-md">
+                    Cover
+                  </span>
+                )}
               </div>
             ))}
           </div>
@@ -126,8 +206,8 @@ export function ProductMediaCards({
             Links
           </h2>
           <p className="text-xs text-muted-foreground">
-            Add product videos or useful links. YouTube, TikTok, and Instagram video
-            links will be embedded.
+            Add product videos or useful links. YouTube, TikTok, and Instagram
+            video links will be embedded.
           </p>
         </div>
 

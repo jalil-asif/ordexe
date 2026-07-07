@@ -1,0 +1,61 @@
+import { api } from "@/lib/https";
+import type { UploadUrlRequest, UploadUrlResponse } from "@/types/media";
+
+/**
+ * Requests a presigned upload URL from the NestJS API.
+ */
+export const getUploadUrl = (storeId: string, payload: UploadUrlRequest) => {
+  return api.post<UploadUrlResponse>(
+    `/stores/${storeId}/media/upload-url`,
+    payload,
+  );
+};
+
+/**
+ * Uploads a file directly to Cloudflare R2 using the presigned URL.
+ * This bypasses the NestJS server — the file goes straight to R2.
+ */
+export const uploadFileToR2 = async (
+  uploadUrl: string,
+  file: File,
+): Promise<void> => {
+  const res = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": file.type },
+    body: file,
+  });
+
+  if (!res.ok) {
+    throw new Error(`Upload failed with status ${res.status}`);
+  }
+};
+
+/**
+ * Deletes a file from R2 via the NestJS API.
+ */
+export const deleteMedia = (storeId: string, url: string) => {
+  return api.delete<void>(`/stores/${storeId}/media`, { data: { url } });
+};
+
+/**
+ * Full upload flow: get presigned URL → upload to R2 → return public URL.
+ */
+export const uploadImage = async (
+  storeId: string,
+  file: File,
+  folder: string = "products",
+): Promise<string> => {
+  // 1. Get presigned URL from our API
+  const { uploadUrl, publicUrl } = await getUploadUrl(storeId, {
+    fileName: file.name,
+    contentType: file.type,
+    fileSize: file.size,
+    folder,
+  });
+
+  // 2. Upload directly to R2
+  await uploadFileToR2(uploadUrl, file);
+
+  // 3. Return the final public CDN URL
+  return publicUrl;
+};

@@ -74,18 +74,6 @@ export function ProductsView({ storeId }: ProductsViewProps) {
     });
   };
 
-  const handleBulkEdit = () => {
-    if (selectedIds.length === 0) {
-      toast.error("No products selected", {
-        description: "Please select at least one product to bulk edit.",
-      });
-      return;
-    }
-    toast.info("Bulk Edit", {
-      description: `Editing ${selectedIds.length} selected products.`,
-    });
-  };
-
   const handleExport = () => {
     toast.success("Export Started", {
       description: `Exporting ${filteredProducts.length} products to CSV.`,
@@ -95,11 +83,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <ProductsHeader
-        onAddProduct={handleAddProduct}
-        onImport={handleImport}
-        onBulkEdit={handleBulkEdit}
-      />
+      <ProductsHeader onAddProduct={handleAddProduct} onImport={handleImport} />
 
       {/* Main Table Card Container */}
       <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">

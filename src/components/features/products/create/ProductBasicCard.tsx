@@ -17,8 +17,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ProductCategorySelect } from "./ProductCategorySelect";
 
 interface ProductBasicCardProps {
+  storeId?: string;
   register: UseFormRegister<CreateProductFormValues>;
   setValue: UseFormSetValue<CreateProductFormValues>;
   watch: UseFormWatch<CreateProductFormValues>;
@@ -26,18 +28,14 @@ interface ProductBasicCardProps {
 }
 
 export function ProductBasicCard({
+  storeId = "",
   register,
   setValue,
   watch,
   errors,
 }: ProductBasicCardProps) {
   const typeValue = watch("type");
-  const nameValue = watch("name");
-
-  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setValue("name", val, { shouldValidate: true });
-  };
+  const categoryIdValue = watch("categoryId");
 
   return (
     <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-5">
@@ -48,9 +46,8 @@ export function ProductBasicCard({
         </Label>
         <Input
           id="name"
-          placeholder="Name"
-          value={nameValue || ""}
-          onChange={handleNameChange}
+          placeholder="e.g. Premium Leather Bag"
+          {...register("name")}
         />
         {errors.name && (
           <p className="text-xs text-destructive font-medium">
@@ -58,7 +55,6 @@ export function ProductBasicCard({
           </p>
         )}
       </div>
-
 
       {/* Type */}
       <div className="space-y-2">
@@ -75,12 +71,8 @@ export function ProductBasicCard({
             <SelectValue placeholder="Select type" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="PHYSICAL">
-              Physical
-            </SelectItem>
-            <SelectItem value="DIGITAL">
-              Digital
-            </SelectItem>
+            <SelectItem value="PHYSICAL">Physical</SelectItem>
+            <SelectItem value="DIGITAL">Digital</SelectItem>
           </SelectContent>
         </Select>
         {errors.type && (
@@ -90,38 +82,27 @@ export function ProductBasicCard({
         )}
       </div>
 
-      {/* Category */}
-      <div className="space-y-2">
-        <Label
-          htmlFor="categoryId"
-          className="text-xs font-semibold text-foreground"
-        >
-          Category <span className="text-destructive">*</span>
-        </Label>
-        <Input
-          id="categoryId"
-          {...register("categoryId")}
-          placeholder="Search or create category"
-        />
-        {errors.categoryId && (
-          <p className="text-xs text-destructive font-medium">
-            {errors.categoryId.message}
-          </p>
-        )}
-      </div>
+      {/* Category Field (Extracted Component) */}
+      <ProductCategorySelect
+        storeId={storeId}
+        value={categoryIdValue || ""}
+        onValueChange={(val) =>
+          setValue("categoryId", val, { shouldValidate: true })
+        }
+        error={errors.categoryId?.message}
+      />
 
       {/* SKU & Weight Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* SKU */}
         <div className="space-y-2">
-          <Label htmlFor="sku" className="text-xs font-semibold text-foreground">
+          <Label
+            htmlFor="sku"
+            className="text-xs font-semibold text-foreground"
+          >
             SKU
           </Label>
-          <Input
-            id="sku"
-            {...register("sku")}
-            placeholder="SKU"
-          />
+          <Input id="sku" {...register("sku")} placeholder="e.g. BAG-001" />
           {errors.sku && (
             <p className="text-xs text-destructive font-medium">
               {errors.sku.message}

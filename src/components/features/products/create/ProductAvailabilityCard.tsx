@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import type { UseFormSetValue, UseFormWatch } from "react-hook-form";
 import type { CreateProductFormValues } from "@/schemas/product.schema";
 import { Calendar } from "lucide-react";

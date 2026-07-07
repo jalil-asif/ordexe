@@ -18,7 +18,7 @@ export function ProductInventoryCard({
   watch,
 }: ProductInventoryCardProps) {
   const trackQuantity = watch("trackQuantity");
-  const stock = watch("stock") || 0;
+  const stock = watch("stock");
   const dailyCapacity = watch("dailyCapacity");
   const maxOrderQuantity = watch("maxOrderQuantity");
   const minOrderQuantity = watch("minOrderQuantity");
@@ -72,11 +72,16 @@ export function ProductInventoryCard({
                 id="stock"
                 type="number"
                 min="0"
-                value={stock}
+                placeholder="e.g. 100"
+                value={stock ?? ""}
                 onChange={(e) =>
-                  setValue("stock", parseInt(e.target.value, 10) || 0, {
-                    shouldValidate: true,
-                  })
+                  setValue(
+                    "stock",
+                    e.target.value === ""
+                      ? undefined
+                      : parseInt(e.target.value, 10),
+                    { shouldValidate: true },
+                  )
                 }
                 className="max-w-35"
               />

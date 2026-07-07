@@ -148,7 +148,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {
           title: "Category",
           url: storeId
-            ? `/admin/stores/${storeId}/product-categories`
+            ? `/admin/stores/${storeId}/categories`
             : "/admin/stores",
         },
         {

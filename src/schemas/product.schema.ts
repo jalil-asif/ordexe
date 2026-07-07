@@ -45,7 +45,7 @@ export const createProductSchema = z.object({
 
   // Inventory
   trackQuantity: z.boolean().default(false),
-  stock: z.coerce.number().int().min(0).default(0),
+  stock: z.coerce.number().int().min(0).optional(),
   dailyCapacity: z.coerce.number().int().min(1).optional(),
   maxOrderQuantity: z.coerce.number().int().min(1).optional(),
   minOrderQuantity: z.coerce.number().int().min(1).optional(),

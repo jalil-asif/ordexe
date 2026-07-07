@@ -2,6 +2,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { ShoppingBag, PackageOpen } from "lucide-react";
 import {
   Table,
@@ -153,8 +154,11 @@ export function ProductsTable({
 
                   {/* Name + Thumbnail */}
                   <TableCell className="py-3.5">
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="size-10 rounded-full bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform overflow-hidden">
+                    <Link
+                      href={`/admin/stores/${storeId}/products/${product.id}`}
+                      className="flex items-center gap-3.5 min-w-0 group/link"
+                    >
+                      <div className="size-10 rounded-full bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0 shadow-2xs group-hover/link:scale-105 transition-transform overflow-hidden">
                         {product.images?.[0]?.url ? (
                           <img
                             src={product.images[0].url}
@@ -166,14 +170,14 @@ export function ProductsTable({
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="font-heading font-semibold text-sm text-foreground truncate group-hover:text-primary transition-colors">
+                        <h4 className="font-heading font-semibold text-sm text-foreground truncate group-hover/link:text-primary transition-colors hover:underline">
                           {product.name}
                         </h4>
                         <p className="text-xs text-muted-foreground truncate mt-0.5">
                           {product.category?.name || product.slug}
                         </p>
                       </div>
-                    </div>
+                    </Link>
                   </TableCell>
 
                   {/* Price */}
@@ -247,7 +251,7 @@ export function ProductsTable({
               }`}
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3.5 min-w-0">
+                <div className="flex items-center gap-3.5 min-w-0 flex-1">
                   <Checkbox
                     checked={isSelected}
                     onCheckedChange={(checked) =>
@@ -255,25 +259,30 @@ export function ProductsTable({
                     }
                     aria-label={`Select ${product.name}`}
                   />
-                  <div className="size-11 rounded-full bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0 shadow-2xs overflow-hidden">
-                    {product.images?.[0]?.url ? (
-                      <img
-                        src={product.images[0].url}
-                        alt={product.name}
-                        className="size-full object-cover"
-                      />
-                    ) : (
-                      <ShoppingBag className="size-5 stroke-[2.2]" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h4 className="font-heading font-semibold text-sm text-foreground truncate">
-                      {product.name}
-                    </h4>
-                    <p className="text-xs text-muted-foreground truncate mt-0.5">
-                      {product.category?.name || product.slug}
-                    </p>
-                  </div>
+                  <Link
+                    href={`/admin/stores/${storeId}/products/${product.id}`}
+                    className="flex items-center gap-3.5 min-w-0 flex-1 group/link"
+                  >
+                    <div className="size-11 rounded-full bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0 shadow-2xs overflow-hidden group-hover/link:scale-105 transition-transform">
+                      {product.images?.[0]?.url ? (
+                        <img
+                          src={product.images[0].url}
+                          alt={product.name}
+                          className="size-full object-cover"
+                        />
+                      ) : (
+                        <ShoppingBag className="size-5 stroke-[2.2]" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-heading font-semibold text-sm text-foreground truncate group-hover/link:text-primary transition-colors hover:underline">
+                        {product.name}
+                      </h4>
+                      <p className="text-xs text-muted-foreground truncate mt-0.5">
+                        {product.category?.name || product.slug}
+                      </p>
+                    </div>
+                  </Link>
                 </div>
 
                 {product.isVisible ? (
