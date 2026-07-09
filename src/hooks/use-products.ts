@@ -17,7 +17,9 @@ import type { Product, ProductsQuery } from "@/types/product";
 import type { ApiError } from "@/lib/https";
 
 export const productsQueryKey = (storeId: string, query?: ProductsQuery) =>
-  ["stores", storeId, "products", query] as const;
+  query !== undefined
+    ? (["stores", storeId, "products", query] as const)
+    : (["stores", storeId, "products"] as const);
 export const productQueryKey = (storeId: string, productId: string) =>
   ["stores", storeId, "products", productId] as const;
 
@@ -120,7 +122,21 @@ export function useUpdateProduct(
       updateProductService(storeId, productId, payload),
     ...options,
     onSuccess: (...args) => {
-      const [, variables] = args;
+      const [updatedProduct, variables] = args;
+      if (updatedProduct) {
+        queryClient.setQueriesData<{ data: Product[]; meta: unknown } | undefined>(
+          { queryKey: productsQueryKey(variables.storeId) },
+          (oldData) => {
+            if (!oldData?.data) return oldData;
+            return {
+              ...oldData,
+              data: oldData.data.map((p) =>
+                p.id === variables.productId ? { ...p, ...updatedProduct } : p
+              ),
+            };
+          }
+        );
+      }
       queryClient.invalidateQueries({
         queryKey: productsQueryKey(variables.storeId),
       });
