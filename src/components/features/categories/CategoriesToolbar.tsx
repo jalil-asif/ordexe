@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { Search, ArrowUpDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -37,29 +36,20 @@ export function CategoriesToolbar({
         onValueChange={(val) => onTabChange(val as CategoryTab)}
         className="w-full lg:w-auto"
       >
-        <TabsList className="bg-muted/60 p-1 rounded-xl h-10 w-full lg:w-auto grid grid-cols-3 lg:inline-flex border border-border/40">
-          <TabsTrigger
-            value="all"
-            className="rounded-lg px-3.5 py-1.5 text-xs font-semibold gap-2 cursor-pointer transition-all"
-          >
+        <TabsList className="px-3 w-full">
+          <TabsTrigger value="all">
             <span>All</span>
             <span className="text-[10px] font-mono bg-background/80 px-1.5 py-0.5 rounded-full border border-border/60 text-foreground">
               {counts.all}
             </span>
           </TabsTrigger>
-          <TabsTrigger
-            value="active"
-            className="rounded-lg px-3.5 py-1.5 text-xs font-semibold gap-2 cursor-pointer transition-all"
-          >
+          <TabsTrigger value="active">
             <span>Active</span>
             <span className="text-[10px] font-mono bg-background/80 px-1.5 py-0.5 rounded-full border border-border/60 text-foreground">
               {counts.active}
             </span>
           </TabsTrigger>
-          <TabsTrigger
-            value="inactive"
-            className="rounded-lg px-3.5 py-1.5 text-xs font-semibold gap-2 cursor-pointer transition-all"
-          >
+          <TabsTrigger value="inactive">
             <span>Inactive</span>
             <span className="text-[10px] font-mono bg-background/80 px-1.5 py-0.5 rounded-full border border-border/60 text-foreground">
               {counts.inactive}
@@ -94,4 +84,3 @@ export function CategoriesToolbar({
     </div>
   );
 }
-

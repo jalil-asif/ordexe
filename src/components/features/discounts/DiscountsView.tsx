@@ -1,0 +1,162 @@
+"use client";
+
+import React, { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { DiscountsHeader } from "./DiscountsHeader";
+import { DiscountsToolbar } from "./DiscountsToolbar";
+import { DiscountsTable } from "./DiscountsTable";
+import { DiscountsFooter } from "./DiscountsFooter";
+import {
+  DiscountFilterSheet,
+  type DiscountFilters,
+} from "./DiscountFilterSheet";
+import { useDiscounts, useDeleteDiscount } from "@/hooks/use-discounts";
+import { toast } from "sonner";
+import type { Discount } from "@/types/discount";
+
+interface DiscountsViewProps {
+  storeId: string;
+}
+
+export function DiscountsView({ storeId }: DiscountsViewProps) {
+  const router = useRouter();
+  const { discounts, isLoading, isError } = useDiscounts(storeId);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filters, setFilters] = useState<DiscountFilters>({
+    status: "all",
+    type: "all",
+    applyType: "all",
+  });
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+
+  const [pageSize, setPageSize] = useState(50);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const { mutateAsync: deleteDiscountAsync } = useDeleteDiscount();
+
+  const filteredDiscounts = useMemo(() => {
+    const now = new Date();
+
+    const result = discounts.filter((d) => {
+      const startDate = new Date(d.startDate);
+      const endDate = d.endDate ? new Date(d.endDate) : null;
+      const isCurActive =
+        d.isActive &&
+        startDate <= now &&
+        (!d.hasEndDate || !endDate || endDate >= now);
+
+      // Status filter
+      if (filters.status === "active") {
+        if (!isCurActive) return false;
+      } else if (filters.status === "inactive") {
+        if (isCurActive) return false;
+      }
+
+      // Type filter
+      if (filters.type !== "all" && d.type !== filters.type) {
+        return false;
+      }
+
+      // Apply type filter
+      if (filters.applyType !== "all" && d.appliesTo !== filters.applyType) {
+        return false;
+      }
+
+      // Search query filter (by discount code, title)
+      if (!searchQuery.trim()) return true;
+      const q = searchQuery.toLowerCase().trim();
+      const matchTitle = d.title.toLowerCase().includes(q);
+      const matchCode = d.code?.toLowerCase().includes(q) ?? false;
+      return matchTitle || matchCode;
+    });
+
+    return result;
+  }, [discounts, searchQuery, filters]);
+
+  // Paginate discounts
+  const paginatedDiscounts = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredDiscounts.slice(start, start + pageSize);
+  }, [filteredDiscounts, currentPage, pageSize]);
+
+
+
+  const handleEditDiscount = (disc: Discount) => {
+    router.push(`/admin/stores/${storeId}/discounts/${disc.id}`);
+  };
+
+  const handleDeleteSingleDiscount = async (disc: Discount) => {
+    try {
+      await deleteDiscountAsync({ storeId, discountId: disc.id });
+      toast.success("Discount Deleted", {
+        description: `"${disc.title}" has been permanently removed.`,
+      });
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : "Failed to delete discount";
+      toast.error("Deletion Failed", { description: msg });
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header */}
+      <DiscountsHeader storeId={storeId} />
+
+      {/* Main Table Card Container */}
+      <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+        <DiscountsToolbar
+          searchQuery={searchQuery}
+          onSearchChange={(val) => {
+            setSearchQuery(val);
+            setCurrentPage(1);
+          }}
+          filters={filters}
+          onOpenFilters={() => setFilterSheetOpen(true)}
+        />
+
+        {isError ? (
+          <div className="p-8 text-center bg-destructive/5 text-destructive font-medium text-sm">
+            Failed to load discounts. Please refresh the page or check your
+            connection.
+          </div>
+        ) : (
+          <DiscountsTable
+            storeId={storeId}
+            discounts={paginatedDiscounts}
+            isLoading={isLoading}
+            onEdit={handleEditDiscount}
+            onDelete={handleDeleteSingleDiscount}
+          />
+        )}
+
+        <DiscountsFooter
+          totalCount={filteredDiscounts.length}
+          pageSize={pageSize}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          currentPage={currentPage}
+          onPageChange={setCurrentPage}
+        />
+      </div>
+
+      {/* Filter Sheet matching screenshot */}
+      <DiscountFilterSheet
+        open={filterSheetOpen}
+        onOpenChange={setFilterSheetOpen}
+        filters={filters}
+        onFilterChange={(newFilters) => {
+          setFilters(newFilters);
+          setCurrentPage(1);
+        }}
+        onClearFilters={() => {
+          setFilters({ status: "all", type: "all", applyType: "all" });
+          setCurrentPage(1);
+        }}
+      />
+    </div>
+  );
+}

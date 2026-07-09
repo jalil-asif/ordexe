@@ -1,0 +1,272 @@
+"use client";
+
+import { useState } from "react";
+import { ChevronUp, ChevronDown } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import type { DiscountType, DiscountAppliesTo } from "@/types/discount";
+
+export interface DiscountFilters {
+  status: "all" | "active" | "inactive";
+  type: "all" | DiscountType;
+  applyType: "all" | DiscountAppliesTo;
+}
+
+interface DiscountFilterSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  filters: DiscountFilters;
+  onFilterChange: (filters: DiscountFilters) => void;
+  onClearFilters: () => void;
+}
+
+export function DiscountFilterSheet({
+  open,
+  onOpenChange,
+  filters,
+  onFilterChange,
+  onClearFilters,
+}: DiscountFilterSheetProps) {
+  const [openSections, setOpenSections] = useState({
+    status: true,
+    type: true,
+    applyType: true,
+  });
+
+  const toggleSection = (section: keyof typeof openSections) => {
+    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        className="sm:max-w-md flex flex-col justify-between overflow-y-auto p-6"
+      >
+        <div className="space-y-6">
+          {/* Header matching screenshot: More filters with X close */}
+          <SheetHeader className="p-0 flex-row items-center justify-between space-y-0 border-b border-border/40 pb-4">
+            <SheetTitle className="text-lg font-heading font-semibold text-foreground tracking-tight">
+              More filters
+            </SheetTitle>
+          </SheetHeader>
+
+          <div className="divide-y divide-border/60">
+            {/* 1. Status Section */}
+            <div className="py-4 first:pt-0">
+              <button
+                type="button"
+                onClick={() => toggleSection("status")}
+                className="flex items-center justify-between w-full text-left font-heading font-medium text-sm text-foreground py-1 cursor-pointer"
+              >
+                <span>Status</span>
+                {openSections.status ? (
+                  <ChevronUp className="size-4 text-muted-foreground" />
+                ) : (
+                  <ChevronDown className="size-4 text-muted-foreground" />
+                )}
+              </button>
+
+              {openSections.status && (
+                <RadioGroup
+                  value={filters.status === "all" ? "" : filters.status}
+                  onValueChange={(val) =>
+                    onFilterChange({
+                      ...filters,
+                      status: val as "active" | "inactive",
+                    })
+                  }
+                  className="space-y-2 pt-3"
+                >
+                  {[
+                    { id: "active", label: "Active" },
+                    { id: "inactive", label: "Inactive" },
+                  ].map((item) => {
+                    const selected = filters.status === item.id;
+                    return (
+                      <div key={item.id} className="flex items-center gap-3">
+                        <RadioGroupItem
+                          value={item.id}
+                          id={`filter-status-${item.id}`}
+                          onClick={(e) => {
+                            if (selected) {
+                              e.preventDefault();
+                              onFilterChange({ ...filters, status: "all" });
+                            }
+                          }}
+                          className="cursor-pointer"
+                        />
+                        <Label
+                          htmlFor={`filter-status-${item.id}`}
+                          onClick={(e) => {
+                            if (selected) {
+                              e.preventDefault();
+                              onFilterChange({ ...filters, status: "all" });
+                            }
+                          }}
+                          className="text-sm text-foreground/90 font-normal cursor-pointer"
+                        >
+                          {item.label}
+                        </Label>
+                      </div>
+                    );
+                  })}
+                </RadioGroup>
+              )}
+            </div>
+
+            {/* 2. Type Section */}
+            <div className="py-4">
+              <button
+                type="button"
+                onClick={() => toggleSection("type")}
+                className="flex items-center justify-between w-full text-left font-heading font-medium text-sm text-foreground py-1 cursor-pointer"
+              >
+                <span>Type</span>
+                {openSections.type ? (
+                  <ChevronUp className="size-4 text-muted-foreground" />
+                ) : (
+                  <ChevronDown className="size-4 text-muted-foreground" />
+                )}
+              </button>
+
+              {openSections.type && (
+                <RadioGroup
+                  value={filters.type === "all" ? "" : filters.type}
+                  onValueChange={(val) =>
+                    onFilterChange({
+                      ...filters,
+                      type: val as DiscountType,
+                    })
+                  }
+                  className="space-y-2 pt-3"
+                >
+                  {[
+                    { id: "DISCOUNT_CODE", label: "Discount code" },
+                    { id: "ORDER_VALUE", label: "Order value" },
+                    { id: "FREE_DELIVERY", label: "Free delivery" },
+                  ].map((item) => {
+                    const selected = filters.type === item.id;
+                    return (
+                      <div key={item.id} className="flex items-center gap-3">
+                        <RadioGroupItem
+                          value={item.id}
+                          id={`filter-type-${item.id}`}
+                          onClick={(e) => {
+                            if (selected) {
+                              e.preventDefault();
+                              onFilterChange({ ...filters, type: "all" });
+                            }
+                          }}
+                          className="cursor-pointer"
+                        />
+                        <Label
+                          htmlFor={`filter-type-${item.id}`}
+                          onClick={(e) => {
+                            if (selected) {
+                              e.preventDefault();
+                              onFilterChange({ ...filters, type: "all" });
+                            }
+                          }}
+                          className="text-sm text-foreground/90 font-normal cursor-pointer"
+                        >
+                          {item.label}
+                        </Label>
+                      </div>
+                    );
+                  })}
+                </RadioGroup>
+              )}
+            </div>
+
+            {/* 3. Apply type Section */}
+            <div className="py-4">
+              <button
+                type="button"
+                onClick={() => toggleSection("applyType")}
+                className="flex items-center justify-between w-full text-left font-heading font-medium text-sm text-foreground py-1 cursor-pointer"
+              >
+                <span>Apply type</span>
+                {openSections.applyType ? (
+                  <ChevronUp className="size-4 text-muted-foreground" />
+                ) : (
+                  <ChevronDown className="size-4 text-muted-foreground" />
+                )}
+              </button>
+
+              {openSections.applyType && (
+                <RadioGroup
+                  value={filters.applyType === "all" ? "" : filters.applyType}
+                  onValueChange={(val) =>
+                    onFilterChange({
+                      ...filters,
+                      applyType: val as DiscountAppliesTo,
+                    })
+                  }
+                  className="space-y-2 pt-3"
+                >
+                  {[
+                    { id: "ORDERS", label: "Order" },
+                    { id: "SPECIFIC_PRODUCTS", label: "Products" },
+                    { id: "SPECIFIC_CATEGORIES", label: "Categories" },
+                  ].map((item) => {
+                    const selected = filters.applyType === item.id;
+                    return (
+                      <div key={item.id} className="flex items-center gap-3">
+                        <RadioGroupItem
+                          value={item.id}
+                          id={`filter-apply-${item.id}`}
+                          onClick={(e) => {
+                            if (selected) {
+                              e.preventDefault();
+                              onFilterChange({ ...filters, applyType: "all" });
+                            }
+                          }}
+                          className="cursor-pointer"
+                        />
+                        <Label
+                          htmlFor={`filter-apply-${item.id}`}
+                          onClick={(e) => {
+                            if (selected) {
+                              e.preventDefault();
+                              onFilterChange({ ...filters, applyType: "all" });
+                            }
+                          }}
+                          className="text-sm text-foreground/90 font-normal cursor-pointer"
+                        >
+                          {item.label}
+                        </Label>
+                      </div>
+                    );
+                  })}
+                </RadioGroup>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Clear Button matching screenshot */}
+        <div className="pt-6 border-t border-border/40 mt-auto">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              onClearFilters();
+              onOpenChange(false);
+            }}
+            className="w-full h-11 rounded-xl text-sm font-medium text-muted-foreground border-border/80 hover:bg-muted/40 hover:text-foreground cursor-pointer"
+          >
+            Clear all filters
+          </Button>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

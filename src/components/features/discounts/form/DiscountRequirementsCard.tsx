@@ -1,0 +1,92 @@
+"use client";
+
+import React from "react";
+import type { UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form";
+import { HelpCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import type { DiscountFormValues } from "./DiscountFormView";
+import type { DiscountMinRequirement } from "@/types/discount";
+
+interface DiscountRequirementsCardProps {
+  register: UseFormRegister<DiscountFormValues>;
+  setValue: UseFormSetValue<DiscountFormValues>;
+  watch: UseFormWatch<DiscountFormValues>;
+}
+
+export function DiscountRequirementsCard({
+  register,
+  setValue,
+  watch,
+}: DiscountRequirementsCardProps) {
+  const watchMinRequirement = watch("minimumRequirement") as DiscountMinRequirement;
+
+  return (
+    <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-4">
+      {/* Heading matching screenshot */}
+      <div className="flex items-center gap-2">
+        <h2 className="text-base font-semibold text-foreground tracking-tight">
+          Minimum purchase requirements
+        </h2>
+        <HelpCircle className="size-4 text-muted-foreground stroke-[1.75]" />
+      </div>
+
+      <RadioGroup
+        value={watchMinRequirement}
+        onValueChange={(val) =>
+          setValue("minimumRequirement", val as DiscountMinRequirement)
+        }
+        className="space-y-3 pt-1"
+      >
+        {[
+          { id: "NONE", label: "No minimum requirements" },
+          { id: "MIN_PURCHASE_AMOUNT", label: "Minimum purchase amount" },
+          { id: "MIN_TOTAL_ITEMS", label: "Minimum total items in order" },
+        ].map((item) => {
+          const selected = watchMinRequirement === item.id;
+          return (
+            <div key={item.id} className="space-y-3">
+              <div className="flex items-center gap-3">
+                <RadioGroupItem value={item.id} id={`req-${item.id}`} className="cursor-pointer" />
+                <Label htmlFor={`req-${item.id}`} className="text-sm text-foreground/90 font-normal cursor-pointer">
+                  {item.label}
+                </Label>
+              </div>
+
+              {/* Conditional Input for Purchase Amount */}
+              {item.id === "MIN_PURCHASE_AMOUNT" && selected && (
+                <div className="pl-7 pt-1">
+                  <div className="relative max-w-xs">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-medium pointer-events-none">
+                      ৳
+                    </span>
+                    <Input
+                      type="number"
+                      step="any"
+                      placeholder="0.00"
+                      {...register("minimumPurchaseAmount")}
+                      className="pl-8 h-10 text-sm"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Conditional Input for Total Items */}
+              {item.id === "MIN_TOTAL_ITEMS" && selected && (
+                <div className="pl-7 pt-1">
+                  <Input
+                    type="number"
+                    placeholder="0"
+                    {...register("minimumTotalItems")}
+                    className="h-10 text-sm max-w-xs"
+                  />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </RadioGroup>
+    </div>
+  );
+}

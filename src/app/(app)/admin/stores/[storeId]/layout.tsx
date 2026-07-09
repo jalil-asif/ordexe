@@ -15,9 +15,7 @@ import {
 } from "@/components/ui/sidebar";
 import { PropsWithChildren } from "react";
 
-export default function StoreDashboardLayout({
-  children,
-}: PropsWithChildren) {
+export default function StoreDashboardLayout({ children }: PropsWithChildren) {
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -32,9 +30,7 @@ export default function StoreDashboardLayout({
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem className="hidden md:block">
-                  <BreadcrumbLink href="/admin/stores">
-                    Stores
-                  </BreadcrumbLink>
+                  <BreadcrumbLink href="/admin/stores">Stores</BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="hidden md:block" />
                 <BreadcrumbItem>
@@ -44,7 +40,7 @@ export default function StoreDashboardLayout({
             </Breadcrumb>
           </div>
         </header>
-        <div className="px-6 pb-12">{children}</div>
+        <div className="px-6 pb-12 max-w-6xl w-full mx-auto">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );
