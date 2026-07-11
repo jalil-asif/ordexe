@@ -183,10 +183,11 @@ export function MenuManager({ storeId }: MenuManagerProps) {
                     <div className="space-y-1 flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <Input
-                          defaultValue={menu.label}
+                          defaultValue={menu.label || menu.name || ""}
                           onBlur={(e) => {
+                            const currentText = menu.label || menu.name || "";
                             if (
-                              e.target.value !== menu.label &&
+                              e.target.value !== currentText &&
                               e.target.value.trim() !== ""
                             ) {
                               updateMutation.mutate({
@@ -220,10 +221,11 @@ export function MenuManager({ storeId }: MenuManagerProps) {
                     <div className="flex items-center gap-2 flex-1 sm:max-w-xs">
                       <LinkIcon className="size-3.5 text-muted-foreground shrink-0" />
                       <Input
-                        defaultValue={menu.link}
+                        defaultValue={menu.link || ""}
                         onBlur={(e) => {
+                          const currentLink = menu.link || "";
                           if (
-                            e.target.value !== menu.link &&
+                            e.target.value !== currentLink &&
                             e.target.value.trim() !== ""
                           ) {
                             updateMutation.mutate({

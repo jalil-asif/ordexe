@@ -129,10 +129,26 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
 
   const finalTotal = Math.max(0, subtotal - (appliedDiscount?.discountAmount || 0));
 
-  const isNameRequired = fieldsConfig.find((f) => f.fieldType === "TEXT" && f.label?.toLowerCase().includes("name"))?.isRequired ?? true;
-  const isPhoneRequired = fieldsConfig.find((f) => f.fieldType === "PHONE")?.isRequired ?? true;
-  const isEmailEnabled = fieldsConfig.find((f) => f.fieldType === "EMAIL")?.isEnabled ?? true;
-  const isEmailRequired = fieldsConfig.find((f) => f.fieldType === "EMAIL")?.isRequired ?? false;
+  const nameField = fieldsConfig.find((f) => f.fieldKey === "name" || (f.fieldType === "TEXT" && f.label?.toLowerCase().includes("name")));
+  const phoneField = fieldsConfig.find((f) => f.fieldKey === "phone" || f.fieldType === "PHONE");
+  const emailField = fieldsConfig.find((f) => f.fieldKey === "email" || f.fieldType === "EMAIL");
+  const noteField = fieldsConfig.find((f) => f.fieldKey === "note" || f.fieldType === "TEXTAREA");
+
+  const isNameEnabled = nameField?.isEnabled ?? true;
+  const isNameRequired = nameField?.isRequired ?? true;
+  const nameLabel = nameField?.label || "Full Name";
+
+  const isPhoneEnabled = phoneField?.isEnabled ?? true;
+  const isPhoneRequired = phoneField?.isRequired ?? true;
+  const phoneLabel = phoneField?.label || "WhatsApp Phone Number";
+
+  const isEmailEnabled = emailField?.isEnabled ?? true;
+  const isEmailRequired = emailField?.isRequired ?? false;
+  const emailLabel = emailField?.label || "Email Address";
+
+  const isNoteEnabled = noteField?.isEnabled ?? true;
+  const isNoteRequired = noteField?.isRequired ?? false;
+  const noteLabel = noteField?.label || "Delivery Notes / Special Instructions";
 
   if (loadingLanding || loadingFields) {
     return (
@@ -205,43 +221,47 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
           </div>
 
           <div className="space-y-4 pt-1">
-            <div className="space-y-1.5">
-              <Label htmlFor="customerName" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Full Name {isNameRequired && <span className="text-destructive">*</span>}
-              </Label>
-              <Input
-                id="customerName"
-                {...register("customerName", { required: isNameRequired ? "Name is required" : false })}
-                placeholder="Enter your full name"
-              />
-              {errors.customerName && (
-                <p className="text-xs text-destructive font-medium">{errors.customerName.message}</p>
-              )}
-            </div>
+            {isNameEnabled && (
+              <div className="space-y-1.5">
+                <Label htmlFor="customerName" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {nameLabel} {isNameRequired && <span className="text-destructive">*</span>}
+                </Label>
+                <Input
+                  id="customerName"
+                  {...register("customerName", { required: isNameRequired ? `${nameLabel} is required` : false })}
+                  placeholder={`Enter ${nameLabel.toLowerCase()}`}
+                />
+                {errors.customerName && (
+                  <p className="text-xs text-destructive font-medium">{errors.customerName.message}</p>
+                )}
+              </div>
+            )}
 
-            <div className="space-y-1.5">
-              <Label htmlFor="customerPhone" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                WhatsApp Phone Number {isPhoneRequired && <span className="text-destructive">*</span>}
-              </Label>
-              <Input
-                id="customerPhone"
-                {...register("customerPhone", { required: isPhoneRequired ? "Phone number is required" : false })}
-                placeholder="+8801700000000"
-              />
-              {errors.customerPhone && (
-                <p className="text-xs text-destructive font-medium">{errors.customerPhone.message}</p>
-              )}
-            </div>
+            {isPhoneEnabled && (
+              <div className="space-y-1.5">
+                <Label htmlFor="customerPhone" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {phoneLabel} {isPhoneRequired && <span className="text-destructive">*</span>}
+                </Label>
+                <Input
+                  id="customerPhone"
+                  {...register("customerPhone", { required: isPhoneRequired ? `${phoneLabel} is required` : false })}
+                  placeholder="+8801700000000"
+                />
+                {errors.customerPhone && (
+                  <p className="text-xs text-destructive font-medium">{errors.customerPhone.message}</p>
+                )}
+              </div>
+            )}
 
             {isEmailEnabled && (
               <div className="space-y-1.5">
                 <Label htmlFor="customerEmail" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Email Address {isEmailRequired && <span className="text-destructive">*</span>}
+                  {emailLabel} {isEmailRequired && <span className="text-destructive">*</span>}
                 </Label>
                 <Input
                   id="customerEmail"
                   type="email"
-                  {...register("customerEmail", { required: isEmailRequired ? "Email is required" : false })}
+                  {...register("customerEmail", { required: isEmailRequired ? `${emailLabel} is required` : false })}
                   placeholder="john@example.com"
                 />
                 {errors.customerEmail && (
@@ -250,17 +270,22 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
               </div>
             )}
 
-            <div className="space-y-1.5">
-              <Label htmlFor="note" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Delivery Notes / Special Instructions
-              </Label>
-              <Textarea
-                id="note"
-                {...register("note")}
-                placeholder="e.g. Please call before arriving or exact house number"
-                className="min-h-20"
-              />
-            </div>
+            {isNoteEnabled && (
+              <div className="space-y-1.5">
+                <Label htmlFor="note" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {noteLabel} {isNoteRequired && <span className="text-destructive">*</span>}
+                </Label>
+                <Textarea
+                  id="note"
+                  {...register("note", { required: isNoteRequired ? `${noteLabel} is required` : false })}
+                  placeholder="e.g. Please call before arriving or exact instructions"
+                  className="min-h-20"
+                />
+                {errors.note && (
+                  <p className="text-xs text-destructive font-medium">{errors.note.message}</p>
+                )}
+              </div>
+            )}
           </div>
         </div>
 

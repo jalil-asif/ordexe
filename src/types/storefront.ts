@@ -92,8 +92,9 @@ export interface StoreAppearance {
 export interface StoreMenu {
   id: string;
   storeId: string;
-  label: string;
-  link: string;
+  label?: string;
+  name?: string;
+  link: string | null;
   isSystem: boolean;
   sortOrder: number;
 }

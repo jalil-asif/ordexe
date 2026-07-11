@@ -129,7 +129,7 @@ export function StorefrontHeader({
                 href={menu.link || "#"}
                 className="whitespace-nowrap text-muted-foreground hover:text-foreground transition-colors py-1"
               >
-                {menu.label}
+                {menu.label || menu.name}
               </Link>
             ))}
           </div>

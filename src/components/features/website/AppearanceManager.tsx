@@ -64,7 +64,21 @@ export function AppearanceManager({ storeId }: AppearanceManagerProps) {
   });
 
   const onSubmit = (data: StoreAppearance) => {
-    updateMutation.mutate(data);
+    const cleanPayload: Partial<StoreAppearance> = {
+      brandColor: data.brandColor,
+      backgroundColor: data.backgroundColor,
+      profileImage: data.profileImage,
+      storeLogo: data.storeLogo,
+      description: data.description,
+      bannerImage: data.bannerImage,
+      bannerText: data.bannerText,
+      bannerLink: data.bannerLink,
+      location: data.location,
+      phone: data.phone,
+      currency: data.currency,
+      showCategories: data.showCategories,
+    };
+    updateMutation.mutate(cleanPayload);
   };
 
   const currentBrandColor =
