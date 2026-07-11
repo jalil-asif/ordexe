@@ -6,14 +6,12 @@ import { ShoppingBagIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStoreCartTotalItems } from "@/store/use-cart-store";
 import type { StoreAppearance, StoreMenu } from "@/types/storefront";
+import Image from "next/image";
 
 interface StorefrontHeaderProps {
   storeSlug: string;
   store: StoreAppearance;
   menus?: StoreMenu[];
-  categories?: { id: string; name: string; slug: string }[];
-  selectedCategoryId?: string;
-  onSelectCategory?: (categoryId: string) => void;
   onOpenCart?: () => void;
 }
 
@@ -21,9 +19,6 @@ export function StorefrontHeader({
   storeSlug,
   store,
   menus = [],
-  categories = [],
-  selectedCategoryId,
-  onSelectCategory,
   onOpenCart,
 }: StorefrontHeaderProps) {
   const totalItems = useStoreCartTotalItems(storeSlug);
@@ -36,7 +31,7 @@ export function StorefrontHeader({
       : "#10B981";
 
   return (
-    <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b">
+    <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border">
       {/* Top Banner Announcement */}
       {store.bannerText && (
         <div
@@ -64,9 +59,11 @@ export function StorefrontHeader({
             style={{ backgroundColor: brandColor }}
           >
             {store.storeLogo ? (
-              <img
+              <Image
                 src={store.storeLogo}
                 alt={store.name}
+                width={48}
+                height={48}
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -74,7 +71,7 @@ export function StorefrontHeader({
             )}
           </div>
           <div className="min-w-0">
-            <h1 className="font-bold text-base sm:text-lg leading-tight truncate text-foreground">
+            <h1 className="font-semibold text-base sm:text-lg leading-tight truncate text-foreground">
               {store.name || "Storefront"}
             </h1>
             {store.location && (
@@ -121,7 +118,7 @@ export function StorefrontHeader({
 
       {/* Navigation Menus Bar */}
       {menus.length > 0 && (
-        <div className="border-t border-border bg-subtle/30">
+        <div className="border-t border-border bg-subtle">
           <div className="max-w-4xl mx-auto px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs sm:text-sm font-medium no-scrollbar">
             {menus.map((menu) => (
               <Link
@@ -135,49 +132,6 @@ export function StorefrontHeader({
           </div>
         </div>
       )}
-
-      {/* Category Tabs Bar */}
-      {store.showCategories !== false &&
-        categories.length > 0 &&
-        onSelectCategory && (
-          <div className="border-t border-border bg-card">
-            <div className="max-w-4xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
-              <button
-                type="button"
-                onClick={() => onSelectCategory("")}
-                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors shrink-0 cursor-pointer ${
-                  !selectedCategoryId
-                    ? "text-white shadow-2xs font-semibold"
-                    : "bg-subtle text-muted-foreground hover:text-foreground"
-                }`}
-                style={
-                  !selectedCategoryId ? { backgroundColor: brandColor } : {}
-                }
-              >
-                All Products
-              </button>
-              {categories.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => onSelectCategory(cat.id)}
-                  className={`px-3 py-1 rounded-md text-xs font-medium transition-colors shrink-0 cursor-pointer ${
-                    selectedCategoryId === cat.id
-                      ? "text-white shadow-2xs font-semibold"
-                      : "bg-subtle text-muted-foreground hover:text-foreground"
-                  }`}
-                  style={
-                    selectedCategoryId === cat.id
-                      ? { backgroundColor: brandColor }
-                      : {}
-                  }
-                >
-                  {cat.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
     </header>
   );
 }

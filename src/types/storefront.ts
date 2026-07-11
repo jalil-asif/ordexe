@@ -1,3 +1,5 @@
+import { ProductCategory } from "./product";
+
 export type StorefrontSectionLayout = "LIST" | "GRID";
 
 export interface StorefrontProductVariant {
@@ -23,7 +25,7 @@ export interface StorefrontProduct {
   slug?: string;
   description?: string;
   price?: number | string;
-  basePrice?: number | string;
+  originalPrice?: number | string;
   images?: StorefrontProductImage[] | string[];
   variants?: StorefrontProductVariant[];
   isActive?: boolean;
@@ -103,7 +105,7 @@ export interface PublicLandingData {
   store: StoreAppearance;
   menus: StoreMenu[];
   sections: StorefrontSection[];
-  categories: { id: string; name: string; slug: string }[];
+  categories: ProductCategory[];
 }
 
 export interface ValidateDiscountResponse {

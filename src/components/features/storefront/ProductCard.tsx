@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { PlusIcon, CheckIcon } from "lucide-react";
+import { PlusIcon, CheckIcon, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCartStore, useStoreCartItems } from "@/store/use-cart-store";
@@ -10,6 +10,7 @@ import type {
   StorefrontProduct,
   StorefrontProductVariant,
 } from "@/types/storefront";
+import Image from "next/image";
 
 export type ProductVariant = StorefrontProductVariant;
 
@@ -40,9 +41,13 @@ export function ProductCard({
       ? brandColor
       : "#10B981";
 
-  const rawPrice = product.price ?? product.basePrice ?? 0;
+  const rawPrice = product.price ?? product.originalPrice ?? 0;
   const priceNum =
     typeof rawPrice === "number" ? rawPrice : Number(rawPrice) || 0;
+  const originalPriceNum =
+    typeof product.originalPrice === "number"
+      ? product.originalPrice
+      : Number(product.originalPrice) || 0;
 
   const firstImage =
     Array.isArray(product.images) && product.images.length > 0
@@ -90,10 +95,11 @@ export function ProductCard({
           {/* Thumbnail */}
           <div className="size-16 sm:size-20 rounded-xl bg-subtle overflow-hidden shrink-0 flex items-center justify-center border border-border relative">
             {firstImage ? (
-              <img
+              <Image
                 src={firstImage}
                 alt={product.name}
-                className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
+                fill
+                className="object-cover group-hover:scale-105 transition-transform duration-300"
               />
             ) : (
               <span className="text-xl">🛍️</span>
@@ -155,13 +161,14 @@ export function ProductCard({
 
   // GRID View
   return (
-    <div className="flex flex-col rounded-2xl border border-border bg-card overflow-hidden hover:border-primary/50 transition-all shadow-2xs group">
+    <div>
       {/* Image Header */}
-      <div className="aspect-square w-full bg-subtle overflow-hidden relative flex items-center justify-center border-b border-border">
+      <div className="aspect-square w-full bg-subtle rounded-2xl overflow-hidden relative flex items-center justify-center ">
         {firstImage ? (
-          <img
+          <Image
             src={firstImage}
             alt={product.name}
+            fill
             className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
@@ -180,7 +187,7 @@ export function ProductCard({
       {/* Card Content */}
       <div className="p-3.5 flex flex-col flex-1 justify-between gap-3">
         <div className="space-y-1 min-w-0">
-          <h4 className="font-semibold text-sm sm:text-base text-foreground line-clamp-1">
+          <h4 className="font-medium text-base text-foreground line-clamp-1">
             {product.name}
           </h4>
           {product.description && (
@@ -190,33 +197,35 @@ export function ProductCard({
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-1">
-          <p
-            className="font-semibold text-sm sm:text-base truncate"
-            style={{ color: safeBrandColor }}
-          >
-            {priceNum.toLocaleString()} {currency}
-          </p>
-
-          <Button
-            onClick={handleAddToCart}
-            size="sm"
-            className="gap-1 shrink-0"
-            style={{
-              backgroundColor: addedEffect ? "#10B981" : safeBrandColor,
-              color: "#FFFFFF",
-            }}
-          >
-            {addedEffect ? (
-              <CheckIcon className="size-4 animate-in zoom-in" />
-            ) : (
-              <>
-                <PlusIcon className="size-4" />
-                <span>Add</span>
-              </>
-            )}
-          </Button>
-        </div>
+        <p
+          className="font-semibold text-sm sm:text-base truncate flex items-center justify-between"
+          style={{ color: safeBrandColor }}
+        >
+          <span>৳{priceNum}</span>
+          {priceNum < originalPriceNum && (
+            <span className="text-sm font-normal line-through text-muted-foreground ms-3">
+              ৳{originalPriceNum}
+            </span>
+          )}
+        </p>
+        <Button
+          onClick={handleAddToCart}
+          size="sm"
+          className="gap-1 shrink-0"
+          style={{
+            backgroundColor: addedEffect ? "#10B981" : safeBrandColor,
+            color: "#FFFFFF",
+          }}
+        >
+          {addedEffect ? (
+            <CheckIcon className="size-4 animate-in zoom-in" />
+          ) : (
+            <>
+              <ShoppingCart className="size-4" />
+              <span>Add</span>
+            </>
+          )}
+        </Button>
       </div>
     </div>
   );
