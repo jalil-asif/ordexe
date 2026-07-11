@@ -1,7 +1,9 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect } from "react";
+import React, { useEffect, useCallback } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { useDropzone } from "react-dropzone";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -17,12 +19,182 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PaletteIcon, SaveIcon } from "lucide-react";
+import {
+  PaletteIcon,
+  SaveIcon,
+  Image as ImageIcon,
+  Trash2,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
 import { getAppearance, updateAppearance } from "@/services/storefront.service";
+import { useImageUpload } from "@/hooks/use-media";
 import type { StoreAppearance } from "@/types/storefront";
 
 interface AppearanceManagerProps {
   storeId: string;
+}
+
+interface AppearanceImageDropzoneProps {
+  storeId: string;
+  label: string;
+  description?: string;
+  value: string | undefined;
+  onChange: (url: string) => void;
+  aspect?: "square" | "banner";
+}
+
+function AppearanceImageDropzone({
+  storeId,
+  label,
+  description,
+  value,
+  onChange,
+  aspect = "square",
+}: AppearanceImageDropzoneProps) {
+  const { upload, removeUploaded, uploadingFiles, isUploading } = useImageUpload(storeId, "appearance");
+
+  const onDrop = useCallback(
+    async (acceptedFiles: File[]) => {
+      if (!acceptedFiles || acceptedFiles.length === 0) return;
+      const file = acceptedFiles[0];
+      const publicUrl = await upload(file);
+      if (publicUrl) {
+        onChange(publicUrl);
+      }
+    },
+    [upload, onChange],
+  );
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      "image/jpeg": [".jpeg", ".jpg"],
+      "image/png": [".png"],
+      "image/webp": [".webp"],
+      "image/gif": [".gif"],
+      "image/svg+xml": [".svg"],
+    },
+    multiple: false,
+    disabled: isUploading,
+  });
+
+  const handleRemove = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const currentUrl = value;
+    onChange("");
+    if (currentUrl && !currentUrl.startsWith("blob:")) {
+      removeUploaded(currentUrl);
+    }
+  };
+
+  const activeUploadingFile = uploadingFiles[0];
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between">
+        <Label className="text-xs font-semibold text-foreground">{label}</Label>
+        {value && (
+          <button
+            type="button"
+            onClick={handleRemove}
+            className="text-xs text-destructive hover:underline font-medium flex items-center gap-1 cursor-pointer transition-colors"
+          >
+            <Trash2 className="size-3.5" />
+            <span>Remove image</span>
+          </button>
+        )}
+      </div>
+
+      {activeUploadingFile ? (
+        <div
+          className={`relative w-full rounded-xl overflow-hidden border border-border bg-muted/30 shadow-2xs ${
+            aspect === "banner" ? "h-36 sm:h-44" : "h-36 w-36 sm:h-40 sm:w-40"
+          }`}
+        >
+          <img
+            src={activeUploadingFile.preview}
+            alt="Uploading preview"
+            className="w-full h-full object-cover opacity-50"
+          />
+          <div className="absolute inset-0 flex items-center justify-center bg-background/40 backdrop-blur-xs">
+            {activeUploadingFile.progress === "uploading" && (
+              <Loader2 className="size-6 text-primary animate-spin" />
+            )}
+            {activeUploadingFile.progress === "done" && (
+              <CheckCircle2 className="size-6 text-green-500" />
+            )}
+            {activeUploadingFile.progress === "error" && (
+              <AlertCircle className="size-6 text-destructive" />
+            )}
+          </div>
+        </div>
+      ) : value ? (
+        <div
+          className={`group relative rounded-xl overflow-hidden border border-border bg-muted/30 shadow-2xs ${
+            aspect === "banner" ? "w-full h-36 sm:h-44" : "h-36 w-36 sm:h-40 sm:w-40"
+          }`}
+        >
+          <img
+            src={value}
+            alt={label}
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={handleRemove}
+              className="px-3 py-1.5 rounded-lg bg-destructive text-destructive-foreground text-xs font-medium flex items-center gap-1.5 shadow-md hover:bg-destructive/90 cursor-pointer transition-colors"
+            >
+              <Trash2 className="size-3.5" />
+              <span>Remove</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div
+          {...getRootProps()}
+          className={`rounded-xl border-2 border-dashed p-5 cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-2.5 text-center group ${
+            aspect === "banner" ? "h-36 sm:h-40" : "h-36 w-full sm:w-64"
+          } ${
+            isDragActive
+              ? "border-primary bg-primary/5 scale-[0.99]"
+              : "border-border/80 bg-background/50 hover:bg-muted/30 hover:border-border"
+          } ${isUploading ? "opacity-60 pointer-events-none" : ""}`}
+        >
+          <input {...getInputProps()} />
+          <div
+            className={`size-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+              isDragActive
+                ? "bg-primary/10 text-primary"
+                : "bg-muted/60 group-hover:bg-muted text-muted-foreground"
+            }`}
+          >
+            {isUploading ? (
+              <Loader2 className="size-4 animate-spin text-primary" />
+            ) : (
+              <ImageIcon className="size-4" />
+            )}
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-foreground">
+              {isUploading
+                ? "Uploading..."
+                : isDragActive
+                  ? "Drop image here to upload..."
+                  : "Click or drag image to upload"}
+            </p>
+            {description && (
+              <p className="text-[11px] text-muted-foreground mt-0.5 max-w-60 mx-auto">
+                {description}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 const BRAND_COLORS = [
@@ -86,6 +258,8 @@ export function AppearanceManager({ storeId }: AppearanceManagerProps) {
   const showCategories =
     useWatch({ control, name: "showCategories" }) ?? true;
   const currency = useWatch({ control, name: "currency" }) || "BDT";
+  const storeLogoUrl = useWatch({ control, name: "storeLogo" });
+  const bannerImageUrl = useWatch({ control, name: "bannerImage" });
 
   if (isLoading) {
     return (
@@ -150,33 +324,23 @@ export function AppearanceManager({ storeId }: AppearanceManagerProps) {
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label
-              htmlFor="storeLogo"
-              className="text-xs font-semibold text-foreground"
-            >
-              Store Logo URL
-            </Label>
-            <Input
-              id="storeLogo"
-              {...register("storeLogo")}
-              placeholder="https://example.com/logo.png"
-            />
-          </div>
+          <AppearanceImageDropzone
+            storeId={storeId}
+            label="Store Logo"
+            description="Square ratio (1:1). Recommended size 400x400px. Max 10MB."
+            value={storeLogoUrl}
+            onChange={(url) => setValue("storeLogo", url, { shouldValidate: true, shouldDirty: true })}
+            aspect="square"
+          />
 
-          <div className="space-y-2">
-            <Label
-              htmlFor="bannerImage"
-              className="text-xs font-semibold text-foreground"
-            >
-              Hero Banner Image URL (Optional)
-            </Label>
-            <Input
-              id="bannerImage"
-              {...register("bannerImage")}
-              placeholder="https://example.com/banner.jpg"
-            />
-          </div>
+          <AppearanceImageDropzone
+            storeId={storeId}
+            label="Hero Banner Image (Optional)"
+            description="Landscape ratio (16:9 or 3:1). Max 10MB."
+            value={bannerImageUrl}
+            onChange={(url) => setValue("bannerImage", url, { shouldValidate: true, shouldDirty: true })}
+            aspect="banner"
+          />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
