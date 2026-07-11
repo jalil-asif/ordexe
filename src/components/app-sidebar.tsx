@@ -23,6 +23,7 @@ import {
   HomeIcon,
   ListOrderedIcon,
   Shirt,
+  GlobeIcon,
 } from "lucide-react";
 
 // Base sample data.
@@ -162,13 +163,45 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     ...data.navMainRest,
   ];
 
+  const salesChannelsNav = storeId
+    ? [
+        {
+          title: "Website",
+          url: "#",
+          icon: <GlobeIcon />,
+          isActive: true,
+          items: [
+            {
+              title: "Storefront",
+              url: `/admin/stores/${storeId}/website/storefront`,
+            },
+            {
+              title: "Checkout",
+              url: `/admin/stores/${storeId}/website/checkout`,
+            },
+            {
+              title: "Appearance",
+              url: `/admin/stores/${storeId}/website/appearance`,
+            },
+            {
+              title: "Menu",
+              url: `/admin/stores/${storeId}/website/menu`,
+            },
+          ],
+        },
+      ]
+    : [];
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarBrand storeId={storeId ?? ""} />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={dynamicNavMain} />
+        <NavMain items={dynamicNavMain} label="Platform" />
+        {salesChannelsNav.length > 0 && (
+          <NavMain items={salesChannelsNav} label="Sales Channels" />
+        )}
         <NavProjects projects={data.projects} />
       </SidebarContent>
       <SidebarFooter>

@@ -1,0 +1,117 @@
+import { api } from "@/lib/https";
+import type {
+  StorefrontSection,
+  StorefrontSectionLayout,
+  CheckoutField,
+  StoreAppearance,
+  StoreMenu,
+  PublicLandingData,
+  StorefrontProduct,
+  ValidateDiscountResponse,
+  CheckoutOrderResponse,
+} from "@/types/storefront";
+
+// ── Sections APIs ──
+export const getStorefrontSections = (storeId: string) =>
+  api.get<StorefrontSection[]>(`/stores/${storeId}/design/sections`);
+
+export const createStorefrontSection = (
+  storeId: string,
+  payload: { categoryId: string; layout?: StorefrontSectionLayout; featureProducts?: boolean }
+) => api.post<StorefrontSection>(`/stores/${storeId}/design/sections`, payload);
+
+export const updateStorefrontSection = (
+  storeId: string,
+  sectionId: string,
+  payload: { layout?: StorefrontSectionLayout; featureProducts?: boolean }
+) => api.patch<StorefrontSection>(`/stores/${storeId}/design/sections/${sectionId}`, payload);
+
+export const deleteStorefrontSection = (storeId: string, sectionId: string) =>
+  api.delete<void>(`/stores/${storeId}/design/sections/${sectionId}`);
+
+export const reorderStorefrontSections = (storeId: string, orderedIds: string[]) =>
+  api.put<StorefrontSection[]>(`/stores/${storeId}/design/sections/reorder`, {
+    items: orderedIds.map((id, index) => ({ id, sortOrder: index })),
+  });
+
+// ── Checkout Fields APIs ──
+export const getCheckoutFields = (storeId: string) =>
+  api.get<CheckoutField[]>(`/stores/${storeId}/design/checkout-fields`);
+
+export const seedCheckoutFields = (storeId: string) =>
+  api.patch<CheckoutField[]>(`/stores/${storeId}/design/checkout-fields/seed`);
+
+export const updateCheckoutField = (
+  storeId: string,
+  fieldId: string,
+  payload: Partial<CheckoutField>
+) => api.patch<CheckoutField>(`/stores/${storeId}/design/checkout-fields/${fieldId}`, payload);
+
+export const bulkUpdateCheckoutFields = (
+  storeId: string,
+  fields: { id: string; isEnabled?: boolean; isRequired?: boolean; sortOrder?: number }[]
+) => api.put<CheckoutField[]>(`/stores/${storeId}/design/checkout-fields/bulk`, { fields });
+
+// ── Appearance APIs ──
+export const getAppearance = (storeId: string) =>
+  api.get<StoreAppearance>(`/stores/${storeId}/design/appearance`);
+
+export const updateAppearance = (storeId: string, payload: Partial<StoreAppearance>) =>
+  api.patch<StoreAppearance>(`/stores/${storeId}/design/appearance`, payload);
+
+// ── Menus APIs ──
+export const getStoreMenus = (storeId: string) =>
+  api.get<StoreMenu[]>(`/stores/${storeId}/design/menus`);
+
+export const createStoreMenu = (storeId: string, payload: { label: string; link: string }) =>
+  api.post<StoreMenu>(`/stores/${storeId}/design/menus`, payload);
+
+export const updateStoreMenu = (
+  storeId: string,
+  menuId: string,
+  payload: { label?: string; link?: string }
+) => api.patch<StoreMenu>(`/stores/${storeId}/design/menus/${menuId}`, payload);
+
+export const deleteStoreMenu = (storeId: string, menuId: string) =>
+  api.delete<void>(`/stores/${storeId}/design/menus/${menuId}`);
+
+export const reorderStoreMenus = (storeId: string, orderedIds: string[]) =>
+  api.put<StoreMenu[]>(`/stores/${storeId}/design/menus/reorder`, {
+    items: orderedIds.map((id, index) => ({ id, sortOrder: index })),
+  });
+
+// ── Public Customer Storefront APIs ──
+export const getPublicLandingData = (storeSlug: string) =>
+  api.get<PublicLandingData>(`/s/${storeSlug}`);
+
+export const getPublicProducts = (
+  storeSlug: string,
+  query: { categoryId?: string; search?: string; page?: number; limit?: number } = {}
+) =>
+  api.get<{ data: StorefrontProduct[]; total: number; page: number; limit: number }>(`/s/${storeSlug}/products`, {
+    params: query,
+  });
+
+export const getPublicProductDetail = (storeSlug: string, productSlugOrId: string) =>
+  api.get<StorefrontProduct>(`/s/${storeSlug}/products/${productSlugOrId}`);
+
+export const getPublicCheckoutConfig = (storeSlug: string) =>
+  api.get<CheckoutField[]>(`/s/${storeSlug}/checkout-config`);
+
+export const validateDiscountCode = (
+  storeSlug: string,
+  payload: { code: string; subtotal: number; itemsCount: number }
+) => api.post<ValidateDiscountResponse>(`/s/${storeSlug}/validate-discount`, payload);
+
+export const placeCheckoutOrder = (
+  storeSlug: string,
+  payload: {
+    customerName: string;
+    customerPhone?: string;
+    customerEmail?: string;
+    customerCustomFields?: Record<string, unknown>;
+    discountCode?: string;
+    note?: string;
+    items: { productId: string; variantId?: string; quantity: number }[];
+  }
+) => api.post<CheckoutOrderResponse>(`/s/${storeSlug}/checkout`, payload);
