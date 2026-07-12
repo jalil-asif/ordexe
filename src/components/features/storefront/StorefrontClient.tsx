@@ -1,9 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StorefrontHeader } from "@/components/features/storefront/StorefrontHeader";
 import { ProductCard } from "@/components/features/storefront/ProductCard";
 import { getPublicLandingData } from "@/services/storefront.service";
 import Image from "next/image";
@@ -14,8 +12,6 @@ interface StorefrontClientProps {
 }
 
 export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
-  const router = useRouter();
-
   const { data, isLoading, isError } = useQuery({
     queryKey: ["public-landing", storeSlug],
     queryFn: () => getPublicLandingData(storeSlug),
@@ -53,7 +49,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
     );
   }
 
-  const { store, menus = [], sections = [], categories = [] } = data;
+  const { store, sections = [], categories = [] } = data;
   const brandColor =
     store.brandColor &&
     (store.brandColor.startsWith("#") ||
@@ -75,14 +71,6 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
               : undefined,
       }}
     >
-      {/* Sticky Navigation Header */}
-      <StorefrontHeader
-        storeSlug={storeSlug}
-        store={store}
-        menus={menus}
-        onOpenCart={() => router.push(`/${storeSlug}/cart`)}
-      />
-
       {/* Hero Banner Section */}
       {store.bannerImage && (
         <div className="max-w-4xl mx-auto px-4 pt-4 w-full">
@@ -153,13 +141,6 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
           })
         )}
       </main>
-
-      <footer className="border-t py-8 mt-auto bg-subtle/20 text-center text-xs text-muted-foreground space-y-2">
-        <p className="font-semibold text-foreground">{store.name}</p>
-        <p className="opacity-80">
-          Powered by Ordexe Storefront • Mobile First Commerce
-        </p>
-      </footer>
     </div>
   );
 }
