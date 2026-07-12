@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,80 +17,53 @@ import {
   LockIcon,
 } from "lucide-react";
 import {
-  getStoreMenus,
-  createStoreMenu,
-  updateStoreMenu,
-  deleteStoreMenu,
-  reorderStoreMenus,
-} from "@/services/storefront.service";
+  useStoreMenus,
+  useCreateStoreMenu,
+  useUpdateStoreMenu,
+  useDeleteStoreMenu,
+  useReorderStoreMenus,
+} from "@/hooks/use-website-design";
 
 interface MenuManagerProps {
   storeId: string;
 }
 
 export function MenuManager({ storeId }: MenuManagerProps) {
-  const queryClient = useQueryClient();
   const [newLabel, setNewLabel] = useState("");
   const [newLink, setNewLink] = useState("");
 
-  const { data: menus = [], isLoading } = useQuery({
-    queryKey: ["store-menus", storeId],
-    queryFn: () => getStoreMenus(storeId),
-  });
+  const { menus, isLoading } = useStoreMenus(storeId);
 
-  const createMutation = useMutation({
-    mutationFn: () =>
-      createStoreMenu(storeId, {
-        label: newLabel.trim(),
-        link: newLink.trim() || "#",
-      }),
+  const createMutation = useCreateStoreMenu(storeId, {
     onSuccess: () => {
       toast.success("Navigation menu added!");
       setNewLabel("");
       setNewLink("");
-      queryClient.invalidateQueries({ queryKey: ["store-menus", storeId] });
     },
     onError: (err: Error) => {
       toast.error(err.message || "Failed to add navigation link");
     },
   });
 
-  const updateMutation = useMutation({
-    mutationFn: ({
-      menuId,
-      label,
-      link,
-    }: {
-      menuId: string;
-      label?: string;
-      link?: string;
-    }) => updateStoreMenu(storeId, menuId, { label, link }),
+  const updateMutation = useUpdateStoreMenu(storeId, {
     onSuccess: () => {
       toast.success("Menu link updated");
-      queryClient.invalidateQueries({ queryKey: ["store-menus", storeId] });
     },
     onError: (err: Error) => {
       toast.error(err.message || "Failed to update menu link");
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (menuId: string) => deleteStoreMenu(storeId, menuId),
+  const deleteMutation = useDeleteStoreMenu(storeId, {
     onSuccess: () => {
       toast.success("Menu link deleted");
-      queryClient.invalidateQueries({ queryKey: ["store-menus", storeId] });
     },
     onError: (err: Error) => {
       toast.error(err.message || "Failed to delete menu link");
     },
   });
 
-  const reorderMutation = useMutation({
-    mutationFn: (orderedIds: string[]) =>
-      reorderStoreMenus(storeId, orderedIds),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["store-menus", storeId] });
-    },
+  const reorderMutation = useReorderStoreMenus(storeId, {
     onError: (err: Error) => {
       toast.error(err.message || "Failed to reorder menus");
     },
@@ -113,7 +85,10 @@ export function MenuManager({ storeId }: MenuManagerProps) {
   const handleSubmitNew = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newLabel.trim()) return;
-    createMutation.mutate();
+    createMutation.mutate({
+      label: newLabel.trim(),
+      link: newLink.trim() || "#",
+    });
   };
 
   const [isAdding, setIsAdding] = useState<boolean>(false);

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { usePublicLanding } from "@/hooks/use-storefront";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Trash2Icon, PlusIcon, MinusIcon, ArrowRightIcon } from "lucide-react";
@@ -11,7 +11,6 @@ import {
   useStoreCartItems,
   useStoreCartTotalPrice,
 } from "@/store/use-cart-store";
-import { getPublicLandingData } from "@/services/storefront.service";
 import Image from "next/image";
 
 interface CartClientProps {
@@ -24,21 +23,7 @@ export function CartClient({ storeSlug }: CartClientProps) {
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const totalPrice = useStoreCartTotalPrice(storeSlug);
 
-  const { data: landingData, isLoading } = useQuery({
-    queryKey: ["public-landing", storeSlug],
-    queryFn: () => getPublicLandingData(storeSlug),
-    staleTime: 60 * 1000,
-  });
-
-  const store = landingData?.store;
-  const brandColor =
-    store?.brandColor &&
-    (store.brandColor.startsWith("#") ||
-      store.brandColor.startsWith("rgb") ||
-      store.brandColor.startsWith("hsl"))
-      ? store.brandColor
-      : "#10B981";
-  const currency = store?.currency || "BDT";
+  const { store, brandColor, currency, isLoading } = usePublicLanding(storeSlug);
 
   if (isLoading) {
     return (
@@ -51,7 +36,7 @@ export function CartClient({ storeSlug }: CartClientProps) {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/20 pb-28">
+    <div className="bg-background text-foreground flex flex-col selection:bg-primary/20 pb-28">
       {/* Main Content Area */}
       <main className="max-w-2xl mx-auto px-4 py-6 w-full flex-1 space-y-4">
         {items.length === 0 ? (

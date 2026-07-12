@@ -3,10 +3,9 @@
 import React, { PropsWithChildren } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { ExternalLinkIcon } from "lucide-react";
-import { getStoreById } from "@/services/store.service";
+import { useStore } from "@/hooks/use-stores";
 import { WebsitePhonePreview } from "@/components/features/website/WebsitePhonePreview";
 
 interface WebsiteDesignLayoutProps extends PropsWithChildren {
@@ -19,11 +18,7 @@ export function WebsiteDesignLayout({
 }: WebsiteDesignLayoutProps) {
   const pathname = usePathname() || "";
 
-  const { data: store } = useQuery({
-    queryKey: ["store", storeId],
-    queryFn: () => getStoreById(storeId),
-    staleTime: 5 * 60 * 1000,
-  });
+  const { store } = useStore(storeId);
 
   const storeSlug = store?.slug;
   const liveStoreUrl = storeSlug ? `/${storeSlug}` : "";

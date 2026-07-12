@@ -2,8 +2,7 @@
 
 import React from "react";
 import { usePathname } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
-import { getPublicLandingData } from "@/services/storefront.service";
+import { usePublicLanding } from "@/hooks/use-storefront";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { StoreAppearance } from "@/types/storefront";
 
@@ -21,10 +20,7 @@ export function StorefrontFooter({
     pathname?.endsWith("/cart") || pathname?.includes("/cart"),
   );
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["public-landing", storeSlug],
-    queryFn: () => getPublicLandingData(storeSlug),
-    staleTime: 60 * 1000,
+  const { store: fetchedStore, isLoading } = usePublicLanding(storeSlug, {
     enabled: !propStore && !isCartPage,
   });
 
@@ -32,7 +28,7 @@ export function StorefrontFooter({
     return null;
   }
 
-  const store = propStore || data?.store;
+  const store = propStore || fetchedStore;
 
   if (!store) {
     if (isLoading) {

@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,11 +22,11 @@ import {
   useStoreCartTotalPrice,
 } from "@/store/use-cart-store";
 import {
-  placeCheckoutOrder,
-  validateDiscountCode,
-  getPublicCheckoutConfig,
-  getPublicLandingData,
-} from "@/services/storefront.service";
+  usePublicLanding,
+  usePublicCheckoutConfig,
+  useValidateDiscountCode,
+  usePlaceCheckoutOrder,
+} from "@/hooks/use-storefront";
 import type { ValidateDiscountResponse } from "@/types/storefront";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -55,26 +54,11 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
     discountAmount: number;
   } | null>(null);
 
-  const { data: landingData, isLoading: loadingLanding } = useQuery({
-    queryKey: ["public-landing", storeSlug],
-    queryFn: () => getPublicLandingData(storeSlug),
-    staleTime: 60 * 1000,
-  });
+  const { brandColor, currency, isLoading: loadingLanding } =
+    usePublicLanding(storeSlug);
 
-  const { data: fieldsConfig = [], isLoading: loadingFields } = useQuery({
-    queryKey: ["checkout-config", storeSlug],
-    queryFn: () => getPublicCheckoutConfig(storeSlug),
-  });
-
-  const store = landingData?.store;
-  const brandColor =
-    store?.brandColor &&
-    (store.brandColor.startsWith("#") ||
-      store.brandColor.startsWith("rgb") ||
-      store.brandColor.startsWith("hsl"))
-      ? store.brandColor
-      : "#10B981";
-  const currency = store?.currency || "BDT";
+  const { fieldsConfig, isLoading: loadingFields } =
+    usePublicCheckoutConfig(storeSlug);
 
   const {
     register,
@@ -82,13 +66,7 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
     formState: { errors },
   } = useForm<CheckoutFormValues>();
 
-  const validateMutation = useMutation({
-    mutationFn: () =>
-      validateDiscountCode(storeSlug, {
-        code: discountCode.trim(),
-        subtotal,
-        itemsCount: items.reduce((acc, i) => acc + i.quantity, 0),
-      }),
+  const validateMutation = useValidateDiscountCode(storeSlug, {
     onSuccess: (data: ValidateDiscountResponse) => {
       setAppliedDiscount({
         code: discountCode.trim().toUpperCase(),
@@ -101,20 +79,7 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
     },
   });
 
-  const placeOrderMutation = useMutation({
-    mutationFn: (values: CheckoutFormValues) =>
-      placeCheckoutOrder(storeSlug, {
-        customerName: values.customerName.trim(),
-        customerPhone: values.customerPhone.trim(),
-        customerEmail: values.customerEmail?.trim() || undefined,
-        discountCode: appliedDiscount?.code,
-        note: values.note?.trim() || undefined,
-        items: items.map((i) => ({
-          productId: i.productId,
-          variantId: i.variantId || undefined,
-          quantity: i.quantity,
-        })),
-      }),
+  const placeOrderMutation = usePlaceCheckoutOrder(storeSlug, {
     onSuccess: (data) => {
       toast.success("Order confirmed! Opening WhatsApp...");
       clearCart(storeSlug);
@@ -128,12 +93,31 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
     },
   });
 
+  const handleValidateCoupon = () => {
+    validateMutation.mutate({
+      code: discountCode.trim(),
+      subtotal,
+      itemsCount: items.reduce((acc, i) => acc + i.quantity, 0),
+    });
+  };
+
   const onSubmit = (values: CheckoutFormValues) => {
     if (items.length === 0) {
       toast.error("Your shopping bag is empty");
       return;
     }
-    placeOrderMutation.mutate(values);
+    placeOrderMutation.mutate({
+      customerName: values.customerName.trim(),
+      customerPhone: values.customerPhone.trim(),
+      customerEmail: values.customerEmail?.trim() || undefined,
+      discountCode: appliedDiscount?.code,
+      note: values.note?.trim() || undefined,
+      items: items.map((i) => ({
+        productId: i.productId,
+        variantId: i.variantId || undefined,
+        quantity: i.quantity,
+      })),
+    });
   };
 
   const finalTotal = Math.max(
@@ -190,7 +174,7 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 text-center space-y-4">
+      <div className="bg-background text-foreground flex flex-col items-center justify-center p-6 text-center space-y-4">
         <div className="h-20 w-20 rounded-full bg-subtle flex items-center justify-center text-3xl">
           🛍️
         </div>
@@ -380,7 +364,7 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
                 />
                 <Button
                   type="button"
-                  onClick={() => validateMutation.mutate()}
+                  onClick={handleValidateCoupon}
                   disabled={!discountCode.trim() || validateMutation.isPending}
                   variant="secondary"
                 >

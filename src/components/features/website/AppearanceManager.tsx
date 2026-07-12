@@ -4,7 +4,6 @@
 import React, { useEffect, useCallback } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useDropzone } from "react-dropzone";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,7 +27,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
-import { getAppearance, updateAppearance } from "@/services/storefront.service";
+import { useAppearance, useUpdateAppearance } from "@/hooks/use-website-design";
 import { useImageUpload } from "@/hooks/use-media";
 import type { StoreAppearance } from "@/types/storefront";
 
@@ -207,12 +206,7 @@ const BRAND_COLORS = [
 ];
 
 export function AppearanceManager({ storeId }: AppearanceManagerProps) {
-  const queryClient = useQueryClient();
-
-  const { data: appearance, isLoading } = useQuery({
-    queryKey: ["appearance", storeId],
-    queryFn: () => getAppearance(storeId),
-  });
+  const { appearance, isLoading } = useAppearance(storeId);
 
   const { control, register, handleSubmit, setValue, reset } =
     useForm<StoreAppearance>();
@@ -223,12 +217,9 @@ export function AppearanceManager({ storeId }: AppearanceManagerProps) {
     }
   }, [appearance, reset]);
 
-  const updateMutation = useMutation({
-    mutationFn: (payload: Partial<StoreAppearance>) =>
-      updateAppearance(storeId, payload),
+  const updateMutation = useUpdateAppearance(storeId, {
     onSuccess: () => {
       toast.success("Appearance settings updated successfully!");
-      queryClient.invalidateQueries({ queryKey: ["appearance", storeId] });
     },
     onError: (err: Error) => {
       toast.error(err.message || "Failed to update appearance");

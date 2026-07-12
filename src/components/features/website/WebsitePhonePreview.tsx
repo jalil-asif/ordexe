@@ -1,12 +1,12 @@
 "use client";
 
 import { useRef } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RefreshCwIcon, SmartphoneIcon } from "lucide-react";
-import { getStoreById } from "@/services/store.service";
+import { useStore } from "@/hooks/use-stores";
 
 interface WebsitePhonePreviewProps {
   storeId: string;
@@ -17,11 +17,7 @@ export function WebsitePhonePreview({ storeId }: WebsitePhonePreviewProps) {
   const pathname = usePathname();
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const { data: store, isLoading } = useQuery({
-    queryKey: ["store", storeId],
-    queryFn: () => getStoreById(storeId),
-    staleTime: 5 * 60 * 1000,
-  });
+  const { store, isLoading } = useStore(storeId);
 
   const isCheckoutTab = pathname?.includes("/checkout");
   const storeSlug = store?.slug;
@@ -32,7 +28,8 @@ export function WebsitePhonePreview({ storeId }: WebsitePhonePreviewProps) {
     : "";
 
   const handleRefresh = () => {
-    queryClient.invalidateQueries();
+    queryClient.invalidateQueries({ queryKey: ["public-landing"] });
+    queryClient.invalidateQueries({ queryKey: ["store", storeId] });
     if (iframeRef.current && iframeRef.current.contentWindow) {
       iframeRef.current.contentWindow.location.reload();
     }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -11,10 +10,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ShieldAlertIcon, RotateCcwIcon } from "lucide-react";
 import {
-  getCheckoutFields,
-  updateCheckoutField,
-  seedCheckoutFields,
-} from "@/services/storefront.service";
+  useCheckoutFields,
+  useUpdateCheckoutField,
+  useSeedCheckoutFields,
+} from "@/hooks/use-website-design";
 import type { CheckoutField } from "@/types/storefront";
 
 interface CheckoutManagerProps {
@@ -22,35 +21,20 @@ interface CheckoutManagerProps {
 }
 
 export function CheckoutManager({ storeId }: CheckoutManagerProps) {
-  const queryClient = useQueryClient();
+  const { fields, isLoading } = useCheckoutFields(storeId);
 
-  const { data: fields = [], isLoading } = useQuery({
-    queryKey: ["checkout-fields", storeId],
-    queryFn: () => getCheckoutFields(storeId),
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: ({
-      fieldId,
-      payload,
-    }: {
-      fieldId: string;
-      payload: Partial<CheckoutField>;
-    }) => updateCheckoutField(storeId, fieldId, payload),
+  const updateMutation = useUpdateCheckoutField(storeId, {
     onSuccess: () => {
       toast.success("Checkout field configuration saved");
-      queryClient.invalidateQueries({ queryKey: ["checkout-fields", storeId] });
     },
     onError: (err: Error) => {
       toast.error(err.message || "Failed to save checkout field");
     },
   });
 
-  const seedMutation = useMutation({
-    mutationFn: () => seedCheckoutFields(storeId),
+  const seedMutation = useSeedCheckoutFields(storeId, {
     onSuccess: () => {
       toast.success("Default checkout fields initialized");
-      queryClient.invalidateQueries({ queryKey: ["checkout-fields", storeId] });
     },
     onError: (err: Error) => {
       toast.error(err.message || "Failed to initialize checkout fields");

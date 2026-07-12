@@ -1,9 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { usePublicLanding } from "@/hooks/use-storefront";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductCard } from "@/components/features/storefront/ProductCard";
-import { getPublicLandingData } from "@/services/storefront.service";
 import Image from "next/image";
 import ProductCategories from "./ProductCategories";
 
@@ -12,11 +11,8 @@ interface StorefrontClientProps {
 }
 
 export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["public-landing", storeSlug],
-    queryFn: () => getPublicLandingData(storeSlug),
-    staleTime: 60 * 1000, // 1 minute caching for instant storefront loading
-  });
+  const { store, sections, categories, brandColor, currency, isLoading, isError } =
+    usePublicLanding(storeSlug);
 
   if (isLoading) {
     return (
@@ -34,7 +30,7 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
     );
   }
 
-  if (isError || !data || !data.store) {
+  if (isError || !store) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center space-y-3">
         <div className="h-16 w-16 rounded-full bg-subtle flex items-center justify-center text-2xl">
@@ -48,16 +44,6 @@ export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
       </div>
     );
   }
-
-  const { store, sections = [], categories = [] } = data;
-  const brandColor =
-    store.brandColor &&
-    (store.brandColor.startsWith("#") ||
-      store.brandColor.startsWith("rgb") ||
-      store.brandColor.startsWith("hsl"))
-      ? store.brandColor
-      : "#10B981";
-  const currency = store.currency || "BDT";
 
   return (
     <div

@@ -11,6 +11,7 @@ import type {
   StorefrontProductVariant,
 } from "@/types/storefront";
 import Image from "next/image";
+import { getBrandColor } from "@/lib/utils";
 
 export type ProductVariant = StorefrontProductVariant;
 
@@ -33,13 +34,7 @@ export function ProductCard({
   const items = useStoreCartItems(storeSlug);
   const [addedEffect, setAddedEffect] = useState(false);
 
-  const safeBrandColor =
-    brandColor &&
-    (brandColor.startsWith("#") ||
-      brandColor.startsWith("rgb") ||
-      brandColor.startsWith("hsl"))
-      ? brandColor
-      : "#10B981";
+  const safeBrandColor = getBrandColor(brandColor);
 
   const rawPrice = product.price ?? product.originalPrice ?? 0;
   const priceNum =

@@ -1,0 +1,130 @@
+"use client";
+
+import {
+  useQuery,
+  useMutation,
+  type UseMutationOptions,
+} from "@tanstack/react-query";
+import {
+  getPublicLandingData,
+  getPublicProducts,
+  getPublicProductDetail,
+  getPublicCheckoutConfig,
+  validateDiscountCode,
+  placeCheckoutOrder,
+} from "@/services/storefront.service";
+import type {
+  ValidateDiscountResponse,
+  CheckoutOrderResponse,
+  StorefrontProduct,
+} from "@/types/storefront";
+import type { ApiError } from "@/lib/https";
+import { getBrandColor } from "@/lib/utils";
+
+export const publicLandingQueryKey = (storeSlug: string) =>
+  ["public-landing", storeSlug] as const;
+
+export function usePublicLanding(
+  storeSlug: string,
+  options?: { enabled?: boolean },
+) {
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: publicLandingQueryKey(storeSlug),
+    queryFn: () => getPublicLandingData(storeSlug),
+    staleTime: 60 * 1000,
+    enabled: options?.enabled ?? Boolean(storeSlug),
+  });
+
+  const store = data?.store;
+  const brandColor = getBrandColor(store?.brandColor);
+  const currency = store?.currency || "BDT";
+
+  return {
+    landingData: data ?? null,
+    store: store ?? null,
+    brandColor,
+    currency,
+    menus: data?.menus ?? [],
+    sections: data?.sections ?? [],
+    categories: data?.categories ?? [],
+    isLoading,
+    isError,
+    error,
+  };
+}
+
+export function usePublicProducts(
+  storeSlug: string,
+  query?: { categoryId?: string; search?: string; page?: number; limit?: number },
+) {
+  return useQuery({
+    queryKey: ["public-products", storeSlug, query] as const,
+    queryFn: () => getPublicProducts(storeSlug, query),
+    enabled: Boolean(storeSlug),
+    staleTime: 60 * 1000,
+  });
+}
+
+export function usePublicProductDetail(
+  storeSlug: string,
+  productSlugOrId: string,
+) {
+  return useQuery({
+    queryKey: ["public-product", storeSlug, productSlugOrId] as const,
+    queryFn: () => getPublicProductDetail(storeSlug, productSlugOrId),
+    enabled: Boolean(storeSlug && productSlugOrId),
+    staleTime: 60 * 1000,
+  });
+}
+
+export function usePublicCheckoutConfig(storeSlug: string) {
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: ["checkout-config", storeSlug] as const,
+    queryFn: () => getPublicCheckoutConfig(storeSlug),
+    enabled: Boolean(storeSlug),
+    staleTime: 60 * 1000,
+  });
+
+  return {
+    fieldsConfig: data ?? [],
+    isLoading,
+    isError,
+    error,
+  };
+}
+
+export type ValidateDiscountCodePayload = {
+  code: string;
+  subtotal: number;
+  itemsCount: number;
+};
+
+export function useValidateDiscountCode(
+  storeSlug: string,
+  options?: UseMutationOptions<
+    ValidateDiscountResponse,
+    ApiError,
+    ValidateDiscountCodePayload
+  >,
+) {
+  return useMutation<ValidateDiscountResponse, ApiError, ValidateDiscountCodePayload>({
+    mutationFn: (payload) => validateDiscountCode(storeSlug, payload),
+    ...options,
+  });
+}
+
+export type PlaceCheckoutOrderPayload = Parameters<typeof placeCheckoutOrder>[1];
+
+export function usePlaceCheckoutOrder(
+  storeSlug: string,
+  options?: UseMutationOptions<
+    CheckoutOrderResponse,
+    ApiError,
+    PlaceCheckoutOrderPayload
+  >,
+) {
+  return useMutation<CheckoutOrderResponse, ApiError, PlaceCheckoutOrderPayload>({
+    mutationFn: (payload) => placeCheckoutOrder(storeSlug, payload),
+    ...options,
+  });
+}

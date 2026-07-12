@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -23,14 +22,14 @@ import {
   ListIcon,
   SparklesIcon,
 } from "lucide-react";
-import { getCategories } from "@/services/category.service";
+import { useCategories } from "@/hooks/use-categories";
 import {
-  getStorefrontSections,
-  createStorefrontSection,
-  updateStorefrontSection,
-  deleteStorefrontSection,
-  reorderStorefrontSections,
-} from "@/services/storefront.service";
+  useStorefrontSections,
+  useCreateStorefrontSection,
+  useUpdateStorefrontSection,
+  useDeleteStorefrontSection,
+  useReorderStorefrontSections,
+} from "@/hooks/use-website-design";
 import type { StorefrontSectionLayout } from "@/types/storefront";
 
 interface StorefrontManagerProps {
@@ -38,7 +37,6 @@ interface StorefrontManagerProps {
 }
 
 export function StorefrontManager({ storeId }: StorefrontManagerProps) {
-  const queryClient = useQueryClient();
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [selectedLayout, setSelectedLayout] =
     useState<StorefrontSectionLayout>("GRID");
@@ -47,84 +45,51 @@ export function StorefrontManager({ storeId }: StorefrontManagerProps) {
 
   const [isAdding, setIsAdding] = useState<boolean>(false);
 
-  const { data: sections = [], isLoading: loadingSections } = useQuery({
-    queryKey: ["storefront-sections", storeId],
-    queryFn: () => getStorefrontSections(storeId),
-  });
+  const { sections, isLoading: loadingSections } = useStorefrontSections(storeId);
+  const { categories, isLoading: loadingCategories } = useCategories(storeId);
 
-  const { data: categories = [], isLoading: loadingCategories } = useQuery({
-    queryKey: ["categories", storeId],
-    queryFn: () => getCategories(storeId),
-  });
-
-  const createMutation = useMutation({
-    mutationFn: () =>
-      createStorefrontSection(storeId, {
-        categoryId: selectedCategory,
-        layout: selectedLayout,
-        featureProducts: featureProductsOnly,
-      }),
+  const createMutation = useCreateStorefrontSection(storeId, {
     onSuccess: () => {
       toast.success("Section added to storefront");
       setSelectedCategory("");
       setIsAdding(false);
-      queryClient.invalidateQueries({
-        queryKey: ["storefront-sections", storeId],
-      });
     },
     onError: (err: Error) => {
       toast.error(err.message || "Failed to add section");
     },
   });
 
-  const updateMutation = useMutation({
-    mutationFn: ({
-      sectionId,
-      layout,
-      featureProducts,
-    }: {
-      sectionId: string;
-      layout?: StorefrontSectionLayout;
-      featureProducts?: boolean;
-    }) =>
-      updateStorefrontSection(storeId, sectionId, { layout, featureProducts }),
+  const updateMutation = useUpdateStorefrontSection(storeId, {
     onSuccess: () => {
       toast.success("Section updated");
-      queryClient.invalidateQueries({
-        queryKey: ["storefront-sections", storeId],
-      });
     },
     onError: (err: Error) => {
       toast.error(err.message || "Failed to update section");
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (sectionId: string) =>
-      deleteStorefrontSection(storeId, sectionId),
+  const deleteMutation = useDeleteStorefrontSection(storeId, {
     onSuccess: () => {
       toast.success("Section removed");
-      queryClient.invalidateQueries({
-        queryKey: ["storefront-sections", storeId],
-      });
     },
     onError: (err: Error) => {
       toast.error(err.message || "Failed to remove section");
     },
   });
 
-  const reorderMutation = useMutation({
-    mutationFn: (orderedIds: string[]) =>
-      reorderStorefrontSections(storeId, orderedIds),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["storefront-sections", storeId],
-      });
-    },
+  const reorderMutation = useReorderStorefrontSections(storeId, {
     onError: (err: Error) => {
       toast.error(err.message || "Failed to reorder sections");
     },
   });
+
+  const handleCreate = () => {
+    createMutation.mutate({
+      categoryId: selectedCategory,
+      layout: selectedLayout,
+      featureProducts: featureProductsOnly,
+    });
+  };
 
   const handleMove = (index: number, direction: "UP" | "DOWN") => {
     const targetIndex = direction === "UP" ? index - 1 : index + 1;
@@ -258,7 +223,7 @@ export function StorefrontManager({ storeId }: StorefrontManagerProps) {
               </div>
               <Button
                 type="button"
-                onClick={() => createMutation.mutate()}
+                onClick={handleCreate}
                 disabled={!selectedCategory || createMutation.isPending}
               >
                 Add section

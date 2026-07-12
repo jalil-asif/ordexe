@@ -4,11 +4,11 @@ import Link from "next/link";
 import { MapPinIcon, PhoneIcon, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStoreCartTotalItems } from "@/store/use-cart-store";
-import { useQuery } from "@tanstack/react-query";
-import { getPublicLandingData } from "@/services/storefront.service";
+import { usePublicLanding } from "@/hooks/use-storefront";
 import { Skeleton } from "@/components/ui/skeleton";
 import Image from "next/image";
 import { StoreAppearance, StoreMenu } from "@/types/storefront";
+import { getBrandColor } from "@/lib/utils";
 
 interface StorefrontHeaderProps {
   storeSlug: string;
@@ -25,15 +25,13 @@ export function StorefrontHeader({
 }: StorefrontHeaderProps) {
   const totalItems = useStoreCartTotalItems(storeSlug);
 
-  const { data } = useQuery({
-    queryKey: ["public-landing", storeSlug],
-    queryFn: () => getPublicLandingData(storeSlug),
-    staleTime: 60 * 1000,
-    enabled: !propStore,
-  });
+  const { store: fetchedStore, menus: fetchedMenus } = usePublicLanding(
+    storeSlug,
+    { enabled: !propStore },
+  );
 
-  const store = propStore || data?.store;
-  const menus = propMenus || data?.menus || [];
+  const store = propStore || fetchedStore;
+  const menus = propMenus || fetchedMenus || [];
 
   if (!store) {
     return (
@@ -52,13 +50,7 @@ export function StorefrontHeader({
     );
   }
 
-  const brandColor =
-    store.brandColor &&
-    (store.brandColor.startsWith("#") ||
-      store.brandColor.startsWith("rgb") ||
-      store.brandColor.startsWith("hsl"))
-      ? store.brandColor
-      : "#10B981";
+  const brandColor = getBrandColor(store.brandColor);
 
   return (
     <>
