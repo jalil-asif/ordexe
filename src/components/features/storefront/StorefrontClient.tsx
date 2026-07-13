@@ -5,14 +5,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ProductCard } from "@/components/features/storefront/ProductCard";
 import Image from "next/image";
 import ProductCategories from "./ProductCategories";
+import type { PublicLandingData } from "@/types/storefront";
 
 interface StorefrontClientProps {
   storeSlug: string;
+  initialData?: PublicLandingData | null;
 }
 
-export function StorefrontClient({ storeSlug }: StorefrontClientProps) {
+export function StorefrontClient({ storeSlug, initialData }: StorefrontClientProps) {
   const { store, sections, categories, brandColor, currency, isLoading, isError } =
-    usePublicLanding(storeSlug);
+    usePublicLanding(storeSlug, { initialData });
 
   if (isLoading) {
     return (

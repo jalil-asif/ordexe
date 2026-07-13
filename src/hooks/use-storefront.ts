@@ -16,7 +16,7 @@ import {
 import type {
   ValidateDiscountResponse,
   CheckoutOrderResponse,
-  StorefrontProduct,
+  PublicLandingData,
 } from "@/types/storefront";
 import type { ApiError } from "@/lib/https";
 import { getBrandColor } from "@/lib/utils";
@@ -26,13 +26,14 @@ export const publicLandingQueryKey = (storeSlug: string) =>
 
 export function usePublicLanding(
   storeSlug: string,
-  options?: { enabled?: boolean },
+  options?: { enabled?: boolean; initialData?: PublicLandingData | null },
 ) {
   const { data, isLoading, isError, error } = useQuery({
     queryKey: publicLandingQueryKey(storeSlug),
     queryFn: () => getPublicLandingData(storeSlug),
     staleTime: 60 * 1000,
     enabled: options?.enabled ?? Boolean(storeSlug),
+    initialData: options?.initialData ?? undefined,
   });
 
   const store = data?.store;
@@ -55,7 +56,12 @@ export function usePublicLanding(
 
 export function usePublicProducts(
   storeSlug: string,
-  query?: { categoryId?: string; search?: string; page?: number; limit?: number },
+  query?: {
+    categoryId?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  },
 ) {
   return useQuery({
     queryKey: ["public-products", storeSlug, query] as const,
@@ -107,13 +113,19 @@ export function useValidateDiscountCode(
     ValidateDiscountCodePayload
   >,
 ) {
-  return useMutation<ValidateDiscountResponse, ApiError, ValidateDiscountCodePayload>({
+  return useMutation<
+    ValidateDiscountResponse,
+    ApiError,
+    ValidateDiscountCodePayload
+  >({
     mutationFn: (payload) => validateDiscountCode(storeSlug, payload),
     ...options,
   });
 }
 
-export type PlaceCheckoutOrderPayload = Parameters<typeof placeCheckoutOrder>[1];
+export type PlaceCheckoutOrderPayload = Parameters<
+  typeof placeCheckoutOrder
+>[1];
 
 export function usePlaceCheckoutOrder(
   storeSlug: string,
@@ -123,7 +135,11 @@ export function usePlaceCheckoutOrder(
     PlaceCheckoutOrderPayload
   >,
 ) {
-  return useMutation<CheckoutOrderResponse, ApiError, PlaceCheckoutOrderPayload>({
+  return useMutation<
+    CheckoutOrderResponse,
+    ApiError,
+    PlaceCheckoutOrderPayload
+  >({
     mutationFn: (payload) => placeCheckoutOrder(storeSlug, payload),
     ...options,
   });

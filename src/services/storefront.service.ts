@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { api } from "@/lib/https";
 import type {
   StorefrontSection,
@@ -83,6 +84,10 @@ export const reorderStoreMenus = (storeId: string, orderedIds: string[]) =>
 // ── Public Customer Storefront APIs ──
 export const getPublicLandingData = (storeSlug: string) =>
   api.get<PublicLandingData>(`/s/${storeSlug}`);
+
+export const getCachedPublicLandingData = cache((storeSlug: string) =>
+  getPublicLandingData(storeSlug)
+);
 
 export const getPublicProducts = (
   storeSlug: string,
