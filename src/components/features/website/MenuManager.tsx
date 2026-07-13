@@ -5,16 +5,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   PlusIcon,
   Trash2Icon,
+  NavigationIcon,
   ArrowUpIcon,
   ArrowDownIcon,
-  LinkIcon,
-  NavigationIcon,
-  LockIcon,
 } from "lucide-react";
 import {
   useStoreMenus,
@@ -125,76 +122,34 @@ export function MenuManager({ storeId }: MenuManagerProps) {
               {menus.map((menu, idx) => (
                 <div
                   key={menu.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
+                  className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
-                  <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <div className="flex items-center gap-1 shrink-0">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        disabled={idx === 0 || reorderMutation.isPending}
-                        onClick={() => handleMove(idx, "UP")}
-                        title="Move up"
-                      >
-                        <ArrowUpIcon className="size-3.5" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        disabled={
-                          idx === menus.length - 1 || reorderMutation.isPending
-                        }
-                        onClick={() => handleMove(idx, "DOWN")}
-                        title="Move down"
-                      >
-                        <ArrowDownIcon className="size-3.5" />
-                      </Button>
+                  <div className="flex flex-col gap-3 flex-1 min-w-0">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-foreground">
+                        Label Name
+                      </Label>
+                      <Input
+                        defaultValue={menu.label || menu.name || ""}
+                        onBlur={(e) => {
+                          const currentText = menu.label || menu.name || "";
+                          if (
+                            e.target.value !== currentText &&
+                            e.target.value.trim() !== ""
+                          ) {
+                            updateMutation.mutate({
+                              menuId: menu.id,
+                              label: e.target.value.trim(),
+                            });
+                          }
+                        }}
+                      />
                     </div>
 
-                    <div className="space-y-1 flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <Input
-                          defaultValue={menu.label || menu.name || ""}
-                          onBlur={(e) => {
-                            const currentText = menu.label || menu.name || "";
-                            if (
-                              e.target.value !== currentText &&
-                              e.target.value.trim() !== ""
-                            ) {
-                              updateMutation.mutate({
-                                menuId: menu.id,
-                                label: e.target.value.trim(),
-                              });
-                            }
-                          }}
-                          className="font-medium text-sm max-w-45"
-                        />
-                        {menu.isSystem ? (
-                          <Badge
-                            variant="secondary"
-                            className="text-[10px] uppercase font-mono tracking-wider flex items-center gap-1 shrink-0"
-                          >
-                            <LockIcon className="size-2.5" /> System
-                          </Badge>
-                        ) : (
-                          <Badge
-                            variant="outline"
-                            className="text-[10px] uppercase font-mono tracking-wider shrink-0"
-                          >
-                            Custom
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 sm:justify-end flex-1">
-                    <div className="flex items-center gap-2 flex-1 sm:max-w-xs">
-                      <LinkIcon className="size-3.5 text-muted-foreground shrink-0" />
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-foreground">
+                        Link
+                      </Label>
                       <Input
                         defaultValue={menu.link || ""}
                         onBlur={(e) => {
@@ -209,24 +164,50 @@ export function MenuManager({ storeId }: MenuManagerProps) {
                             });
                           }
                         }}
-                        className="text-xs font-mono bg-subtle/40"
-                        placeholder="https://... or #anchor"
+                        className="font-mono text-xs bg-subtle/40"
                       />
                     </div>
+                  </div>
 
-                    {!menu.isSystem && (
+                  <div className="flex items-center gap-1 justify-end shrink-0 self-end sm:self-center">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-8 cursor-pointer"
+                      disabled={idx === 0 || reorderMutation.isPending}
+                      onClick={() => handleMove(idx, "UP")}
+                      title="Move up"
+                    >
+                      <ArrowUpIcon className="size-4 text-muted-foreground" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-8 cursor-pointer"
+                      disabled={
+                        idx === menus.length - 1 || reorderMutation.isPending
+                      }
+                      onClick={() => handleMove(idx, "DOWN")}
+                      title="Move down"
+                    >
+                      <ArrowDownIcon className="size-4 text-muted-foreground" />
+                    </Button>
+
+                    {!menu.isSystem ? (
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="size-8 text-muted-foreground hover:text-destructive shrink-0"
+                        className="size-8 text-muted-foreground hover:text-destructive shrink-0 cursor-pointer ml-1"
                         disabled={deleteMutation.isPending}
                         onClick={() => deleteMutation.mutate(menu.id)}
                         title="Delete menu item"
                       >
                         <Trash2Icon className="size-4" />
                       </Button>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               ))}
@@ -264,7 +245,7 @@ export function MenuManager({ storeId }: MenuManagerProps) {
                   Cancel
                 </Button>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2 items-end">
+              <div className="flex flex-col gap-3">
                 <div className="space-y-1.5">
                   <Label
                     htmlFor="menu-label"
@@ -276,7 +257,6 @@ export function MenuManager({ storeId }: MenuManagerProps) {
                     id="menu-label"
                     value={newLabel}
                     onChange={(e) => setNewLabel(e.target.value)}
-                    placeholder="e.g. WhatsApp Support"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -284,13 +264,12 @@ export function MenuManager({ storeId }: MenuManagerProps) {
                     htmlFor="menu-url"
                     className="text-xs font-semibold text-foreground"
                   >
-                    Destination URL / Anchor
+                    Link
                   </Label>
                   <Input
                     id="menu-url"
                     value={newLink}
                     onChange={(e) => setNewLink(e.target.value)}
-                    placeholder="e.g. https://wa.me/880... or #faq"
                     className="font-mono text-xs"
                   />
                 </div>

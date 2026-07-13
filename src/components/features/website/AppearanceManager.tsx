@@ -19,13 +19,17 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  User,
   PaletteIcon,
+  SlidersHorizontal,
   SaveIcon,
   Image as ImageIcon,
   Trash2,
   Loader2,
   CheckCircle2,
   AlertCircle,
+  Check,
+  Upload,
 } from "lucide-react";
 import { useAppearance, useUpdateAppearance } from "@/hooks/use-website-design";
 import { useImageUpload } from "@/hooks/use-media";
@@ -42,6 +46,7 @@ interface AppearanceImageDropzoneProps {
   value: string | undefined;
   onChange: (url: string) => void;
   aspect?: "square" | "banner";
+  className?: string;
 }
 
 function AppearanceImageDropzone({
@@ -51,8 +56,10 @@ function AppearanceImageDropzone({
   value,
   onChange,
   aspect = "square",
+  className,
 }: AppearanceImageDropzoneProps) {
-  const { upload, removeUploaded, uploadingFiles, isUploading } = useImageUpload(storeId, "appearance");
+  const { upload, removeUploaded, uploadingFiles, isUploading } =
+    useImageUpload(storeId, "appearance");
 
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
@@ -91,7 +98,7 @@ function AppearanceImageDropzone({
   const activeUploadingFile = uploadingFiles[0];
 
   return (
-    <div className="space-y-2.5">
+    <div className={`${className ?? ""} space-y-2.5`}>
       <div className="flex items-center justify-between">
         <Label className="text-xs font-semibold text-foreground">{label}</Label>
         {value && (
@@ -108,8 +115,10 @@ function AppearanceImageDropzone({
 
       {activeUploadingFile ? (
         <div
-          className={`relative w-full rounded-xl overflow-hidden border border-border bg-muted/30 shadow-2xs ${
-            aspect === "banner" ? "h-36 sm:h-44" : "h-36 w-36 sm:h-40 sm:w-40"
+          className={`relative w-full overflow-hidden border border-border bg-muted/30 shadow-2xs ${
+            aspect === "banner"
+              ? "h-36 sm:h-44"
+              : "h-36 w-36 sm:h-40 sm:w-40 rounded-full"
           }`}
         >
           <img
@@ -131,31 +140,29 @@ function AppearanceImageDropzone({
         </div>
       ) : value ? (
         <div
-          className={`group relative rounded-xl overflow-hidden border border-border bg-muted/30 shadow-2xs ${
-            aspect === "banner" ? "w-full h-36 sm:h-44" : "h-36 w-36 sm:h-40 sm:w-40"
+          {...getRootProps()}
+          className={`group relative overflow-hidden border border-border bg-muted/30 shadow-2xs cursor-pointer ${
+            aspect === "banner"
+              ? "w-full h-36 sm:h-44 rounded-xl"
+              : "h-36 w-36 sm:h-40 sm:w-40 rounded-full"
           }`}
         >
-          <img
-            src={value}
-            alt={label}
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={handleRemove}
-              className="px-3 py-1.5 rounded-lg bg-destructive text-destructive-foreground text-xs font-medium flex items-center gap-1.5 shadow-md hover:bg-destructive/90 cursor-pointer transition-colors"
-            >
-              <Trash2 className="size-3.5" />
-              <span>Remove</span>
-            </button>
+          <input {...getInputProps()} />
+          <img src={value} alt={label} className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <span className="px-3.5 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold flex items-center gap-1.5 shadow-md hover:bg-primary/90 transition-colors">
+              <Upload className="size-3.5" />
+              <span>Upload image</span>
+            </span>
           </div>
         </div>
       ) : (
         <div
           {...getRootProps()}
-          className={`rounded-xl border-2 border-dashed p-5 cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-2.5 text-center group ${
-            aspect === "banner" ? "h-36 sm:h-40" : "h-36 w-full sm:w-64"
+          className={`border-2 border-dashed p-5 cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-2.5 text-center group ${
+            aspect === "banner"
+              ? "h-36 sm:h-40 rounded-xl"
+              : "h-36 w-36 rounded-full"
           } ${
             isDragActive
               ? "border-primary bg-primary/5 scale-[0.99]"
@@ -197,12 +204,12 @@ function AppearanceImageDropzone({
 }
 
 const BRAND_COLORS = [
-  { name: "Emerald (Default)", value: "#10B981", class: "bg-emerald-500" },
-  { name: "Royal Blue", value: "#3B82F6", class: "bg-blue-500" },
-  { name: "Indigo Violet", value: "#6366F1", class: "bg-indigo-500" },
-  { name: "Warm Amber", value: "#F59E0B", class: "bg-amber-500" },
-  { name: "Rose Red", value: "#F43F5E", class: "bg-rose-500" },
-  { name: "Sleek Zinc", value: "#3F3F46", class: "bg-zinc-700" },
+  { name: "Royal Blue", value: "#0066FF" },
+  { name: "Indigo Violet", value: "#6366F1" },
+  { name: "Emerald", value: "#10B981" },
+  { name: "Sleek Cyan", value: "#06B6D4" },
+  { name: "Rose Red", value: "#F43F5E" },
+  { name: "Sleek Zinc", value: "#3F3F46" },
 ];
 
 export function AppearanceManager({ storeId }: AppearanceManagerProps) {
@@ -228,184 +235,103 @@ export function AppearanceManager({ storeId }: AppearanceManagerProps) {
 
   const onSubmit = (data: StoreAppearance) => {
     const cleanPayload: Partial<StoreAppearance> = {
-      brandColor: data.brandColor,
-      backgroundColor: data.backgroundColor,
-      profileImage: data.profileImage,
-      storeLogo: data.storeLogo,
-      description: data.description,
+      name: data.name?.trim(),
+      profileImage: data.profileImage || data.storeLogo,
+      storeLogo: data.storeLogo || data.profileImage,
+      phone: data.phone?.trim(),
+      location: data.location?.trim(),
+      currency: data.currency || "BDT",
+      description: data.description?.trim(),
+      brandColor: data.brandColor || "#10B981",
       bannerImage: data.bannerImage,
-      bannerText: data.bannerText,
-      bannerLink: data.bannerLink,
-      location: data.location,
-      phone: data.phone,
-      currency: data.currency,
-      showCategories: data.showCategories,
+      bannerText: data.bannerText?.trim(),
+      bannerLink: data.bannerLink?.trim(),
+      showCategories: data.showCategories ?? true,
     };
     updateMutation.mutate(cleanPayload);
   };
 
   const currentBrandColor =
     useWatch({ control, name: "brandColor" }) || "#10B981";
-  const showCategories =
-    useWatch({ control, name: "showCategories" }) ?? true;
+  const showCategories = useWatch({ control, name: "showCategories" }) ?? true;
   const currency = useWatch({ control, name: "currency" }) || "BDT";
+  const profileImageUrl = useWatch({ control, name: "profileImage" });
   const storeLogoUrl = useWatch({ control, name: "storeLogo" });
   const bannerImageUrl = useWatch({ control, name: "bannerImage" });
+
+  const activeAvatarUrl = profileImageUrl || storeLogoUrl;
 
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-40 w-full rounded-lg" />
-        <Skeleton className="h-40 w-full rounded-lg" />
+        <Skeleton className="h-52 w-full rounded-2xl" />
+        <Skeleton className="h-52 w-full rounded-2xl" />
+        <Skeleton className="h-32 w-full rounded-2xl" />
       </div>
     );
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      {/* Brand & Colors */}
+      {/* 1. Profile Card */}
       <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-5">
         <div className="border-b border-border pb-3">
           <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
-            <PaletteIcon className="size-4 text-primary" />
-            <span>Theme & Brand Aesthetic</span>
+            <User className="size-4 text-primary" />
+            <span>Profile</span>
           </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Customize your storefront color scheme and brand presentation.
-          </p>
         </div>
 
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label className="text-xs font-semibold text-foreground">
-              Brand Accent Color
-            </Label>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              {BRAND_COLORS.map((color) => (
-                <button
-                  key={color.value}
-                  type="button"
-                  onClick={() => setValue("brandColor", color.value)}
-                  className={`h-8 px-3 rounded-md flex items-center gap-2 border text-xs font-medium transition-colors cursor-pointer ${
-                    currentBrandColor === color.value
-                      ? "border-primary bg-subtle font-semibold"
-                      : "hover:bg-subtle/50"
-                  }`}
-                >
-                  <span
-                    className={`size-3.5 rounded-full shrink-0 ${color.class}`}
-                  />
-                  <span>{color.name}</span>
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-2 pt-2 max-w-xs">
-              <Label
-                htmlFor="custom-color"
-                className="text-xs text-muted-foreground whitespace-nowrap shrink-0"
-              >
-                Or Custom Hex:
-              </Label>
-              <Input
-                id="custom-color"
-                {...register("brandColor")}
-                placeholder="#10B981"
-                className="font-mono text-xs uppercase"
-              />
-            </div>
-          </div>
-
+        <div className="space-y-5">
           <AppearanceImageDropzone
             storeId={storeId}
-            label="Store Logo"
-            description="Square ratio (1:1). Recommended size 400x400px. Max 10MB."
-            value={storeLogoUrl}
-            onChange={(url) => setValue("storeLogo", url, { shouldValidate: true, shouldDirty: true })}
+            label="Upload"
+            description="Max 1MB."
+            value={activeAvatarUrl}
+            onChange={(url) => {
+              setValue("profileImage", url, {
+                shouldValidate: true,
+                shouldDirty: true,
+              });
+              setValue("storeLogo", url, {
+                shouldValidate: true,
+                shouldDirty: true,
+              });
+            }}
             aspect="square"
           />
 
-          <AppearanceImageDropzone
-            storeId={storeId}
-            label="Hero Banner Image (Optional)"
-            description="Landscape ratio (16:9 or 3:1). Max 10MB."
-            value={bannerImageUrl}
-            onChange={(url) => setValue("bannerImage", url, { shouldValidate: true, shouldDirty: true })}
-            aspect="banner"
-          />
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label
-                htmlFor="bannerText"
-                className="text-xs font-semibold text-foreground"
-              >
-                Banner Announcement Text
-              </Label>
-              <Input
-                id="bannerText"
-                {...register("bannerText")}
-                placeholder="e.g. Free delivery on orders over 1000 BDT!"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label
-                htmlFor="bannerLink"
-                className="text-xs font-semibold text-foreground"
-              >
-                Banner Link (Optional)
-              </Label>
-              <Input
-                id="bannerLink"
-                {...register("bannerLink")}
-                placeholder="e.g. #discounts"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Bio, Contact & Localization */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-5">
-        <div className="border-b border-border pb-3">
-          <h3 className="text-base font-semibold text-foreground">
-            Store Bio & Localization
-          </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Public contact information displayed on your storefront header and
-            order receipts.
-          </p>
-        </div>
-
-        <div className="space-y-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label
-              htmlFor="description"
+              htmlFor="name"
               className="text-xs font-semibold text-foreground"
             >
-              Store Bio / Slogan
+              Store Name <span className="text-destructive">*</span>
             </Label>
-            <Textarea
-              id="description"
-              {...register("description")}
-              placeholder="Welcome to our online store! Quality products delivered right to your door step."
+            <Input
+              id="name"
+              {...register("name", { required: true })}
+              placeholder="e.g. WaveMart"
+              className="h-10 text-sm"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label
                 htmlFor="phone"
                 className="text-xs font-semibold text-foreground"
               >
-                WhatsApp / Contact Phone
+                WhatsApp Number
               </Label>
               <Input
                 id="phone"
                 {...register("phone")}
                 placeholder="+8801700000000"
+                className="h-10 font-mono text-sm"
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label
                 htmlFor="location"
                 className="text-xs font-semibold text-foreground"
@@ -416,20 +342,23 @@ export function AppearanceManager({ storeId }: AppearanceManagerProps) {
                 id="location"
                 {...register("location")}
                 placeholder="Dhaka, Bangladesh"
+                className="h-10 text-sm"
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label
                 htmlFor="currency"
                 className="text-xs font-semibold text-foreground"
               >
-                Currency Code
+                Currency
               </Label>
               <Select
                 value={currency}
-                onValueChange={(val) => setValue("currency", val)}
+                onValueChange={(val) =>
+                  setValue("currency", val, { shouldDirty: true })
+                }
               >
-                <SelectTrigger id="currency" className="w-full">
+                <SelectTrigger id="currency" className="w-full h-10 text-sm">
                   <SelectValue placeholder="BDT" />
                 </SelectTrigger>
                 <SelectContent>
@@ -443,26 +372,224 @@ export function AppearanceManager({ storeId }: AppearanceManagerProps) {
             </div>
           </div>
 
-          <div className="flex items-center space-x-2 pt-2">
-            <Switch
-              id="show-categories"
-              checked={showCategories}
-              onCheckedChange={(checked) => setValue("showCategories", checked)}
-            />
+          <div className="space-y-1.5">
             <Label
-              htmlFor="show-categories"
-              className="text-sm font-medium cursor-pointer"
+              htmlFor="description"
+              className="text-xs font-semibold text-foreground"
             >
-              Show category filter tabs on storefront navigation
+              Description
             </Label>
+            <Textarea
+              id="description"
+              {...register("description")}
+              placeholder="online shopping on phone buy sell business digital web banner application money advertising..."
+              className="min-h-24 text-sm resize-y"
+            />
           </div>
         </div>
       </div>
 
-      <div className="flex justify-end">
-        <Button type="submit" disabled={updateMutation.isPending}>
-          <SaveIcon className="mr-2 size-4" />
-          Save appearance settings
+      {/* 2. Brand Color & Banners Card */}
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-5">
+        <div className="border-b border-border pb-3">
+          <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
+            <PaletteIcon className="size-4 text-primary" />
+            <span>Brand Color & Banners</span>
+          </h3>
+        </div>
+
+        <div className="space-y-5">
+          <div className="space-y-3">
+            <div>
+              <Label className="text-xs font-semibold text-foreground block">
+                Primary color
+              </Label>
+            </div>
+
+            <div className="relative flex items-center w-full rounded-full bg-input/50 border border-border h-12 px-3.5 shadow-2xs focus-within:ring-3 focus-within:ring-input  transition-all">
+              <div
+                className="relative size-6 rounded-full border border-border/80 shadow-xs shrink-0 cursor-pointer overflow-hidden flex items-center justify-center mr-3 transition-transform hover:scale-105"
+                style={{
+                  backgroundColor:
+                    currentBrandColor &&
+                    currentBrandColor.startsWith("#") &&
+                    currentBrandColor.length === 7
+                      ? currentBrandColor
+                      : "#10B981",
+                }}
+              >
+                <input
+                  type="color"
+                  value={
+                    currentBrandColor &&
+                    currentBrandColor.startsWith("#") &&
+                    currentBrandColor.length === 7
+                      ? currentBrandColor
+                      : "#10B981"
+                  }
+                  onChange={(e) =>
+                    setValue("brandColor", e.target.value.toUpperCase(), {
+                      shouldDirty: true,
+                    })
+                  }
+                  className="absolute inset-0 opacity-0 size-full cursor-pointer scale-150"
+                  title="Click to open visual color picker"
+                />
+              </div>
+              <input
+                type="text"
+                {...register("brandColor")}
+                placeholder="#000000"
+                onChange={(e) =>
+                  setValue("brandColor", e.target.value, {
+                    shouldDirty: true,
+                  })
+                }
+                className="w-full bg-transparent font-mono text-sm uppercase text-foreground focus:outline-none border-none p-0"
+              />
+            </div>
+
+            <div className=" space-y-2.5">
+              <Label className="text-xs text-subtle-foreground block">
+                Presets
+              </Label>
+              <div className="flex flex-wrap items-center gap-2">
+                {BRAND_COLORS.map((color) => {
+                  const isSelected =
+                    currentBrandColor?.toUpperCase() ===
+                    color.value.toUpperCase();
+                  return (
+                    <button
+                      key={color.value}
+                      type="button"
+                      onClick={() =>
+                        setValue("brandColor", color.value, {
+                          shouldDirty: true,
+                        })
+                      }
+                      className={`rounded-full transition-all cursor-pointer shrink-0 ${
+                        isSelected
+                          ? "size-8 p-0.5 border-2 border-muted-foreground/60 shadow-xs flex items-center justify-center"
+                          : "size-8 flex items-center justify-center hover:scale-105 shadow-2xs opacity-95 hover:opacity-100"
+                      }`}
+                      style={
+                        !isSelected
+                          ? { backgroundColor: color.value }
+                          : undefined
+                      }
+                      title={color.name}
+                    >
+                      {isSelected ? (
+                        <span
+                          className="size-full rounded-full flex items-center justify-center text-white shadow-inner"
+                          style={{ backgroundColor: color.value }}
+                        >
+                          <Check className="size-4 text-white stroke-[2.5]" />
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <AppearanceImageDropzone
+            storeId={storeId}
+            label="Hero Banner Image (Optional)"
+            description="Landscape ratio (16:9 or 3:1). Max 10MB."
+            value={bannerImageUrl}
+            onChange={(url) =>
+              setValue("bannerImage", url, {
+                shouldValidate: true,
+                shouldDirty: true,
+              })
+            }
+            aspect="banner"
+          />
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="bannerText"
+                className="text-xs font-semibold text-foreground"
+              >
+                Top Banner Announcement Text
+              </Label>
+              <Input
+                id="bannerText"
+                {...register("bannerText")}
+                placeholder="e.g. Free delivery on orders over 1000 BDT!"
+                className="h-10 text-sm"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="bannerLink"
+                className="text-xs font-semibold text-foreground"
+              >
+                Top Banner Link (Optional)
+              </Label>
+              <Input
+                id="bannerLink"
+                {...register("bannerLink")}
+                placeholder="e.g. #discounts or /category/sale"
+                className="h-10 text-sm"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Advanced Options Card */}
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-5">
+        <div className="border-b border-border pb-3">
+          <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
+            <SlidersHorizontal className="size-4 text-primary" />
+            <span>Advanced Options</span>
+          </h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Configure navigation layout and interactive features for your
+            storefront.
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 py-1">
+          <div>
+            <Label
+              htmlFor="show-categories"
+              className="text-sm font-semibold text-foreground block cursor-pointer"
+            >
+              Show Category Navigation Tabs
+            </Label>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Enable or disable category filter tabs on top of your storefront
+              navigation bar.
+            </p>
+          </div>
+          <Switch
+            id="show-categories"
+            checked={showCategories}
+            onCheckedChange={(checked) =>
+              setValue("showCategories", checked, { shouldDirty: true })
+            }
+          />
+        </div>
+      </div>
+
+      <div className="flex justify-end pt-2">
+        <Button
+          type="submit"
+          size="lg"
+          disabled={updateMutation.isPending}
+          className="cursor-pointer font-semibold shadow-sm"
+        >
+          {updateMutation.isPending ? (
+            <Loader2 className="mr-2 size-4 animate-spin" />
+          ) : (
+            <SaveIcon className="mr-2 size-4" />
+          )}
+          Save Appearance Settings
         </Button>
       </div>
     </form>

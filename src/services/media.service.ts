@@ -45,10 +45,13 @@ export const uploadImage = async (
   file: File,
   folder: string = "products",
 ): Promise<string> => {
+  const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_") || "image.jpg";
+  const safeContentType = file.type || "image/jpeg";
+
   // 1. Get presigned URL from our API
   const { uploadUrl, publicUrl } = await getUploadUrl(storeId, {
-    fileName: file.name,
-    contentType: file.type,
+    fileName: safeFileName,
+    contentType: safeContentType,
     fileSize: file.size,
     folder,
   });
