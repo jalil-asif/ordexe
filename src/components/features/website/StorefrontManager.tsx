@@ -20,7 +20,6 @@ import {
   ArrowDownIcon,
   LayoutGridIcon,
   ListIcon,
-  SparklesIcon,
 } from "lucide-react";
 import { useCategories } from "@/hooks/use-categories";
 import {
@@ -45,7 +44,8 @@ export function StorefrontManager({ storeId }: StorefrontManagerProps) {
 
   const [isAdding, setIsAdding] = useState<boolean>(false);
 
-  const { sections, isLoading: loadingSections } = useStorefrontSections(storeId);
+  const { sections, isLoading: loadingSections } =
+    useStorefrontSections(storeId);
   const { categories, isLoading: loadingCategories } = useCategories(storeId);
 
   const createMutation = useCreateStorefrontSection(storeId, {
@@ -103,10 +103,6 @@ export function StorefrontManager({ storeId }: StorefrontManagerProps) {
     reorderMutation.mutate(orderedIds);
   };
 
-  const availableCategories = categories.filter(
-    (cat) => !sections.some((sec) => sec.categoryId === cat.id),
-  );
-
   return (
     <div className="space-y-6">
       {/* Top Add Action Button */}
@@ -122,16 +118,10 @@ export function StorefrontManager({ storeId }: StorefrontManagerProps) {
         </Button>
       ) : (
         <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-5">
-          <div className="flex items-center justify-between border-b pb-3">
-            <div>
-              <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
-                <SparklesIcon className="size-4 text-primary" />
-                <span>New Storefront Section</span>
-              </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Select category and layout (LIST vs GRID) for your landing page.
-              </p>
-            </div>
+          <div className="flex items-center justify-between border-b border-border pb-2">
+            <h3 className="font-medium text-sm text-foreground">
+              Product Category
+            </h3>
             <Button
               variant="ghost"
               size="sm"
@@ -152,21 +142,21 @@ export function StorefrontManager({ storeId }: StorefrontManagerProps) {
               <Select
                 value={selectedCategory}
                 onValueChange={setSelectedCategory}
-                disabled={loadingCategories || availableCategories.length === 0}
+                disabled={loadingCategories || categories.length === 0}
               >
                 <SelectTrigger id="category-select" className="w-full">
                   <SelectValue
                     placeholder={
                       loadingCategories
                         ? "Loading categories..."
-                        : availableCategories.length === 0
-                          ? "All categories added"
+                        : categories.length === 0
+                          ? "No category available"
                           : "Select product category"
                     }
                   />
                 </SelectTrigger>
                 <SelectContent>
-                  {availableCategories.map((cat) => (
+                  {categories.map((cat) => (
                     <SelectItem key={cat.id} value={cat.id}>
                       {cat.name}
                     </SelectItem>
@@ -207,7 +197,7 @@ export function StorefrontManager({ storeId }: StorefrontManagerProps) {
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t">
+            <div className="flex items-center justify-between pt-2 border-t border-border">
               <div className="flex items-center space-x-2">
                 <Switch
                   id="feature-only"
@@ -240,7 +230,7 @@ export function StorefrontManager({ storeId }: StorefrontManagerProps) {
           <Skeleton className="h-32 w-full rounded-2xl" />
         </div>
       ) : sections.length === 0 ? (
-        <div className="rounded-2xl border border-dashed p-8 text-center text-muted-foreground space-y-2 bg-card">
+        <div className="rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground space-y-2 bg-card">
           <p className="font-semibold text-foreground">No sections added yet</p>
           <p className="text-xs">
             Click Add storefront section above to showcase categories on your
@@ -252,13 +242,19 @@ export function StorefrontManager({ storeId }: StorefrontManagerProps) {
           {sections.map((section, idx) => (
             <div
               key={section.id}
-              className="rounded-2xl border border-border bg-card shadow-2xs overflow-hidden"
+              className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-5"
             >
-              {/* Drag Indicator Top Bar */}
-              <div className="bg-subtle/50 py-2 px-4 flex items-center justify-between text-muted-foreground border-b border-border">
-                <span className="text-xs font-mono font-semibold">
-                  Order #{idx + 1}
-                </span>
+              <div className="flex items-center justify-between border-b border-border pb-2">
+                <div className="flex items-center gap-2">
+                  <h3 className="font-medium text-sm text-foreground">
+                    Order #{idx + 1}
+                  </h3>
+                  {section.category?.name && (
+                    <span className="text-xs text-muted-foreground font-normal">
+                      ({section.category.name})
+                    </span>
+                  )}
+                </div>
                 <div className="flex items-center gap-1">
                   <Button
                     type="button"
@@ -287,58 +283,77 @@ export function StorefrontManager({ storeId }: StorefrontManagerProps) {
                 </div>
               </div>
 
-              <div className="p-5 space-y-4">
-                <div className="space-y-1.5">
+              <div className="space-y-4">
+                <div className="space-y-2">
                   <Label className="text-xs font-semibold text-foreground">
                     Product Category
                   </Label>
-                  <div className="h-10 rounded-md border bg-subtle/30 px-3 flex items-center justify-between font-medium text-foreground text-sm">
-                    <span>{section.category?.name || "Category Section"}</span>
-                    <span className="text-xs text-muted-foreground">
-                      Active
-                    </span>
+                  <Select
+                    value={section.categoryId}
+                    onValueChange={(newCategoryId) =>
+                      updateMutation.mutate({
+                        sectionId: section.id,
+                        categoryId: newCategoryId,
+                      })
+                    }
+                    disabled={loadingCategories || updateMutation.isPending}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select product category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories.map((cat) => (
+                        <SelectItem key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-semibold text-foreground">
+                    Layout Style
+                  </Label>
+                  <div className="grid grid-cols-2 p-1 bg-subtle rounded-lg gap-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateMutation.mutate({
+                          sectionId: section.id,
+                          layout: "LIST",
+                        })
+                      }
+                      className={`flex items-center justify-center gap-2 py-2 rounded-md text-sm font-medium transition-all ${
+                        section.layout === "LIST"
+                          ? "bg-background text-foreground shadow-xs font-semibold"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <ListIcon className="size-4" />
+                      <span>List</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateMutation.mutate({
+                          sectionId: section.id,
+                          layout: "GRID",
+                        })
+                      }
+                      className={`flex items-center justify-center gap-2 py-2 rounded-md text-sm font-medium transition-all ${
+                        section.layout === "GRID"
+                          ? "bg-background text-foreground shadow-xs font-semibold"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <LayoutGridIcon className="size-4" />
+                      <span>Grid</span>
+                    </button>
                   </div>
                 </div>
 
-                {/* Layout Toggle: List vs Grid */}
-                <div className="grid grid-cols-2 p-1 bg-subtle rounded-lg gap-1">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateMutation.mutate({
-                        sectionId: section.id,
-                        layout: "LIST",
-                      })
-                    }
-                    className={`flex items-center justify-center gap-2 py-2 rounded-md text-sm font-medium transition-all ${
-                      section.layout === "LIST"
-                        ? "bg-background text-foreground shadow-xs font-semibold"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <ListIcon className="size-4" />
-                    <span>List</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateMutation.mutate({
-                        sectionId: section.id,
-                        layout: "GRID",
-                      })
-                    }
-                    className={`flex items-center justify-center gap-2 py-2 rounded-md text-sm font-medium transition-all ${
-                      section.layout === "GRID"
-                        ? "bg-background text-foreground shadow-xs font-semibold"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <LayoutGridIcon className="size-4" />
-                    <span>Grid</span>
-                  </button>
-                </div>
-
-                <div className="flex items-center justify-between pt-2 border-t">
+                <div className="flex items-center justify-between pt-2 border-t border-border">
                   <div className="flex items-center space-x-2">
                     <Switch
                       id={`feature-${section.id}`}
@@ -354,7 +369,7 @@ export function StorefrontManager({ storeId }: StorefrontManagerProps) {
                       htmlFor={`feature-${section.id}`}
                       className="text-sm font-medium cursor-pointer"
                     >
-                      Feature up to 4 products
+                      Feature up to 4 products only
                     </Label>
                   </div>
 

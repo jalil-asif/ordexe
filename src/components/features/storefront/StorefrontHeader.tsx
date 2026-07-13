@@ -76,7 +76,7 @@ export function StorefrontHeader({
             className="flex items-center gap-3 min-w-0"
           >
             <div
-              className="h-10 w-10 sm:h-12 sm:w-12 rounded-full flex items-center justify-center font-bold text-lg text-white shadow-sm overflow-hidden shrink-0"
+              className="h-9 w-9 sm:h-12 sm:w-12 rounded-full flex items-center justify-center font-bold text-base sm:text-lg text-white shadow-sm overflow-hidden shrink-0"
               style={{ backgroundColor: brandColor }}
             >
               {store.storeLogo ? (
@@ -92,7 +92,7 @@ export function StorefrontHeader({
               )}
             </div>
             <div className="min-w-0">
-              <h1 className="font-semibold text-base sm:text-lg leading-tight truncate text-foreground">
+              <h1 className="font-semibold text-sm sm:text-lg leading-tight truncate text-foreground">
                 {store.name || "Storefront"}
               </h1>
               {store.location && (
@@ -140,7 +140,7 @@ export function StorefrontHeader({
         {/* Navigation Menus Bar */}
         {menus.length > 0 && (
           <div className="border-t border-border bg-subtle">
-            <div className="max-w-4xl mx-auto px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs sm:text-sm font-medium no-scrollbar">
+            <div className="max-w-4xl mx-auto px-4 py-1 sm:py-2 flex items-center gap-4 overflow-x-auto text-xs sm:text-sm font-medium no-scrollbar">
               {menus.map((menu) => (
                 <Link
                   key={menu.id}

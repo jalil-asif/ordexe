@@ -89,6 +89,10 @@ export function CheckoutManager({ storeId }: CheckoutManagerProps) {
           f.fieldKey !== "showCartItems")),
   );
 
+  const showCartItemsField = fields.find(
+    (f) => f.fieldKey === "showCartItems" || f.section === "ITEMS",
+  );
+
   return (
     <div className="space-y-6">
       {/* Customer Fields Section */}
@@ -231,14 +235,27 @@ export function CheckoutManager({ storeId }: CheckoutManagerProps) {
         <div className="flex items-center justify-between">
           <div>
             <p className="font-medium text-sm text-foreground">
-              Show cart item details
+              {showCartItemsField?.label || "Show cart item details"}
             </p>
             <p className="text-xs text-muted-foreground">
               Allows customer to review product variants and quantities before
               WhatsApp submission.
             </p>
           </div>
-          <Switch checked={true} disabled={true} />
+          {isLoading ? (
+            <Skeleton className="h-6 w-11 rounded-full" />
+          ) : (
+            <Switch
+              id="enabled-showCartItems"
+              checked={showCartItemsField?.isEnabled ?? false}
+              disabled={!showCartItemsField || updateMutation.isPending}
+              onCheckedChange={() => {
+                if (showCartItemsField) {
+                  handleToggleEnable(showCartItemsField);
+                }
+              }}
+            />
+          )}
         </div>
       </div>
 

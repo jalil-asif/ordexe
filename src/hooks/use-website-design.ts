@@ -92,7 +92,7 @@ export function useUpdateStorefrontSection(
   options?: UseMutationOptions<
     StorefrontSection,
     ApiError,
-    { sectionId: string; layout?: StorefrontSectionLayout; featureProducts?: boolean }
+    { sectionId: string; categoryId?: string; layout?: StorefrontSectionLayout; featureProducts?: boolean }
   >,
 ) {
   const { invalidateAll } = useInvalidateDesign(storeId);

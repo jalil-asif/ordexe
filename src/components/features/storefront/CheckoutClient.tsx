@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -41,6 +41,27 @@ interface CheckoutFormValues {
   note?: string;
   customFields?: Record<string, string>;
 }
+
+const MOCK_PREVIEW_ITEMS = [
+  {
+    productId: "preview-1",
+    name: "Oversized Premium T-Shirt",
+    variantName: "Color: Black / Size: L",
+    price: 1250,
+    quantity: 2,
+    image: undefined,
+    variantId: "var-1",
+  },
+  {
+    productId: "preview-2",
+    name: "Minimalist Leather Wallet",
+    variantName: "Color: Tan Brown",
+    price: 850,
+    quantity: 1,
+    image: undefined,
+    variantId: "var-2",
+  },
+];
 
 export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
   const router = useRouter();
@@ -96,14 +117,20 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
   const handleValidateCoupon = () => {
     validateMutation.mutate({
       code: discountCode.trim(),
-      subtotal,
-      itemsCount: items.reduce((acc, i) => acc + i.quantity, 0),
+      subtotal: displaySubtotal,
+      itemsCount: displayItems.reduce((acc, i) => acc + i.quantity, 0),
     });
   };
 
   const onSubmit = (values: CheckoutFormValues) => {
-    if (items.length === 0) {
+    if (displayItems.length === 0) {
       toast.error("Your shopping bag is empty");
+      return;
+    }
+    if (isPreviewIframe && items.length === 0) {
+      toast.success(
+        "Preview simulated! In live store, this sends the order directly to your WhatsApp.",
+      );
       return;
     }
     placeOrderMutation.mutate({
@@ -112,7 +139,7 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
       customerEmail: values.customerEmail?.trim() || undefined,
       discountCode: appliedDiscount?.code,
       note: values.note?.trim() || undefined,
-      items: items.map((i) => ({
+      items: displayItems.map((i) => ({
         productId: i.productId,
         variantId: i.variantId || undefined,
         quantity: i.quantity,
@@ -120,9 +147,32 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
     });
   };
 
-  const finalTotal = Math.max(
-    0,
-    subtotal - (appliedDiscount?.discountAmount || 0),
+  const isPreviewIframe =
+    typeof window !== "undefined" && window.self !== window.top;
+
+  const displayItems = useMemo(
+    () =>
+      items.length > 0
+        ? items
+        : isPreviewIframe
+          ? MOCK_PREVIEW_ITEMS
+          : [],
+    [items, isPreviewIframe]
+  );
+
+  const displaySubtotal = useMemo(
+    () =>
+      items.length > 0
+        ? subtotal
+        : isPreviewIframe
+          ? displayItems.reduce((acc, i) => acc + i.price * i.quantity, 0)
+          : 0,
+    [items.length, subtotal, isPreviewIframe, displayItems]
+  );
+
+  const finalTotal = useMemo(
+    () => Math.max(0, displaySubtotal - (appliedDiscount?.discountAmount || 0)),
+    [displaySubtotal, appliedDiscount?.discountAmount]
   );
 
   const nameField = fieldsConfig.find(
@@ -162,6 +212,11 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
     "Delivery Notes / Special Instructions",
   );
 
+  const showCartItemsField = fieldsConfig.find(
+    (f) => f.fieldKey === "showCartItems" || f.section === "ITEMS",
+  );
+  const isShowCartItemsEnabled = showCartItemsField?.isEnabled ?? false;
+
   if (loadingLanding || loadingFields) {
     return (
       <div className="min-h-screen bg-background max-w-2xl mx-auto px-4 py-8 space-y-6">
@@ -172,7 +227,7 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
     );
   }
 
-  if (items.length === 0) {
+  if (displayItems.length === 0) {
     return (
       <div className="bg-background text-foreground flex flex-col items-center justify-center p-6 text-center space-y-4">
         <div className="h-20 w-20 rounded-full bg-subtle flex items-center justify-center text-3xl">
@@ -376,7 +431,7 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
         </Card>
 
         {/* Order Summary Box */}
-        <div className="p-6 rounded-2xl border border-border bg-card shadow-2xs space-y-3">
+        <div className="p-6 rounded-2xl border border-border bg-card shadow-2xs space-y-4">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h5 className="font-semibold text-base text-foreground flex items-center gap-2">
               <ShoppingBagIcon
@@ -384,7 +439,8 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
                 style={{ color: brandColor }}
               />
               <span>
-                Summary ({items.reduce((acc, i) => acc + i.quantity, 0)} items)
+                Summary ({displayItems.reduce((acc, i) => acc + i.quantity, 0)}{" "}
+                items)
               </span>
             </h5>
             <Link
@@ -396,11 +452,56 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
             </Link>
           </div>
 
+          {isShowCartItemsEnabled && displayItems.length > 0 && (
+            <div className="divide-y divide-border border-b border-border pb-3 max-h-64 overflow-y-auto space-y-3 pt-1">
+              {displayItems.map((item) => (
+                <div
+                  key={`${item.productId}-${item.variantId || "base"}`}
+                  className="pt-3 first:pt-0 flex items-start justify-between gap-3 text-sm"
+                >
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <div className="size-11 rounded-lg bg-subtle border border-border/60 flex items-center justify-center shrink-0 overflow-hidden text-lg">
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="size-full object-cover"
+                        />
+                      ) : (
+                        <span>🛍️</span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <p className="font-medium text-foreground truncate text-xs sm:text-sm leading-snug">
+                        {item.name}
+                      </p>
+                      {item.variantName && (
+                        <p className="text-[11px] text-muted-foreground truncate">
+                          {item.variantName}
+                        </p>
+                      )}
+                      <p className="text-xs text-muted-foreground font-mono">
+                        Qty: {item.quantity} × {item.price.toLocaleString()}{" "}
+                        {currency}
+                      </p>
+                    </div>
+                  </div>
+                  <div
+                    className="font-semibold text-xs sm:text-sm shrink-0 pt-0.5"
+                    style={{ color: brandColor }}
+                  >
+                    {(item.price * item.quantity).toLocaleString()} {currency}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="space-y-2 text-sm pt-1">
             <div className="flex justify-between text-muted-foreground">
               <span>Subtotal:</span>
               <span className="font-medium text-foreground">
-                {subtotal.toLocaleString()} {currency}
+                {displaySubtotal.toLocaleString()} {currency}
               </span>
             </div>
             {appliedDiscount && (
@@ -423,7 +524,7 @@ export function CheckoutClient({ storeSlug }: CheckoutClientProps) {
           <Button
             type="submit"
             size="lg"
-            disabled={placeOrderMutation.isPending || items.length === 0}
+            disabled={placeOrderMutation.isPending || displayItems.length === 0}
             className="w-full gap-2 transition-transform active:scale-[0.99]"
             style={{ backgroundColor: "#25D366", color: "#FFFFFF" }}
           >

@@ -24,7 +24,7 @@ export const createStorefrontSection = (
 export const updateStorefrontSection = (
   storeId: string,
   sectionId: string,
-  payload: { layout?: StorefrontSectionLayout; featureProducts?: boolean }
+  payload: { categoryId?: string; layout?: StorefrontSectionLayout; featureProducts?: boolean }
 ) => api.patch<StorefrontSection>(`/stores/${storeId}/design/sections/${sectionId}`, payload);
 
 export const deleteStorefrontSection = (storeId: string, sectionId: string) =>

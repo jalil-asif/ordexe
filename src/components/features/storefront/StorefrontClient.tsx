@@ -12,9 +12,19 @@ interface StorefrontClientProps {
   initialData?: PublicLandingData | null;
 }
 
-export function StorefrontClient({ storeSlug, initialData }: StorefrontClientProps) {
-  const { store, sections, categories, brandColor, currency, isLoading, isError } =
-    usePublicLanding(storeSlug, { initialData });
+export function StorefrontClient({
+  storeSlug,
+  initialData,
+}: StorefrontClientProps) {
+  const {
+    store,
+    sections,
+    categories,
+    brandColor,
+    currency,
+    isLoading,
+    isError,
+  } = usePublicLanding(storeSlug, { initialData });
 
   if (isLoading) {
     return (
@@ -109,7 +119,7 @@ export function StorefrontClient({ storeSlug, initialData }: StorefrontClientPro
                 <div
                   className={
                     isGrid
-                      ? "grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4"
+                      ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"
                       : "space-y-2.5"
                   }
                 >
