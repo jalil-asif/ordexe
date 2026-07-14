@@ -12,18 +12,22 @@ import {
   useStoreCartTotalPrice,
 } from "@/store/use-cart-store";
 import Image from "next/image";
+import type { PublicLandingData } from "@/types/storefront";
 
 interface CartClientProps {
   storeSlug: string;
+  initialLanding?: PublicLandingData | null;
 }
 
-export function CartClient({ storeSlug }: CartClientProps) {
+export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
   const router = useRouter();
   const items = useStoreCartItems(storeSlug);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const totalPrice = useStoreCartTotalPrice(storeSlug);
 
-  const { store, brandColor, currency, isLoading } = usePublicLanding(storeSlug);
+  const { brandColor, currency, isLoading } = usePublicLanding(storeSlug, {
+    initialData: initialLanding,
+  });
 
   if (isLoading) {
     return (

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { StorefrontManager } from "@/components/features/website/StorefrontManager";
+import { StorefrontManager } from "@/components/features/website/storefront/StorefrontManager";
 
 export async function generateMetadata({
   params,
@@ -13,11 +13,6 @@ export async function generateMetadata({
   };
 }
 
-export default async function StorefrontCustomizationPage({
-  params,
-}: {
-  params: Promise<{ storeId: string }>;
-}) {
-  const { storeId } = await params;
-  return <StorefrontManager storeId={storeId} />;
+export default function StorefrontCustomizationPage() {
+  return <StorefrontManager />;
 }

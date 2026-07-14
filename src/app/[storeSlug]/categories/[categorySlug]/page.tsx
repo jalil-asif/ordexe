@@ -1,6 +1,10 @@
 import React from "react";
 import type { Metadata } from "next";
-import { CategoryProductsClient } from "@/components/features/storefront/CategoryProductsClient";
+import { CategoryProductsClient } from "@/components/features/storefront/category/CategoryProductsClient";
+import {
+  getCachedPublicCategoryProducts,
+  getCachedPublicLandingData,
+} from "@/services/storefront.service";
 
 interface PageProps {
   params: Promise<{
@@ -11,19 +15,41 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { storeSlug, categorySlug } = await params;
-  const formattedCategory = categorySlug.replace(/-/g, " ");
+  const fallbackName = categorySlug.replace(/-/g, " ");
+
+  let categoryName = fallbackName;
+  let storeName = storeSlug.toUpperCase();
+  try {
+    const landing = await getCachedPublicLandingData(storeSlug);
+    storeName = landing.store?.name || storeName;
+    const category = landing.categories.find(
+      (c) => c.slug === categorySlug || c.id === categorySlug,
+    );
+    categoryName = category?.name || fallbackName;
+  } catch {
+    // Fall back to slug-derived names
+  }
+
   return {
-    title: `${formattedCategory.toUpperCase()} | ${storeSlug.toUpperCase()}`,
-    description: `Browse all products in ${formattedCategory} at ${storeSlug.toUpperCase()}.`,
+    title: `${categoryName} | ${storeName}`,
+    description: `Browse all products in ${categoryName} at ${storeName}.`,
   };
 }
 
 export default async function StorefrontCategoriesPage({ params }: PageProps) {
   const { storeSlug, categorySlug } = await params;
+
+  const [initialProducts, initialLanding] = await Promise.all([
+    getCachedPublicCategoryProducts(storeSlug, categorySlug).catch(() => null),
+    getCachedPublicLandingData(storeSlug).catch(() => null),
+  ]);
+
   return (
     <CategoryProductsClient
       storeSlug={storeSlug}
       categorySlug={categorySlug}
+      initialProducts={initialProducts}
+      initialLanding={initialLanding}
     />
   );
 }

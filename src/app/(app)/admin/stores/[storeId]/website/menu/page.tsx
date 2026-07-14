@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MenuManager } from "@/components/features/website/MenuManager";
+import { MenuManager } from "@/components/features/website/menu/MenuManager";
 
 export async function generateMetadata({
   params,
@@ -13,11 +13,6 @@ export async function generateMetadata({
   };
 }
 
-export default async function MenuCustomizationPage({
-  params,
-}: {
-  params: Promise<{ storeId: string }>;
-}) {
-  const { storeId } = await params;
-  return <MenuManager storeId={storeId} />;
+export default function MenuCustomizationPage() {
+  return <MenuManager />;
 }

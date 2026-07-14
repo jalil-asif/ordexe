@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import { usePublicLanding } from "@/hooks/use-storefront";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ProductCard } from "@/components/features/storefront/ProductCard";
-import Image from "next/image";
-import ProductCategories from "./ProductCategories";
 import type { PublicLandingData } from "@/types/storefront";
+import { ProductCard } from "../shared/ProductCard";
+import { getStoreBackgroundStyle } from "../shared/store-background";
+import { StorefrontEmptyState } from "../shared/StorefrontEmptyState";
+import ProductCategories from "./ProductCategories";
 
 interface StorefrontClientProps {
   storeSlug: string;
@@ -44,15 +46,12 @@ export function StorefrontClient({
 
   if (isError || !store) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center space-y-3">
-        <div className="h-16 w-16 rounded-full bg-subtle flex items-center justify-center text-2xl">
-          🏪
-        </div>
-        <h2 className="text-xl font-bold">Store Not Found</h2>
-        <p className="text-sm text-muted-foreground max-w-sm">
-          The storefront URL (`/{storeSlug}`) may be inactive or incorrect.
-          Please contact the store owner.
-        </p>
+      <div className="min-h-screen flex flex-col items-center justify-center">
+        <StorefrontEmptyState
+          icon="🏪"
+          title="Store Not Found"
+          description={`The storefront URL (/${storeSlug}) may be inactive or incorrect. Please contact the store owner.`}
+        />
       </div>
     );
   }
@@ -60,14 +59,7 @@ export function StorefrontClient({
   return (
     <div
       className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/20"
-      style={{
-        backgroundColor:
-          store.backgroundColor === "slate"
-            ? "#0f172a"
-            : store.backgroundColor === "zinc"
-              ? "#18181b"
-              : undefined,
-      }}
+      style={getStoreBackgroundStyle(store)}
     >
       {/* Hero Banner Section */}
       {store.bannerImage && (

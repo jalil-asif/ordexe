@@ -1,6 +1,6 @@
 import React from "react";
-import { StorefrontHeader } from "@/components/features/storefront/StorefrontHeader";
-import { StorefrontFooter } from "@/components/features/storefront/StorefrontFooter";
+import { StorefrontHeader } from "@/components/features/storefront/shared/StorefrontHeader";
+import { StorefrontFooter } from "@/components/features/storefront/shared/StorefrontFooter";
 import { getCachedPublicLandingData } from "@/services/storefront.service";
 
 interface LayoutProps {

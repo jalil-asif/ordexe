@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CheckoutManager } from "@/components/features/website/CheckoutManager";
+import { CheckoutManager } from "@/components/features/website/checkout/CheckoutManager";
 
 export async function generateMetadata({
   params,
@@ -13,11 +13,6 @@ export async function generateMetadata({
   };
 }
 
-export default async function CheckoutCustomizationPage({
-  params,
-}: {
-  params: Promise<{ storeId: string }>;
-}) {
-  const { storeId } = await params;
-  return <CheckoutManager storeId={storeId} />;
+export default function CheckoutCustomizationPage() {
+  return <CheckoutManager />;
 }

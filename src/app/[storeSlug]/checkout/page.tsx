@@ -1,6 +1,10 @@
 import React from "react";
 import type { Metadata } from "next";
-import { CheckoutClient } from "@/components/features/storefront/CheckoutClient";
+import { CheckoutClient } from "@/components/features/storefront/checkout/CheckoutClient";
+import {
+  getCachedPublicCheckoutConfig,
+  getCachedPublicLandingData,
+} from "@/services/storefront.service";
 
 interface PageProps {
   params: Promise<{
@@ -18,5 +22,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function StorefrontCheckoutPage({ params }: PageProps) {
   const { storeSlug } = await params;
-  return <CheckoutClient storeSlug={storeSlug} />;
+
+  const [initialLanding, initialCheckoutConfig] = await Promise.all([
+    getCachedPublicLandingData(storeSlug).catch(() => null),
+    getCachedPublicCheckoutConfig(storeSlug).catch(() => null),
+  ]);
+
+  return (
+    <CheckoutClient
+      storeSlug={storeSlug}
+      initialLanding={initialLanding}
+      initialCheckoutConfig={initialCheckoutConfig}
+    />
+  );
 }

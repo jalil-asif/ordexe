@@ -4,36 +4,55 @@ import React from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { usePublicLanding, usePublicProducts } from "@/hooks/use-storefront";
-import { ProductCard } from "@/components/features/storefront/ProductCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getBrandColor } from "@/lib/utils";
+import type { PublicLandingData, StorefrontProduct } from "@/types/storefront";
+import { ProductCard } from "../shared/ProductCard";
+import { getStoreBackgroundStyle } from "../shared/store-background";
+import { StorefrontEmptyState } from "../shared/StorefrontEmptyState";
 
 interface CategoryProductsClientProps {
   storeSlug: string;
   categorySlug: string;
+  initialLanding?: PublicLandingData | null;
+  initialProducts?: {
+    data: StorefrontProduct[];
+    total: number;
+    page: number;
+    limit: number;
+  } | null;
 }
 
 export function CategoryProductsClient({
   storeSlug,
   categorySlug,
+  initialLanding,
+  initialProducts,
 }: CategoryProductsClientProps) {
-  const { store, categories, brandColor, currency, isLoading: isLandingLoading } =
-    usePublicLanding(storeSlug);
+  const {
+    store,
+    categories,
+    brandColor,
+    currency,
+    isLoading: isLandingLoading,
+  } = usePublicLanding(storeSlug, { initialData: initialLanding });
 
   const {
     data: productsResponse,
     isLoading: isProductsLoading,
     isError,
-  } = usePublicProducts(storeSlug, {
-    categoryId: categorySlug,
-  });
+  } = usePublicProducts(
+    storeSlug,
+    { categoryId: categorySlug },
+    { initialData: initialProducts },
+  );
 
   const products = productsResponse?.data || [];
   const isLoading = isLandingLoading || isProductsLoading;
 
   // Find the category info from landing categories if available
   const currentCategory = categories.find(
-    (c) => c.slug === categorySlug || c.id === categorySlug
+    (c) => c.slug === categorySlug || c.id === categorySlug,
   );
   const categoryName = currentCategory?.name || categorySlug.replace(/-/g, " ");
 
@@ -56,38 +75,19 @@ export function CategoryProductsClient({
 
   if (isError || !store) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-16 w-full text-center space-y-3">
-        <div className="h-16 w-16 rounded-full bg-subtle flex items-center justify-center text-2xl mx-auto">
-          📁
-        </div>
-        <h2 className="text-lg font-bold text-foreground">Category Not Found</h2>
-        <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-          We couldn&apos;t load the products for this category.
-        </p>
-        <div className="pt-2">
-          <Link
-            href={`/${storeSlug}`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl bg-card border border-border hover:border-primary/50 transition-colors"
-          >
-            <ChevronLeft className="size-4" />
-            Back to store
-          </Link>
-        </div>
-      </div>
+      <StorefrontEmptyState
+        icon="📁"
+        title="Category Not Found"
+        description="We couldn't load the products for this category."
+        backHref={`/${storeSlug}`}
+      />
     );
   }
 
   return (
     <main
       className="max-w-4xl mx-auto px-4 py-6 w-full flex-1 space-y-6 pb-28"
-      style={{
-        backgroundColor:
-          store.backgroundColor === "slate"
-            ? "#0f172a"
-            : store.backgroundColor === "zinc"
-            ? "#18181b"
-            : undefined,
-      }}
+      style={getStoreBackgroundStyle(store)}
     >
       {/* Back Button */}
       <div>

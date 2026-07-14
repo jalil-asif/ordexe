@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AppearanceManager } from "@/components/features/website/AppearanceManager";
+import { AppearanceManager } from "@/components/features/website/appearance/AppearanceManager";
 
 export async function generateMetadata({
   params,
@@ -13,11 +13,6 @@ export async function generateMetadata({
   };
 }
 
-export default async function AppearanceCustomizationPage({
-  params,
-}: {
-  params: Promise<{ storeId: string }>;
-}) {
-  const { storeId } = await params;
-  return <AppearanceManager storeId={storeId} />;
+export default function AppearanceCustomizationPage() {
+  return <AppearanceManager />;
 }

@@ -100,6 +100,19 @@ export const getPublicProducts = (
 export const getPublicProductDetail = (storeSlug: string, productSlugOrId: string) =>
   api.get<StorefrontProduct>(`/s/${storeSlug}/products/${productSlugOrId}`);
 
+// Per-request deduped server fetchers so generateMetadata, layout, and page
+// share one API call, and pages can hydrate client queries via initialData.
+export const getCachedPublicProductDetail = cache(getPublicProductDetail);
+
+export const getCachedPublicCategoryProducts = cache(
+  (storeSlug: string, categoryId: string) =>
+    getPublicProducts(storeSlug, { categoryId })
+);
+
+export const getCachedPublicCheckoutConfig = cache((storeSlug: string) =>
+  getPublicCheckoutConfig(storeSlug)
+);
+
 export const getPublicCheckoutConfig = (storeSlug: string) =>
   api.get<CheckoutField[]>(`/s/${storeSlug}/checkout-config`);
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { StorefrontClient } from "@/components/features/storefront/StorefrontClient";
+import { StorefrontClient } from "@/components/features/storefront/landing/StorefrontClient";
 import { getCachedPublicLandingData } from "@/services/storefront.service";
 
 export async function generateMetadata({

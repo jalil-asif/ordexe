@@ -1,0 +1,82 @@
+"use client";
+
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { useCreateStorefrontSection } from "@/hooks/use-website-design";
+import type { StorefrontSectionLayout } from "@/types/storefront";
+import { useDesignStoreId } from "../../store-design-context";
+import { DesignCard } from "../../shared/DesignCard";
+import { LayoutStyleToggle } from "../../shared/LayoutStyleToggle";
+import { CategorySelectField } from "./CategorySelectField";
+
+interface AddCategorySectionFormProps {
+  onClose: () => void;
+}
+
+export function AddCategorySectionForm({
+  onClose,
+}: AddCategorySectionFormProps) {
+  const storeId = useDesignStoreId();
+  const [categoryId, setCategoryId] = useState("");
+  const [layout, setLayout] = useState<StorefrontSectionLayout>("GRID");
+  const [featureProducts, setFeatureProducts] = useState(false);
+
+  const createMutation = useCreateStorefrontSection(storeId, {
+    onSuccess: () => {
+      toast.success("Section added to storefront");
+      onClose();
+    },
+    onError: (err) => toast.error(err.message || "Failed to add section"),
+  });
+
+  return (
+    <DesignCard>
+      <div className="flex items-center justify-between border-b border-border pb-2">
+        <h3 className="font-medium text-sm text-foreground">
+          Product Category
+        </h3>
+        <Button variant="ghost" size="sm" onClick={onClose}>
+          Cancel
+        </Button>
+      </div>
+
+      <div className="space-y-4">
+        <CategorySelectField
+          id="category-select"
+          value={categoryId}
+          onChange={setCategoryId}
+        />
+
+        <LayoutStyleToggle value={layout} onChange={setLayout} />
+
+        <div className="flex items-center justify-between pt-2 border-t border-border">
+          <div className="flex items-center space-x-2">
+            <Switch
+              id="feature-only"
+              checked={featureProducts}
+              onCheckedChange={setFeatureProducts}
+            />
+            <Label
+              htmlFor="feature-only"
+              className="text-sm font-medium cursor-pointer"
+            >
+              Feature up to 4 products only
+            </Label>
+          </div>
+          <Button
+            type="button"
+            onClick={() =>
+              createMutation.mutate({ categoryId, layout, featureProducts })
+            }
+            disabled={!categoryId || createMutation.isPending}
+          >
+            Add section
+          </Button>
+        </div>
+      </div>
+    </DesignCard>
+  );
+}

@@ -17,6 +17,8 @@ import type {
   ValidateDiscountResponse,
   CheckoutOrderResponse,
   PublicLandingData,
+  StorefrontProduct,
+  CheckoutField,
 } from "@/types/storefront";
 import type { ApiError } from "@/lib/https";
 import { getBrandColor } from "@/lib/utils";
@@ -54,6 +56,8 @@ export function usePublicLanding(
   };
 }
 
+type PublicProductsResponse = Awaited<ReturnType<typeof getPublicProducts>>;
+
 export function usePublicProducts(
   storeSlug: string,
   query?: {
@@ -62,33 +66,41 @@ export function usePublicProducts(
     page?: number;
     limit?: number;
   },
+  options?: { initialData?: PublicProductsResponse | null },
 ) {
   return useQuery({
     queryKey: ["public-products", storeSlug, query] as const,
     queryFn: () => getPublicProducts(storeSlug, query),
     enabled: Boolean(storeSlug),
     staleTime: 60 * 1000,
+    initialData: options?.initialData ?? undefined,
   });
 }
 
 export function usePublicProductDetail(
   storeSlug: string,
   productSlugOrId: string,
+  options?: { initialData?: StorefrontProduct | null },
 ) {
   return useQuery({
     queryKey: ["public-product", storeSlug, productSlugOrId] as const,
     queryFn: () => getPublicProductDetail(storeSlug, productSlugOrId),
     enabled: Boolean(storeSlug && productSlugOrId),
     staleTime: 60 * 1000,
+    initialData: options?.initialData ?? undefined,
   });
 }
 
-export function usePublicCheckoutConfig(storeSlug: string) {
+export function usePublicCheckoutConfig(
+  storeSlug: string,
+  options?: { initialData?: CheckoutField[] | null },
+) {
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["checkout-config", storeSlug] as const,
     queryFn: () => getPublicCheckoutConfig(storeSlug),
     enabled: Boolean(storeSlug),
     staleTime: 60 * 1000,
+    initialData: options?.initialData ?? undefined,
   });
 
   return {
