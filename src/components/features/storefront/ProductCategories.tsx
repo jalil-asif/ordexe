@@ -17,8 +17,8 @@ const ProductCategories = ({
           {categories?.map((category) => (
             <div key={category.id} className="flex flex-col items-center">
               <Link
-                href={`/${storeSlug}/category/${category.slug}`}
-                className="h-15 sm:h-25 w-15 sm:w-25 rounded-2xl overflow-hidden shadow"
+                href={`/${storeSlug}/categories/${category.slug || category.id}`}
+                className="h-15 sm:h-25 w-15 sm:w-25 rounded-2xl overflow-hidden shadow block"
               >
                 <Image
                   src={category.image || "https://placehold.net/400x400.png"}

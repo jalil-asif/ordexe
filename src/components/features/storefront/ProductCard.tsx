@@ -11,6 +11,7 @@ import type {
   StorefrontProductVariant,
 } from "@/types/storefront";
 import Image from "next/image";
+import Link from "next/link";
 import { getBrandColor } from "@/lib/utils";
 
 export type ProductVariant = StorefrontProductVariant;
@@ -57,6 +58,7 @@ export function ProductCard({
     .reduce((acc, curr) => acc + curr.quantity, 0);
 
   const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
     const defaultVariant =
       product.variants && product.variants.length > 0
@@ -85,7 +87,10 @@ export function ProductCard({
 
   if (layout === "LIST") {
     return (
-      <div className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-border bg-card hover:border-primary/50 transition-all shadow-2xs group">
+      <Link
+        href={`/${storeSlug}/products/${product.slug || product.id}`}
+        className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-border bg-card hover:border-primary/50 transition-all shadow-2xs group block"
+      >
         <div className="flex items-center gap-3 min-w-0 flex-1">
           {/* Thumbnail */}
           <div className="size-16 sm:size-20 rounded-xl bg-subtle overflow-hidden shrink-0 flex items-center justify-center border border-border relative">
@@ -150,13 +155,16 @@ export function ProductCard({
             </>
           )}
         </Button>
-      </div>
+      </Link>
     );
   }
 
   // GRID View
   return (
-    <div>
+    <Link
+      href={`/${storeSlug}/products/${product.slug || product.id}`}
+      className="flex flex-col rounded-2xl border border-border/60 bg-card hover:border-primary/50 transition-all overflow-hidden group h-full block"
+    >
       {/* Image Header */}
       <div className="aspect-square w-full bg-subtle rounded-2xl overflow-hidden relative flex items-center justify-center ">
         {firstImage ? (
@@ -222,6 +230,6 @@ export function ProductCard({
           )}
         </Button>
       </div>
-    </div>
+    </Link>
   );
 }
