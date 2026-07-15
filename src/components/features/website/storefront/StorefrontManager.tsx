@@ -10,14 +10,16 @@ import {
 import { useDesignStoreId } from "../store-design-context";
 import type { MoveDirection } from "../shared/ReorderButtons";
 import { AddSectionControl } from "./AddSectionControl";
-import { CategorySectionCard } from "./sections/CategorySectionCard";
+import {
+  CategorySectionCard,
+  LinkSectionCard,
+  TextSectionCard,
+  ImageSectionCard,
+  VideoSectionCard,
+  CountdownSectionCard,
+  MapSectionCard,
+} from "./sections";
 
-/**
- * Orchestrates the storefront builder: add flow, ordering, and the section
- * list. Each section type (category today; image, video, countdown later)
- * lives in its own component under ./sections — new types plug into
- * AddSectionControl and the render switch below without growing this file.
- */
 export function StorefrontManager() {
   const storeId = useDesignStoreId();
   const { sections, isLoading } = useStorefrontSections(storeId);
@@ -55,23 +57,41 @@ export function StorefrontManager() {
         <div className="rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground space-y-2 bg-card">
           <p className="font-semibold text-foreground">No sections added yet</p>
           <p className="text-xs">
-            Click Add storefront section above to showcase categories on your
-            storefront.
+            Click Add storefront section above to customize and showcase content
+            on your storefront.
           </p>
         </div>
       ) : (
         <div className="space-y-4">
-          {sections.map((section, idx) => (
-            <CategorySectionCard
-              key={section.id}
-              section={section}
-              index={idx}
-              isFirst={idx === 0}
-              isLast={idx === sections.length - 1}
-              isReordering={reorderMutation.isPending}
-              onMove={handleMove}
-            />
-          ))}
+          {sections.map((section, idx) => {
+            const commonProps = {
+              key: section.id,
+              section,
+              index: idx,
+              isFirst: idx === 0,
+              isLast: idx === sections.length - 1,
+              isReordering: reorderMutation.isPending,
+              onMove: handleMove,
+            };
+
+            switch (section.type) {
+              case "LINK":
+                return <LinkSectionCard {...commonProps} />;
+              case "TEXT":
+                return <TextSectionCard {...commonProps} />;
+              case "IMAGE":
+                return <ImageSectionCard {...commonProps} />;
+              case "VIDEO":
+                return <VideoSectionCard {...commonProps} />;
+              case "COUNTDOWN":
+                return <CountdownSectionCard {...commonProps} />;
+              case "MAP":
+                return <MapSectionCard {...commonProps} />;
+              case "PRODUCT_CATEGORY":
+              default:
+                return <CategorySectionCard {...commonProps} />;
+            }
+          })}
         </div>
       )}
     </div>

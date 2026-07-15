@@ -69,7 +69,13 @@ export function AddCategorySectionForm({
           <Button
             type="button"
             onClick={() =>
-              createMutation.mutate({ categoryId, layout, featureProducts })
+              createMutation.mutate({
+                type: "PRODUCT_CATEGORY",
+                categoryId,
+                layout,
+                featureProducts,
+                config: { featureProducts },
+              })
             }
             disabled={!categoryId || createMutation.isPending}
           >

@@ -12,7 +12,7 @@ import { useCategories } from "@/hooks/use-categories";
 import { useDesignStoreId } from "../../store-design-context";
 
 interface CategorySelectFieldProps {
-  value: string;
+  value?: string | null;
   onChange: (categoryId: string) => void;
   disabled?: boolean;
   id?: string;
@@ -33,7 +33,7 @@ export function CategorySelectField({
         Product Category
       </Label>
       <Select
-        value={value}
+        value={value || ""}
         onValueChange={onChange}
         disabled={disabled || isLoading || categories.length === 0}
       >

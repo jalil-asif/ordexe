@@ -2,7 +2,9 @@ import { cache } from "react";
 import { api } from "@/lib/https";
 import type {
   StorefrontSection,
+  StorefrontSectionType,
   StorefrontSectionLayout,
+  StorefrontSectionConfig,
   CheckoutField,
   StoreAppearance,
   StoreMenu,
@@ -16,16 +18,38 @@ import type {
 export const getStorefrontSections = (storeId: string) =>
   api.get<StorefrontSection[]>(`/stores/${storeId}/design/sections`);
 
+export interface CreateSectionPayload {
+  type?: StorefrontSectionType;
+  title?: string | null;
+  categoryId?: string | null;
+  layout?: StorefrontSectionLayout;
+  config?: StorefrontSectionConfig;
+  featureProducts?: boolean;
+  isVisible?: boolean;
+  sortOrder?: number;
+}
+
+export interface UpdateSectionPayload {
+  title?: string | null;
+  categoryId?: string | null;
+  layout?: StorefrontSectionLayout;
+  config?: StorefrontSectionConfig;
+  featureProducts?: boolean;
+  isVisible?: boolean;
+  sortOrder?: number;
+}
+
 export const createStorefrontSection = (
   storeId: string,
-  payload: { categoryId: string; layout?: StorefrontSectionLayout; featureProducts?: boolean }
+  payload: CreateSectionPayload
 ) => api.post<StorefrontSection>(`/stores/${storeId}/design/sections`, payload);
 
 export const updateStorefrontSection = (
   storeId: string,
   sectionId: string,
-  payload: { categoryId?: string; layout?: StorefrontSectionLayout; featureProducts?: boolean }
+  payload: UpdateSectionPayload
 ) => api.patch<StorefrontSection>(`/stores/${storeId}/design/sections/${sectionId}`, payload);
+
 
 export const deleteStorefrontSection = (storeId: string, sectionId: string) =>
   api.delete<void>(`/stores/${storeId}/design/sections/${sectionId}`);

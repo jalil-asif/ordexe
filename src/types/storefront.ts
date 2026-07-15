@@ -38,12 +38,69 @@ export interface StorefrontProduct {
   };
 }
 
+export type StorefrontSectionType =
+  | "PRODUCT_CATEGORY"
+  | "LINK"
+  | "TEXT"
+  | "IMAGE"
+  | "VIDEO"
+  | "COUNTDOWN"
+  | "MAP";
+
+export interface ProductCategoryConfig {
+  featureProducts?: boolean;
+}
+
+export interface LinkConfig {
+  url: string;
+}
+
+export interface TextConfig {
+  description: string;
+}
+
+export interface ImageConfig {
+  imageUrl: string;
+  link?: string;
+}
+
+export interface VideoConfig {
+  videoUrl: string;
+}
+
+export interface CountdownConfig {
+  description?: string;
+  targetDate: string; // ISO 8601 string
+  imageUrl?: string;
+}
+
+export interface MapConfig {
+  latitude: number;
+  longitude: number;
+  address?: string;
+  zoom?: number;
+}
+
+export type StorefrontSectionConfig =
+  | ProductCategoryConfig
+  | LinkConfig
+  | TextConfig
+  | ImageConfig
+  | VideoConfig
+  | CountdownConfig
+  | MapConfig
+  | Record<string, any>;
+
 export interface StorefrontSection {
   id: string;
   storeId: string;
-  categoryId: string;
+  type?: StorefrontSectionType;
+  title?: string | null;
+  categoryId?: string | null;
   layout: StorefrontSectionLayout;
-  featureProducts: boolean;
+  config?: StorefrontSectionConfig;
+  featureProducts?: boolean;
+  isVisible?: boolean;
   sortOrder: number;
   category?: {
     id: string;
@@ -52,6 +109,7 @@ export interface StorefrontSection {
   };
   products?: StorefrontProduct[];
 }
+
 
 export interface CheckoutFieldOptions {
   choices?: string[] | { label: string; value: string }[];

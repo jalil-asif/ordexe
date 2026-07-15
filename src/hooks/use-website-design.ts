@@ -22,7 +22,10 @@ import {
   updateStoreMenu,
   deleteStoreMenu,
   reorderStoreMenus,
+  type CreateSectionPayload,
+  type UpdateSectionPayload,
 } from "@/services/storefront.service";
+
 import { categoriesQueryKey } from "@/hooks/use-categories";
 import type {
   StorefrontSection,
@@ -97,11 +100,7 @@ export function useCreateStorefrontSection(
   options?: UseMutationOptions<
     StorefrontSection,
     ApiError,
-    {
-      categoryId: string;
-      layout?: StorefrontSectionLayout;
-      featureProducts?: boolean;
-    }
+    CreateSectionPayload
   >,
 ) {
   const invalidate = useInvalidateDesign(storeId, "sections");
@@ -115,11 +114,8 @@ export function useCreateStorefrontSection(
   });
 }
 
-type UpdateSectionVariables = {
+type UpdateSectionVariables = UpdateSectionPayload & {
   sectionId: string;
-  categoryId?: string;
-  layout?: StorefrontSectionLayout;
-  featureProducts?: boolean;
 };
 
 type SectionsSnapshot = { previous?: StorefrontSection[] };
@@ -159,8 +155,18 @@ export function useUpdateStorefrontSection(
             const nextCategory = patch.categoryId
               ? (categories.find((c) => c.id === patch.categoryId) ??
                 section.category)
-              : section.category;
-            return { ...section, ...patch, category: nextCategory };
+              : patch.categoryId === null
+                ? undefined
+                : section.category;
+            const nextConfig = patch.config
+              ? { ...(section.config || {}), ...patch.config }
+              : section.config;
+            return {
+              ...section,
+              ...patch,
+              config: nextConfig,
+              category: nextCategory,
+            };
           }),
         );
       }

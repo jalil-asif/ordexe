@@ -10,7 +10,10 @@ import {
   useUpdateStorefrontSection,
   useDeleteStorefrontSection,
 } from "@/hooks/use-website-design";
-import type { StorefrontSection } from "@/types/storefront";
+import type {
+  StorefrontSection,
+  ProductCategoryConfig,
+} from "@/types/storefront";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import { LayoutStyleToggle } from "../../shared/LayoutStyleToggle";
@@ -72,7 +75,7 @@ export const CategorySectionCard = memo(function CategorySectionCard({
 
       <div className="space-y-4">
         <CategorySelectField
-          value={section.categoryId}
+          value={section.categoryId || ""}
           onChange={(categoryId) =>
             updateMutation.mutate({ sectionId: section.id, categoryId })
           }
@@ -90,11 +93,19 @@ export const CategorySectionCard = memo(function CategorySectionCard({
           <div className="flex items-center space-x-2">
             <Switch
               id={`feature-${section.id}`}
-              checked={section.featureProducts}
+              checked={Boolean(
+                (section.config as ProductCategoryConfig)?.featureProducts ??
+                section.featureProducts ??
+                false,
+              )}
               onCheckedChange={(checked) =>
                 updateMutation.mutate({
                   sectionId: section.id,
                   featureProducts: checked,
+                  config: {
+                    ...(section.config || {}),
+                    featureProducts: checked,
+                  },
                 })
               }
             />
