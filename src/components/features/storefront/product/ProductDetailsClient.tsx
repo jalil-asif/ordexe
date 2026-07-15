@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import Link from "next/link";
-import { ChevronLeft, CheckIcon, ShoppingCart } from "lucide-react";
+import { useState, useMemo } from "react";
+import { CheckIcon, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -148,17 +147,6 @@ export function ProductDetailsClient({
       className="max-w-4xl mx-auto px-4 py-6 w-full flex-1 space-y-12 pb-28"
       style={getStoreBackgroundStyle(store)}
     >
-      {/* Back Button */}
-      <div className="flex items-center justify-between">
-        <Link
-          href={`/${storeSlug}`}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors group"
-        >
-          <ChevronLeft className="size-4 group-hover:-translate-x-0.5 transition-transform" />
-          <span>Back</span>
-        </Link>
-      </div>
-
       {/* Main Details Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 items-start">
         <ProductImageGallery
@@ -228,7 +216,7 @@ export function ProductDetailsClient({
               type="button"
               onClick={handleAddToCart}
               size="lg"
-              className="w-full h-14 text-base font-bold rounded-2xl shadow-md cursor-pointer transition-all gap-2"
+              className="w-full"
               style={{
                 backgroundColor: addedEffect ? "#10B981" : safeBrandColor,
                 color: "#FFFFFF",

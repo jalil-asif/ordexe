@@ -1,8 +1,5 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
 import { usePublicLanding, usePublicProducts } from "@/hooks/use-storefront";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getBrandColor } from "@/lib/utils";
@@ -89,17 +86,6 @@ export function CategoryProductsClient({
       className="max-w-4xl mx-auto px-4 py-6 w-full flex-1 space-y-6 pb-28"
       style={getStoreBackgroundStyle(store)}
     >
-      {/* Back Button */}
-      <div>
-        <Link
-          href={`/${storeSlug}`}
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors group"
-        >
-          <ChevronLeft className="size-4 group-hover:-translate-x-0.5 transition-transform" />
-          <span>Back to store</span>
-        </Link>
-      </div>
-
       {/* Category Header */}
       <div className="p-5 sm:p-6 rounded-2xl border border-border bg-card flex items-center justify-between gap-4 shadow-2xs">
         <div>
