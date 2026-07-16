@@ -29,12 +29,9 @@ export function CategoriesHeader({
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-heading font-bold tracking-tight text-foreground">
+        <h1 className="text-2xl font-heading font-semibold">
           Product Categories
         </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-          Organize your catalog into structured collections for storefront navigation.
-        </p>
       </div>
 
       <div className="flex items-center gap-2.5 flex-wrap">

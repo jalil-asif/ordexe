@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { useImageUpload } from "@/hooks/use-media";
+import { Button } from "@/components/ui/button";
 
 interface CategoryImageDropzoneProps {
   storeId: string;
@@ -25,8 +26,6 @@ interface CategoryImageDropzoneProps {
 
 export function CategoryImageDropzone({
   storeId,
-  label = "Category Image",
-  description = "Upload an image or icon to represent this category on your storefront",
   value,
   onChange,
   className,
@@ -73,27 +72,20 @@ export function CategoryImageDropzone({
 
   return (
     <div className={`space-y-2 ${className || ""}`}>
-      {label && (
-        <div className="flex items-center justify-between">
-          <Label className="text-xs font-semibold text-foreground uppercase tracking-wider">
-            {label}
-          </Label>
-          {value && (
-            <button
-              type="button"
-              onClick={handleRemove}
-              className="text-xs text-destructive hover:underline inline-flex items-center gap-1 cursor-pointer"
-            >
-              <Trash2 className="size-3" />
-              <span>Remove</span>
-            </button>
-          )}
-        </div>
-      )}
-      {description && (
-        <p className="text-xs text-muted-foreground">{description}</p>
-      )}
-
+      <div className="flex items-center justify-between">
+        <Label className="mt-3 mb-2">Category Image</Label>
+        {value && (
+          <Button
+            onClick={handleRemove}
+            size="sm"
+            variant="link"
+            className="text-destructive"
+          >
+            <Trash2 className="size-3" />
+            <span>Remove</span>
+          </Button>
+        )}
+      </div>
       {/* State 1: Actively Uploading */}
       {activeUploadingFile ? (
         <div className="relative rounded-xl border border-border bg-muted/20 overflow-hidden flex flex-col items-center justify-center p-6 text-center gap-3">

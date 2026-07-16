@@ -28,20 +28,20 @@ export function ProductCreateHeader({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border/60">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       {/* Left: Back Arrow & Title */}
       <div className="flex items-center gap-3">
         <Link href={`/admin/stores/${storeId}/products`}>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="icon"
             aria-label="Back to products"
           >
             <ArrowLeft className="size-4" />
           </Button>
         </Link>
-        <h1 className="text-2xl sm:text-3xl font-heading font-bold tracking-tight text-foreground">
+        <h1 className="text-2xl font-heading font-semibold tracking-tight text-foreground">
           Product
         </h1>
       </div>
