@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -143,9 +142,6 @@ export function CategoriesTable({
               <TableHead className="font-heading font-semibold text-xs text-muted-foreground">
                 Slug / Link
               </TableHead>
-              <TableHead className="font-heading font-semibold text-xs text-muted-foreground">
-                Sort Order
-              </TableHead>
               <TableHead className="font-heading font-semibold text-xs text-muted-foreground text-center">
                 Status
               </TableHead>
@@ -206,13 +202,6 @@ export function CategoriesTable({
                   {/* Slug */}
                   <TableCell className="py-3.5 font-mono text-xs text-muted-foreground">
                     /{category.slug}
-                  </TableCell>
-
-                  {/* Sort Order */}
-                  <TableCell className="py-3.5 text-xs text-muted-foreground">
-                    <Badge variant="outline" className="font-mono font-medium">
-                      {category.sortOrder}
-                    </Badge>
                   </TableCell>
 
                   {/* Active Toggle */}
@@ -357,18 +346,7 @@ export function CategoriesTable({
               </div>
 
               {/* Bottom Row */}
-              <div className="flex items-center justify-between pt-2.5 border-t border-border/60 text-xs">
-                <div className="flex items-center gap-5">
-                  <div>
-                    <span className="text-muted-foreground block text-[10px] uppercase font-semibold tracking-wider">
-                      Sort Order
-                    </span>
-                    <span className="font-mono font-semibold text-foreground text-sm">
-                      {category.sortOrder}
-                    </span>
-                  </div>
-                </div>
-
+              <div className="flex items-center justify-end pt-2.5 border-t border-border/60 text-xs">
                 <div className="flex items-center gap-2.5 bg-muted/40 px-3 py-1.5 rounded-lg border border-border/50">
                   <span className="text-xs font-medium text-muted-foreground">
                     Active

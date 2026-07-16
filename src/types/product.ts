@@ -44,8 +44,8 @@ export interface ProductCategory {
   slug: string;
   description?: string;
   image?: string;
-  sortOrder: number;
   isActive: boolean;
+  products?: any[];
 }
 
 export interface ProductVariant {
@@ -66,6 +66,8 @@ export interface Product {
   storeId: string;
   categoryId?: string | null;
   category?: ProductCategory | null;
+  categoryIds?: string[];
+  categories?: ProductCategory[];
   name: string;
   slug: string;
   description?: string | null;

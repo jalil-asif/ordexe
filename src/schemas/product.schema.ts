@@ -26,6 +26,7 @@ export const createProductSchema = z.object({
     .enum(["PHYSICAL", "DIGITAL", "SUBSCRIPTION", "BOOKING", "OTHERS"])
     .default("PHYSICAL"),
   categoryId: z.string().optional(),
+  categoryIds: z.array(z.string()).optional(),
   sku: z.string().optional(),
   weight: z.coerce.number().min(0).optional(),
 

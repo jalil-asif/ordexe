@@ -5,27 +5,29 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
 import { useCategories, useCreateCategory } from "@/hooks/use-categories";
-import { Plus, Loader2, Check } from "lucide-react";
+import { Plus, Loader2, Check, ChevronsUpDown, X } from "lucide-react";
 import { toast } from "sonner";
 
 interface ProductCategorySelectProps {
   storeId: string;
-  value?: string;
-  onValueChange: (value: string) => void;
+  value?: string | string[];
+  onValueChange?: (value: string) => void;
+  onValuesChange?: (values: string[]) => void;
   error?: string;
 }
 
 export function ProductCategorySelect({
   storeId,
-  value = "",
+  value = [],
   onValueChange,
+  onValuesChange,
   error,
 }: ProductCategorySelectProps) {
   const { categories, isLoading: isCategoriesLoading } = useCategories(storeId);
@@ -34,6 +36,31 @@ export function ProductCategorySelect({
 
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const selectedIds = Array.isArray(value)
+    ? value
+    : typeof value === "string" && value
+      ? [value]
+      : [];
+
+  const handleToggle = (categoryId: string) => {
+    const nextIds = selectedIds.includes(categoryId)
+      ? selectedIds.filter((id) => id !== categoryId)
+      : [...selectedIds, categoryId];
+
+    if (onValuesChange) {
+      onValuesChange(nextIds);
+    }
+    if (onValueChange) {
+      onValueChange(nextIds.length > 0 ? nextIds[0] : "");
+    }
+  };
+
+  const handleRemoveBadge = (e: React.MouseEvent, categoryId: string) => {
+    e.stopPropagation();
+    handleToggle(categoryId);
+  };
 
   const handleCreateCategory = () => {
     if (!newCategoryName.trim() || !storeId) return;
@@ -46,7 +73,13 @@ export function ProductCategorySelect({
       {
         onSuccess: (newCat) => {
           toast.success(`Category "${newCat.name}" created!`);
-          onValueChange(newCat.id);
+          const nextIds = [...selectedIds, newCat.id];
+          if (onValuesChange) {
+            onValuesChange(nextIds);
+          }
+          if (onValueChange) {
+            onValueChange(nextIds[0] || "");
+          }
           setNewCategoryName("");
           setIsAddingCategory(false);
         },
@@ -57,6 +90,10 @@ export function ProductCategorySelect({
     );
   };
 
+  const selectedCategories = categories.filter((cat) =>
+    selectedIds.includes(cat.id)
+  );
+
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
@@ -64,7 +101,7 @@ export function ProductCategorySelect({
           htmlFor="categoryId"
           className="text-xs font-semibold text-foreground"
         >
-          Category
+          Categories
         </Label>
         {storeId && !isAddingCategory && (
           <button
@@ -122,30 +159,75 @@ export function ProductCategorySelect({
           </Button>
         </div>
       ) : (
-        <Select
-          key={`${value || "none"}-${categories.length}-${isCategoriesLoading}`}
-          value={value || "none"}
-          onValueChange={(val) => onValueChange(val === "none" ? "" : val)}
-          disabled={isCategoriesLoading}
-        >
-          <SelectTrigger className="w-full">
-            <SelectValue
-              placeholder={
-                isCategoriesLoading ? "Loading categories..." : "Select category"
-              }
-            />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="none">
-              <span className="text-muted-foreground italic">No category</span>
-            </SelectItem>
-            {categories.map((cat) => (
-              <SelectItem key={cat.id} value={cat.id}>
-                {cat.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              role="combobox"
+              aria-expanded={open}
+              disabled={isCategoriesLoading}
+              className="w-full min-h-9 h-auto py-1.5 px-3 justify-between font-normal text-xs text-left bg-background border-border hover:bg-background"
+            >
+              <div className="flex flex-wrap gap-1.5 items-center">
+                {isCategoriesLoading ? (
+                  <span className="text-muted-foreground italic">
+                    Loading categories...
+                  </span>
+                ) : selectedCategories.length === 0 ? (
+                  <span className="text-muted-foreground">
+                    Select categories...
+                  </span>
+                ) : (
+                  selectedCategories.map((cat) => (
+                    <Badge
+                      key={cat.id}
+                      variant="secondary"
+                      className="text-[11px] font-medium px-2 py-0.5 h-6 gap-1 border border-border bg-secondary/60 text-secondary-foreground hover:bg-secondary/80"
+                    >
+                      <span>{cat.name}</span>
+                      <X
+                        className="size-3 text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
+                        onClick={(e) => handleRemoveBadge(e, cat.id)}
+                      />
+                    </Badge>
+                  ))
+                )}
+              </div>
+              <ChevronsUpDown className="size-4 shrink-0 opacity-50 ml-2" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-[--radix-popover-trigger-width] p-1.5 shadow-md rounded-xl border border-border bg-popover max-h-64 overflow-y-auto" align="start">
+            {categories.length === 0 ? (
+              <div className="p-3 text-center text-xs text-muted-foreground italic">
+                No categories created yet.
+              </div>
+            ) : (
+              <div className="space-y-1">
+                {categories.map((cat) => {
+                  const isChecked = selectedIds.includes(cat.id);
+                  return (
+                    <div
+                      key={cat.id}
+                      onClick={() => handleToggle(cat.id)}
+                      className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                        isChecked
+                          ? "bg-primary/10 text-primary"
+                          : "hover:bg-muted text-foreground"
+                      }`}
+                    >
+                      <Checkbox
+                        checked={isChecked}
+                        onCheckedChange={() => handleToggle(cat.id)}
+                        className="pointer-events-none size-4"
+                      />
+                      <span className="truncate flex-1">{cat.name}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </PopoverContent>
+        </Popover>
       )}
 
       {error && (

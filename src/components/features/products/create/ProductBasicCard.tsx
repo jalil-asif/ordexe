@@ -85,9 +85,12 @@ export function ProductBasicCard({
       {/* Category Field (Extracted Component) */}
       <ProductCategorySelect
         storeId={storeId}
-        value={categoryIdValue || ""}
+        value={watch("categoryIds") || (categoryIdValue ? [categoryIdValue] : [])}
         onValueChange={(val) =>
           setValue("categoryId", val, { shouldValidate: true })
+        }
+        onValuesChange={(vals) =>
+          setValue("categoryIds", vals, { shouldValidate: true })
         }
         error={errors.categoryId?.message}
       />

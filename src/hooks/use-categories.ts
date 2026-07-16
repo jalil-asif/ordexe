@@ -8,15 +8,21 @@ import {
 } from "@tanstack/react-query";
 import {
   getCategories,
+  getCategoryById,
   createCategory as createCategoryService,
   updateCategory as updateCategoryService,
   deleteCategory as deleteCategoryService,
+  type CreateCategoryPayload,
+  type UpdateCategoryPayload,
 } from "@/services/category.service";
 import type { ProductCategory } from "@/types/product";
 import type { ApiError } from "@/lib/https";
 
 export const categoriesQueryKey = (storeId: string) =>
   ["stores", storeId, "categories"] as const;
+
+export const categoryQueryKey = (storeId: string, categoryId: string) =>
+  ["stores", storeId, "categories", categoryId] as const;
 
 export function useCategories(storeId: string) {
   const { data: categories, isLoading, isError, error } = useQuery({
@@ -34,19 +40,29 @@ export function useCategories(storeId: string) {
   };
 }
 
+export function useCategory(storeId: string, categoryId: string) {
+  const { data: category, isLoading, isError, error } = useQuery({
+    queryKey: categoryQueryKey(storeId, categoryId),
+    queryFn: () => getCategoryById(storeId, categoryId),
+    enabled: Boolean(storeId && categoryId),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  return {
+    category,
+    isLoading,
+    isError,
+    error,
+  };
+}
+
 export function useCreateCategory(
   options?: UseMutationOptions<
     ProductCategory,
     ApiError,
     {
       storeId: string;
-      payload: {
-        name: string;
-        description?: string;
-        image?: string;
-        sortOrder?: number;
-        isActive?: boolean;
-      };
+      payload: CreateCategoryPayload;
     }
   >
 ) {
@@ -57,13 +73,7 @@ export function useCreateCategory(
     ApiError,
     {
       storeId: string;
-      payload: {
-        name: string;
-        description?: string;
-        image?: string;
-        sortOrder?: number;
-        isActive?: boolean;
-      };
+      payload: CreateCategoryPayload;
     }
   >({
     mutationFn: ({ storeId, payload }) =>
@@ -83,7 +93,7 @@ export function useUpdateCategory(
   options?: UseMutationOptions<
     ProductCategory,
     ApiError,
-    { storeId: string; categoryId: string; payload: Partial<ProductCategory> }
+    { storeId: string; categoryId: string; payload: UpdateCategoryPayload }
   >
 ) {
   const queryClient = useQueryClient();
@@ -91,7 +101,7 @@ export function useUpdateCategory(
   return useMutation<
     ProductCategory,
     ApiError,
-    { storeId: string; categoryId: string; payload: Partial<ProductCategory> }
+    { storeId: string; categoryId: string; payload: UpdateCategoryPayload }
   >({
     mutationFn: ({ storeId, categoryId, payload }) =>
       updateCategoryService(storeId, categoryId, payload),
@@ -100,6 +110,9 @@ export function useUpdateCategory(
       const [, variables] = args;
       queryClient.invalidateQueries({
         queryKey: categoriesQueryKey(variables.storeId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: categoryQueryKey(variables.storeId, variables.categoryId),
       });
       options?.onSuccess?.(...args);
     },
@@ -128,8 +141,10 @@ export function useDeleteCategory(
       queryClient.invalidateQueries({
         queryKey: categoriesQueryKey(variables.storeId),
       });
+      queryClient.invalidateQueries({
+        queryKey: categoryQueryKey(variables.storeId, variables.categoryId),
+      });
       options?.onSuccess?.(...args);
     },
   });
 }
-
