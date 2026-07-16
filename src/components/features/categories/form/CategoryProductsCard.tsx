@@ -56,14 +56,14 @@ export function CategoryProductsCard({
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-xs p-6 space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
-        <div>
-          <h3 className="text-base font-heading font-semibold text-foreground">
-            Assigned Products
-          </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Select which products will be added and listed under this category.
+    <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold text-foreground tracking-tight">
+            Assigned products
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            Select which products will be listed under this category.
           </p>
         </div>
         <div className="flex items-center gap-2">

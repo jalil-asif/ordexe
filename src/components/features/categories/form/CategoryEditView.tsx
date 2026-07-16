@@ -18,24 +18,23 @@ export function CategoryEditView({
 
   if (isLoading) {
     return (
-      <div className="max-w-5xl mx-auto space-y-6 pb-20">
-        <div className="flex items-center justify-between gap-4 pb-2 border-b border-border/60">
+      <div className="max-w-2xl mx-auto space-y-6 pb-20">
+        <div className="flex items-center justify-between gap-4 pb-2">
           <div className="flex items-center gap-3">
             <Skeleton className="size-9 rounded-md" />
-            <div>
-              <Skeleton className="h-7 w-48 rounded-md" />
-              <Skeleton className="h-3 w-64 rounded-md mt-1" />
-            </div>
+            <Skeleton className="h-7 w-40 rounded-md" />
           </div>
           <div className="flex items-center gap-2">
             <Skeleton className="h-9 w-20 rounded-md" />
-            <Skeleton className="h-9 w-28 rounded-md" />
+            <Skeleton className="h-9 w-20 rounded-md" />
           </div>
         </div>
 
+        <Skeleton className="h-6 w-24 rounded-full" />
+
         <div className="space-y-6">
+          <Skeleton className="h-64 w-full rounded-2xl" />
           <Skeleton className="h-80 w-full rounded-2xl" />
-          <Skeleton className="h-96 w-full rounded-2xl" />
         </div>
       </div>
     );
@@ -43,7 +42,7 @@ export function CategoryEditView({
 
   if (isError || !category) {
     return (
-      <div className="max-w-5xl mx-auto p-8 text-center rounded-2xl border border-destructive/20 bg-destructive/5 text-destructive space-y-2">
+      <div className="max-w-2xl mx-auto p-8 text-center rounded-2xl border border-destructive/20 bg-destructive/5 text-destructive space-y-2">
         <h3 className="font-heading font-semibold text-base">
           Failed to load category
         </h3>

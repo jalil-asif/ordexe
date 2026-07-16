@@ -12,13 +12,12 @@ import {
   Upload,
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import { useImageUpload } from "@/hooks/use-media";
 import { Button } from "@/components/ui/button";
+import { useImageUpload } from "@/hooks/use-media";
 
 interface CategoryImageDropzoneProps {
   storeId: string;
   label?: string;
-  description?: string;
   value: string | undefined;
   onChange: (url: string) => void;
   className?: string;
@@ -26,6 +25,7 @@ interface CategoryImageDropzoneProps {
 
 export function CategoryImageDropzone({
   storeId,
+  label = "Image",
   value,
   onChange,
   className,
@@ -72,103 +72,129 @@ export function CategoryImageDropzone({
 
   return (
     <div className={`space-y-2 ${className || ""}`}>
-      <div className="flex items-center justify-between">
-        <Label className="mt-3 mb-2">Category Image</Label>
-        {value && (
-          <Button
-            onClick={handleRemove}
-            size="sm"
-            variant="link"
-            className="text-destructive"
-          >
-            <Trash2 className="size-3" />
-            <span>Remove</span>
-          </Button>
-        )}
-      </div>
+      {label && (
+        <Label className="text-sm font-medium text-foreground block">
+          {label}
+        </Label>
+      )}
+
       {/* State 1: Actively Uploading */}
       {activeUploadingFile ? (
-        <div className="relative rounded-xl border border-border bg-muted/20 overflow-hidden flex flex-col items-center justify-center p-6 text-center gap-3">
-          <div className="size-24 rounded-lg overflow-hidden border border-border bg-background shadow-xs relative">
+        <div className="flex items-center gap-3 p-3 rounded-xl border border-border bg-muted/20">
+          <div className="size-14 rounded-lg overflow-hidden border border-border bg-background shrink-0 relative">
             <img
               src={activeUploadingFile.preview}
               alt="Uploading preview"
-              className="size-full object-cover"
+              className="size-full object-cover opacity-60"
             />
-            <div className="absolute inset-0 bg-background/60 backdrop-blur-2xs flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center justify-center bg-background/50">
               {activeUploadingFile.progress === "uploading" && (
-                <Loader2 className="size-6 text-primary animate-spin" />
+                <Loader2 className="size-5 text-primary animate-spin" />
               )}
               {activeUploadingFile.progress === "done" && (
-                <CheckCircle2 className="size-6 text-emerald-600" />
+                <CheckCircle2 className="size-5 text-emerald-600" />
               )}
               {activeUploadingFile.progress === "error" && (
-                <AlertCircle className="size-6 text-destructive" />
+                <AlertCircle className="size-5 text-destructive" />
               )}
             </div>
           </div>
-          <p className="text-xs font-medium text-foreground">
-            {activeUploadingFile.progress === "uploading" &&
-              "Uploading to cloud storage..."}
-            {activeUploadingFile.progress === "done" && "Upload complete!"}
-            {activeUploadingFile.progress === "error" &&
-              "Failed to upload image"}
-          </p>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-medium text-foreground truncate">
+              {activeUploadingFile.progress === "uploading" &&
+                "Uploading image..."}
+              {activeUploadingFile.progress === "done" && "Upload complete!"}
+              {activeUploadingFile.progress === "error" &&
+                "Failed to upload image"}
+            </p>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              Please wait...
+            </p>
+          </div>
         </div>
       ) : value ? (
         /* State 2: Has Existing / Uploaded Value */
-        <div className="relative rounded-xl border border-border bg-muted/20 overflow-hidden flex flex-col items-center justify-center p-6 text-center group">
-          <div className="size-36 rounded-lg overflow-hidden border border-border bg-background shadow-xs relative">
-            <img
-              src={value}
-              alt="Uploaded category asset"
-              className="size-full object-cover"
-            />
-            <div className="absolute inset-0 bg-background/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-              <div
-                {...getRootProps()}
-                className="px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium cursor-pointer flex items-center gap-1.5 shadow-sm hover:bg-primary/90 transition-colors"
-              >
-                <input {...getInputProps()} />
-                <Upload className="size-3.5" />
-                <span>Change</span>
-              </div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border border-border bg-muted/20">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="size-14 rounded-lg overflow-hidden border border-border bg-background shrink-0">
+              <img
+                src={value}
+                alt="Category thumbnail"
+                className="size-full object-cover"
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-foreground truncate">
+                {value.split("/").pop() || "Uploaded image"}
+              </p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                Category thumbnail
+              </p>
             </div>
           </div>
-          <p className="text-[11px] font-mono text-muted-foreground mt-2.5 truncate max-w-60">
-            {value.split("/").pop() || "image.png"}
-          </p>
+          <div className="flex items-center gap-2 shrink-0">
+            <div {...getRootProps()} className="cursor-pointer">
+              <input {...getInputProps()} />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 text-xs cursor-pointer gap-1.5"
+              >
+                <Upload className="size-3.5" />
+                <span>Change</span>
+              </Button>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleRemove}
+              className="h-8 text-xs text-destructive hover:text-destructive hover:bg-destructive/10 cursor-pointer gap-1.5"
+            >
+              <Trash2 className="size-3.5" />
+              <span>Remove</span>
+            </Button>
+          </div>
         </div>
       ) : (
         /* State 3: Empty Dropzone */
         <div
           {...getRootProps()}
-          className={`border-2 border-dashed rounded-xl p-6 text-center transition-all cursor-pointer flex flex-col items-center justify-center min-h-35 ${
+          className={`rounded-xl border-2 border-dashed p-5 cursor-pointer transition-all duration-200 flex flex-col sm:flex-row items-center justify-center gap-3.5 text-center sm:text-left group ${
             isDragActive && !isDragReject
               ? "border-primary bg-primary/5 scale-[0.99]"
               : isDragReject
                 ? "border-destructive bg-destructive/5"
-                : "border-border/80 hover:border-border hover:bg-muted/30"
+                : "border-border/80 bg-background/50 hover:bg-muted/30 hover:border-border"
           } ${isUploading ? "opacity-60 pointer-events-none" : ""}`}
         >
           <input {...getInputProps()} />
-          <div className="size-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground mb-2.5 shadow-2xs">
+          <div
+            className={`size-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+              isDragActive
+                ? "bg-primary/10 text-primary"
+                : "bg-muted/60 group-hover:bg-muted text-muted-foreground"
+            }`}
+          >
             {isUploading ? (
               <Loader2 className="size-5 animate-spin text-primary" />
             ) : (
-              <ImageIcon className="size-5 stroke-[1.8]" />
+              <ImageIcon className="size-5" />
             )}
           </div>
-          <div className="text-xs font-medium text-foreground">
-            {isUploading
-              ? "Uploading..."
-              : isDragActive
-                ? "Drop image here to upload..."
-                : "Click or drag & drop to upload an image"}
+          <div>
+            <p className="text-sm font-medium text-foreground">
+              {isUploading
+                ? "Uploading..."
+                : isDragActive
+                  ? "Drop image here to upload..."
+                  : "Drag an image here or click to select"}
+            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Supports PNG, JPG, WEBP, GIF up to 5MB.
+            </p>
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1 max-w-xs">
-            Supports PNG, JPG, WEBP, GIF, SVG up to 5MB.
-          </p>
         </div>
       )}
     </div>

@@ -17,7 +17,8 @@ export function CategoryFormHeader({
   isSubmitting = false,
 }: CategoryFormHeaderProps) {
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex items-center justify-between gap-4 pb-2">
+      {/* Left: Back Arrow & Title */}
       <div className="flex items-center gap-3">
         <Link href={`/admin/stores/${storeId}/categories`}>
           <Button
@@ -30,11 +31,9 @@ export function CategoryFormHeader({
             <ArrowLeft className="size-5" />
           </Button>
         </Link>
-        <div>
-          <h1 className="text-2xl font-heading font-semibold">
-            {isEditing ? "Edit Category" : "Create Category"}
-          </h1>
-        </div>
+        <h1 className="text-2xl font-heading font-bold tracking-tight text-foreground">
+          {isEditing ? "Edit Category" : "Category"}
+        </h1>
       </div>
 
       {/* Right: Cancel & Save Buttons */}
@@ -55,7 +54,7 @@ export function CategoryFormHeader({
           disabled={isSubmitting}
           className="cursor-pointer shadow-sm px-5 font-medium"
         >
-          {isSubmitting ? "Saving..." : "Save Category"}
+          {isSubmitting ? "Saving..." : "Save"}
         </Button>
       </div>
     </div>

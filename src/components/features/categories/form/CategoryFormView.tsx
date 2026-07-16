@@ -8,6 +8,7 @@ import * as z from "zod";
 import { toast } from "sonner";
 import { useCreateCategory, useUpdateCategory } from "@/hooks/use-categories";
 import { CategoryFormHeader } from "./CategoryFormHeader";
+import { CategoryStatusCard } from "./CategoryStatusCard";
 import { CategoryBasicCard } from "./CategoryBasicCard";
 import { CategoryProductsCard } from "./CategoryProductsCard";
 import type { ProductCategory } from "@/types/product";
@@ -26,11 +27,15 @@ export type CategoryFormValues = z.infer<typeof categoryFormSchema>;
 interface CategoryFormViewProps {
   storeId: string;
   initialData?: ProductCategory | null;
+  onSubmit?: (payload: any) => void;
+  isSubmitting?: boolean;
 }
 
 export function CategoryFormView({
   storeId,
   initialData,
+  onSubmit: externalOnSubmit,
+  isSubmitting: externalIsSubmitting,
 }: CategoryFormViewProps) {
   const router = useRouter();
   const isEditing = Boolean(initialData);
@@ -63,7 +68,7 @@ export function CategoryFormView({
     },
   });
 
-  const isSubmitting = isCreating || isUpdating;
+  const isPending = externalIsSubmitting ?? (isCreating || isUpdating);
 
   const {
     register,
@@ -112,7 +117,9 @@ export function CategoryFormView({
       productIds: data.productIds || [],
     };
 
-    if (isEditing && initialData) {
+    if (externalOnSubmit) {
+      externalOnSubmit(payload);
+    } else if (isEditing && initialData) {
       updateCategory({
         storeId,
         categoryId: initialData.id,
@@ -127,24 +134,30 @@ export function CategoryFormView({
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 max-w-5xl mx-auto">
-      {/* Top Header */}
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="max-w-2xl mx-auto space-y-6 pb-20"
+    >
+      {/* Top Header Bar */}
       <CategoryFormHeader
         storeId={storeId}
         isEditing={isEditing}
-        isSubmitting={isSubmitting}
+        isSubmitting={isPending}
       />
 
-      {/* Main Form Content */}
+      {/* Inline Active Switch matching exact UI screenshot */}
+      <CategoryStatusCard setValue={setValue} watch={watch} />
+
+      {/* Main Single-Column Stacked Cards */}
       <div className="space-y-6">
         <CategoryBasicCard
           storeId={storeId}
+          isEditing={isEditing}
           register={register}
-          errors={errors}
-          watch={watch}
           setValue={setValue}
+          watch={watch}
+          errors={errors}
         />
-
         <CategoryProductsCard
           storeId={storeId}
           selectedIds={watch("productIds") || []}
