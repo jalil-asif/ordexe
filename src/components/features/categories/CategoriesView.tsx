@@ -19,7 +19,6 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
   const { categories, isLoading, isError } = useCategories(storeId);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<CategoryTab>("all");
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [pageSize, setPageSize] = useState(50);
   const [currentPage, setCurrentPage] = useState(1);
   const [sortAsc, setSortAsc] = useState(true);
@@ -70,22 +69,6 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
     return filteredCategories.slice(start, start + pageSize);
   }, [filteredCategories, currentPage, pageSize]);
 
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedIds(filteredCategories.map((c) => c.id));
-    } else {
-      setSelectedIds([]);
-    }
-  };
-
-  const handleSelectRow = (id: string, checked: boolean) => {
-    if (checked) {
-      setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-    } else {
-      setSelectedIds((prev) => prev.filter((item) => item !== id));
-    }
-  };
-
   const handleAddCategory = () => {
     router.push(`/admin/stores/${storeId}/categories/new`);
   };
@@ -134,9 +117,6 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
             storeId={storeId}
             categories={paginatedCategories}
             isLoading={isLoading}
-            selectedIds={selectedIds}
-            onSelectAll={handleSelectAll}
-            onSelectRow={handleSelectRow}
             onEdit={handleEditCategory}
             onDelete={handleDeleteCategory}
           />
