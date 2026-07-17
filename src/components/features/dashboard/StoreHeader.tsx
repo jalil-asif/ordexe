@@ -33,11 +33,13 @@ export function StoreHeader({ storeId }: StoreHeaderProps) {
     );
   }
 
+  const brandLogo = store?.storeLogo || store?.profileImage || store?.logo;
+
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-6">
       <div className="flex items-center gap-4">
         <Avatar className="size-12">
-          <AvatarImage src={store?.logo} />
+          <AvatarImage src={brandLogo ?? undefined} />
           <AvatarFallback className="size-12 text-lg font-semibold">
             {store?.name ? store.name.charAt(0).toUpperCase() : ""}
           </AvatarFallback>

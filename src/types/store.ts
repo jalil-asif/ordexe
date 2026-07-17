@@ -5,6 +5,8 @@ export interface Store {
   slug: string;
   brandColor: string;
   logo?: string;
+  storeLogo?: string;
+  profileImage?: string;
   category: string;
   createdAt: string;
   updatedAt: string;
