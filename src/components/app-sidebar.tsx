@@ -138,7 +138,32 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         },
       ],
     },
-    ...data.navMainRest,
+    {
+      title: "Settings",
+      url: "#",
+      icon: <Settings2Icon />,
+      items: [
+        {
+          title: "General",
+          url: storeId ? `/admin/stores/${storeId}/settings` : "/admin/stores",
+        },
+        {
+          title: "Delivery",
+          url: storeId
+            ? `/admin/stores/${storeId}/delivery-options`
+            : "/admin/stores",
+        },
+        {
+          title: "Team",
+          url: "#",
+        },
+        {
+          title: "Billing",
+          url: "#",
+        },
+      ],
+    },
+    ...data.navMainRest.filter((item) => item.title !== "Settings"),
   ];
 
   const salesChannelsNav = storeId

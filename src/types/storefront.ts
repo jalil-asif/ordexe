@@ -2,6 +2,20 @@ import { ProductCategory } from "./product";
 
 export type StorefrontSectionLayout = "LIST" | "GRID";
 
+export type DeliveryOptionType = "DELIVERY" | "PICKUP";
+
+export interface DeliveryOption {
+  id: string;
+  storeId: string;
+  name: string;
+  type: DeliveryOptionType;
+  price: number | string;
+  instructions: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
 export interface StorefrontProductVariant {
   id: string;
   productId?: string;

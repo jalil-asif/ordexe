@@ -19,6 +19,7 @@ interface OrderSummaryCardProps {
   storeSlug: string;
   items: SummaryItem[];
   subtotal: number;
+  deliveryFee: number;
   total: number;
   appliedDiscount: AppliedDiscount | null;
   showItems: boolean;
@@ -30,6 +31,7 @@ export function OrderSummaryCard({
   storeSlug,
   items,
   subtotal,
+  deliveryFee,
   total,
   appliedDiscount,
   showItems,
@@ -106,6 +108,19 @@ export function OrderSummaryCard({
           <span>Subtotal:</span>
           <span className="font-medium text-foreground">
             {subtotal.toLocaleString()} {currency}
+          </span>
+        </div>
+        <div className="flex justify-between text-muted-foreground">
+          <span>Delivery Fee:</span>
+          <span className="font-medium text-foreground">
+            {appliedDiscount?.code === "FREE_DELIVERY" ? (
+              <span className="line-through opacity-50 mr-2">
+                {deliveryFee === 0 ? "" : `${deliveryFee.toLocaleString()} ${currency}`}
+              </span>
+            ) : null}
+            {appliedDiscount?.code === "FREE_DELIVERY" || deliveryFee === 0
+              ? "Free"
+              : `${deliveryFee.toLocaleString()} ${currency}`}
           </span>
         </div>
         {appliedDiscount && (

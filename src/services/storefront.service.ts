@@ -12,6 +12,7 @@ import type {
   StorefrontProduct,
   ValidateDiscountResponse,
   CheckoutOrderResponse,
+  DeliveryOption,
 } from "@/types/storefront";
 
 // ── Sections APIs ──
@@ -152,8 +153,12 @@ export const placeCheckoutOrder = (
     customerPhone?: string;
     customerEmail?: string;
     customerCustomFields?: Record<string, unknown>;
+    deliveryOptionId?: string;
     discountCode?: string;
     note?: string;
     items: { productId: string; variantId?: string; quantity: number }[];
   }
 ) => api.post<CheckoutOrderResponse>(`/s/${storeSlug}/checkout`, payload);
+
+export const getPublicDeliveryOptions = (storeSlug: string) =>
+  api.get<DeliveryOption[]>(`/s/${storeSlug}/delivery-options`);

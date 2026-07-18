@@ -26,6 +26,8 @@ import {
   type AppliedDiscount,
 } from "./DiscountCodeCard";
 import { OrderSummaryCard } from "./OrderSummaryCard";
+import { DeliveryOptionsCard } from "./DeliveryOptionsCard";
+import type { DeliveryOption } from "@/types/storefront";
 
 interface CheckoutClientProps {
   storeSlug: string;
@@ -39,6 +41,7 @@ export interface CheckoutFormValues {
   customerEmail?: string;
   note?: string;
   customFields?: Record<string, string>;
+  deliveryOptionId?: string;
 }
 
 export function CheckoutClient({
@@ -53,6 +56,8 @@ export function CheckoutClient({
 
   const [appliedDiscount, setAppliedDiscount] =
     useState<AppliedDiscount | null>(null);
+  const [selectedDelivery, setSelectedDelivery] =
+    useState<DeliveryOption | null>(null);
 
   const {
     brandColor,
@@ -99,9 +104,15 @@ export function CheckoutClient({
     [items.length, subtotal, isPreviewIframe, displayItems],
   );
 
+  const deliveryFee = useMemo(() => {
+    if (!selectedDelivery) return 0;
+    if (appliedDiscount?.code === "FREE_DELIVERY") return 0;
+    return Number(selectedDelivery.price) || 0;
+  }, [selectedDelivery, appliedDiscount?.code]);
+
   const finalTotal = useMemo(
-    () => Math.max(0, displaySubtotal - (appliedDiscount?.discountAmount || 0)),
-    [displaySubtotal, appliedDiscount?.discountAmount],
+    () => Math.max(0, displaySubtotal - (appliedDiscount?.discountAmount || 0)) + deliveryFee,
+    [displaySubtotal, appliedDiscount?.discountAmount, deliveryFee],
   );
 
   const fields = useMemo(
@@ -124,6 +135,7 @@ export function CheckoutClient({
       customerName: values.customerName.trim(),
       customerPhone: values.customerPhone.trim(),
       customerEmail: values.customerEmail?.trim() || undefined,
+      deliveryOptionId: selectedDelivery?.id,
       discountCode: appliedDiscount?.code,
       note: values.note?.trim() || undefined,
       items: displayItems.map((i) => ({
@@ -182,6 +194,14 @@ export function CheckoutClient({
         >
           <CustomerFieldsCard fields={fields} />
 
+          <DeliveryOptionsCard
+            storeSlug={storeSlug}
+            brandColor={brandColor}
+            currency={currency}
+            selectedOptionId={selectedDelivery?.id}
+            onSelectOption={setSelectedDelivery}
+          />
+
           <DiscountCodeCard
             storeSlug={storeSlug}
             currency={currency}
@@ -196,6 +216,7 @@ export function CheckoutClient({
             storeSlug={storeSlug}
             items={displayItems}
             subtotal={displaySubtotal}
+            deliveryFee={deliveryFee}
             total={finalTotal}
             appliedDiscount={appliedDiscount}
             showItems={fields.showCartItems}

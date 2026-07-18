@@ -1,0 +1,218 @@
+"use client";
+
+import React, { useState } from "react";
+import { Trash2Icon, PencilIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import {
+  useUpdateDeliveryOption,
+  useDeleteDeliveryOption,
+} from "@/hooks/use-delivery-options";
+import type { DeliveryOption } from "@/types/storefront";
+
+interface DeliveryOptionsTableProps {
+  storeId: string;
+  options: DeliveryOption[];
+  isLoading: boolean;
+  onEdit: (option: DeliveryOption) => void;
+}
+
+export function DeliveryOptionsTable({
+  storeId,
+  options,
+  isLoading,
+  onEdit,
+}: DeliveryOptionsTableProps) {
+  const { mutateAsync: updateOption } = useUpdateDeliveryOption(storeId);
+  const { mutateAsync: deleteOption } = useDeleteDeliveryOption(storeId);
+
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const toggleStatus = async (option: DeliveryOption) => {
+    try {
+      await updateOption({
+        id: option.id,
+        payload: { isActive: !option.isActive },
+      });
+      toast.success(
+        `Delivery Option ${option.isActive ? "disabled" : "enabled"}`,
+      );
+    } catch {
+      toast.error("Failed to update status");
+    }
+  };
+
+  const handleDelete = async (option: DeliveryOption) => {
+    if (!confirm(`Are you sure you want to delete "${option.name}"?`)) return;
+    try {
+      setDeletingId(option.id);
+      await deleteOption(option.id);
+      toast.success("Delivery Option deleted");
+    } catch {
+      toast.error("Failed to delete option");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="p-8 text-center text-muted-foreground text-sm">
+        Loading options...
+      </div>
+    );
+  }
+
+  if (options.length === 0) {
+    return (
+      <div className="p-8 text-center text-muted-foreground text-sm">
+        No delivery options created yet. Click {'"'}New Option{'"'} to add one.
+      </div>
+    );
+  }
+
+  // Sort by sortOrder for display
+  const sortedOptions = [...options].sort((a, b) => a.sortOrder - b.sortOrder);
+
+  return (
+    <div className="w-full">
+      {/* Mobile View */}
+      <div className="grid grid-cols-1 gap-4 sm:hidden">
+        {sortedOptions.map((opt) => (
+          <div
+            key={opt.id}
+            className="flex flex-col gap-3 p-4 bg-background border border-border rounded-lg shadow-sm"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="font-medium text-sm text-foreground truncate max-w-full">
+                    {opt.name}
+                  </p>
+                  <Badge
+                    variant={opt.type === "DELIVERY" ? "default" : "secondary"}
+                    className="text-[10px] px-1.5 h-4 shrink-0"
+                  >
+                    {opt.type}
+                  </Badge>
+                </div>
+                {opt.instructions && (
+                  <p className="text-xs text-muted-foreground font-normal line-clamp-2">
+                    {opt.instructions}
+                  </p>
+                )}
+              </div>
+              <div className="font-mono text-sm font-medium shrink-0 pt-0.5">
+                {Number(opt.price) === 0
+                  ? "Free"
+                  : Number(opt.price).toLocaleString()}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-border pt-3 mt-1">
+              <div className="flex items-center gap-2">
+                <Switch
+                  checked={opt.isActive}
+                  onCheckedChange={() => toggleStatus(opt)}
+                />
+                <span className="text-xs font-medium text-muted-foreground">
+                  {opt.isActive ? "Active" : "Inactive"}
+                </span>
+              </div>
+              <div className="flex items-center justify-end gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                  onClick={() => onEdit(opt)}
+                >
+                  <PencilIcon className="size-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                  onClick={() => handleDelete(opt)}
+                  disabled={deletingId === opt.id}
+                >
+                  <Trash2Icon className="size-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop View */}
+      <div className="hidden sm:block overflow-x-auto">
+        <table className="w-full text-sm text-left">
+          <thead className="text-xs text-muted-foreground uppercase bg-subtle/50 border-b border-border">
+            <tr>
+              <th className="px-4 py-3 font-medium">Name</th>
+              <th className="px-4 py-3 font-medium">Type</th>
+              <th className="px-4 py-3 font-medium">Price</th>
+              <th className="px-4 py-3 font-medium">Active</th>
+              <th className="px-4 py-3 font-medium text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {sortedOptions.map((opt) => (
+              <tr key={opt.id} className="hover:bg-subtle/30 transition-colors">
+                <td className="px-4 py-3 font-medium text-foreground">
+                  {opt.name}
+                  {opt.instructions && (
+                    <p className="text-xs text-muted-foreground font-normal truncate max-w-50">
+                      {opt.instructions}
+                    </p>
+                  )}
+                </td>
+                <td className="px-4 py-3">
+                  <Badge
+                    variant={opt.type === "DELIVERY" ? "default" : "secondary"}
+                  >
+                    {opt.type}
+                  </Badge>
+                </td>
+                <td className="px-4 py-3 font-mono">
+                  {Number(opt.price) === 0
+                    ? "Free"
+                    : Number(opt.price).toLocaleString()}
+                </td>
+
+                <td className="px-4 py-3">
+                  <Switch
+                    checked={opt.isActive}
+                    onCheckedChange={() => toggleStatus(opt)}
+                  />
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <div className="flex items-center justify-end gap-2">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                      onClick={() => onEdit(opt)}
+                    >
+                      <PencilIcon className="size-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                      onClick={() => handleDelete(opt)}
+                      disabled={deletingId === opt.id}
+                    >
+                      <Trash2Icon className="size-4" />
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

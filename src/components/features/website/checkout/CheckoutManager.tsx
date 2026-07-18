@@ -15,6 +15,7 @@ import { DesignCard } from "../shared/DesignCard";
 import { CheckoutFieldRow } from "./CheckoutFieldRow";
 import { CartItemsToggleCard } from "./CartItemsToggleCard";
 import { WhatsAppRoutingNotice } from "./WhatsAppRoutingNotice";
+import { DeliveryOptionsDesignCard } from "./DeliveryOptionsDesignCard";
 
 const CUSTOMER_FIELD_KEYS = [
   "name",
@@ -119,6 +120,8 @@ export function CheckoutManager() {
       </DesignCard>
 
       <CartItemsToggleCard field={showCartItemsField} isLoading={isLoading} />
+
+      <DeliveryOptionsDesignCard storeId={storeId} />
 
       <WhatsAppRoutingNotice />
     </div>

@@ -12,6 +12,7 @@ import {
   getPublicCheckoutConfig,
   validateDiscountCode,
   placeCheckoutOrder,
+  getPublicDeliveryOptions,
 } from "@/services/storefront.service";
 import type {
   ValidateDiscountResponse,
@@ -154,5 +155,14 @@ export function usePlaceCheckoutOrder(
   >({
     mutationFn: (payload) => placeCheckoutOrder(storeSlug, payload),
     ...options,
+  });
+}
+
+export function usePublicDeliveryOptions(storeSlug: string) {
+  return useQuery({
+    queryKey: ["public-delivery-options", storeSlug] as const,
+    queryFn: () => getPublicDeliveryOptions(storeSlug),
+    enabled: Boolean(storeSlug),
+    staleTime: 60 * 1000,
   });
 }
