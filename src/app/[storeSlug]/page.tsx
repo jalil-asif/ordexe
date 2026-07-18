@@ -14,7 +14,7 @@ export async function generateMetadata({
     const description =
       data.store?.description ||
       "Shop quality products online with instant guest checkout to WhatsApp.";
-    const storeLogo = data.store?.storeLogo;
+    const storeLogo = data.store?.storeLogo || data.store?.profileImage;
 
     return {
       title: `${storeName} | Storefront`,

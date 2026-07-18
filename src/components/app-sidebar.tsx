@@ -4,7 +4,6 @@ import * as React from "react";
 
 import { useParams } from "next/navigation";
 import { NavMain } from "@/components/nav-main";
-import { NavProjects } from "@/components/nav-projects";
 import { NavUser } from "@/components/nav-user";
 import { SidebarBrand } from "@/components/sidebar-brand";
 import {
@@ -17,9 +16,7 @@ import {
 import {
   BookOpenIcon,
   Settings2Icon,
-  FrameIcon,
   PieChartIcon,
-  MapIcon,
   HomeIcon,
   ListOrderedIcon,
   Shirt,
@@ -80,23 +77,6 @@ const data = {
           url: "#",
         },
       ],
-    },
-  ],
-  projects: [
-    {
-      name: "Design Engineering",
-      url: "#",
-      icon: <FrameIcon />,
-    },
-    {
-      name: "Sales & Marketing",
-      url: "#",
-      icon: <PieChartIcon />,
-    },
-    {
-      name: "Travel",
-      url: "#",
-      icon: <MapIcon />,
     },
   ],
 };
@@ -200,7 +180,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {salesChannelsNav.length > 0 && (
           <NavMain items={salesChannelsNav} label="Sales Channels" />
         )}
-        <NavProjects projects={data.projects} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser />

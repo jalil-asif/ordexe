@@ -1,5 +1,6 @@
 "use client";
 
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { MapPinIcon, PhoneIcon, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,23 @@ export function StorefrontHeader({
 
   const store = propStore || fetchedStore;
   const menus = propMenus || fetchedMenus || [];
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !store) return;
+    const logoUrl = store.storeLogo || store.profileImage || "/favicon.ico";
+    const isDefault = logoUrl === "/favicon.ico";
+    const cleanUrl = isDefault ? "/favicon.ico" : `${logoUrl.split("?")[0]}?v=${store.id}`;
+
+    document.head
+      .querySelectorAll("link[rel*='icon'], link[rel='apple-touch-icon']")
+      .forEach((el) => el.remove());
+
+    const link = document.createElement("link");
+    link.rel = "icon";
+    link.type = isDefault ? "image/x-icon" : "image/png";
+    link.href = cleanUrl;
+    document.head.appendChild(link);
+  }, [store]);
 
   if (!store) {
     return (

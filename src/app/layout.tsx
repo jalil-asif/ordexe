@@ -23,6 +23,9 @@ export const metadata: Metadata = {
   title: "Online Store for Meta Oriented Businesses . Ordexe",
   description:
     "Ordexe is an online store for meta oriented businesses. We provide a wide range of products and services to help businesses succeed in the metaverse. Our mission is to empower businesses to thrive in the digital world by providing them with the tools and resources they need to succeed.",
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({
