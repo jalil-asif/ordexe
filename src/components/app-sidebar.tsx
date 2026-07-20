@@ -17,21 +17,15 @@ import {
   BookOpenIcon,
   Settings2Icon,
   PieChartIcon,
-  HomeIcon,
   ListOrderedIcon,
   Shirt,
   GlobeIcon,
+  UsersIcon,
 } from "lucide-react";
 
 // Base sample data.
 const data = {
   navMainRest: [
-    {
-      title: "Customer",
-      url: "/dashboard/customer",
-      icon: <HomeIcon />,
-      directLink: true,
-    },
     {
       title: "Settings",
       url: "#",
@@ -137,6 +131,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           url: storeId ? `/admin/stores/${storeId}/discounts` : "/admin/stores",
         },
       ],
+    },
+    {
+      title: "Customer",
+      url: storeId ? `/admin/stores/${storeId}/customers` : "/admin/stores",
+      icon: <UsersIcon />,
+      directLink: true,
     },
     {
       title: "Settings",

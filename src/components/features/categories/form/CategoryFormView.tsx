@@ -11,7 +11,8 @@ import { CategoryFormHeader } from "./CategoryFormHeader";
 import { CategoryStatusCard } from "./CategoryStatusCard";
 import { CategoryBasicCard } from "./CategoryBasicCard";
 import { CategoryProductsCard } from "./CategoryProductsCard";
-import type { ProductCategory } from "@/types/product";
+import type { ProductCategory, Product } from "@/types/product";
+import type { CreateCategoryPayload } from "@/services/category.service";
 
 export const categoryFormSchema = z.object({
   name: z.string().min(1, "Category name is required"),
@@ -27,7 +28,7 @@ export type CategoryFormValues = z.infer<typeof categoryFormSchema>;
 interface CategoryFormViewProps {
   storeId: string;
   initialData?: ProductCategory | null;
-  onSubmit?: (payload: any) => void;
+  onSubmit?: (payload: CreateCategoryPayload) => void;
   isSubmitting?: boolean;
 }
 
@@ -93,7 +94,7 @@ export function CategoryFormView({
     if (initialData) {
       // If backend returned products relation, extract product ids
       const assignedIds =
-        initialData.products?.map((p: any) =>
+        initialData.products?.map((p: Product | string) =>
           typeof p === "string" ? p : p.id
         ) || [];
 

@@ -45,7 +45,7 @@ export interface ProductCategory {
   description?: string;
   image?: string;
   isActive: boolean;
-  products?: any[];
+  products?: Product[];
 }
 
 export interface ProductVariant {

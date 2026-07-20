@@ -1,0 +1,76 @@
+"use client";
+
+import { useOrderFilterStore } from "@/store/use-order-filter-store";
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+
+export function OrdersToolbar() {
+  const { searchQuery, setSearchQuery, selectedStatus, setSelectedStatus } =
+    useOrderFilterStore();
+
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+  };
+
+  const TABS = [
+    { label: "All", value: "ALL" },
+    { label: "Pending", value: "PENDING" },
+    { label: "Confirmed", value: "CONFIRMED" },
+    { label: "Completed", value: "COMPLETED" },
+    { label: "Draft", value: "DRAFT" },
+  ];
+
+  return (
+    <div className="flex flex-col gap-4 border-b border-border p-4 bg-background">
+      <div className="flex items-center gap-4">
+        <div className="relative flex-1">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search by customer, product, order number or phone"
+            className="pl-9 w-full"
+            value={searchQuery}
+            onChange={handleSearch}
+          />
+        </div>
+        {/* <div className="ml-auto flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={onExportClick}>
+            <Download className="mr-2 h-4 w-4" />
+            Export
+          </Button>
+          <Button variant="outline" size="sm">
+            <SlidersHorizontal className="mr-2 h-4 w-4" />
+            Summary
+          </Button>
+        </div> */}
+      </div>
+
+      <div className="flex items-center gap-2">
+        {TABS.map((tab) => {
+          const isActive =
+            (tab.value === "ALL" && selectedStatus.length === 0) ||
+            selectedStatus.includes(tab.value);
+
+          return (
+            <button
+              key={tab.value}
+              onClick={() => {
+                if (tab.value === "ALL") {
+                  setSelectedStatus([]);
+                } else {
+                  setSelectedStatus([tab.value]);
+                }
+              }}
+              className={`px-2 py-0.5 text-sm font-medium rounded-full transition-colors ${
+                isActive
+                  ? "bg-secondary text-secondary-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
