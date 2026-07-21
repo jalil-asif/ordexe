@@ -71,8 +71,11 @@ export function CustomersTable({
           <div className="flex items-center gap-3">
             <Checkbox
               checked={
-                selectedIds.length > 0 &&
-                selectedIds.length === customers.length
+                selectedIds.length === customers.length && customers.length > 0
+                  ? true
+                  : selectedIds.length > 0
+                    ? "indeterminate"
+                    : false
               }
               onCheckedChange={(checked) => {
                 if (checked) {
@@ -177,8 +180,11 @@ export function CustomersTable({
               <TableHead className="w-12 pl-4">
                 <Checkbox
                   checked={
-                    selectedIds.length > 0 &&
-                    selectedIds.length === customers.length
+                    selectedIds.length === customers.length && customers.length > 0
+                      ? true
+                      : selectedIds.length > 0
+                        ? "indeterminate"
+                        : false
                   }
                   onCheckedChange={(checked) => {
                     if (checked) {

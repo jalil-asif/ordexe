@@ -1,17 +1,4 @@
-import type { Metadata } from "next";
 import { CategoryFormView } from "@/components/features/categories/form/CategoryFormView";
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ storeId: string }>;
-}): Promise<Metadata> {
-  const { storeId } = await params;
-  return {
-    title: `Create Category (${storeId}) | Ordexe`,
-    description: "Create a new product category collection, customize banner asset, and assign items.",
-  };
-}
 
 export default async function NewCategoryPage({
   params,

@@ -1,18 +1,4 @@
-import type { Metadata } from "next";
 import { ProductEditView } from "@/components/features/products/edit/ProductEditView";
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ storeId: string; productId: string }>;
-}): Promise<Metadata> {
-  const { productId } = await params;
-  return {
-    title: `Edit Product (${productId}) | Ordexe`,
-    description:
-      "Edit storefront product details, pricing, media, inventory, and variants.",
-  };
-}
 
 export default async function EditProductPage({
   params,
