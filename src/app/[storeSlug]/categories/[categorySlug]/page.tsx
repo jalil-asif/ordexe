@@ -13,7 +13,9 @@ interface PageProps {
   }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { storeSlug, categorySlug } = await params;
   const fallbackName = categorySlug.replace(/-/g, " ");
 
@@ -31,7 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: `${categoryName} | ${storeName}`,
+    title: `${categoryName}`,
     description: `Browse all products in ${categoryName} at ${storeName}.`,
   };
 }

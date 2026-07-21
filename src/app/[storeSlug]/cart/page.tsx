@@ -9,10 +9,9 @@ interface PageProps {
   }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { storeSlug } = await params;
+export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `${storeSlug.toUpperCase()} | Shopping Bag`,
+    title: `Shopping Bag`,
     description: "Review your shopping bag and proceed to checkout.",
   };
 }

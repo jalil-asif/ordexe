@@ -12,11 +12,11 @@ interface PageProps {
   }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { storeSlug } = await params;
+export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `${storeSlug.toUpperCase()} | Confirm Order`,
-    description: "Enter your delivery details and place your order directly via WhatsApp.",
+    title: `Confirm Order`,
+    description:
+      "Enter your delivery details and place your order directly via WhatsApp.",
   };
 }
 

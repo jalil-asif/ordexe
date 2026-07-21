@@ -13,13 +13,20 @@ interface PageProps {
   }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { storeSlug, productSlugOrId } = await params;
   try {
-    const product = await getCachedPublicProductDetail(storeSlug, productSlugOrId);
+    const product = await getCachedPublicProductDetail(
+      storeSlug,
+      productSlugOrId,
+    );
     return {
-      title: `${product.name} | ${storeSlug.toUpperCase()}`,
-      description: product.description || `Buy ${product.name} at ${storeSlug.toUpperCase()}`,
+      title: `${product.name}`,
+      description:
+        product.description ||
+        `Buy ${product.name} at ${storeSlug.toUpperCase()}`,
     };
   } catch {
     const formatted = productSlugOrId.replace(/-/g, " ");
@@ -30,7 +37,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
-export default async function StorefrontProductsDetailPage({ params }: PageProps) {
+export default async function StorefrontProductsDetailPage({
+  params,
+}: PageProps) {
   const { storeSlug, productSlugOrId } = await params;
 
   // Both fetches are per-request deduped: the product with generateMetadata,

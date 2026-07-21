@@ -30,7 +30,7 @@ export async function generateMetadata({
 
     return {
       title: {
-        default: store.name || "Storefront",
+        default: `${store.name || "Storefront"} - Ordexe`,
         template: `%s | ${store.name || "Storefront"}`,
       },
       description:
@@ -48,6 +48,13 @@ export async function generateMetadata({
               apple: [{ url: brandLogo, sizes: "180x180", type: "image/png" }],
             }
           : { icon: "/favicon.ico" },
+      openGraph: {
+        title: store.name || "Storefront",
+        description:
+          store.description ||
+          `Welcome to ${store.name || "our storefront"}. Explore and shop our online catalog.`,
+        images: brandLogo !== "/favicon.ico" ? [brandLogo] : [],
+      },
     };
   } catch {
     return {
