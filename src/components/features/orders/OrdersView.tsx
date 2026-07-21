@@ -14,6 +14,7 @@ import { OrdersFooter } from "./OrdersFooter";
 import type { OrdersQuery, OrderStatus, PaymentStatus } from "@/types/order";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
+import Link from "next/link";
 
 interface OrdersViewProps {
   storeId: string;
@@ -133,9 +134,11 @@ export function OrdersView({ storeId }: OrdersViewProps) {
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Orders</h2>
         </div>
-        <Button size="sm">
-          <Plus />
-          Create order
+        <Button size="sm" asChild>
+          <Link href={`/admin/stores/${storeId}/orders/new`}>
+            <Plus />
+            Create order
+          </Link>
         </Button>
       </div>
 

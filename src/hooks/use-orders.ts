@@ -79,3 +79,13 @@ export function useUpdateOrderNote(storeId: string, orderId: string) {
     },
   });
 }
+
+export function useCreateAdminOrder(storeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: any) => api.post<Order>(`/stores/${storeId}/orders`, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storeId) });
+    },
+  });
+}

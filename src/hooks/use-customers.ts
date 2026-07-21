@@ -54,3 +54,32 @@ export function useUpdateCustomer(storeId: string, customerId: string) {
     },
   });
 }
+
+export function useCreateCustomer(storeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: {
+      name: string;
+      phone?: string;
+      email?: string;
+      tags?: string[];
+      isWholesale?: boolean;
+      storeCredit?: number;
+      notes?: string;
+    }) => api.post<Customer>(`/stores/${storeId}/customers`, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
+    },
+  });
+}
+
+export function useDeleteCustomer(storeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (customerId: string) =>
+      api.delete(`/stores/${storeId}/customers/${customerId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
+    },
+  });
+}

@@ -139,7 +139,7 @@ export function CustomersTable({
                   {customer.phone || customer.email || "-"}
                 </TableCell>
                 <TableCell>
-                  <code className="text-xs bg-muted px-1.5 py-0.5 rounded border">
+                  <code className="text-xs bg-muted px-1.5 py-0.5 rounded border border-border">
                     {customer.referralCode}
                   </code>
                 </TableCell>

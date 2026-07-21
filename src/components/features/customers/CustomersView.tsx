@@ -14,6 +14,7 @@ import {
 import type { CustomersQuery } from "@/types/customer";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
+import Link from "next/link";
 
 interface CustomersViewProps {
   storeId: string;
@@ -111,9 +112,11 @@ export function CustomersView({ storeId }: CustomersViewProps) {
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Customers</h2>
         </div>
-        <Button size="sm">
-          <Plus />
-          Add customer
+        <Button size="sm" asChild>
+          <Link href={`/admin/stores/${storeId}/customers/new`}>
+            <Plus />
+            Add customer
+          </Link>
         </Button>
       </div>
 
