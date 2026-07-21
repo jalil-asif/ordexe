@@ -24,6 +24,7 @@ import {
   useUpdateOrderStatus,
   useUpdatePaymentStatus,
   useUpdateOrderNote,
+  useBulkDeleteOrders,
 } from "@/hooks/use-orders";
 import {
   Table,
@@ -203,6 +204,16 @@ export function OrdersTable({
   isLoading,
 }: OrdersTableProps) {
   const router = useRouter();
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const bulkDelete = useBulkDeleteOrders(storeId);
+
+  const handleBulkDelete = () => {
+    if (confirm("Are you sure you want to delete the selected orders?")) {
+      bulkDelete.mutate(selectedIds, {
+        onSuccess: () => setSelectedIds([]),
+      });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -224,6 +235,45 @@ export function OrdersTable({
     <div className="w-full">
       {/* Mobile View */}
       <div className="flex flex-col sm:hidden w-full">
+        <div className="flex items-center justify-between px-4 py-1 h-12 border-b border-border bg-subtle/50">
+          <div className="flex items-center gap-3">
+            <Checkbox
+              checked={
+                selectedIds.length > 0 && selectedIds.length === orders.length
+              }
+              onCheckedChange={(checked) => {
+                if (checked) {
+                  setSelectedIds(orders.map((o) => o.id));
+                } else {
+                  setSelectedIds([]);
+                }
+              }}
+            />
+            <span className="text-sm font-medium">
+              {selectedIds.length > 0
+                ? `${selectedIds.length} selected`
+                : "Select all"}
+            </span>
+          </div>
+          {selectedIds.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm">
+                  Actions <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  className="text-destructive focus:text-destructive"
+                  onClick={handleBulkDelete}
+                  disabled={bulkDelete.isPending}
+                >
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
         {orders.map((order) => (
           <div
             key={order.id}
@@ -233,7 +283,18 @@ export function OrdersTable({
             className="flex items-start gap-4 p-4 border-b border-border last:border-0 hover:bg-subtle/30 cursor-pointer"
           >
             <div className="pt-1" onClick={(e) => e.stopPropagation()}>
-              <Checkbox />
+              <Checkbox
+                checked={selectedIds.includes(order.id)}
+                onCheckedChange={(checked) => {
+                  if (checked) {
+                    setSelectedIds((prev) => [...prev, order.id]);
+                  } else {
+                    setSelectedIds((prev) =>
+                      prev.filter((id) => id !== order.id),
+                    );
+                  }
+                }}
+              />
             </div>
             <div className="flex flex-col gap-1 w-full">
               <div className="flex items-center gap-2">
@@ -298,9 +359,44 @@ export function OrdersTable({
           <TableHeader className="bg-subtle/50">
             <TableRow className="border-border">
               <TableHead className="w-12 pl-4">
-                <Checkbox />
+                <Checkbox
+                  checked={
+                    selectedIds.length > 0 &&
+                    selectedIds.length === orders.length
+                  }
+                  onCheckedChange={(checked) => {
+                    if (checked) {
+                      setSelectedIds(orders.map((o) => o.id));
+                    } else {
+                      setSelectedIds([]);
+                    }
+                  }}
+                  aria-label="Select all"
+                />
               </TableHead>
-              <TableHead>Order</TableHead>
+              <TableHead>
+                {selectedIds.length > 0 ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" size="sm" className="-ml-3">
+                        {selectedIds.length} selected{" "}
+                        <ChevronDown className="ml-2 h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start">
+                      <DropdownMenuItem
+                        className="text-destructive focus:text-destructive"
+                        onClick={handleBulkDelete}
+                        disabled={bulkDelete.isPending}
+                      >
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : (
+                  "Order"
+                )}
+              </TableHead>
               <TableHead>Customer</TableHead>
               <TableHead>Total</TableHead>
               <TableHead>Status</TableHead>
@@ -323,7 +419,18 @@ export function OrdersTable({
                   className="pl-4"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <Checkbox />
+                  <Checkbox
+                    checked={selectedIds.includes(order.id)}
+                    onCheckedChange={(checked) => {
+                      if (checked) {
+                        setSelectedIds((prev) => [...prev, order.id]);
+                      } else {
+                        setSelectedIds((prev) =>
+                          prev.filter((id) => id !== order.id),
+                        );
+                      }
+                    }}
+                  />
                 </TableCell>
                 <TableCell className="font-medium text-blue-600 hover:underline">
                   #{order.orderNumber.replace("ORD-", "")}

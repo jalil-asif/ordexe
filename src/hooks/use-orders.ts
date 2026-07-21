@@ -89,3 +89,27 @@ export function useCreateAdminOrder(storeId: string) {
     },
   });
 }
+
+export function useDeleteOrder(storeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (orderId: string) => api.delete(`/stores/${storeId}/orders/${orderId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storeId) });
+    },
+  });
+}
+
+export function useBulkDeleteOrders(storeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (orderIds: string[]) => {
+      await Promise.all(
+        orderIds.map((id) => api.delete(`/stores/${storeId}/orders/${id}`))
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storeId) });
+    },
+  });
+}

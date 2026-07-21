@@ -83,3 +83,17 @@ export function useDeleteCustomer(storeId: string) {
     },
   });
 }
+
+export function useBulkDeleteCustomers(storeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (customerIds: string[]) => {
+      await Promise.all(
+        customerIds.map((id) => api.delete(`/stores/${storeId}/customers/${id}`))
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
+    },
+  });
+}
