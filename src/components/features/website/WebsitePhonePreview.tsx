@@ -39,7 +39,7 @@ export function WebsitePhonePreview({ storeId }: WebsitePhonePreviewProps) {
   return (
     <div className="w-full flex flex-col space-y-2 select-none">
       {/* Top action row */}
-      <div className="flex items-center justify-between text-xs sm:text-sm font-medium px-1">
+      <div className="flex items-center justify-between text-xs font-medium px-1 max-w-85 w-full mx-auto mb-4">
         <span className="text-muted-foreground">
           Save changes to see updates.
         </span>
@@ -54,7 +54,7 @@ export function WebsitePhonePreview({ storeId }: WebsitePhonePreviewProps) {
       </div>
 
       {/* Phone Mockup Frame */}
-      <div className="w-full max-w-85 sm:max-w-90 mx-auto rounded-[40px] border-10 border-border bg-card shadow-lg overflow-hidden h-165 sm:h-170 flex flex-col relative transition-all duration-300">
+      <div className="w-full max-w-85 mx-auto rounded-[40px] border-10 border-border bg-card shadow-lg overflow-hidden h-150 flex flex-col relative transition-all duration-300">
         {/* Top Speaker / Notch */}
         <div className="h-5 bg-border w-32 mx-auto rounded-b-2xl absolute top-0 left-1/2 -translate-x-1/2 z-50 flex items-center justify-center pointer-events-none">
           <div className="h-1 w-10 rounded-full bg-muted-foreground/30" />
@@ -72,12 +72,20 @@ export function WebsitePhonePreview({ storeId }: WebsitePhonePreviewProps) {
               </div>
             </div>
           ) : previewPath ? (
-            <iframe
-              ref={iframeRef}
-              src={previewPath}
-              className="w-full h-full border-0 bg-transparent"
-              title="Storefront Interactive Preview"
-            />
+            <div className="relative w-full h-full overflow-hidden">
+              <iframe
+                ref={iframeRef}
+                src={previewPath}
+                style={{
+                  width: "400px",
+                  height: "125%",
+                  transform: "scale(0.8)",
+                  transformOrigin: "top left",
+                }}
+                className="absolute top-0 left-0 border-0 bg-transparent"
+                title="Storefront Interactive Preview"
+              />
+            </div>
           ) : (
             <div className="flex flex-col items-center justify-center h-full p-6 text-center text-muted-foreground text-sm space-y-3">
               <SmartphoneIcon className="h-10 w-10 opacity-30 mx-auto" />

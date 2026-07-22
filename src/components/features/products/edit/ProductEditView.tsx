@@ -59,6 +59,7 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
       description: "",
       type: "PHYSICAL",
       categoryId: "",
+      categoryIds: [],
       sku: "",
       weight: undefined,
       price: 0,
@@ -89,6 +90,13 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
         description: product.description || "",
         type: product.type || "PHYSICAL",
         categoryId: product.categoryId || product.category?.id || "",
+        categoryIds: product.categories?.length
+          ? product.categories.map((c) => c.id)
+          : product.categoryIds?.length
+            ? product.categoryIds
+            : product.categoryId || product.category?.id
+              ? [product.categoryId || product.category!.id]
+              : [],
         sku: product.sku || "",
         weight: product.weight ?? undefined,
         price: Number(product.price) || 0,
@@ -98,35 +106,27 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
         costPerItem: product.costPerItem
           ? Number(product.costPerItem)
           : undefined,
-        displayAsEstimatedPrice: Boolean(product.displayAsEstimatedPrice),
+        displayAsEstimatedPrice: product.displayAsEstimatedPrice ?? false,
         images: product.images || [],
         links: product.links || [],
         tags: product.tags || [],
-        isVisible: Boolean(product.isVisible),
-        isSoldOut: Boolean(product.isSoldOut),
+        isVisible: product.isVisible ?? true,
+        isSoldOut: product.isSoldOut ?? false,
         scheduledLaunchAt: product.scheduledLaunchAt || undefined,
-        trackQuantity: Boolean(product.trackQuantity),
-        stock: Number(product.stock) || undefined,
-        dailyCapacity: product.dailyCapacity
-          ? Number(product.dailyCapacity)
-          : undefined,
-        maxOrderQuantity: product.maxOrderQuantity
-          ? Number(product.maxOrderQuantity)
-          : undefined,
-        minOrderQuantity: product.minOrderQuantity
-          ? Number(product.minOrderQuantity)
-          : undefined,
-        sortOrder: Number(product.sortOrder) || 0,
+        trackQuantity: product.trackQuantity ?? false,
+        stock: product.stock ?? undefined,
+        dailyCapacity: product.dailyCapacity ?? undefined,
+        maxOrderQuantity: product.maxOrderQuantity ?? undefined,
+        minOrderQuantity: product.minOrderQuantity ?? undefined,
+        sortOrder: product.sortOrder ?? 0,
         variants:
           product.variants?.map((v) => ({
-            name: v.name || "",
+            name: v.name,
             price: Number(v.price) || 0,
-            originalPrice: v.originalPrice
-              ? Number(v.originalPrice)
-              : undefined,
-            sku: v.sku || "",
-            weight: v.weight ? Number(v.weight) : undefined,
-            stock: Number(v.stock) || 0,
+            originalPrice: v.originalPrice ? Number(v.originalPrice) : null,
+            sku: v.sku || null,
+            weight: v.weight ?? null,
+            stock: v.stock || 0,
           })) || [],
       });
     }
@@ -139,6 +139,11 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
         values.categoryId && values.categoryId.trim() !== ""
           ? values.categoryId
           : undefined,
+      categoryIds: values.categoryIds?.length
+        ? values.categoryIds
+        : values.categoryId && values.categoryId.trim() !== ""
+          ? [values.categoryId]
+          : [],
       sku: values.sku && values.sku.trim() !== "" ? values.sku : undefined,
     };
 

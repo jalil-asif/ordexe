@@ -1,0 +1,465 @@
+"use client";
+
+import { useState, useMemo } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { FormProvider, useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ArrowLeft, Check, PhoneIcon, Plus } from "lucide-react";
+import {
+  useCartStore,
+  useStoreCartItems,
+  useStoreCartTotalPrice,
+  type CartItem,
+} from "@/store/use-cart-store";
+import {
+  usePublicLanding,
+  usePublicCheckoutConfig,
+  usePlaceCheckoutOrder,
+} from "@/hooks/use-storefront";
+import { useCreateAdminOrder, useUpdateAdminOrder } from "@/hooks/use-orders";
+import type { CheckoutField, PublicLandingData } from "@/types/storefront";
+import type { Order } from "@/types/order";
+import { MOCK_PREVIEW_ITEMS, resolveCheckoutFields } from "./checkout-fields";
+import { CustomerFieldsCard } from "./CustomerFieldsCard";
+import { DiscountCodeCard, type AppliedDiscount } from "./DiscountCodeCard";
+import { OrderSummaryCard } from "./OrderSummaryCard";
+import { DeliveryOptionsCard } from "./DeliveryOptionsCard";
+import {
+  AdminProductSearchDialog,
+  type SelectedProductItem,
+} from "./AdminProductSearchDialog";
+import type { DeliveryOption } from "@/types/storefront";
+
+interface CheckoutClientProps {
+  storeSlug: string;
+  initialLanding?: PublicLandingData | null;
+  initialCheckoutConfig?: CheckoutField[] | null;
+  isAdminMode?: boolean;
+  adminStoreId?: string;
+  initialOrder?: Order;
+}
+
+export interface CheckoutFormValues {
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  note?: string;
+  customFields?: Record<string, string>;
+  deliveryOptionId?: string;
+}
+
+export function CheckoutClient({
+  storeSlug,
+  initialLanding,
+  initialCheckoutConfig,
+  isAdminMode,
+  adminStoreId,
+  initialOrder,
+}: CheckoutClientProps) {
+  const router = useRouter();
+
+  // Public Cart State
+  const publicItems = useStoreCartItems(storeSlug);
+  const clearCart = useCartStore((state) => state.clearCart);
+  const publicSubtotal = useStoreCartTotalPrice(storeSlug);
+
+  // Admin local state
+  const [adminItems, setAdminItems] = useState<CartItem[]>(() => {
+    if (initialOrder?.items) {
+      return initialOrder.items.map((i) => ({
+        productId: i.productId,
+        variantId: i.variantId || undefined,
+        name: i.productName,
+        variantName: i.variantName || undefined,
+        price: Number(i.unitPrice),
+        quantity: i.quantity,
+        image: i.productImage || undefined,
+        storeSlug,
+      }));
+    }
+    return [];
+  });
+
+  const items = isAdminMode ? adminItems : publicItems;
+  const subtotal = isAdminMode
+    ? adminItems.reduce((acc, i) => acc + i.price * i.quantity, 0)
+    : publicSubtotal;
+
+  const handleAdminAddItem = (selected: SelectedProductItem) => {
+    setAdminItems((prev) => {
+      const existing = prev.find(
+        (i) =>
+          i.productId === selected.product.id &&
+          i.variantId === selected.variant?.id,
+      );
+      if (existing) {
+        return prev.map((i) =>
+          i.productId === existing.productId &&
+          i.variantId === existing.variantId
+            ? { ...i, quantity: i.quantity + selected.quantity }
+            : i,
+        );
+      }
+      return [
+        ...prev,
+        {
+          productId: selected.product.id,
+          variantId: selected.variant?.id,
+          name: selected.product.name,
+          variantName: selected.variant?.name,
+          price: selected.variant?.price ?? selected.product.price,
+          quantity: selected.quantity,
+          image: selected.product.images?.[0]?.url,
+          storeSlug,
+        },
+      ];
+    });
+  };
+
+  const [appliedDiscount, setAppliedDiscount] =
+    useState<AppliedDiscount | null>(() => {
+      if (initialOrder?.discountCode && initialOrder?.discountAmount) {
+        return {
+          valid: true,
+          code: initialOrder.discountCode,
+          title: "Applied Discount",
+          discountAmount: Number(initialOrder.discountAmount),
+          valueType: "FIXED_AMOUNT", // fallback
+          value: initialOrder.discountAmount.toString(),
+        };
+      }
+      return null;
+    });
+
+  const [selectedDelivery, setSelectedDelivery] =
+    useState<DeliveryOption | null>(() => {
+      if (initialOrder?.deliveryOptionId) {
+        // Mocking DeliveryOption just enough for DeliveryOptionsCard to select it initially
+        return {
+          id: initialOrder.deliveryOptionId,
+          name: initialOrder.deliveryOptionName || "",
+          price: initialOrder.deliveryFee.toString(),
+        } as DeliveryOption;
+      }
+      return null;
+    });
+
+  const {
+    brandColor,
+    currency,
+    isLoading: loadingLanding,
+  } = usePublicLanding(storeSlug, { initialData: initialLanding });
+
+  const { fieldsConfig, isLoading: loadingFields } = usePublicCheckoutConfig(
+    storeSlug,
+    { initialData: initialCheckoutConfig },
+  );
+
+  const form = useForm<CheckoutFormValues>({
+    defaultValues: {
+      customerName: initialOrder?.customerName || "",
+      customerPhone: initialOrder?.customerPhone || "",
+      customerEmail: initialOrder?.customerEmail || "",
+      note: initialOrder?.note || "",
+      deliveryOptionId: initialOrder?.deliveryOptionId || undefined,
+      customFields:
+        (initialOrder?.customerCustomFields as Record<string, string>) ||
+        undefined,
+    },
+  });
+
+  const placeOrderMutation = usePlaceCheckoutOrder(storeSlug, {
+    onSuccess: (data) => {
+      toast.success("Order confirmed! Opening WhatsApp...");
+      clearCart(storeSlug);
+      router.push(`/${storeSlug}`);
+      if (data.whatsappUrl) {
+        window.open(data.whatsappUrl, "_blank");
+      }
+    },
+    onError: (err) => {
+      toast.error(err.message || "Failed to place checkout order");
+    },
+  });
+
+  const createAdminOrderMutation = useCreateAdminOrder(adminStoreId || "");
+  const updateAdminOrderMutation = useUpdateAdminOrder(
+    adminStoreId || "",
+    initialOrder?.id || "",
+  );
+
+  const isPreviewIframe =
+    typeof window !== "undefined" && window.self !== window.top;
+
+  const displayItems = useMemo(
+    () =>
+      items.length > 0 ? items : isPreviewIframe ? MOCK_PREVIEW_ITEMS : [],
+    [items, isPreviewIframe],
+  );
+
+  const displaySubtotal = useMemo(
+    () =>
+      items.length > 0
+        ? subtotal
+        : isPreviewIframe
+          ? displayItems.reduce((acc, i) => acc + i.price * i.quantity, 0)
+          : 0,
+    [items.length, subtotal, isPreviewIframe, displayItems],
+  );
+
+  const deliveryFee = useMemo(() => {
+    if (!selectedDelivery) return 0;
+    if (appliedDiscount?.code === "FREE_DELIVERY") return 0;
+    return Number(selectedDelivery.price) || 0;
+  }, [selectedDelivery, appliedDiscount?.code]);
+
+  const finalTotal = useMemo(
+    () =>
+      Math.max(0, displaySubtotal - (appliedDiscount?.discountAmount || 0)) +
+      deliveryFee,
+    [displaySubtotal, appliedDiscount?.discountAmount, deliveryFee],
+  );
+
+  const fields = useMemo(
+    () => resolveCheckoutFields(fieldsConfig),
+    [fieldsConfig],
+  );
+
+  const onSubmit = (values: CheckoutFormValues) => {
+    if (displayItems.length === 0) {
+      toast.error("Your shopping bag is empty");
+      return;
+    }
+    if (isPreviewIframe && items.length === 0) {
+      toast.success(
+        "Preview simulated! In live store, this sends the order directly to your WhatsApp.",
+      );
+      return;
+    }
+
+    if (isAdminMode && adminStoreId) {
+      const payload = {
+        customerName: values.customerName.trim(),
+        customerPhone: values.customerPhone.trim(),
+        customerEmail: values.customerEmail?.trim() || undefined,
+        deliveryOptionId: selectedDelivery?.id,
+        discountCode: appliedDiscount?.code,
+        note: values.note?.trim() || undefined,
+        status: initialOrder?.status || "PENDING",
+        paymentStatus: initialOrder?.paymentStatus || "UNPAID",
+        customerCustomFields: values.customFields,
+        items: displayItems.map((i) => ({
+          productId: i.productId,
+          variantId: i.variantId || undefined,
+          quantity: i.quantity,
+        })),
+      };
+
+      if (initialOrder) {
+        updateAdminOrderMutation.mutate(payload, {
+          onSuccess: () => {
+            toast.success("Order updated successfully");
+            router.push(
+              `/admin/stores/${adminStoreId}/orders/${initialOrder.id}`,
+            );
+          },
+          onError: (err) => {
+            toast.error(err.message || "Failed to update order");
+          },
+        });
+      } else {
+        createAdminOrderMutation.mutate(payload, {
+          onSuccess: () => {
+            toast.success("Order Created successfully");
+            router.push(`/admin/stores/${adminStoreId}/orders`);
+          },
+          onError: (err) => {
+            toast.error(err.message || "Failed to create order");
+          },
+        });
+      }
+    } else {
+      placeOrderMutation.mutate({
+        customerName: values.customerName.trim(),
+        customerPhone: values.customerPhone.trim(),
+        customerEmail: values.customerEmail?.trim() || undefined,
+        deliveryOptionId: selectedDelivery?.id,
+        discountCode: appliedDiscount?.code,
+        note: values.note?.trim() || undefined,
+        items: displayItems.map((i) => ({
+          productId: i.productId,
+          variantId: i.variantId || undefined,
+          quantity: i.quantity,
+        })),
+      });
+    }
+  };
+
+  if (loadingLanding || loadingFields) {
+    return (
+      <div className="min-h-screen bg-background max-w-2xl mx-auto px-4 py-8 space-y-6">
+        <Skeleton className="h-16 w-full rounded-2xl" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
+        <Skeleton className="h-32 w-full rounded-2xl" />
+      </div>
+    );
+  }
+
+  if (displayItems.length === 0 && !isAdminMode) {
+    return (
+      <div className="bg-background text-foreground flex flex-col items-center justify-center p-6 text-center space-y-4">
+        <div className="h-20 w-20 rounded-full bg-subtle flex items-center justify-center text-3xl">
+          🛍️
+        </div>
+        <div className="space-y-1 max-w-xs">
+          <h3 className="font-bold text-lg">No Items to Checkout</h3>
+          <p className="text-sm text-muted-foreground">
+            Please add some items to your shopping bag before continuing to
+            checkout.
+          </p>
+        </div>
+        <div className="flex items-center gap-3 pt-2">
+          <Button asChild variant="outline" className="rounded-full h-11 px-5">
+            <Link href={`/${storeSlug}/cart`}>View Bag</Link>
+          </Button>
+          <Button
+            asChild
+            className="rounded-full h-11 px-6 font-bold"
+            style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
+          >
+            <Link href={`/${storeSlug}`}>Return to Store</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`flex flex-col selection:bg-primary/20`}>
+      {isAdminMode && displayItems.length === 0 ? (
+        <div className="flex-1 flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
+          <p className="mb-4">No items added to the order yet.</p>
+          <AdminProductSearchDialog
+            storeId={adminStoreId!}
+            onSelect={handleAdminAddItem}
+          >
+            <Button variant="secondary">Browse Products</Button>
+          </AdminProductSearchDialog>
+        </div>
+      ) : (
+        <FormProvider {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className={`max-w-2xl mx-auto py-6 w-full flex-1 space-y-6 ${isAdminMode ? "px-0" : "px-4"}`}
+          >
+            {isAdminMode && (
+              <div className="flex items-center justify-between gap-4 pb-2">
+                <div className="flex items-center gap-3">
+                  <Button
+                    onClick={() => router.back()}
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Back to discounts"
+                    className="size-9 cursor-pointer -ml-2"
+                  >
+                    <ArrowLeft className="size-5" />
+                  </Button>
+                  <h1 className="text-xl truncate font-heading font-bold tracking-tight text-foreground">
+                    {initialOrder ? "Update order" : "Create order"}
+                  </h1>
+                </div>
+
+                <AdminProductSearchDialog
+                  storeId={adminStoreId!}
+                  onSelect={handleAdminAddItem}
+                >
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="cursor-pointer shadow-sm px-5 font-medium"
+                  >
+                    <Plus />
+                    Add Products
+                  </Button>
+                </AdminProductSearchDialog>
+              </div>
+            )}
+            <CustomerFieldsCard fields={fields} />
+
+            <DeliveryOptionsCard
+              storeSlug={storeSlug}
+              brandColor={brandColor}
+              currency={currency}
+              selectedOptionId={selectedDelivery?.id}
+              onSelectOption={setSelectedDelivery}
+            />
+
+            <DiscountCodeCard
+              storeSlug={storeSlug}
+              currency={currency}
+              subtotal={displaySubtotal}
+              itemsCount={displayItems.reduce((acc, i) => acc + i.quantity, 0)}
+              appliedDiscount={appliedDiscount}
+              onApply={setAppliedDiscount}
+              onRemove={() => setAppliedDiscount(null)}
+            />
+
+            <OrderSummaryCard
+              storeSlug={storeSlug}
+              items={displayItems}
+              subtotal={displaySubtotal}
+              deliveryFee={deliveryFee}
+              total={finalTotal}
+              appliedDiscount={appliedDiscount}
+              showItems={!!(fields.showCartItems || isAdminMode)}
+              currency={currency}
+              brandColor={brandColor}
+            />
+
+            <div className="max-w-2xl mx-auto">
+              <Button
+                type="submit"
+                size="lg"
+                disabled={
+                  placeOrderMutation.isPending ||
+                  createAdminOrderMutation.isPending ||
+                  updateAdminOrderMutation.isPending ||
+                  displayItems.length === 0
+                }
+                className="w-full gap-2 transition-transform active:scale-[0.99]"
+                style={
+                  isAdminMode
+                    ? {}
+                    : { backgroundColor: "#25D366", color: "#FFFFFF" }
+                }
+              >
+                {isAdminMode ? (
+                  <Check />
+                ) : (
+                  <PhoneIcon className="size-5 fill-current shrink-0" />
+                )}
+                <span>
+                  {isAdminMode
+                    ? initialOrder
+                      ? updateAdminOrderMutation.isPending
+                        ? "Updating..."
+                        : "Update Order"
+                      : createAdminOrderMutation.isPending
+                        ? "Creating..."
+                        : "Create Order"
+                    : placeOrderMutation.isPending
+                      ? "Sending Order..."
+                      : "Order via WhatsApp"}
+                </span>
+              </Button>
+            </div>
+          </form>
+        </FormProvider>
+      )}
+    </div>
+  );
+}

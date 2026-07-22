@@ -6,6 +6,7 @@ import { ProductsHeader } from "./ProductsHeader";
 import { ProductsToolbar } from "./ProductsToolbar";
 import { ProductsTable } from "./ProductsTable";
 import { ProductsFooter } from "./ProductsFooter";
+import { ProductDeleteSheet } from "./ProductDeleteSheet";
 import { useProducts } from "@/hooks/use-products";
 import {
   useProductFilterStore,
@@ -13,7 +14,7 @@ import {
   serializeProductFiltersToURL,
 } from "@/store/use-product-filter-store";
 import { toast } from "sonner";
-import type { ProductsQuery } from "@/types/product";
+import type { ProductsQuery, Product } from "@/types/product";
 
 interface ProductsViewProps {
   storeId: string;
@@ -47,7 +48,10 @@ export function ProductsView({ storeId }: ProductsViewProps) {
   } = useProductFilterStore();
 
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  // Delete Sheet State
+  const [deleteSheetOpen, setDeleteSheetOpen] = useState(false);
+  const [productToDelete, setProductToDelete] = useState<Product | null>(null);
 
   // Sync URL query parameters -> Zustand store (handles initial load & browser Back/Forward navigation)
   useEffect(() => {
@@ -162,24 +166,17 @@ export function ProductsView({ storeId }: ProductsViewProps) {
     queryParams,
   );
 
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedIds(products.map((p) => p.id));
-    } else {
-      setSelectedIds([]);
-    }
-  };
-
-  const handleSelectRow = (id: string, checked: boolean) => {
-    if (checked) {
-      setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-    } else {
-      setSelectedIds((prev) => prev.filter((item) => item !== id));
-    }
-  };
-
   const handleAddProduct = () => {
     router.push(`/admin/stores/${storeId}/products/new`);
+  };
+
+  const handleEditProduct = (prod: Product) => {
+    router.push(`/admin/stores/${storeId}/products/${prod.id}`);
+  };
+
+  const handleDeleteProduct = (prod: Product) => {
+    setProductToDelete(prod);
+    setDeleteSheetOpen(true);
   };
 
   const handleImport = () => {
@@ -212,14 +209,21 @@ export function ProductsView({ storeId }: ProductsViewProps) {
             storeId={storeId}
             products={products}
             isLoading={isLoading}
-            selectedIds={selectedIds}
-            onSelectAll={handleSelectAll}
-            onSelectRow={handleSelectRow}
+            onEdit={handleEditProduct}
+            onDelete={handleDeleteProduct}
           />
         )}
 
         <ProductsFooter totalCount={meta.total} />
       </div>
+
+      {/* Delete Confirmation Sheet */}
+      <ProductDeleteSheet
+        storeId={storeId}
+        product={productToDelete}
+        open={deleteSheetOpen}
+        onOpenChange={setDeleteSheetOpen}
+      />
     </div>
   );
 }

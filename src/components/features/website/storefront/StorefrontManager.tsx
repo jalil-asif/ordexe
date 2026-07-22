@@ -1,0 +1,99 @@
+"use client";
+
+import { useCallback } from "react";
+import { toast } from "sonner";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  useStorefrontSections,
+  useReorderStorefrontSections,
+} from "@/hooks/use-website-design";
+import { useDesignStoreId } from "../store-design-context";
+import type { MoveDirection } from "../shared/ReorderButtons";
+import { AddSectionControl } from "./AddSectionControl";
+import {
+  CategorySectionCard,
+  LinkSectionCard,
+  TextSectionCard,
+  ImageSectionCard,
+  VideoSectionCard,
+  CountdownSectionCard,
+  MapSectionCard,
+} from "./sections";
+
+export function StorefrontManager() {
+  const storeId = useDesignStoreId();
+  const { sections, isLoading } = useStorefrontSections(storeId);
+
+  const reorderMutation = useReorderStorefrontSections(storeId, {
+    onError: (err) => toast.error(err.message || "Failed to reorder sections"),
+  });
+
+  const { mutate: reorder } = reorderMutation;
+
+  const handleMove = useCallback(
+    (index: number, direction: MoveDirection) => {
+      const targetIndex = direction === "UP" ? index - 1 : index + 1;
+      if (targetIndex < 0 || targetIndex >= sections.length) return;
+
+      const next = [...sections];
+      const [moved] = next.splice(index, 1);
+      next.splice(targetIndex, 0, moved);
+
+      reorder(next.map((s) => s.id));
+    },
+    [sections, reorder],
+  );
+
+  return (
+    <div className="space-y-6">
+      <AddSectionControl />
+
+      {isLoading ? (
+        <div className="space-y-3">
+          <Skeleton className="h-32 w-full rounded-2xl" />
+          <Skeleton className="h-32 w-full rounded-2xl" />
+        </div>
+      ) : sections.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground space-y-2 bg-card">
+          <p className="font-semibold text-foreground">No sections added yet</p>
+          <p className="text-xs">
+            Click Add storefront section above to customize and showcase content
+            on your storefront.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {sections.map((section, idx) => {
+            const commonProps = {
+              key: section.id,
+              section,
+              index: idx,
+              isFirst: idx === 0,
+              isLast: idx === sections.length - 1,
+              isReordering: reorderMutation.isPending,
+              onMove: handleMove,
+            };
+
+            switch (section.type) {
+              case "LINK":
+                return <LinkSectionCard {...commonProps} />;
+              case "TEXT":
+                return <TextSectionCard {...commonProps} />;
+              case "IMAGE":
+                return <ImageSectionCard {...commonProps} />;
+              case "VIDEO":
+                return <VideoSectionCard {...commonProps} />;
+              case "COUNTDOWN":
+                return <CountdownSectionCard {...commonProps} />;
+              case "MAP":
+                return <MapSectionCard {...commonProps} />;
+              case "PRODUCT_CATEGORY":
+              default:
+                return <CategorySectionCard {...commonProps} />;
+            }
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

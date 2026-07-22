@@ -1,0 +1,125 @@
+"use client";
+
+import React, { useMemo, useEffect } from "react";
+import { TruckIcon } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { usePublicDeliveryOptions } from "@/hooks/use-storefront";
+import type { DeliveryOption } from "@/types/storefront";
+
+interface DeliveryOptionsCardProps {
+  storeSlug: string;
+  brandColor: string;
+  currency: string;
+  selectedOptionId?: string;
+  onSelectOption: (option: DeliveryOption) => void;
+}
+
+export function DeliveryOptionsCard({
+  storeSlug,
+  brandColor,
+  currency,
+  selectedOptionId,
+  onSelectOption,
+}: DeliveryOptionsCardProps) {
+  const { data: options = [], isLoading } = usePublicDeliveryOptions(storeSlug);
+
+  const visibleOptions = useMemo(() => {
+    return options
+      .filter((opt) => opt.isActive && opt.isActive)
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+  }, [options]);
+
+  // Auto-select first option if none is selected
+  useEffect(() => {
+    if (visibleOptions.length > 0 && !selectedOptionId) {
+      onSelectOption(visibleOptions[0]);
+    }
+  }, [visibleOptions, selectedOptionId, onSelectOption]);
+
+  if (isLoading) {
+    return (
+      <div className="p-6 rounded-2xl border border-border bg-card shadow-sm space-y-4">
+        <Skeleton className="h-6 w-1/3" />
+        <Skeleton className="h-16 w-full rounded-xl" />
+        <Skeleton className="h-16 w-full rounded-xl" />
+      </div>
+    );
+  }
+
+  if (visibleOptions.length === 0) {
+    return null; // Don't show anything if no delivery options are configured
+  }
+
+  return (
+    <div className="p-6 rounded-2xl border border-border bg-card shadow-sm space-y-4">
+      <div className="flex items-center gap-2 border-b border-border pb-3">
+        <TruckIcon className="size-4" style={{ color: brandColor }} />
+        <h5 className="font-semibold text-base text-foreground">
+          Delivery Method
+        </h5>
+      </div>
+
+      <RadioGroup
+        value={selectedOptionId}
+        onValueChange={(val) => {
+          const opt = visibleOptions.find((o) => o.id === val);
+          if (opt) onSelectOption(opt);
+        }}
+        className="space-y-3 pt-1"
+      >
+        {visibleOptions.map((opt) => {
+          const isSelected = selectedOptionId === opt.id;
+          const price = Number(opt.price);
+
+          return (
+            <label
+              key={opt.id}
+              htmlFor={`delivery-${opt.id}`}
+              className="relative flex items-start p-4 border rounded-xl cursor-pointer transition-all hover:bg-subtle/30"
+              style={{
+                borderColor: isSelected ? brandColor : "var(--border)",
+                backgroundColor: isSelected ? `${brandColor}08` : undefined,
+              }}
+            >
+              <div className="flex items-center h-5 mr-3 mt-0.5">
+                <RadioGroupItem
+                  value={opt.id}
+                  id={`delivery-${opt.id}`}
+                  style={
+                    isSelected
+                      ? {
+                          backgroundColor: brandColor,
+                          borderColor: brandColor,
+                        }
+                      : undefined
+                  }
+                />
+              </div>
+              <div className="flex-1 min-w-0 flex justify-between gap-4">
+                <div className="space-y-0.5">
+                  <div
+                    className="font-medium text-sm text-foreground block w-full"
+                    style={{ color: isSelected ? brandColor : undefined }}
+                  >
+                    {opt.name}
+                  </div>
+                  {opt.instructions && (
+                    <p className="text-xs text-muted-foreground leading-snug">
+                      {opt.instructions}
+                    </p>
+                  )}
+                </div>
+                <div className="text-sm font-semibold shrink-0 text-foreground">
+                  {price === 0
+                    ? "Free"
+                    : `${price.toLocaleString()} ${currency}`}
+                </div>
+              </div>
+            </label>
+          );
+        })}
+      </RadioGroup>
+    </div>
+  );
+}

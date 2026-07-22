@@ -7,7 +7,6 @@ import {
   Phone,
   Tag,
   MoreVertical,
-  Edit3,
   Trash2,
   ExternalLink,
   Copy,
@@ -25,7 +24,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { BRAND_THEMES } from "@/data/brand-themes";
-import { StoreEditSheet } from "./StoreEditSheet";
 import { StoreDeleteSheet } from "./StoreDeleteSheet";
 import type { Store } from "@/types/store";
 
@@ -34,7 +32,6 @@ interface StoreCardProps {
 }
 
 export function StoreCard({ store }: StoreCardProps) {
-  const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -101,13 +98,6 @@ export function StoreCard({ store }: StoreCardProps) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuItem
-                onSelect={() => setIsEditOpen(true)}
-                className="cursor-pointer gap-2.5 font-medium"
-              >
-                <Edit3 className="size-4 text-muted-foreground" />
-                <span>Edit Storefront</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
                 asChild
                 className="cursor-pointer gap-2.5 font-medium"
               >
@@ -168,13 +158,7 @@ export function StoreCard({ store }: StoreCardProps) {
         </div>
       </Card>
 
-      {/* Slide-over Sheets for Edit and Delete */}
-      <StoreEditSheet
-        key={`edit-${store.id}-${isEditOpen}`}
-        store={store}
-        open={isEditOpen}
-        onOpenChange={setIsEditOpen}
-      />
+      {/* Slide-over Sheet for Delete */}
       <StoreDeleteSheet
         key={`delete-${store.id}-${isDeleteOpen}`}
         store={store}

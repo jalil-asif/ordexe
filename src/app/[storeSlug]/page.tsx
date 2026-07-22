@@ -1,24 +1,21 @@
-import type { Metadata } from "next";
-import { StorefrontClient } from "@/components/features/storefront/StorefrontClient";
+import { StorefrontClient } from "@/components/features/storefront/landing/StorefrontClient";
+import { getCachedPublicLandingData } from "@/services/storefront.service";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ storeSlug: string }>;
-}): Promise<Metadata> {
-  const { storeSlug } = await params;
-  return {
-    title: `${storeSlug.toUpperCase()} | Storefront`,
-    description: "Shop quality products online with instant guest checkout to WhatsApp.",
-  };
-}
-
-export default async function PublicStorefrontPage({
+export default async function StorefrontPage({
   params,
 }: {
   params: Promise<{ storeSlug: string }>;
 }) {
   const { storeSlug } = await params;
 
-  return <StorefrontClient storeSlug={storeSlug} />;
+  let initialLandingData = null;
+  try {
+    initialLandingData = await getCachedPublicLandingData(storeSlug);
+  } catch {
+    // If SSR fetch fails or store is inactive, client will handle gracefully
+  }
+
+  return (
+    <StorefrontClient storeSlug={storeSlug} initialData={initialLandingData} />
+  );
 }

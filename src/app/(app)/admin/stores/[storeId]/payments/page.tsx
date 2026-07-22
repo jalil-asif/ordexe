@@ -1,11 +1,7 @@
-import type { Metadata } from "next";
 import { DataTable } from "@/components/features/orders/payment/PaymentTable";
 import { columns } from "@/components/features/orders/payment/Columns";
 
-export const metadata: Metadata = {
-  title: "Store Payments | Ordexe",
-  description: "Manage storefront payment transactions and gateways.",
-};
+
 
 export default async function PaymentsPage({
   params,

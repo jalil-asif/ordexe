@@ -3,7 +3,13 @@
 
 import React from "react";
 import Link from "next/link";
-import { ShoppingBag, PackageOpen } from "lucide-react";
+import {
+  ShoppingBag,
+  PackageOpen,
+  MoreHorizontal,
+  Edit,
+  Trash2,
+} from "lucide-react";
 import {
   Table,
   TableBody,
@@ -12,10 +18,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { useUpdateProduct } from "@/hooks/use-products";
 import type { Product } from "@/types/product";
@@ -24,18 +36,16 @@ interface ProductsTableProps {
   storeId: string;
   products: Product[];
   isLoading: boolean;
-  selectedIds: string[];
-  onSelectAll: (checked: boolean) => void;
-  onSelectRow: (id: string, checked: boolean) => void;
+  onEdit: (product: Product) => void;
+  onDelete: (product: Product) => void;
 }
 
 export function ProductsTable({
   storeId,
   products,
   isLoading,
-  selectedIds,
-  onSelectAll,
-  onSelectRow,
+  onEdit,
+  onDelete,
 }: ProductsTableProps) {
   const { mutate: updateProduct, isPending } = useUpdateProduct({
     onSuccess: (updated) => {
@@ -61,18 +71,12 @@ export function ProductsTable({
     });
   };
 
-  const allSelected =
-    products.length > 0 && selectedIds.length === products.length;
-  const someSelected =
-    selectedIds.length > 0 && selectedIds.length < products.length;
-
   if (isLoading) {
     return (
       <div className="p-6 space-y-4">
         {[1, 2, 3, 4, 5].map((i) => (
           <div key={i} className="flex items-center justify-between gap-4 py-3 border-b border-border/60 last:border-0">
-            <div className="flex items-center gap-3">
-              <Skeleton className="size-4 rounded-sm" />
+            <div className="flex items-center gap-3 pl-2">
               <Skeleton className="size-10 rounded-full" />
               <div className="space-y-1.5">
                 <Skeleton className="h-4 w-32 rounded-md" />
@@ -109,14 +113,7 @@ export function ProductsTable({
         <Table>
           <TableHeader className="bg-muted/30">
             <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="w-12 pl-4">
-                <Checkbox
-                  checked={allSelected ? true : someSelected ? "indeterminate" : false}
-                  onCheckedChange={(checked) => onSelectAll(Boolean(checked))}
-                  aria-label="Select all products"
-                />
-              </TableHead>
-              <TableHead className="font-heading font-semibold text-xs text-muted-foreground">
+              <TableHead className="font-heading font-semibold text-xs text-muted-foreground pl-6">
                 Name
               </TableHead>
               <TableHead className="font-heading font-semibold text-xs text-muted-foreground">
@@ -128,32 +125,23 @@ export function ProductsTable({
               <TableHead className="font-heading font-semibold text-xs text-muted-foreground text-center">
                 Mark as soldout
               </TableHead>
-              <TableHead className="font-heading font-semibold text-xs text-muted-foreground text-right pr-6">
+              <TableHead className="font-heading font-semibold text-xs text-muted-foreground text-center">
                 Visibility
+              </TableHead>
+              <TableHead className="font-heading font-semibold text-xs text-muted-foreground text-right pr-6">
+                Actions
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {products.map((product) => {
-              const isSelected = selectedIds.includes(product.id);
               return (
                 <TableRow
                   key={product.id}
-                  data-state={isSelected && "selected"}
                   className="border-border/60 transition-colors hover:bg-muted/40 group"
                 >
-                  <TableCell className="pl-4 py-3.5">
-                    <Checkbox
-                      checked={isSelected}
-                      onCheckedChange={(checked) =>
-                        onSelectRow(product.id, Boolean(checked))
-                      }
-                      aria-label={`Select ${product.name}`}
-                    />
-                  </TableCell>
-
                   {/* Name + Thumbnail */}
-                  <TableCell className="py-3.5">
+                  <TableCell className="pl-6 py-3.5">
                     <Link
                       href={`/admin/stores/${storeId}/products/${product.id}`}
                       className="flex items-center gap-3.5 min-w-0 group/link"
@@ -174,7 +162,9 @@ export function ProductsTable({
                           {product.name}
                         </h4>
                         <p className="text-xs text-muted-foreground truncate mt-0.5">
-                          {product.category?.name || product.slug}
+                          {product.categories && product.categories.length > 0
+                            ? product.categories.map((c) => c.name).join(", ")
+                            : product.category?.name || product.slug}
                         </p>
                       </div>
                     </Link>
@@ -209,7 +199,7 @@ export function ProductsTable({
                   </TableCell>
 
                   {/* Visibility Badge */}
-                  <TableCell className="py-3.5 text-right pr-6">
+                  <TableCell className="py-3.5 text-center">
                     {product.isVisible ? (
                       <Badge variant="default">
                         Visible
@@ -219,6 +209,38 @@ export function ProductsTable({
                         Hidden
                       </Badge>
                     )}
+                  </TableCell>
+
+                  {/* Actions */}
+                  <TableCell className="py-3.5 text-right pr-6">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-8 text-muted-foreground hover:text-foreground cursor-pointer"
+                        >
+                          <MoreHorizontal className="size-4" />
+                          <span className="sr-only">Open menu</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onClick={() => onEdit(product)}
+                          className="cursor-pointer gap-2"
+                        >
+                          <Edit className="size-4 text-muted-foreground" />
+                          <span>Edit product</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => onDelete(product)}
+                          className="cursor-pointer gap-2 text-destructive focus:text-destructive"
+                        >
+                          <Trash2 className="size-4" />
+                          <span>Delete product</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               );
@@ -230,70 +252,82 @@ export function ProductsTable({
       {/* ── Mobile-First Card List View (< md) ── */}
       <div className="block md:hidden divide-y divide-border/60">
         <div className="flex items-center justify-between px-4 py-3 bg-muted/30 text-xs font-semibold text-muted-foreground border-b border-border/60">
-          <div className="flex items-center gap-3">
-            <Checkbox
-              checked={allSelected ? true : someSelected ? "indeterminate" : false}
-              onCheckedChange={(checked) => onSelectAll(Boolean(checked))}
-              aria-label="Select all products"
-            />
-            <span>Select All ({products.length})</span>
-          </div>
+          <span>Products ({products.length})</span>
           <span>Status</span>
         </div>
 
         {products.map((product) => {
-          const isSelected = selectedIds.includes(product.id);
           return (
             <div
               key={product.id}
-              className={`p-4 transition-colors space-y-3.5 ${
-                isSelected ? "bg-primary/5" : "bg-card hover:bg-muted/20"
-              }`}
+              className="p-4 bg-card hover:bg-muted/20 transition-colors space-y-3.5"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                  <Checkbox
-                    checked={isSelected}
-                    onCheckedChange={(checked) =>
-                      onSelectRow(product.id, Boolean(checked))
-                    }
-                    aria-label={`Select ${product.name}`}
-                  />
-                  <Link
-                    href={`/admin/stores/${storeId}/products/${product.id}`}
-                    className="flex items-center gap-3.5 min-w-0 flex-1 group/link"
-                  >
-                    <div className="size-11 rounded-full bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0 shadow-2xs overflow-hidden group-hover/link:scale-105 transition-transform">
-                      {product.images?.[0]?.url ? (
-                        <img
-                          src={product.images[0].url}
-                          alt={product.name}
-                          className="size-full object-cover"
-                        />
-                      ) : (
-                        <ShoppingBag className="size-5 stroke-[2.2]" />
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h4 className="font-heading font-semibold text-sm text-foreground truncate group-hover/link:text-primary transition-colors hover:underline">
-                        {product.name}
-                      </h4>
-                      <p className="text-xs text-muted-foreground truncate mt-0.5">
-                        {product.category?.name || product.slug}
-                      </p>
-                    </div>
-                  </Link>
-                </div>
+                <Link
+                  href={`/admin/stores/${storeId}/products/${product.id}`}
+                  className="flex items-center gap-3.5 min-w-0 flex-1 group/link"
+                >
+                  <div className="size-11 rounded-full bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0 shadow-2xs overflow-hidden group-hover/link:scale-105 transition-transform">
+                    {product.images?.[0]?.url ? (
+                      <img
+                        src={product.images[0].url}
+                        alt={product.name}
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      <ShoppingBag className="size-5 stroke-[2.2]" />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h4 className="font-heading font-semibold text-sm text-foreground truncate group-hover/link:text-primary transition-colors hover:underline">
+                      {product.name}
+                    </h4>
+                    <p className="text-xs text-muted-foreground truncate mt-0.5">
+                      {product.categories && product.categories.length > 0
+                        ? product.categories.map((c) => c.name).join(", ")
+                        : product.category?.name || product.slug}
+                    </p>
+                  </div>
+                </Link>
 
-                {product.isVisible ? (
-                  <Badge variant="default" className="shrink-0">
-                    Visible
-                  </Badge>
-                ) : (
-                  <Badge variant="secondary" className="shrink-0">
-                    Hidden
-                  </Badge>
-                )}
+                <div className="flex items-center gap-2 shrink-0">
+                  {product.isVisible ? (
+                    <Badge variant="default" className="shrink-0 text-[10px] px-2 py-0.5">
+                      Visible
+                    </Badge>
+                  ) : (
+                    <Badge variant="secondary" className="shrink-0 text-[10px] px-2 py-0.5">
+                      Hidden
+                    </Badge>
+                  )}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-8 text-muted-foreground hover:text-foreground cursor-pointer -mr-1"
+                      >
+                        <MoreHorizontal className="size-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        onClick={() => onEdit(product)}
+                        className="cursor-pointer gap-2"
+                      >
+                        <Edit className="size-4" />
+                        <span>Edit</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => onDelete(product)}
+                        className="cursor-pointer gap-2 text-destructive focus:text-destructive"
+                      >
+                        <Trash2 className="size-4" />
+                        <span>Delete</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               </div>
 
               {/* Bottom Row: Price, Inventory & Sold Out Switch */}

@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { CategoriesHeader } from "./CategoriesHeader";
 import { CategoriesToolbar, type CategoryTab } from "./CategoriesToolbar";
 import { CategoriesTable } from "./CategoriesTable";
 import { CategoriesFooter } from "./CategoriesFooter";
-import { CategorySheet } from "./CategorySheet";
 import { CategoryDeleteSheet } from "./CategoryDeleteSheet";
 import { useCategories } from "@/hooks/use-categories";
 import type { ProductCategory } from "@/types/product";
@@ -15,20 +15,15 @@ interface CategoriesViewProps {
 }
 
 export function CategoriesView({ storeId }: CategoriesViewProps) {
+  const router = useRouter();
   const { categories, isLoading, isError } = useCategories(storeId);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<CategoryTab>("all");
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [pageSize, setPageSize] = useState(50);
   const [currentPage, setCurrentPage] = useState(1);
   const [sortAsc, setSortAsc] = useState(true);
 
-  // Modal / Sheet States
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [categoryToEdit, setCategoryToEdit] = useState<ProductCategory | null>(
-    null
-  );
-
+  // Delete Sheet State
   const [deleteSheetOpen, setDeleteSheetOpen] = useState(false);
   const [categoryToDelete, setCategoryToDelete] =
     useState<ProductCategory | null>(null);
@@ -61,12 +56,6 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
     });
 
     result.sort((a, b) => {
-      // Primary sort by sortOrder, secondary by name
-      if (a.sortOrder !== b.sortOrder) {
-        return sortAsc
-          ? a.sortOrder - b.sortOrder
-          : b.sortOrder - a.sortOrder;
-      }
       const cmp = a.name.localeCompare(b.name);
       return sortAsc ? cmp : -cmp;
     });
@@ -80,30 +69,12 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
     return filteredCategories.slice(start, start + pageSize);
   }, [filteredCategories, currentPage, pageSize]);
 
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedIds(filteredCategories.map((c) => c.id));
-    } else {
-      setSelectedIds([]);
-    }
-  };
-
-  const handleSelectRow = (id: string, checked: boolean) => {
-    if (checked) {
-      setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-    } else {
-      setSelectedIds((prev) => prev.filter((item) => item !== id));
-    }
-  };
-
   const handleAddCategory = () => {
-    setCategoryToEdit(null);
-    setSheetOpen(true);
+    router.push(`/admin/stores/${storeId}/categories/new`);
   };
 
   const handleEditCategory = (cat: ProductCategory) => {
-    setCategoryToEdit(cat);
-    setSheetOpen(true);
+    router.push(`/admin/stores/${storeId}/categories/${cat.id}`);
   };
 
   const handleDeleteCategory = (cat: ProductCategory) => {
@@ -114,7 +85,10 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <CategoriesHeader onAddCategory={handleAddCategory} />
+      <CategoriesHeader
+        storeId={storeId}
+        onAddCategory={handleAddCategory}
+      />
 
       {/* Main Table Card Container */}
       <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
@@ -143,9 +117,6 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
             storeId={storeId}
             categories={paginatedCategories}
             isLoading={isLoading}
-            selectedIds={selectedIds}
-            onSelectAll={handleSelectAll}
-            onSelectRow={handleSelectRow}
             onEdit={handleEditCategory}
             onDelete={handleDeleteCategory}
           />
@@ -163,14 +134,6 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
         />
       </div>
 
-      {/* Create / Edit Category Sheet */}
-      <CategorySheet
-        storeId={storeId}
-        open={sheetOpen}
-        onOpenChange={setSheetOpen}
-        categoryToEdit={categoryToEdit}
-      />
-
       {/* Delete Confirmation Sheet */}
       <CategoryDeleteSheet
         storeId={storeId}
@@ -181,4 +144,3 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
     </div>
   );
 }
-

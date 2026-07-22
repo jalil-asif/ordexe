@@ -24,6 +24,8 @@ export function SidebarBrand({ storeId }: { storeId: string }) {
   const { isMobile } = useSidebar();
   const { store } = useStore(storeId);
 
+  const brandLogo = store?.storeLogo || store?.profileImage || store?.logo;
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -34,7 +36,7 @@ export function SidebarBrand({ storeId }: { storeId: string }) {
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage src={store?.logo ?? undefined} alt={store?.name} />
+                <AvatarImage src={brandLogo ?? undefined} alt={store?.name} />
                 <AvatarFallback className="rounded-lg">
                   {store?.name?.substring(0, 2).toUpperCase()}
                 </AvatarFallback>

@@ -1,0 +1,89 @@
+"use client";
+
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useCreateStorefrontSection } from "@/hooks/use-website-design";
+import { useDesignStoreId } from "../../store-design-context";
+import { DesignCard } from "../../shared/DesignCard";
+
+interface AddTextSectionFormProps {
+  onClose: () => void;
+}
+
+export function AddTextSectionForm({ onClose }: AddTextSectionFormProps) {
+  const storeId = useDesignStoreId();
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+
+  const createMutation = useCreateStorefrontSection(storeId, {
+    onSuccess: () => {
+      toast.success("Text section added to storefront");
+      onClose();
+    },
+    onError: (err) => toast.error(err.message || "Failed to add text section"),
+  });
+
+  return (
+    <DesignCard>
+      <div className="flex items-center justify-between border-b border-border pb-2">
+        <h3 className="font-medium text-sm text-foreground">Text Section</h3>
+        <Button variant="ghost" size="sm" onClick={onClose}>
+          Cancel
+        </Button>
+      </div>
+
+      <div className="space-y-4">
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="text-title"
+            className="text-xs font-semibold text-foreground"
+          >
+            Title
+          </Label>
+          <Input
+            id="text-title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. About Our Store or Store Policy"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label
+            htmlFor="text-description"
+            className="text-xs font-semibold text-foreground"
+          >
+            Description
+          </Label>
+          <Textarea
+            id="text-description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Enter descriptive text or announcements here..."
+            rows={4}
+          />
+        </div>
+
+        <div className="flex items-center justify-end pt-2 border-t border-border">
+          <Button
+            type="button"
+            onClick={() =>
+              createMutation.mutate({
+                type: "TEXT",
+                title: title.trim() || "Text Section",
+                config: { description: description.trim() },
+              })
+            }
+            disabled={!description.trim() || createMutation.isPending}
+          >
+            Add section
+          </Button>
+        </div>
+      </div>
+    </DesignCard>
+  );
+}

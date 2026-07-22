@@ -4,7 +4,6 @@ import * as React from "react";
 
 import { useParams } from "next/navigation";
 import { NavMain } from "@/components/nav-main";
-import { NavProjects } from "@/components/nav-projects";
 import { NavUser } from "@/components/nav-user";
 import { SidebarBrand } from "@/components/sidebar-brand";
 import {
@@ -17,24 +16,16 @@ import {
 import {
   BookOpenIcon,
   Settings2Icon,
-  FrameIcon,
   PieChartIcon,
-  MapIcon,
-  HomeIcon,
   ListOrderedIcon,
   Shirt,
   GlobeIcon,
+  UsersIcon,
 } from "lucide-react";
 
 // Base sample data.
 const data = {
   navMainRest: [
-    {
-      title: "Customer",
-      url: "/dashboard/customer",
-      icon: <HomeIcon />,
-      directLink: true,
-    },
     {
       title: "Settings",
       url: "#",
@@ -80,23 +71,6 @@ const data = {
           url: "#",
         },
       ],
-    },
-  ],
-  projects: [
-    {
-      name: "Design Engineering",
-      url: "#",
-      icon: <FrameIcon />,
-    },
-    {
-      name: "Sales & Marketing",
-      url: "#",
-      icon: <PieChartIcon />,
-    },
-    {
-      name: "Travel",
-      url: "#",
-      icon: <MapIcon />,
     },
   ],
 };
@@ -154,13 +128,42 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         },
         {
           title: "Discount",
-          url: storeId
-            ? `/admin/stores/${storeId}/discounts`
-            : "/admin/stores",
+          url: storeId ? `/admin/stores/${storeId}/discounts` : "/admin/stores",
         },
       ],
     },
-    ...data.navMainRest,
+    {
+      title: "Customer",
+      url: storeId ? `/admin/stores/${storeId}/customers` : "/admin/stores",
+      icon: <UsersIcon />,
+      directLink: true,
+    },
+    {
+      title: "Settings",
+      url: "#",
+      icon: <Settings2Icon />,
+      items: [
+        {
+          title: "General",
+          url: storeId ? `/admin/stores/${storeId}/settings` : "/admin/stores",
+        },
+        {
+          title: "Delivery",
+          url: storeId
+            ? `/admin/stores/${storeId}/delivery-options`
+            : "/admin/stores",
+        },
+        {
+          title: "Team",
+          url: "#",
+        },
+        {
+          title: "Billing",
+          url: "#",
+        },
+      ],
+    },
+    ...data.navMainRest.filter((item) => item.title !== "Settings"),
   ];
 
   const salesChannelsNav = storeId
@@ -202,7 +205,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {salesChannelsNav.length > 0 && (
           <NavMain items={salesChannelsNav} label="Sales Channels" />
         )}
-        <NavProjects projects={data.projects} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser />

@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
-import { CartClient } from "@/components/features/storefront/CartClient";
+import { CartClient } from "@/components/features/storefront/cart/CartClient";
+import { getCachedPublicLandingData } from "@/services/storefront.service";
 
 interface PageProps {
   params: Promise<{
@@ -8,15 +9,20 @@ interface PageProps {
   }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { storeSlug } = await params;
+export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: `${storeSlug.toUpperCase()} | Shopping Bag`,
+    title: `Shopping Bag`,
     description: "Review your shopping bag and proceed to checkout.",
   };
 }
 
 export default async function StorefrontCartPage({ params }: PageProps) {
   const { storeSlug } = await params;
-  return <CartClient storeSlug={storeSlug} />;
+
+  // Deduped with the layout's fetch; hydrates the client landing query.
+  const initialLanding = await getCachedPublicLandingData(storeSlug).catch(
+    () => null,
+  );
+
+  return <CartClient storeSlug={storeSlug} initialLanding={initialLanding} />;
 }

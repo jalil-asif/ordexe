@@ -12,11 +12,14 @@ import {
   getPublicCheckoutConfig,
   validateDiscountCode,
   placeCheckoutOrder,
+  getPublicDeliveryOptions,
 } from "@/services/storefront.service";
 import type {
   ValidateDiscountResponse,
   CheckoutOrderResponse,
+  PublicLandingData,
   StorefrontProduct,
+  CheckoutField,
 } from "@/types/storefront";
 import type { ApiError } from "@/lib/https";
 import { getBrandColor } from "@/lib/utils";
@@ -26,13 +29,14 @@ export const publicLandingQueryKey = (storeSlug: string) =>
 
 export function usePublicLanding(
   storeSlug: string,
-  options?: { enabled?: boolean },
+  options?: { enabled?: boolean; initialData?: PublicLandingData | null },
 ) {
   const { data, isLoading, isError, error } = useQuery({
     queryKey: publicLandingQueryKey(storeSlug),
     queryFn: () => getPublicLandingData(storeSlug),
     staleTime: 60 * 1000,
     enabled: options?.enabled ?? Boolean(storeSlug),
+    initialData: options?.initialData ?? undefined,
   });
 
   const store = data?.store;
@@ -53,36 +57,51 @@ export function usePublicLanding(
   };
 }
 
+type PublicProductsResponse = Awaited<ReturnType<typeof getPublicProducts>>;
+
 export function usePublicProducts(
   storeSlug: string,
-  query?: { categoryId?: string; search?: string; page?: number; limit?: number },
+  query?: {
+    categoryId?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  },
+  options?: { initialData?: PublicProductsResponse | null },
 ) {
   return useQuery({
     queryKey: ["public-products", storeSlug, query] as const,
     queryFn: () => getPublicProducts(storeSlug, query),
     enabled: Boolean(storeSlug),
     staleTime: 60 * 1000,
+    initialData: options?.initialData ?? undefined,
   });
 }
 
 export function usePublicProductDetail(
   storeSlug: string,
   productSlugOrId: string,
+  options?: { initialData?: StorefrontProduct | null },
 ) {
   return useQuery({
     queryKey: ["public-product", storeSlug, productSlugOrId] as const,
     queryFn: () => getPublicProductDetail(storeSlug, productSlugOrId),
     enabled: Boolean(storeSlug && productSlugOrId),
     staleTime: 60 * 1000,
+    initialData: options?.initialData ?? undefined,
   });
 }
 
-export function usePublicCheckoutConfig(storeSlug: string) {
+export function usePublicCheckoutConfig(
+  storeSlug: string,
+  options?: { initialData?: CheckoutField[] | null },
+) {
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["checkout-config", storeSlug] as const,
     queryFn: () => getPublicCheckoutConfig(storeSlug),
     enabled: Boolean(storeSlug),
     staleTime: 60 * 1000,
+    initialData: options?.initialData ?? undefined,
   });
 
   return {
@@ -107,13 +126,19 @@ export function useValidateDiscountCode(
     ValidateDiscountCodePayload
   >,
 ) {
-  return useMutation<ValidateDiscountResponse, ApiError, ValidateDiscountCodePayload>({
+  return useMutation<
+    ValidateDiscountResponse,
+    ApiError,
+    ValidateDiscountCodePayload
+  >({
     mutationFn: (payload) => validateDiscountCode(storeSlug, payload),
     ...options,
   });
 }
 
-export type PlaceCheckoutOrderPayload = Parameters<typeof placeCheckoutOrder>[1];
+export type PlaceCheckoutOrderPayload = Parameters<
+  typeof placeCheckoutOrder
+>[1];
 
 export function usePlaceCheckoutOrder(
   storeSlug: string,
@@ -123,8 +148,21 @@ export function usePlaceCheckoutOrder(
     PlaceCheckoutOrderPayload
   >,
 ) {
-  return useMutation<CheckoutOrderResponse, ApiError, PlaceCheckoutOrderPayload>({
+  return useMutation<
+    CheckoutOrderResponse,
+    ApiError,
+    PlaceCheckoutOrderPayload
+  >({
     mutationFn: (payload) => placeCheckoutOrder(storeSlug, payload),
     ...options,
+  });
+}
+
+export function usePublicDeliveryOptions(storeSlug: string) {
+  return useQuery({
+    queryKey: ["public-delivery-options", storeSlug] as const,
+    queryFn: () => getPublicDeliveryOptions(storeSlug),
+    enabled: Boolean(storeSlug),
+    staleTime: 60 * 1000,
   });
 }

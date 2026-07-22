@@ -1,0 +1,61 @@
+import React from "react";
+import type { Metadata } from "next";
+import { ProductDetailsClient } from "@/components/features/storefront/product/ProductDetailsClient";
+import {
+  getCachedPublicLandingData,
+  getCachedPublicProductDetail,
+} from "@/services/storefront.service";
+
+interface PageProps {
+  params: Promise<{
+    storeSlug: string;
+    productSlugOrId: string;
+  }>;
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { storeSlug, productSlugOrId } = await params;
+  try {
+    const product = await getCachedPublicProductDetail(
+      storeSlug,
+      productSlugOrId,
+    );
+    return {
+      title: `${product.name}`,
+      description:
+        product.description ||
+        `Buy ${product.name} at ${storeSlug.toUpperCase()}`,
+    };
+  } catch {
+    const formatted = productSlugOrId.replace(/-/g, " ");
+    return {
+      title: `${formatted.toUpperCase()} | ${storeSlug.toUpperCase()}`,
+      description: `Product details on ${storeSlug.toUpperCase()}`,
+    };
+  }
+}
+
+export default async function StorefrontProductsDetailPage({
+  params,
+}: PageProps) {
+  const { storeSlug, productSlugOrId } = await params;
+
+  // Both fetches are per-request deduped: the product with generateMetadata,
+  // the landing data with the storefront layout. Hydrating the client queries
+  // means the page renders with content immediately instead of skeletons.
+  const [initialProduct, initialLanding] = await Promise.all([
+    getCachedPublicProductDetail(storeSlug, productSlugOrId).catch(() => null),
+    getCachedPublicLandingData(storeSlug).catch(() => null),
+  ]);
+
+  return (
+    <ProductDetailsClient
+      storeSlug={storeSlug}
+      productSlugOrId={productSlugOrId}
+      initialProduct={initialProduct}
+      initialLanding={initialLanding}
+    />
+  );
+}
