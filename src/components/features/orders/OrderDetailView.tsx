@@ -123,10 +123,12 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem>
-                <FileText className="w-4 h-4 mr-2" />
-                Invoice
-              </DropdownMenuItem>
+              {order.store?.slug && (
+                <DropdownMenuItem onClick={() => window.open(`/s/${order.store.slug}/orders/${order.id}`, '_blank')}>
+                  <FileText className="w-4 h-4 mr-2" />
+                  Invoice
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem
                 onClick={handleOpenWhatsApp}
                 disabled={!order.customerPhone}

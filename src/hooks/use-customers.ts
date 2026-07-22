@@ -1,6 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '@/lib/https';
-import type { Customer, CustomersQuery, PaginatedCustomersResponse } from '@/types/customer';
+import {
+  getCustomers,
+  getCustomerById,
+  updateCustomer,
+  createCustomer,
+  deleteCustomer,
+  bulkDeleteCustomers,
+} from '@/services/customer.service';
+import type { CustomersQuery } from '@/types/customer';
 
 export const customersKeys = {
   all: (storeId: string) => ['customers', storeId] as const,
@@ -11,26 +18,7 @@ export const customersKeys = {
 export function useCustomers(storeId: string, query: CustomersQuery) {
   return useQuery({
     queryKey: customersKeys.list(storeId, query),
-    queryFn: async () => {
-      const params = new URLSearchParams();
-      if (query.search) params.set('search', query.search);
-      if (query.isWholesale !== undefined) params.set('isWholesale', String(query.isWholesale));
-      if (query.page) params.set('page', String(query.page));
-      if (query.limit) params.set('limit', String(query.limit));
-
-      const response = await api.get<PaginatedCustomersResponse>(
-        `/stores/${storeId}/customers?${params.toString()}`
-      );
-      return {
-        customers: response.data,
-        meta: {
-          total: response.total,
-          page: response.page,
-          limit: response.limit,
-          totalPages: Math.ceil(response.total / response.limit),
-        },
-      };
-    },
+    queryFn: () => getCustomers(storeId, query),
     enabled: Boolean(storeId),
   });
 }
@@ -38,7 +26,7 @@ export function useCustomers(storeId: string, query: CustomersQuery) {
 export function useCustomer(storeId: string, customerId: string) {
   return useQuery({
     queryKey: customersKeys.detail(storeId, customerId),
-    queryFn: () => api.get<Customer>(`/stores/${storeId}/customers/${customerId}`),
+    queryFn: () => getCustomerById(storeId, customerId),
     enabled: Boolean(storeId) && Boolean(customerId),
   });
 }
@@ -47,7 +35,7 @@ export function useUpdateCustomer(storeId: string, customerId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: { tags?: string[]; isWholesale?: boolean; storeCredit?: number; notes?: string }) =>
-      api.patch<Customer>(`/stores/${storeId}/customers/${customerId}`, payload),
+      updateCustomer(storeId, customerId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
       queryClient.invalidateQueries({ queryKey: customersKeys.detail(storeId, customerId) });
@@ -66,7 +54,7 @@ export function useCreateCustomer(storeId: string) {
       isWholesale?: boolean;
       storeCredit?: number;
       notes?: string;
-    }) => api.post<Customer>(`/stores/${storeId}/customers`, payload),
+    }) => createCustomer(storeId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
     },
@@ -76,8 +64,7 @@ export function useCreateCustomer(storeId: string) {
 export function useDeleteCustomer(storeId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (customerId: string) =>
-      api.delete(`/stores/${storeId}/customers/${customerId}`),
+    mutationFn: (customerId: string) => deleteCustomer(storeId, customerId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
     },
@@ -87,11 +74,7 @@ export function useDeleteCustomer(storeId: string) {
 export function useBulkDeleteCustomers(storeId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (customerIds: string[]) => {
-      await Promise.all(
-        customerIds.map((id) => api.delete(`/stores/${storeId}/customers/${id}`))
-      );
-    },
+    mutationFn: (customerIds: string[]) => bulkDeleteCustomers(storeId, customerIds),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
     },

@@ -1,3 +1,6 @@
+import { Customer } from './customer';
+import { Store } from './store';
+
 export type OrderStatus =
   | 'PENDING'
   | 'CONFIRMED'
@@ -32,7 +35,8 @@ export interface Order {
   id: string;
   storeId: string;
   customerId?: string | null;
-  customer?: any | null; // Can replace with Customer if needed
+  customer?: Customer | null; // Can replace with Customer if needed
+  store?: Store | null;
   orderNumber: string;
   customerName: string;
   customerPhone?: string | null;
@@ -67,4 +71,23 @@ export interface PaginatedOrdersResponse {
   total: number;
   page: number;
   limit: number;
+}
+
+export interface OrderPayloadItem {
+  productId: string;
+  variantId?: string;
+  quantity: number;
+}
+
+export interface AdminOrderPayload {
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  deliveryOptionId?: string;
+  discountCode?: string;
+  note?: string;
+  status?: OrderStatus;
+  paymentStatus?: PaymentStatus;
+  customerCustomFields?: Record<string, unknown> | null;
+  items: OrderPayloadItem[];
 }

@@ -19,8 +19,9 @@ import {
   usePublicCheckoutConfig,
   usePlaceCheckoutOrder,
 } from "@/hooks/use-storefront";
-import { useCreateAdminOrder } from "@/hooks/use-orders";
+import { useCreateAdminOrder, useUpdateAdminOrder } from "@/hooks/use-orders";
 import type { CheckoutField, PublicLandingData } from "@/types/storefront";
+import type { Order } from "@/types/order";
 import { MOCK_PREVIEW_ITEMS, resolveCheckoutFields } from "./checkout-fields";
 import { CustomerFieldsCard } from "./CustomerFieldsCard";
 import { DiscountCodeCard, type AppliedDiscount } from "./DiscountCodeCard";
@@ -38,6 +39,7 @@ interface CheckoutClientProps {
   initialCheckoutConfig?: CheckoutField[] | null;
   isAdminMode?: boolean;
   adminStoreId?: string;
+  initialOrder?: Order;
 }
 
 export interface CheckoutFormValues {
@@ -55,6 +57,7 @@ export function CheckoutClient({
   initialCheckoutConfig,
   isAdminMode,
   adminStoreId,
+  initialOrder,
 }: CheckoutClientProps) {
   const router = useRouter();
 
@@ -64,7 +67,21 @@ export function CheckoutClient({
   const publicSubtotal = useStoreCartTotalPrice(storeSlug);
 
   // Admin local state
-  const [adminItems, setAdminItems] = useState<CartItem[]>([]);
+  const [adminItems, setAdminItems] = useState<CartItem[]>(() => {
+    if (initialOrder?.items) {
+      return initialOrder.items.map((i) => ({
+        productId: i.productId,
+        variantId: i.variantId || undefined,
+        name: i.productName,
+        variantName: i.variantName || undefined,
+        price: Number(i.unitPrice),
+        quantity: i.quantity,
+        image: i.productImage || undefined,
+        storeSlug,
+      }));
+    }
+    return [];
+  });
 
   const items = isAdminMode ? adminItems : publicItems;
   const subtotal = isAdminMode
@@ -103,9 +120,32 @@ export function CheckoutClient({
   };
 
   const [appliedDiscount, setAppliedDiscount] =
-    useState<AppliedDiscount | null>(null);
+    useState<AppliedDiscount | null>(() => {
+      if (initialOrder?.discountCode && initialOrder?.discountAmount) {
+        return {
+          valid: true,
+          code: initialOrder.discountCode,
+          title: "Applied Discount",
+          discountAmount: Number(initialOrder.discountAmount),
+          valueType: "FIXED_AMOUNT", // fallback
+          value: initialOrder.discountAmount.toString(),
+        };
+      }
+      return null;
+    });
+
   const [selectedDelivery, setSelectedDelivery] =
-    useState<DeliveryOption | null>(null);
+    useState<DeliveryOption | null>(() => {
+      if (initialOrder?.deliveryOptionId) {
+        // Mocking DeliveryOption just enough for DeliveryOptionsCard to select it initially
+        return {
+          id: initialOrder.deliveryOptionId,
+          name: initialOrder.deliveryOptionName || "",
+          price: initialOrder.deliveryFee.toString(),
+        } as DeliveryOption;
+      }
+      return null;
+    });
 
   const {
     brandColor,
@@ -118,7 +158,18 @@ export function CheckoutClient({
     { initialData: initialCheckoutConfig },
   );
 
-  const form = useForm<CheckoutFormValues>();
+  const form = useForm<CheckoutFormValues>({
+    defaultValues: {
+      customerName: initialOrder?.customerName || "",
+      customerPhone: initialOrder?.customerPhone || "",
+      customerEmail: initialOrder?.customerEmail || "",
+      note: initialOrder?.note || "",
+      deliveryOptionId: initialOrder?.deliveryOptionId || undefined,
+      customFields:
+        (initialOrder?.customerCustomFields as Record<string, string>) ||
+        undefined,
+    },
+  });
 
   const placeOrderMutation = usePlaceCheckoutOrder(storeSlug, {
     onSuccess: (data) => {
@@ -135,6 +186,10 @@ export function CheckoutClient({
   });
 
   const createAdminOrderMutation = useCreateAdminOrder(adminStoreId || "");
+  const updateAdminOrderMutation = useUpdateAdminOrder(
+    adminStoreId || "",
+    initialOrder?.id || "",
+  );
 
   const isPreviewIframe =
     typeof window !== "undefined" && window.self !== window.top;
@@ -186,24 +241,37 @@ export function CheckoutClient({
     }
 
     if (isAdminMode && adminStoreId) {
-      createAdminOrderMutation.mutate(
-        {
-          customerName: values.customerName.trim(),
-          customerPhone: values.customerPhone.trim(),
-          customerEmail: values.customerEmail?.trim() || undefined,
-          deliveryOptionId: selectedDelivery?.id,
-          discountCode: appliedDiscount?.code,
-          note: values.note?.trim() || undefined,
-          status: "PENDING",
-          paymentStatus: "UNPAID",
-          customerCustomFields: values.customFields,
-          items: displayItems.map((i) => ({
-            productId: i.productId,
-            variantId: i.variantId || undefined,
-            quantity: i.quantity,
-          })),
-        },
-        {
+      const payload = {
+        customerName: values.customerName.trim(),
+        customerPhone: values.customerPhone.trim(),
+        customerEmail: values.customerEmail?.trim() || undefined,
+        deliveryOptionId: selectedDelivery?.id,
+        discountCode: appliedDiscount?.code,
+        note: values.note?.trim() || undefined,
+        status: initialOrder?.status || "PENDING",
+        paymentStatus: initialOrder?.paymentStatus || "UNPAID",
+        customerCustomFields: values.customFields,
+        items: displayItems.map((i) => ({
+          productId: i.productId,
+          variantId: i.variantId || undefined,
+          quantity: i.quantity,
+        })),
+      };
+
+      if (initialOrder) {
+        updateAdminOrderMutation.mutate(payload, {
+          onSuccess: () => {
+            toast.success("Order updated successfully");
+            router.push(
+              `/admin/stores/${adminStoreId}/orders/${initialOrder.id}`,
+            );
+          },
+          onError: (err) => {
+            toast.error(err.message || "Failed to update order");
+          },
+        });
+      } else {
+        createAdminOrderMutation.mutate(payload, {
           onSuccess: () => {
             toast.success("Order Created successfully");
             router.push(`/admin/stores/${adminStoreId}/orders`);
@@ -211,8 +279,8 @@ export function CheckoutClient({
           onError: (err) => {
             toast.error(err.message || "Failed to create order");
           },
-        },
-      );
+        });
+      }
     } else {
       placeOrderMutation.mutate({
         customerName: values.customerName.trim(),
@@ -301,7 +369,7 @@ export function CheckoutClient({
                     <ArrowLeft className="size-5" />
                   </Button>
                   <h1 className="text-xl truncate font-heading font-bold tracking-tight text-foreground">
-                    Create order
+                    {initialOrder ? "Update order" : "Create order"}
                   </h1>
                 </div>
 
@@ -359,6 +427,7 @@ export function CheckoutClient({
                 disabled={
                   placeOrderMutation.isPending ||
                   createAdminOrderMutation.isPending ||
+                  updateAdminOrderMutation.isPending ||
                   displayItems.length === 0
                 }
                 className="w-full gap-2 transition-transform active:scale-[0.99]"
@@ -375,9 +444,13 @@ export function CheckoutClient({
                 )}
                 <span>
                   {isAdminMode
-                    ? createAdminOrderMutation.isPending
-                      ? "Creating..."
-                      : "Create Order"
+                    ? initialOrder
+                      ? updateAdminOrderMutation.isPending
+                        ? "Updating..."
+                        : "Update Order"
+                      : createAdminOrderMutation.isPending
+                        ? "Creating..."
+                        : "Create Order"
                     : placeOrderMutation.isPending
                       ? "Sending Order..."
                       : "Order via WhatsApp"}

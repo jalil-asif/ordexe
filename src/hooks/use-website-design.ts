@@ -29,7 +29,6 @@ import {
 import { categoriesQueryKey } from "@/hooks/use-categories";
 import type {
   StorefrontSection,
-  StorefrontSectionLayout,
   CheckoutField,
   StoreAppearance,
   StoreMenu,
@@ -140,8 +139,7 @@ export function useUpdateStorefrontSection(
     onMutate: async ({ sectionId, ...patch }) => {
       const queryKey = storefrontSectionsQueryKey(storeId);
       await queryClient.cancelQueries({ queryKey });
-      const previous =
-        queryClient.getQueryData<StorefrontSection[]>(queryKey);
+      const previous = queryClient.getQueryData<StorefrontSection[]>(queryKey);
 
       if (previous) {
         const categories =
@@ -222,8 +220,7 @@ export function useReorderStorefrontSections(
     onMutate: async (orderedIds) => {
       const queryKey = storefrontSectionsQueryKey(storeId);
       await queryClient.cancelQueries({ queryKey });
-      const previous =
-        queryClient.getQueryData<StorefrontSection[]>(queryKey);
+      const previous = queryClient.getQueryData<StorefrontSection[]>(queryKey);
 
       if (previous) {
         const byId = new Map(previous.map((s) => [s.id, s]));
@@ -473,7 +470,10 @@ export function useReorderStoreMenus(
     },
     onError: (err, variables, onMutateResult, context) => {
       if (onMutateResult?.previous) {
-        queryClient.setQueryData(storeMenusQueryKey(storeId), onMutateResult.previous);
+        queryClient.setQueryData(
+          storeMenusQueryKey(storeId),
+          onMutateResult.previous,
+        );
       }
       options?.onError?.(err, variables, onMutateResult, context);
     },
