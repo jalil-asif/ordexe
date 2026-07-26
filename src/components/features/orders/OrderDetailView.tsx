@@ -124,7 +124,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {order.store?.slug && (
-                <DropdownMenuItem onClick={() => window.open(`/s/${order.store.slug}/orders/${order.id}`, '_blank')}>
+                <DropdownMenuItem onClick={() => window.open(`/s/${order.store?.slug}/orders/${order.id}`, '_blank')}>
                   <FileText className="w-4 h-4 mr-2" />
                   Invoice
                 </DropdownMenuItem>
