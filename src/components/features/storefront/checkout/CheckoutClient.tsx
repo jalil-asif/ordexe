@@ -60,6 +60,7 @@ export function CheckoutClient({
   initialOrder,
 }: CheckoutClientProps) {
   const router = useRouter();
+  const [isSuccessRedirecting, setIsSuccessRedirecting] = useState(false);
 
   // Public Cart State
   const publicItems = useStoreCartItems(storeSlug);
@@ -173,12 +174,16 @@ export function CheckoutClient({
 
   const placeOrderMutation = usePlaceCheckoutOrder(storeSlug, {
     onSuccess: (data) => {
-      toast.success("Order confirmed! Opening WhatsApp...");
+      setIsSuccessRedirecting(true);
+      toast.success("Order confirmed!");
       clearCart(storeSlug);
-      router.push(`/${storeSlug}`);
+
+      // Store the whatsappUrl in sessionStorage so the send page can use it
       if (data.whatsappUrl) {
-        window.open(data.whatsappUrl, "_blank");
+        sessionStorage.setItem(`waUrl_${data.order?.id}`, data.whatsappUrl);
       }
+
+      router.push(`/${storeSlug}/orders/${data.order?.id}/send`);
     },
     onError: (err) => {
       toast.error(err.message || "Failed to place checkout order");
@@ -298,7 +303,7 @@ export function CheckoutClient({
     }
   };
 
-  if (loadingLanding || loadingFields) {
+  if (loadingLanding || loadingFields || isSuccessRedirecting) {
     return (
       <div className="min-h-screen bg-background max-w-2xl mx-auto px-4 py-8 space-y-6">
         <Skeleton className="h-16 w-full rounded-2xl" />
@@ -434,7 +439,7 @@ export function CheckoutClient({
                 style={
                   isAdminMode
                     ? {}
-                    : { backgroundColor: "#25D366", color: "#FFFFFF" }
+                    : { backgroundColor: brandColor, color: "#FFFFFF" }
                 }
               >
                 {isAdminMode ? (
@@ -452,8 +457,8 @@ export function CheckoutClient({
                         ? "Creating..."
                         : "Create Order"
                     : placeOrderMutation.isPending
-                      ? "Sending Order..."
-                      : "Order via WhatsApp"}
+                      ? "Placing Order..."
+                      : "Place Order"}
                 </span>
               </Button>
             </div>
