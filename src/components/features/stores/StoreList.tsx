@@ -67,7 +67,7 @@ export function StoreList() {
 
             {/* Error state */}
             {isError && (
-              <Card className="p-8 text-center bg-destructive/5">
+              <Card className="p-8 text-center border-destructive/20 bg-destructive/5">
                 <p className="text-sm font-medium text-destructive">
                   Failed to load stores. Please check your connection and try
                   again.
