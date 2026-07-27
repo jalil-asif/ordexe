@@ -21,12 +21,10 @@ export async function generateMetadata({
     const store = landingData?.store;
 
     if (!store) {
-      return {
-        title: "Storefront",
-      };
+      return notFound();
     }
 
-    const brandLogo = store.storeLogo || store.profileImage || "/favicon.ico";
+    const brandLogo = store.storeLogo || "/favicon.ico";
 
     return {
       title: {

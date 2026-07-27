@@ -152,7 +152,6 @@ export interface StoreAppearance {
   brandColor?: string;
   backgroundColor?: string;
   storeLogo?: string;
-  profileImage?: string;
   bannerImage?: string;
   bannerText?: string;
   bannerLink?: string;

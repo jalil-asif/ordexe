@@ -6,7 +6,6 @@ export interface Store {
   brandColor: string;
   logo?: string;
   storeLogo?: string;
-  profileImage?: string;
   category: string;
   createdAt: string;
   updatedAt: string;
@@ -27,4 +26,5 @@ export interface UpdateStorePayload {
   brandColor?: string;
   category?: string;
   storeLogo?: string;
+  profileImage?: string;
 }

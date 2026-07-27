@@ -28,10 +28,9 @@ export function ProfileCard() {
   const { control, register, setValue } = useFormContext<StoreAppearance>();
 
   const currency = useWatch({ control, name: "currency" }) || "BDT";
-  const profileImageUrl = useWatch({ control, name: "profileImage" });
   const storeLogoUrl = useWatch({ control, name: "storeLogo" });
 
-  const activeAvatarUrl = profileImageUrl || storeLogoUrl;
+  const activeAvatarUrl = storeLogoUrl;
 
   return (
     <DesignCard title="Profile" icon={<User className="size-4 text-primary" />}>
@@ -40,11 +39,7 @@ export function ProfileCard() {
           label="Upload"
           description="Max 1MB."
           value={activeAvatarUrl}
-          onChange={(url) => {
-            setValue("profileImage", url, {
-              shouldValidate: true,
-              shouldDirty: true,
-            });
+          onChange={(url: string) => {
             setValue("storeLogo", url, {
               shouldValidate: true,
               shouldDirty: true,

@@ -24,7 +24,7 @@ export function SidebarBrand({ storeId }: { storeId: string }) {
   const { isMobile } = useSidebar();
   const { store } = useStore(storeId);
 
-  const brandLogo = store?.storeLogo || store?.profileImage || store?.logo;
+  const brandLogo = store?.storeLogo || store?.logo;
 
   return (
     <SidebarMenu>

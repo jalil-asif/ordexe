@@ -34,8 +34,7 @@ export function AppearanceManager() {
   const onSubmit = (data: StoreAppearance) => {
     const cleanPayload: Partial<StoreAppearance> = {
       name: data.name?.trim(),
-      profileImage: data.profileImage || data.storeLogo,
-      storeLogo: data.storeLogo || data.profileImage,
+      storeLogo: data.storeLogo,
       phone: data.phone?.trim(),
       location: data.location?.trim(),
       currency: data.currency || "BDT",

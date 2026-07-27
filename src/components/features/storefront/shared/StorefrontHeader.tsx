@@ -36,7 +36,7 @@ export function StorefrontHeader({
 
   useEffect(() => {
     if (typeof window === "undefined" || !store) return;
-    const logoUrl = store.storeLogo || store.profileImage || "/favicon.ico";
+    const logoUrl = store.storeLogo || "/favicon.ico";
     const isDefault = logoUrl === "/favicon.ico";
     const cleanUrl = isDefault ? "/favicon.ico" : `${logoUrl.split("?")[0]}?v=${store.id}`;
 

@@ -33,7 +33,7 @@ export function StoreHeader({ storeId }: StoreHeaderProps) {
     );
   }
 
-  const brandLogo = store?.storeLogo || store?.profileImage || store?.logo;
+  const brandLogo = store?.storeLogo || store?.logo;
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-6">

@@ -26,7 +26,7 @@ interface InvoiceViewProps {
 export function InvoiceView({ order }: InvoiceViewProps) {
   const router = useRouter();
   const store = order.store;
-  const storeLogo = store?.storeLogo || store?.profileImage;
+  const storeLogo = store?.storeLogo;
 
   return (
     <Card className="max-w-xl mx-auto">
