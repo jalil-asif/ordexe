@@ -51,7 +51,7 @@ export function StoreCard({ store }: StoreCardProps) {
 
   return (
     <>
-      <Card className="group relative overflow-hidden transition-all duration-200 hover:border-foreground/20 hover:shadow-lg flex flex-col justify-between bg-card p-6 space-y-5">
+      <Card className="group relative overflow-hidden transition-all duration-200 flex flex-col justify-between bg-card p-6 space-y-5">
         {/* Top Header: Brand Avatar, Title, and Actions Menu */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">

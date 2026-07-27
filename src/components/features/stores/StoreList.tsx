@@ -67,7 +67,7 @@ export function StoreList() {
 
             {/* Error state */}
             {isError && (
-              <Card className="p-8 text-center border-destructive/20 bg-destructive/5">
+              <Card className="p-8 text-center bg-destructive/5">
                 <p className="text-sm font-medium text-destructive">
                   Failed to load stores. Please check your connection and try
                   again.
@@ -77,7 +77,7 @@ export function StoreList() {
 
             {/* Empty state */}
             {!isError && stores.length === 0 && (
-              <Card className="flex flex-col items-center justify-center p-12 text-center border-dashed border-border bg-card/50">
+              <Card className="flex flex-col items-center justify-center p-12 text-center border-dashed bg-card/50">
                 <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-4">
                   <StoreIcon className="size-7" />
                 </div>
@@ -108,7 +108,7 @@ export function StoreList() {
 
             {/* No search results */}
             {!isError && stores.length > 0 && filteredStores.length === 0 && (
-              <Card className="p-8 text-center border-dashed border-border bg-card/50">
+              <Card className="p-8 text-center border-dashed bg-card/50">
                 <p className="text-sm text-muted-foreground">
                   No stores match your search query &ldquo;{searchQuery}&rdquo;.
                 </p>
