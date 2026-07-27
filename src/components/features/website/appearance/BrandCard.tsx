@@ -7,17 +7,8 @@ import { Label } from "@/components/ui/label";
 import type { StoreAppearance } from "@/types/storefront";
 import { DesignCard } from "../shared/DesignCard";
 import { AppearanceImageDropzone } from "./AppearanceImageDropzone";
+import { BRAND_COLORS, DEFAULT_BRAND_COLOR } from "@/lib/constants";
 
-const BRAND_COLORS = [
-  { name: "Royal Blue", value: "#0066FF" },
-  { name: "Indigo Violet", value: "#6366F1" },
-  { name: "Emerald", value: "#10B981" },
-  { name: "Sleek Cyan", value: "#06B6D4" },
-  { name: "Rose Red", value: "#F43F5E" },
-  { name: "Sleek Zinc", value: "#3F3F46" },
-];
-
-const DEFAULT_BRAND_COLOR = "#10B981";
 
 function toValidHex(color: string | undefined): string {
   return color && color.startsWith("#") && color.length === 7

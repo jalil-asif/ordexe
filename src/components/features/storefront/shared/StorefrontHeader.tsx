@@ -38,7 +38,9 @@ export function StorefrontHeader({
     if (typeof window === "undefined" || !store) return;
     const logoUrl = store.storeLogo || "/favicon.ico";
     const isDefault = logoUrl === "/favicon.ico";
-    const cleanUrl = isDefault ? "/favicon.ico" : `${logoUrl.split("?")[0]}?v=${store.id}`;
+    const cleanUrl = isDefault
+      ? "/favicon.ico"
+      : `${logoUrl.split("?")[0]}?v=${store.id}`;
 
     document.head
       .querySelectorAll("link[rel*='icon'], link[rel='apple-touch-icon']")
@@ -105,8 +107,10 @@ export function StorefrontHeader({
                   height={48}
                   className="h-full w-full object-cover"
                 />
+              ) : store?.name ? (
+                store.name.substring(0, 2).toUpperCase()
               ) : (
-                store.name?.charAt(0).toUpperCase() || "S"
+                "ST"
               )}
             </div>
             <div className="min-w-0">

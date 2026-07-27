@@ -12,6 +12,7 @@ import {
   Copy,
   Check,
 } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,9 +24,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
-import { BRAND_THEMES } from "@/data/brand-themes";
 import { StoreDeleteSheet } from "./StoreDeleteSheet";
 import type { Store } from "@/types/store";
+import { getBrandColor } from "@/lib/utils";
 
 interface StoreCardProps {
   store: Store;
@@ -35,8 +36,8 @@ export function StoreCard({ store }: StoreCardProps) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const selectedTheme =
-    BRAND_THEMES.find((t) => t.id === store.brandColor) || BRAND_THEMES[0];
+  const safeBrandColor = getBrandColor(store.brandColor);
+  const brandLogo = store?.storeLogo || store?.logo;
 
   const handleCopyLink = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -55,11 +56,15 @@ export function StoreCard({ store }: StoreCardProps) {
         {/* Top Header: Brand Avatar, Title, and Actions Menu */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div
-              className={`flex size-12 shrink-0 items-center justify-center rounded-2xl font-heading font-bold text-lg text-white shadow-sm transition-transform duration-200 group-hover:scale-105 ${selectedTheme.bg}`}
-            >
-              {store.name.charAt(0).toUpperCase()}
-            </div>
+            <Avatar className="size-12 rounded-2xl shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105">
+              <AvatarImage src={brandLogo ?? undefined} alt={store.name} className="object-cover" />
+              <AvatarFallback
+                className="rounded-2xl font-heading font-bold text-lg text-white"
+                style={{ backgroundColor: safeBrandColor }}
+              >
+                {store.name ? store.name.substring(0, 2).toUpperCase() : "ST"}
+              </AvatarFallback>
+            </Avatar>
             <div className="min-w-0 flex-1">
               <h3 className="font-heading font-semibold text-base truncate tracking-tight text-foreground group-hover:text-primary transition-colors">
                 {store.name}

@@ -11,6 +11,7 @@ import type { StoreAppearance } from "@/types/storefront";
 import { useDesignStoreId } from "../store-design-context";
 import { ProfileCard } from "./ProfileCard";
 import { BrandCard } from "./BrandCard";
+import { DEFAULT_BRAND_COLOR } from "@/lib/constants";
 import { AdvancedOptionsCard } from "./AdvancedOptionsCard";
 
 export function AppearanceManager() {
@@ -39,7 +40,8 @@ export function AppearanceManager() {
       location: data.location?.trim(),
       currency: data.currency || "BDT",
       description: data.description?.trim(),
-      brandColor: data.brandColor || "#10B981",
+      brandColor: data.brandColor || DEFAULT_BRAND_COLOR,
+      backgroundColor: data.backgroundColor || "#FFFFFF",
       bannerImage: data.bannerImage,
       bannerText: data.bannerText?.trim(),
       bannerLink: data.bannerLink?.trim(),

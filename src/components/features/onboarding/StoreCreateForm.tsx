@@ -7,7 +7,7 @@ import { useFormContext } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useCreateStore, useUpdateStore } from "@/hooks/use-stores";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
-import { BRAND_THEMES } from "@/data/brand-themes";
+import { BRAND_COLORS } from "@/lib/constants";
 import type { StoreFormValues } from "@/schemas/onboarding.schema";
 import { useDropzone } from "react-dropzone";
 import { useCallback, useState, useEffect } from "react";
@@ -265,22 +265,23 @@ export function StoreCreateForm() {
         <div className="space-y-3">
           <Label>Brand color</Label>
           <div className="flex items-center gap-3 flex-wrap">
-            {BRAND_THEMES.map((theme) => {
-              const isSelected = brandColor === theme.id;
+            {BRAND_COLORS.map((theme) => {
+              const isSelected = brandColor === theme.value;
               return (
                 <button
-                  key={theme.id}
+                  key={theme.value}
                   type="button"
-                  onClick={() => setValue("brandColor", theme.id)}
+                  onClick={() => setValue("brandColor", theme.value)}
                   aria-label={theme.name}
-                  className={`size-9 rounded-full ${theme.bg} flex items-center justify-center cursor-pointer transition-all ${
+                  className={`size-9 rounded-full flex items-center justify-center cursor-pointer transition-all ${
                     isSelected
                       ? "ring-2 ring-ring ring-offset-2 ring-offset-background scale-105"
                       : "hover:scale-105 opacity-90 hover:opacity-100"
                   }`}
+                  style={{ backgroundColor: theme.value }}
                 >
                   {isSelected && (
-                    <Check className="size-4 text-background dark:text-foreground drop-shadow-xs font-bold" />
+                    <Check className="size-4 text-white drop-shadow-xs font-bold" />
                   )}
                 </button>
               );

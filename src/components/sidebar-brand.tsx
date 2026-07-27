@@ -19,12 +19,14 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ChevronsUpDownIcon } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
+import { getBrandColor } from "@/lib/utils";
 
 export function SidebarBrand({ storeId }: { storeId: string }) {
   const { isMobile } = useSidebar();
   const { store } = useStore(storeId);
 
   const brandLogo = store?.storeLogo || store?.logo;
+  const safeBrandColor = getBrandColor(store?.brandColor);
 
   return (
     <SidebarMenu>
@@ -35,10 +37,13 @@ export function SidebarBrand({ storeId }: { storeId: string }) {
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage src={brandLogo ?? undefined} alt={store?.name} />
-                <AvatarFallback className="rounded-lg">
-                  {store?.name?.substring(0, 2).toUpperCase()}
+              <Avatar className="h-8 w-8 rounded-lg shrink-0">
+                <AvatarImage src={brandLogo ?? undefined} alt={store?.name} className="object-cover" />
+                <AvatarFallback 
+                  className="rounded-lg text-white font-heading font-bold"
+                  style={{ backgroundColor: safeBrandColor }}
+                >
+                  {store?.name ? store.name.substring(0, 2).toUpperCase() : "ST"}
                 </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">

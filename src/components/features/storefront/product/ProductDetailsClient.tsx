@@ -10,6 +10,7 @@ import {
 } from "@/hooks/use-storefront";
 import { useCartStore } from "@/store/use-cart-store";
 import { getBrandColor } from "@/lib/utils";
+import { SUCCESS_COLOR } from "@/lib/constants";
 import type {
   PublicLandingData,
   StorefrontProduct,
@@ -218,8 +219,8 @@ export function ProductDetailsClient({
               size="lg"
               className="w-full"
               style={{
-                backgroundColor: addedEffect ? "#10B981" : safeBrandColor,
-                color: "#FFFFFF",
+                backgroundColor: addedEffect ? SUCCESS_COLOR : safeBrandColor,
+                color: "#fff",
               }}
             >
               {addedEffect ? (

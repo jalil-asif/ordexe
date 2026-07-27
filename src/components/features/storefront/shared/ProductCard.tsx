@@ -13,6 +13,7 @@ import type {
 import Image from "next/image";
 import Link from "next/link";
 import { getBrandColor } from "@/lib/utils";
+import { DEFAULT_BRAND_COLOR, SUCCESS_COLOR } from "@/lib/constants";
 
 export type ProductVariant = StorefrontProductVariant;
 
@@ -28,7 +29,7 @@ export function ProductCard({
   storeSlug,
   product,
   layout = "GRID",
-  brandColor = "#10B981",
+  brandColor = DEFAULT_BRAND_COLOR,
   currency = "BDT",
 }: ProductCardProps) {
   const addItem = useCartStore((state) => state.addItem);
@@ -139,7 +140,7 @@ export function ProductCard({
           size="sm"
           className="gap-1 shrink-0"
           style={{
-            backgroundColor: addedEffect ? "#10B981" : safeBrandColor,
+            backgroundColor: addedEffect ? SUCCESS_COLOR : safeBrandColor,
             color: "#FFFFFF",
           }}
         >
@@ -216,7 +217,7 @@ export function ProductCard({
           size="sm"
           className="gap-1 shrink-0"
           style={{
-            backgroundColor: addedEffect ? "#10B981" : safeBrandColor,
+            backgroundColor: addedEffect ? SUCCESS_COLOR : safeBrandColor,
             color: "#FFFFFF",
           }}
         >
