@@ -6,7 +6,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { ExternalLink, ListCheck, Plus, SparklesIcon } from "lucide-react";
+import { ExternalLink, ListCheck, Plus, SparklesIcon, LogOutIcon, BadgeCheckIcon } from "lucide-react";
 import Link from "next/link";
 import {
   DropdownMenu,
@@ -90,13 +90,20 @@ export function SidebarBrand({ storeId }: { storeId: string }) {
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
-            {/* <DropdownMenuSeparator /> */}
-            {/* <DropdownMenuItem asChild>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem>
+                <BadgeCheckIcon />
+                Account
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
               <Link href="/signout" className="w-full cursor-pointer">
                 <LogOutIcon />
                 Log out
               </Link>
-            </DropdownMenuItem> */}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

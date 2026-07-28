@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useParams } from "next/navigation";
 import { NavMain } from "@/components/nav-main";
-import { NavUser } from "@/components/nav-user";
+import { NavLanguage } from "@/components/nav-language";
 import { SidebarBrand } from "@/components/sidebar-brand";
 import {
   Sidebar,
@@ -207,7 +207,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         )}
       </SidebarContent>
       <SidebarFooter>
-        <NavUser />
+        <NavLanguage />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
