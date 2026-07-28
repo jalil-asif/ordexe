@@ -65,7 +65,6 @@ export function StorefrontManager() {
         <div className="space-y-4">
           {sections.map((section, idx) => {
             const commonProps = {
-              key: section.id,
               section,
               index: idx,
               isFirst: idx === 0,
@@ -76,20 +75,20 @@ export function StorefrontManager() {
 
             switch (section.type) {
               case "LINK":
-                return <LinkSectionCard {...commonProps} />;
+                return <LinkSectionCard key={section.id} {...commonProps} />;
               case "TEXT":
-                return <TextSectionCard {...commonProps} />;
+                return <TextSectionCard key={section.id} {...commonProps} />;
               case "IMAGE":
-                return <ImageSectionCard {...commonProps} />;
+                return <ImageSectionCard key={section.id} {...commonProps} />;
               case "VIDEO":
-                return <VideoSectionCard {...commonProps} />;
+                return <VideoSectionCard key={section.id} {...commonProps} />;
               case "COUNTDOWN":
-                return <CountdownSectionCard {...commonProps} />;
+                return <CountdownSectionCard key={section.id} {...commonProps} />;
               case "MAP":
-                return <MapSectionCard {...commonProps} />;
+                return <MapSectionCard key={section.id} {...commonProps} />;
               case "PRODUCT_CATEGORY":
               default:
-                return <CategorySectionCard {...commonProps} />;
+                return <CategorySectionCard key={section.id} {...commonProps} />;
             }
           })}
         </div>
