@@ -87,7 +87,7 @@ export function CategoryProductsClient({
       style={getStoreBackgroundStyle(store)}
     >
       {/* Category Header */}
-      <div className="p-5 sm:p-6 rounded-2xl border border-border bg-card flex items-center justify-between gap-4 shadow-2xs">
+      <div className="mb-5 border-b border-border pb-5 flex items-center justify-between ">
         <div>
           <h1 className="text-lg sm:text-xl font-bold text-foreground capitalize">
             {categoryName}

@@ -32,15 +32,20 @@ export function StorefrontHeader({
   storeSlug,
   store: propStore,
   categories: propCategories,
+  menus: propMenus,
   onOpenCart,
 }: StorefrontHeaderProps) {
   const totalItems = useStoreCartTotalItems(storeSlug);
 
-  const { store: fetchedStore, categories: fetchedCategories } =
-    usePublicLanding(storeSlug, { enabled: !propStore });
+  const {
+    store: fetchedStore,
+    categories: fetchedCategories,
+    menus: fetchedMenus,
+  } = usePublicLanding(storeSlug, { enabled: !propStore });
 
   const store = propStore || fetchedStore;
   const categories = propCategories || fetchedCategories || [];
+  const menus = propMenus || fetchedMenus || [];
 
   useEffect(() => {
     if (typeof window === "undefined" || !store) return;
@@ -147,6 +152,24 @@ export function StorefrontHeader({
                           ))}
                         </div>
                       )}
+
+                      {menus.length > 0 && (
+                        <div className="pt-4 pb-2">
+                          <h4 className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                            Quick Links
+                          </h4>
+                          {menus.map((menu) => (
+                            <SheetClose asChild key={menu.id}>
+                              <Link
+                                href={menu.link || "#"}
+                                className="flex items-center px-3 py-2 text-sm font-medium rounded-md hover:bg-muted transition-colors text-foreground"
+                              >
+                                {menu.name || menu.label}
+                              </Link>
+                            </SheetClose>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </SheetContent>
@@ -224,7 +247,11 @@ export function StorefrontHeader({
         </div>
 
         {/* Navigation Menus Bar */}
-        <StorefrontMenuBar storeSlug={storeSlug} categories={categories} />
+        <StorefrontMenuBar
+          storeSlug={storeSlug}
+          categories={categories}
+          menus={menus}
+        />
       </header>
     </>
   );

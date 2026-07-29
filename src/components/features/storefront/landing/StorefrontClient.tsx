@@ -272,7 +272,7 @@ export function StorefrontClient({
 
             return (
               <section key={section.id} className="space-y-4">
-                <div className="flex items-center justify-between border-b border-border pb-2">
+                <div className="flex items-center justify-between border-b border-border pb-4 mb-5">
                   <h3 className="font-semibold text-base sm:text-lg text-foreground flex items-center gap-2">
                     <span>
                       {section.category?.name || section.title || "Products"}
