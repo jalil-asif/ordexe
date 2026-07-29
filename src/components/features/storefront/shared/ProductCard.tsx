@@ -90,11 +90,11 @@ export function ProductCard({
     return (
       <Link
         href={`/${storeSlug}/products/${product.slug || product.id}`}
-        className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-border bg-card hover:border-primary/50 transition-all shadow-2xs group block"
+        className="flex items-center justify-between gap-3 border-b border-border pb-4 mb-4 last:border-0"
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
           {/* Thumbnail */}
-          <div className="size-16 sm:size-20 rounded-xl bg-subtle overflow-hidden shrink-0 flex items-center justify-center border border-border relative">
+          <div className="size-25 sm:size-30 rounded-xl bg-subtle overflow-hidden shrink-0 flex items-center justify-center border border-border relative">
             {firstImage ? (
               <Image
                 src={firstImage}
@@ -121,10 +121,11 @@ export function ProductCard({
               {product.name}
             </h4>
             {product.description && (
-              <p className="text-xs text-muted-foreground line-clamp-1">
+              <p className="text-xs max-w-sm text-muted-foreground line-clamp-1 sm:line-clamp-2">
                 {product.description}
               </p>
             )}
+
             <p
               className="font-semibold text-sm sm:text-base"
               style={{ color: safeBrandColor }}
@@ -164,7 +165,7 @@ export function ProductCard({
   return (
     <Link
       href={`/${storeSlug}/products/${product.slug || product.id}`}
-      className="flex flex-col rounded-2xl border border-border/60 bg-card hover:border-primary/50 transition-all overflow-hidden group h-full block"
+      className="rounded-2xl overflow-hidden h-full block"
     >
       {/* Image Header */}
       <div className="aspect-square w-full bg-subtle rounded-2xl overflow-hidden relative flex items-center justify-center ">
@@ -173,7 +174,7 @@ export function ProductCard({
             src={firstImage}
             alt={product.name}
             fill
-            className="size-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="size-full object-cover"
           />
         ) : (
           <span className="text-3xl">🛍️</span>
@@ -189,16 +190,11 @@ export function ProductCard({
       </div>
 
       {/* Card Content */}
-      <div className="p-3.5 flex flex-col flex-1 justify-between gap-3">
+      <div className=" py-4 flex flex-col flex-1 justify-between gap-3">
         <div className="space-y-1 min-w-0">
           <h4 className="font-medium text-base text-foreground line-clamp-1">
             {product.name}
           </h4>
-          {product.description && (
-            <p className="text-xs text-muted-foreground line-clamp-2">
-              {product.description}
-            </p>
-          )}
         </div>
 
         <p

@@ -44,13 +44,19 @@ export function NavLanguage() {
             align="end"
             sideOffset={4}
           >
-            <DropdownMenuItem onClick={() => setLanguage("English")} className="justify-between cursor-pointer">
+            <DropdownMenuItem
+              onClick={() => setLanguage("English")}
+              className="justify-between cursor-pointer"
+            >
               English
               {language === "English" && <CheckIcon className="size-4" />}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLanguage("Bangla")} className="justify-between cursor-pointer">
-              Bangla
-              {language === "Bangla" && <CheckIcon className="size-4" />}
+            <DropdownMenuItem
+              onClick={() => setLanguage("বাংলা")}
+              className="justify-between cursor-pointer"
+            >
+              বাংলা
+              {language === "বাংলা" && <CheckIcon className="size-4" />}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

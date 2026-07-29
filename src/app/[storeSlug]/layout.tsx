@@ -80,6 +80,7 @@ export default async function StorefrontLayout({
         storeSlug={storeSlug}
         store={landingData?.store}
         menus={landingData?.menus}
+        categories={landingData?.categories}
       />
       <div className="flex-1 flex flex-col">{children}</div>
       <StorefrontFooter storeSlug={storeSlug} store={landingData?.store} />

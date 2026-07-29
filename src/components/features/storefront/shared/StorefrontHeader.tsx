@@ -1,9 +1,18 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
-import { MapPinIcon, PhoneIcon, ShoppingCart } from "lucide-react";
+import { MenuIcon, MapPinIcon, PhoneIcon, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  SheetClose,
+} from "@/components/ui/sheet";
+import { StorefrontMenuBar } from "./StorefrontMenuBar";
 import { useStoreCartTotalItems } from "@/store/use-cart-store";
 import { usePublicLanding } from "@/hooks/use-storefront";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,24 +24,23 @@ interface StorefrontHeaderProps {
   storeSlug: string;
   store?: StoreAppearance;
   menus?: StoreMenu[];
+  categories?: import("@/types/product").ProductCategory[];
   onOpenCart?: () => void;
 }
 
 export function StorefrontHeader({
   storeSlug,
   store: propStore,
-  menus: propMenus,
+  categories: propCategories,
   onOpenCart,
 }: StorefrontHeaderProps) {
   const totalItems = useStoreCartTotalItems(storeSlug);
 
-  const { store: fetchedStore, menus: fetchedMenus } = usePublicLanding(
-    storeSlug,
-    { enabled: !propStore },
-  );
+  const { store: fetchedStore, categories: fetchedCategories } =
+    usePublicLanding(storeSlug, { enabled: !propStore });
 
   const store = propStore || fetchedStore;
-  const menus = propMenus || fetchedMenus || [];
+  const categories = propCategories || fetchedCategories || [];
 
   useEffect(() => {
     if (typeof window === "undefined" || !store) return;
@@ -90,41 +98,97 @@ export function StorefrontHeader({
       <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border">
         {/* Main Header Row */}
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-          {/* Brand & Logo */}
-          <Link
-            href={`/${storeSlug}`}
-            className="flex items-center gap-3 min-w-0"
-          >
-            <div
-              className="h-9 w-9 sm:h-12 sm:w-12 rounded-full flex items-center justify-center font-bold text-base sm:text-lg text-white shadow-sm overflow-hidden shrink-0"
-              style={{ backgroundColor: brandColor }}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            {/* Hamburger Menu for Mobile */}
+            <div className="md:hidden flex items-center">
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="shrink-0 -ml-2 text-foreground"
+                  >
+                    <MenuIcon className="size-5" />
+                    <span className="sr-only">Toggle menu</span>
+                  </Button>
+                </SheetTrigger>
+                <SheetContent
+                  side="left"
+                  className="w-full! sm:max-w-full! p-0 flex flex-col border-e-0!"
+                >
+                  <SheetHeader className="p-4 text-left border-b border-border">
+                    <SheetTitle>Menu</SheetTitle>
+                  </SheetHeader>
+                  <div className="flex-1 overflow-y-auto py-4">
+                    <div className="flex flex-col space-y-1 px-3">
+                      <SheetClose asChild>
+                        <Link
+                          href={`/${storeSlug}`}
+                          className="px-3 py-2 text-sm font-medium rounded-md hover:bg-muted transition-colors text-foreground"
+                        >
+                          Home
+                        </Link>
+                      </SheetClose>
+
+                      {categories.length > 0 && (
+                        <div className="pt-4 pb-2">
+                          <h4 className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                            Categories
+                          </h4>
+                          {categories.map((category) => (
+                            <SheetClose asChild key={category.id}>
+                              <Link
+                                href={`/${storeSlug}/categories/${category.slug || category.id}`}
+                                className="flex items-center px-3 py-2 text-sm font-medium rounded-md hover:bg-muted transition-colors text-foreground"
+                              >
+                                {category.name}
+                              </Link>
+                            </SheetClose>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </SheetContent>
+              </Sheet>
+            </div>
+
+            {/* Brand & Logo */}
+            <Link
+              href={`/${storeSlug}`}
+              className="flex items-center gap-2 sm:gap-3 min-w-0"
             >
-              {store.storeLogo ? (
-                <Image
-                  src={store.storeLogo}
-                  alt={store.name}
-                  width={48}
-                  height={48}
-                  className="h-full w-full object-cover"
-                />
-              ) : store?.name ? (
-                store.name.substring(0, 2).toUpperCase()
-              ) : (
-                "ST"
-              )}
-            </div>
-            <div className="min-w-0">
-              <h1 className="font-semibold text-sm sm:text-lg leading-tight truncate text-foreground">
-                {store.name || "Storefront"}
-              </h1>
-              {store.location && (
-                <p className="text-xs text-muted-foreground flex items-center gap-1 truncate mt-0.5">
-                  <MapPinIcon className="h-3 w-3 shrink-0" />
-                  <span>{store.location}</span>
-                </p>
-              )}
-            </div>
-          </Link>
+              <div
+                className="h-9 w-9 sm:h-12 sm:w-12 rounded-full flex items-center justify-center font-bold text-base sm:text-lg text-white shadow-sm overflow-hidden shrink-0"
+                style={{ backgroundColor: brandColor }}
+              >
+                {store.storeLogo ? (
+                  <Image
+                    src={store.storeLogo}
+                    alt={store.name}
+                    width={48}
+                    height={48}
+                    className="h-full w-full object-cover"
+                  />
+                ) : store?.name ? (
+                  store.name.substring(0, 2).toUpperCase()
+                ) : (
+                  "ST"
+                )}
+              </div>
+              <div className="min-w-0">
+                <h1 className="font-semibold text-sm sm:text-lg leading-tight truncate text-foreground">
+                  {store.name || "Storefront"}
+                </h1>
+                {store.location && (
+                  <p className="text-xs text-muted-foreground flex items-center gap-1 truncate mt-0.5">
+                    <MapPinIcon className="h-3 w-3 shrink-0" />
+                    <span>{store.location}</span>
+                  </p>
+                )}
+              </div>
+            </Link>
+          </div>
 
           {/* Action Buttons: Phone & Cart Bag */}
           <div className="flex items-center gap-2">
@@ -150,7 +214,7 @@ export function StorefrontHeader({
                 <ShoppingCart className="size-4" />
                 <span>Bag</span>
                 {totalItems > 0 && (
-                  <span className="ml-1 px-1.5 py-0.5 rounded-full bg-black/20 text-[11px] font-semibold">
+                  <span className="size-5 flex items-center justify-center rounded-full bg-black/20 text-[10px] font-semibold">
                     {totalItems}
                   </span>
                 )}
@@ -160,21 +224,7 @@ export function StorefrontHeader({
         </div>
 
         {/* Navigation Menus Bar */}
-        {menus.length > 0 && (
-          <div className="border-t border-border bg-subtle">
-            <div className="max-w-4xl mx-auto px-4 py-1 sm:py-2 flex items-center gap-4 overflow-x-auto text-xs sm:text-sm font-medium no-scrollbar">
-              {menus.map((menu) => (
-                <Link
-                  key={menu.id}
-                  href={menu.link || "#"}
-                  className="whitespace-nowrap text-muted-foreground hover:text-foreground transition-colors py-1"
-                >
-                  {menu.label || menu.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
+        <StorefrontMenuBar storeSlug={storeSlug} categories={categories} />
       </header>
     </>
   );
