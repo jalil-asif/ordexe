@@ -117,7 +117,6 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
                     }
                     className="size-7 text-muted-foreground hover:text-destructive transition-colors"
                     title="Remove item"
-                    disabled={isCheckoutDisabled}
                   >
                     <Trash2Icon className="size-4" />
                   </Button>
@@ -134,7 +133,6 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
                           item.quantity - 1,
                         )
                       }
-                      disabled={isCheckoutDisabled}
                     >
                       <MinusIcon className="size-3" />
                     </Button>
