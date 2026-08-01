@@ -145,7 +145,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       items: [
         {
           title: "General",
-          url: storeId ? `/admin/stores/${storeId}/settings` : "/admin/stores",
+          url: storeId ? `/admin/stores/${storeId}/settings/general` : "/admin/stores",
         },
         {
           title: "Delivery",
