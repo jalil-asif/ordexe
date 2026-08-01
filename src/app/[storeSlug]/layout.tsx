@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { StorefrontHeader } from "@/components/features/storefront/shared/StorefrontHeader";
 import { StorefrontFooter } from "@/components/features/storefront/shared/StorefrontFooter";
 import { getCachedPublicLandingData } from "@/services/storefront.service";
@@ -74,16 +75,34 @@ export default async function StorefrontLayout({
     // If SSR fetch fails, client components will gracefully fallback
   }
 
+  const store = landingData?.store;
+
+  if (store?.settings?.disableStore) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 text-center">
+        <h1 className="text-3xl font-bold mb-2">Store Unavailable</h1>
+        <p className="text-muted-foreground">
+          This store is currently unavailable. Please check back later.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/20">
+      {store?.settings?.disableCheckout && (
+        <div className="bg-destructive text-white text-center py-2 px-4 text-sm font-medium">
+          Temporarily closed
+        </div>
+      )}
       <StorefrontHeader
         storeSlug={storeSlug}
-        store={landingData?.store}
+        store={store}
         menus={landingData?.menus}
         categories={landingData?.categories}
       />
       <div className="flex-1 flex flex-col">{children}</div>
-      <StorefrontFooter storeSlug={storeSlug} store={landingData?.store} />
+      <StorefrontFooter storeSlug={storeSlug} store={store} />
     </div>
   );
 }

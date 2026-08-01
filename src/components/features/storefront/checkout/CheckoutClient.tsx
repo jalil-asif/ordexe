@@ -7,7 +7,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Check, PhoneIcon, Plus } from "lucide-react";
+import { ArrowLeft, Ban, Check, PhoneIcon, Plus } from "lucide-react";
 import {
   useCartStore,
   useStoreCartItems,
@@ -149,6 +149,7 @@ export function CheckoutClient({
     });
 
   const {
+    store,
     brandColor,
     currency,
     isLoading: loadingLanding,
@@ -333,6 +334,31 @@ export function CheckoutClient({
           <Button
             asChild
             className="rounded-full h-11 px-6 font-bold"
+            style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
+          >
+            <Link href={`/${storeSlug}`}>Return to Store</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (store?.settings?.disableCheckout && !isAdminMode) {
+    return (
+      <div className="bg-background text-foreground flex flex-col items-center justify-center p-6 text-center space-y-4 pt-16">
+        <div className="h-20 w-20 rounded-full bg-subtle flex items-center justify-center text-3xl">
+          <Ban />
+        </div>
+        <div className="space-y-1 max-w-xs">
+          <h3 className="font-bold text-lg">Checkout Unavailable</h3>
+          <p className="text-sm text-muted-foreground">
+            This store is currently temporarily closed and not accepting new
+            orders.
+          </p>
+        </div>
+        <div className="flex items-center gap-3 pt-2">
+          <Button
+            asChild
             style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
           >
             <Link href={`/${storeSlug}`}>Return to Store</Link>

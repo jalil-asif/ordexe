@@ -1,4 +1,5 @@
 import { ProductCategory } from "./product";
+import { StoreSettings } from "./store";
 
 export type StorefrontSectionLayout = "LIST" | "GRID";
 
@@ -103,7 +104,7 @@ export type StorefrontSectionConfig =
   | VideoConfig
   | CountdownConfig
   | MapConfig
-  | Record<string, any>;
+  | Record<string, unknown>;
 
 export interface StorefrontSection {
   id: string;
@@ -123,7 +124,6 @@ export interface StorefrontSection {
   };
   products?: StorefrontProduct[];
 }
-
 
 export interface CheckoutFieldOptions {
   choices?: string[] | { label: string; value: string }[];
@@ -160,6 +160,7 @@ export interface StoreAppearance {
   phone?: string;
   currency?: string;
   showCategories?: boolean;
+  settings?: Partial<StoreSettings>; // Add settings to type (using any or partial StoreSettings since it's injected)
 }
 
 export interface StoreMenu {

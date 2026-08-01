@@ -14,6 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getBrandColor } from "@/lib/utils";
 import { DEFAULT_BRAND_COLOR, SUCCESS_COLOR } from "@/lib/constants";
+import { usePublicLanding } from "@/hooks/use-storefront";
 
 export type ProductVariant = StorefrontProductVariant;
 
@@ -35,6 +36,7 @@ export function ProductCard({
   const addItem = useCartStore((state) => state.addItem);
   const items = useStoreCartItems(storeSlug);
   const [addedEffect, setAddedEffect] = useState(false);
+  const { store } = usePublicLanding(storeSlug);
 
   const safeBrandColor = getBrandColor(brandColor);
 
@@ -115,7 +117,6 @@ export function ProductCard({
             )}
           </div>
 
-          {/* Details */}
           <div className="min-w-0 flex-1 space-y-1">
             <h4 className="font-semibold text-sm sm:text-base text-foreground truncate">
               {product.name}
@@ -136,27 +137,29 @@ export function ProductCard({
         </div>
 
         {/* Action Button */}
-        <Button
-          onClick={handleAddToCart}
-          size="sm"
-          className="gap-1 shrink-0"
-          style={{
-            backgroundColor: addedEffect ? SUCCESS_COLOR : safeBrandColor,
-            color: "#FFFFFF",
-          }}
-        >
-          {addedEffect ? (
-            <>
-              <CheckIcon className="size-4 animate-in zoom-in" />
-              <span>Added</span>
-            </>
-          ) : (
-            <>
-              <PlusIcon className="size-4" />
-              <span>Add</span>
-            </>
-          )}
-        </Button>
+        {!store?.settings?.disableCheckout && (
+          <Button
+            onClick={handleAddToCart}
+            size="sm"
+            className="gap-1 shrink-0"
+            style={{
+              backgroundColor: addedEffect ? SUCCESS_COLOR : safeBrandColor,
+              color: "#FFFFFF",
+            }}
+          >
+            {addedEffect ? (
+              <>
+                <CheckIcon className="size-4 animate-in zoom-in" />
+                <span>Added</span>
+              </>
+            ) : (
+              <>
+                <PlusIcon className="size-4" />
+                <span>Add</span>
+              </>
+            )}
+          </Button>
+        )}
       </Link>
     );
   }
@@ -208,24 +211,26 @@ export function ProductCard({
             </span>
           )}
         </p>
-        <Button
-          onClick={handleAddToCart}
-          size="sm"
-          className="gap-1 shrink-0"
-          style={{
-            backgroundColor: addedEffect ? SUCCESS_COLOR : safeBrandColor,
-            color: "#FFFFFF",
-          }}
-        >
-          {addedEffect ? (
-            <CheckIcon className="size-4 animate-in zoom-in" />
-          ) : (
-            <>
-              <ShoppingCart className="size-4" />
-              <span>Add</span>
-            </>
-          )}
-        </Button>
+        {!store?.settings?.disableCheckout && (
+          <Button
+            onClick={handleAddToCart}
+            size="sm"
+            className="gap-1 shrink-0"
+            style={{
+              backgroundColor: addedEffect ? SUCCESS_COLOR : safeBrandColor,
+              color: "#FFFFFF",
+            }}
+          >
+            {addedEffect ? (
+              <CheckIcon className="size-4 animate-in zoom-in" />
+            ) : (
+              <>
+                <ShoppingCart className="size-4" />
+                <span>Add</span>
+              </>
+            )}
+          </Button>
+        )}
       </div>
     </Link>
   );

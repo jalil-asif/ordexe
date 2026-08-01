@@ -60,7 +60,7 @@ export function StorefrontClient({
 
   if (isError || !store) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center">
+      <div className="flex flex-col items-center justify-center">
         <StorefrontEmptyState
           icon="🏪"
           title="Store Not Found"

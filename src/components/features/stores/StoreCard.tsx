@@ -7,7 +7,6 @@ import {
   Phone,
   Tag,
   MoreVertical,
-  Trash2,
   ExternalLink,
   Copy,
   Check,
@@ -20,11 +19,9 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
-import { StoreDeleteSheet } from "./StoreDeleteSheet";
 import type { Store } from "@/types/store";
 import { getBrandColor } from "@/lib/utils";
 
@@ -33,7 +30,6 @@ interface StoreCardProps {
 }
 
 export function StoreCard({ store }: StoreCardProps) {
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const safeBrandColor = getBrandColor(store.brandColor);
@@ -51,8 +47,7 @@ export function StoreCard({ store }: StoreCardProps) {
   };
 
   return (
-    <>
-      <Card className="group relative overflow-hidden transition-all duration-200 flex flex-col justify-between bg-card p-6 space-y-5">
+    <Card className="group relative overflow-hidden transition-all duration-200 flex flex-col justify-between bg-card p-6 space-y-5">
         {/* Top Header: Brand Avatar, Title, and Actions Menu */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
@@ -111,15 +106,6 @@ export function StoreCard({ store }: StoreCardProps) {
                   <span>Open Portal</span>
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                onSelect={() => setIsDeleteOpen(true)}
-                className="cursor-pointer gap-2.5 font-medium"
-              >
-                <Trash2 className="size-4" />
-                <span>Delete Storefront</span>
-              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -162,14 +148,5 @@ export function StoreCard({ store }: StoreCardProps) {
           </Link>
         </div>
       </Card>
-
-      {/* Slide-over Sheet for Delete */}
-      <StoreDeleteSheet
-        key={`delete-${store.id}-${isDeleteOpen}`}
-        store={store}
-        open={isDeleteOpen}
-        onOpenChange={setIsDeleteOpen}
-      />
-    </>
   );
 }

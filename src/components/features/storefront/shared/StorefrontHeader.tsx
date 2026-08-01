@@ -227,22 +227,24 @@ export function StorefrontHeader({
               </a>
             )}
 
-            <Button
-              asChild
-              size="sm"
-              className="gap-1.5"
-              style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
-            >
-              <Link href={`/${storeSlug}/cart`} onClick={onOpenCart}>
-                <ShoppingCart className="size-4" />
-                <span>Bag</span>
-                {totalItems > 0 && (
-                  <span className="size-5 flex items-center justify-center rounded-full bg-black/20 text-[10px] font-semibold">
-                    {totalItems}
-                  </span>
-                )}
-              </Link>
-            </Button>
+            {!store.settings?.disableCheckout && (
+              <Button
+                asChild
+                size="sm"
+                className="gap-1.5"
+                style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
+              >
+                <Link href={`/${storeSlug}/cart`} onClick={onOpenCart}>
+                  <ShoppingCart className="size-4" />
+                  <span>Bag</span>
+                  {totalItems > 0 && (
+                    <span className="size-5 flex items-center justify-center rounded-full bg-black/20 text-[10px] font-semibold">
+                      {totalItems}
+                    </span>
+                  )}
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
 

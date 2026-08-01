@@ -175,7 +175,7 @@ export function SettingsManager({ storeId }: { storeId: string }) {
           <GeneralSettingsCard />
           <RegionalSettingsCard />
           <CommunitiesCard />
-          <DangerZoneCard />
+          <DangerZoneCard store={store} />
         </div>
       </form>
     </FormProvider>
