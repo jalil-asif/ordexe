@@ -7,7 +7,7 @@ import { useFormContext } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useCreateStore, useUpdateStore } from "@/hooks/use-stores";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
-import { BRAND_COLORS } from "@/lib/constants";
+import { BRAND_COLORS, DEFAULT_BRAND_COLOR } from "@/lib/constants";
 import type { StoreFormValues } from "@/schemas/onboarding.schema";
 import { useDropzone } from "react-dropzone";
 import { useCallback, useState, useEffect } from "react";
@@ -126,6 +126,7 @@ export function StoreCreateForm() {
   const onSubmitForm = (data: StoreFormValues) => {
     createStore({
       ...data,
+      brandColor: data.brandColor || DEFAULT_BRAND_COLOR,
       category,
     });
   };
