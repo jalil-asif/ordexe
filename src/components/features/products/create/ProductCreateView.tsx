@@ -71,7 +71,11 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
         values.categoryId && values.categoryId.trim() !== ""
           ? values.categoryId
           : undefined,
-      categoryIds: values.categoryIds?.length ? values.categoryIds : (values.categoryId ? [values.categoryId] : undefined),
+      categoryIds: values.categoryIds?.length
+        ? values.categoryIds
+        : values.categoryId
+          ? [values.categoryId]
+          : undefined,
       sku: values.sku && values.sku.trim() !== "" ? values.sku : undefined,
     };
 
