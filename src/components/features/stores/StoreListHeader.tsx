@@ -29,7 +29,7 @@ export function StoreListHeader({ totalCount }: StoreListHeaderProps) {
           Manage your storefronts, orders, and payment configurations.
         </p>
       </div>
-      <Link href="/onboarding/store">
+      <Link href="/onboarding">
         <Button className="gap-2 shrink-0 cursor-pointer shadow-sm">
           <Plus className="size-4" />
           <span>Create Store</span>

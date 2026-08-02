@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getBrandColor } from "@/lib/utils";
 
 interface StoreHeaderProps {
   storeId: string;
@@ -33,15 +34,19 @@ export function StoreHeader({ storeId }: StoreHeaderProps) {
     );
   }
 
-  const brandLogo = store?.storeLogo || store?.profileImage || store?.logo;
+  const brandLogo = store?.storeLogo || store?.logo;
+  const safeBrandColor = getBrandColor(store?.brandColor);
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-6">
       <div className="flex items-center gap-4">
-        <Avatar className="size-12">
-          <AvatarImage src={brandLogo ?? undefined} />
-          <AvatarFallback className="size-12 text-lg font-semibold">
-            {store?.name ? store.name.charAt(0).toUpperCase() : ""}
+        <Avatar className="size-12 rounded-lg shrink-0">
+          <AvatarImage src={brandLogo ?? undefined} alt={store?.name} className="object-cover" />
+          <AvatarFallback 
+            className="size-12 rounded-lg font-heading font-bold text-lg text-white"
+            style={{ backgroundColor: safeBrandColor }}
+          >
+            {store?.name ? store.name.substring(0, 2).toUpperCase() : "ST"}
           </AvatarFallback>
         </Avatar>
         <div>

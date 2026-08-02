@@ -25,7 +25,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const totalPrice = useStoreCartTotalPrice(storeSlug);
 
-  const { brandColor, currency, isLoading } = usePublicLanding(storeSlug, {
+  const { store, brandColor, currency, isLoading } = usePublicLanding(storeSlug, {
     initialData: initialLanding,
   });
 
@@ -38,6 +38,8 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
       </div>
     );
   }
+
+  const isCheckoutDisabled = !!store?.settings?.disableCheckout;
 
   return (
     <div className="bg-background text-foreground flex flex-col selection:bg-primary/20 pb-28">
@@ -149,6 +151,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
                           item.quantity + 1,
                         )
                       }
+                      disabled={isCheckoutDisabled}
                     >
                       <PlusIcon className="size-3" />
                     </Button>
@@ -177,9 +180,10 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
               onClick={() => router.push(`/${storeSlug}/checkout`)}
               className="w-full gap-2"
               style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
+              disabled={isCheckoutDisabled}
             >
-              <span>Proceed to Checkout</span>
-              <ArrowRightIcon className="size-4" />
+              <span>{isCheckoutDisabled ? "Temporarily closed" : "Proceed to Checkout"}</span>
+              {!isCheckoutDisabled && <ArrowRightIcon className="size-4" />}
             </Button>
           </div>
         </div>

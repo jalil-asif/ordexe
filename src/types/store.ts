@@ -1,15 +1,27 @@
+export interface StoreSettings {
+  id?: string;
+  storeId?: string;
+  country?: string | null;
+  language?: string;
+  communities?: Record<string, string> | null;
+  disableCheckout?: boolean;
+  disableStore?: boolean;
+}
+
 export interface Store {
   id: string;
   name: string;
+  email?: string;
   phone: string;
   slug: string;
   brandColor: string;
   logo?: string;
   storeLogo?: string;
-  profileImage?: string;
   category: string;
+  currency?: string;
   createdAt: string;
   updatedAt: string;
+  settings?: StoreSettings;
 }
 
 export interface CreateStorePayload {
@@ -22,9 +34,13 @@ export interface CreateStorePayload {
 
 export interface UpdateStorePayload {
   name?: string;
-  phone?: string;
+  email?: string | null;
+  phone?: string | null;
   slug?: string;
   brandColor?: string;
   category?: string;
   storeLogo?: string;
+  profileImage?: string;
+  currency?: string;
+  settings?: StoreSettings;
 }

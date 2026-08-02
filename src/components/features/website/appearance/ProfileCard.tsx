@@ -5,33 +5,25 @@ import { User } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { StoreAppearance } from "@/types/storefront";
 import { DesignCard } from "../shared/DesignCard";
 import { AppearanceImageDropzone } from "./AppearanceImageDropzone";
 
 const CURRENCIES = [
   { value: "BDT", label: "BDT (৳)" },
-  { value: "USD", label: "USD ($)" },
-  { value: "EUR", label: "EUR (€)" },
-  { value: "GBP", label: "GBP (£)" },
   { value: "INR", label: "INR (₹)" },
+  { value: "PKR", label: "PKR (Rs)" },
+  { value: "USD", label: "USD ($)" },
+  { value: "GBP", label: "GBP (£)" },
 ];
 
 export function ProfileCard() {
   const { control, register, setValue } = useFormContext<StoreAppearance>();
 
-  const currency = useWatch({ control, name: "currency" }) || "BDT";
-  const profileImageUrl = useWatch({ control, name: "profileImage" });
   const storeLogoUrl = useWatch({ control, name: "storeLogo" });
 
-  const activeAvatarUrl = profileImageUrl || storeLogoUrl;
+  const activeAvatarUrl = storeLogoUrl;
 
   return (
     <DesignCard title="Profile" icon={<User className="size-4 text-primary" />}>
@@ -40,11 +32,7 @@ export function ProfileCard() {
           label="Upload"
           description="Max 1MB."
           value={activeAvatarUrl}
-          onChange={(url) => {
-            setValue("profileImage", url, {
-              shouldValidate: true,
-              shouldDirty: true,
-            });
+          onChange={(url: string) => {
             setValue("storeLogo", url, {
               shouldValidate: true,
               shouldDirty: true,
@@ -101,23 +89,17 @@ export function ProfileCard() {
             >
               Currency
             </Label>
-            <Select
-              value={currency}
-              onValueChange={(val) =>
-                setValue("currency", val, { shouldDirty: true })
-              }
+            <NativeSelect
+              id="currency"
+              {...register("currency")}
+              className="w-full"
             >
-              <SelectTrigger id="currency" className="w-full h-10 text-sm">
-                <SelectValue placeholder="BDT" />
-              </SelectTrigger>
-              <SelectContent>
-                {CURRENCIES.map((c) => (
-                  <SelectItem key={c.value} value={c.value}>
-                    {c.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              {CURRENCIES.map((c) => (
+                <NativeSelectOption key={c.value} value={c.value}>
+                  {c.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
           </div>
         </div>
 

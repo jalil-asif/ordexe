@@ -11,6 +11,7 @@ import type { StoreAppearance } from "@/types/storefront";
 import { useDesignStoreId } from "../store-design-context";
 import { ProfileCard } from "./ProfileCard";
 import { BrandCard } from "./BrandCard";
+import { DEFAULT_BRAND_COLOR } from "@/lib/constants";
 import { AdvancedOptionsCard } from "./AdvancedOptionsCard";
 
 export function AppearanceManager() {
@@ -34,13 +35,13 @@ export function AppearanceManager() {
   const onSubmit = (data: StoreAppearance) => {
     const cleanPayload: Partial<StoreAppearance> = {
       name: data.name?.trim(),
-      profileImage: data.profileImage || data.storeLogo,
-      storeLogo: data.storeLogo || data.profileImage,
+      storeLogo: data.storeLogo,
       phone: data.phone?.trim(),
       location: data.location?.trim(),
       currency: data.currency || "BDT",
       description: data.description?.trim(),
-      brandColor: data.brandColor || "#10B981",
+      brandColor: data.brandColor || DEFAULT_BRAND_COLOR,
+      backgroundColor: data.backgroundColor || "#FFFFFF",
       bannerImage: data.bannerImage,
       bannerText: data.bannerText?.trim(),
       bannerLink: data.bannerLink?.trim(),

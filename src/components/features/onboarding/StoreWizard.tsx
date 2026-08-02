@@ -13,6 +13,7 @@ import {
   storeFormSchema,
   type StoreFormValues,
 } from "@/schemas/onboarding.schema";
+import { DEFAULT_BRAND_COLOR } from "@/lib/constants";
 
 /** Derive initial form values from the authenticated user. */
 function deriveDefaults(
@@ -30,7 +31,7 @@ function deriveDefaults(
         .replace(/[^a-z0-9-]+/g, "")
         .slice(0, 30);
 
-  return { name, phone: "", slug, brandColor: "primary" };
+  return { name, phone: "", slug, brandColor: DEFAULT_BRAND_COLOR };
 }
 
 export function StoreWizard() {

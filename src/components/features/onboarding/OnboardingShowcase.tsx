@@ -31,7 +31,7 @@ export function OnboardingShowcase({
         {/* Floating Orbit Cards */}
         <div className="w-full relative h-72 flex items-center justify-center select-none">
           {/* Central Core Card */}
-          <Card className="w-48 bg-card border-border shadow-lg p-4 relative z-20 text-center space-y-3 rounded-xl animate-pulse duration-1000">
+          <Card className="w-48 bg-card p-4 relative z-20 text-center space-y-3 rounded-xl animate-pulse duration-1000">
             <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mx-auto border border-primary/20">
               <Globe className="size-5" />
             </div>

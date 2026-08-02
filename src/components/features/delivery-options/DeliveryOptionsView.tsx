@@ -47,7 +47,7 @@ export function DeliveryOptionsView({ storeId }: DeliveryOptionsViewProps) {
         </Button>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden p-6">
+      <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
         {isError ? (
           <div className="p-8 text-center bg-destructive/5 text-destructive font-medium text-sm rounded-lg">
             Failed to load delivery options. Please refresh the page.

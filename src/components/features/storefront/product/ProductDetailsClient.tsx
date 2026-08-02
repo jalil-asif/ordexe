@@ -10,6 +10,7 @@ import {
 } from "@/hooks/use-storefront";
 import { useCartStore } from "@/store/use-cart-store";
 import { getBrandColor } from "@/lib/utils";
+import { SUCCESS_COLOR } from "@/lib/constants";
 import type {
   PublicLandingData,
   StorefrontProduct,
@@ -211,30 +212,32 @@ export function ProductDetailsClient({
           <QuantityStepper quantity={quantity} onChange={setQuantity} />
 
           {/* Add to Cart Button */}
-          <div className="pt-4">
-            <Button
-              type="button"
-              onClick={handleAddToCart}
-              size="lg"
-              className="w-full"
-              style={{
-                backgroundColor: addedEffect ? "#10B981" : safeBrandColor,
-                color: "#FFFFFF",
-              }}
-            >
-              {addedEffect ? (
-                <>
-                  <CheckIcon className="size-5 animate-in zoom-in" />
-                  <span>Added to bag</span>
-                </>
-              ) : (
-                <>
-                  <ShoppingCart className="size-5" />
-                  <span>Add ৳{totalPrice.toLocaleString()}</span>
-                </>
-              )}
-            </Button>
-          </div>
+          {!store?.settings?.disableCheckout && (
+            <div className="pt-4">
+              <Button
+                type="button"
+                onClick={handleAddToCart}
+                size="lg"
+                className="w-full"
+                style={{
+                  backgroundColor: addedEffect ? SUCCESS_COLOR : safeBrandColor,
+                  color: "#fff",
+                }}
+              >
+                {addedEffect ? (
+                  <>
+                    <CheckIcon className="size-5 animate-in zoom-in" />
+                    <span>Added to bag</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart className="size-5" />
+                    <span>Add ৳{totalPrice.toLocaleString()}</span>
+                  </>
+                )}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
 

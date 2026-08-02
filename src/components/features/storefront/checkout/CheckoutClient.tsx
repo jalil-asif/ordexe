@@ -7,7 +7,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Check, PhoneIcon, Plus } from "lucide-react";
+import { ArrowLeft, Ban, Check, PhoneIcon, Plus } from "lucide-react";
 import {
   useCartStore,
   useStoreCartItems,
@@ -60,6 +60,7 @@ export function CheckoutClient({
   initialOrder,
 }: CheckoutClientProps) {
   const router = useRouter();
+  const [isSuccessRedirecting, setIsSuccessRedirecting] = useState(false);
 
   // Public Cart State
   const publicItems = useStoreCartItems(storeSlug);
@@ -148,6 +149,7 @@ export function CheckoutClient({
     });
 
   const {
+    store,
     brandColor,
     currency,
     isLoading: loadingLanding,
@@ -173,12 +175,16 @@ export function CheckoutClient({
 
   const placeOrderMutation = usePlaceCheckoutOrder(storeSlug, {
     onSuccess: (data) => {
-      toast.success("Order confirmed! Opening WhatsApp...");
+      setIsSuccessRedirecting(true);
+      toast.success("Order confirmed!");
       clearCart(storeSlug);
-      router.push(`/${storeSlug}`);
+
+      // Store the whatsappUrl in sessionStorage so the send page can use it
       if (data.whatsappUrl) {
-        window.open(data.whatsappUrl, "_blank");
+        sessionStorage.setItem(`waUrl_${data.order?.id}`, data.whatsappUrl);
       }
+
+      router.push(`/${storeSlug}/orders/${data.order?.id}/send`);
     },
     onError: (err) => {
       toast.error(err.message || "Failed to place checkout order");
@@ -298,7 +304,7 @@ export function CheckoutClient({
     }
   };
 
-  if (loadingLanding || loadingFields) {
+  if (loadingLanding || loadingFields || isSuccessRedirecting) {
     return (
       <div className="min-h-screen bg-background max-w-2xl mx-auto px-4 py-8 space-y-6">
         <Skeleton className="h-16 w-full rounded-2xl" />
@@ -328,6 +334,31 @@ export function CheckoutClient({
           <Button
             asChild
             className="rounded-full h-11 px-6 font-bold"
+            style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
+          >
+            <Link href={`/${storeSlug}`}>Return to Store</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (store?.settings?.disableCheckout && !isAdminMode) {
+    return (
+      <div className="bg-background text-foreground flex flex-col items-center justify-center p-6 text-center space-y-4 pt-16">
+        <div className="h-20 w-20 rounded-full bg-subtle flex items-center justify-center text-3xl">
+          <Ban />
+        </div>
+        <div className="space-y-1 max-w-xs">
+          <h3 className="font-bold text-lg">Checkout Unavailable</h3>
+          <p className="text-sm text-muted-foreground">
+            This store is currently temporarily closed and not accepting new
+            orders.
+          </p>
+        </div>
+        <div className="flex items-center gap-3 pt-2">
+          <Button
+            asChild
             style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
           >
             <Link href={`/${storeSlug}`}>Return to Store</Link>
@@ -434,7 +465,7 @@ export function CheckoutClient({
                 style={
                   isAdminMode
                     ? {}
-                    : { backgroundColor: "#25D366", color: "#FFFFFF" }
+                    : { backgroundColor: brandColor, color: "#FFFFFF" }
                 }
               >
                 {isAdminMode ? (
@@ -452,8 +483,8 @@ export function CheckoutClient({
                         ? "Creating..."
                         : "Create Order"
                     : placeOrderMutation.isPending
-                      ? "Sending Order..."
-                      : "Order via WhatsApp"}
+                      ? "Placing Order..."
+                      : "Place Order"}
                 </span>
               </Button>
             </div>

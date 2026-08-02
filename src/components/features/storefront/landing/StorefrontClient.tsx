@@ -9,10 +9,23 @@ import { getStoreBackgroundStyle } from "../shared/store-background";
 import { StorefrontEmptyState } from "../shared/StorefrontEmptyState";
 import { SectionCountdown } from "../shared/SectionCountdown";
 import ProductCategories from "./ProductCategories";
+import { Card, CardContent } from "@/components/ui/card";
 
 interface StorefrontClientProps {
   storeSlug: string;
   initialData?: PublicLandingData | null;
+}
+
+interface StoreSection {
+  url?: string;
+  description?: string;
+  imageUrl?: string;
+  link?: string;
+  videoUrl?: string;
+  targetDate?: string;
+  latitude?: number;
+  longitude?: number;
+  address?: string;
 }
 
 export function StorefrontClient({
@@ -47,7 +60,7 @@ export function StorefrontClient({
 
   if (isError || !store) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center">
+      <div className="flex flex-col items-center justify-center">
         <StorefrontEmptyState
           icon="🏪"
           title="Store Not Found"
@@ -59,7 +72,7 @@ export function StorefrontClient({
 
   return (
     <div
-      className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/20"
+      className="bg-background text-foreground flex flex-col selection:bg-primary/20"
       style={getStoreBackgroundStyle(store)}
     >
       {/* Hero Banner Section */}
@@ -93,7 +106,7 @@ export function StorefrontClient({
           </div>
         ) : (
           sections.map((section) => {
-            const config = (section.config || {}) as Record<string, any>;
+            const config = (section.config || {}) as StoreSection;
 
             if (section.type === "LINK") {
               if (!config.url) return null;
@@ -117,21 +130,20 @@ export function StorefrontClient({
             if (section.type === "TEXT") {
               if (!section.title && !config.description) return null;
               return (
-                <section
-                  key={section.id}
-                  className="space-y-3 rounded-2xl bg-card border border-border/80 p-6 shadow-2xs"
-                >
-                  {section.title && (
-                    <h3 className="font-bold text-lg text-foreground">
-                      {section.title}
-                    </h3>
-                  )}
-                  {config.description && (
-                    <div className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed">
-                      {config.description}
-                    </div>
-                  )}
-                </section>
+                <Card key={section.id}>
+                  <CardContent>
+                    {section.title && (
+                      <h3 className="font-bold text-lg text-foreground">
+                        {section.title}
+                      </h3>
+                    )}
+                    {config.description && (
+                      <div className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed">
+                        {config.description}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
               );
             }
 
@@ -144,10 +156,10 @@ export function StorefrontClient({
                     alt={section.title || "Promo Image"}
                     width={1200}
                     height={600}
-                    className="w-full h-auto object-cover max-h-[480px]"
+                    className="w-full h-auto object-cover max-h-120"
                   />
                   {section.title && (
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-6">
+                    <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent flex items-end p-6">
                       <h3 className="font-bold text-xl text-white drop-shadow-md">
                         {section.title}
                       </h3>
@@ -177,7 +189,7 @@ export function StorefrontClient({
               if (embedUrl.includes("youtube.com/watch?v=")) {
                 embedUrl = embedUrl.replace(
                   "youtube.com/watch?v=",
-                  "youtube.com/embed/"
+                  "youtube.com/embed/",
                 );
               } else if (embedUrl.includes("youtu.be/")) {
                 embedUrl = embedUrl.replace("youtu.be/", "youtube.com/embed/");
@@ -187,7 +199,7 @@ export function StorefrontClient({
               ) {
                 embedUrl = embedUrl.replace(
                   "vimeo.com/",
-                  "player.vimeo.com/video/"
+                  "player.vimeo.com/video/",
                 );
               }
               return (
@@ -260,9 +272,11 @@ export function StorefrontClient({
 
             return (
               <section key={section.id} className="space-y-4">
-                <div className="flex items-center justify-between border-b border-border pb-2">
+                <div className="flex items-center justify-between border-b border-border pb-4 mb-5">
                   <h3 className="font-semibold text-base sm:text-lg text-foreground flex items-center gap-2">
-                    <span>{section.category?.name || section.title || "Products"}</span>
+                    <span>
+                      {section.category?.name || section.title || "Products"}
+                    </span>
                   </h3>
                   <span className="text-xs text-muted-foreground font-medium">
                     {products.length} {products.length === 1 ? "item" : "items"}
@@ -272,7 +286,7 @@ export function StorefrontClient({
                 <div
                   className={
                     isGrid
-                      ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"
+                      ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 lg:gap-5"
                       : "space-y-2.5"
                   }
                 >

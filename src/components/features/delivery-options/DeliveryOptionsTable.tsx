@@ -79,11 +79,11 @@ export function DeliveryOptionsTable({
   return (
     <div className="w-full">
       {/* Mobile View */}
-      <div className="grid grid-cols-1 gap-4 sm:hidden">
+      <div className="flex flex-col sm:hidden w-full">
         {sortedOptions.map((opt) => (
           <div
             key={opt.id}
-            className="flex flex-col gap-3 p-4 bg-background border border-border rounded-lg shadow-sm"
+            className="flex flex-col gap-3 p-4 border-b border-border last:border-0 hover:bg-subtle/30 transition-colors"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1 space-y-1">
@@ -111,7 +111,7 @@ export function DeliveryOptionsTable({
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-border pt-3 mt-1">
+            <div className="flex items-center justify-between mt-1">
               <div className="flex items-center gap-2">
                 <Switch
                   checked={opt.isActive}

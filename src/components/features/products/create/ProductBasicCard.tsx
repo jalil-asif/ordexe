@@ -11,12 +11,9 @@ import type { CreateProductFormValues } from "@/schemas/product.schema";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { ProductCategorySelect } from "./ProductCategorySelect";
 
 interface ProductBasicCardProps {
@@ -27,6 +24,26 @@ interface ProductBasicCardProps {
   errors: FieldErrors<CreateProductFormValues>;
 }
 
+type ProductType =
+  | "PHYSICAL"
+  | "DIGITAL"
+  | "SUBSCRIPTION"
+  | "BOOKING"
+  | "OTHERS";
+
+interface ProductTypeOption {
+  value: ProductType;
+  label: string;
+}
+
+const productTypes: ProductTypeOption[] = [
+  { value: "PHYSICAL", label: "Physical" },
+  { value: "DIGITAL", label: "Digital" },
+  { value: "SUBSCRIPTION", label: "Subscription" },
+  { value: "BOOKING", label: "Booking" },
+  { value: "OTHERS", label: "Others" },
+];
+
 export function ProductBasicCard({
   storeId = "",
   register,
@@ -34,7 +51,6 @@ export function ProductBasicCard({
   watch,
   errors,
 }: ProductBasicCardProps) {
-  const typeValue = watch("type");
   const categoryIdValue = watch("categoryId");
 
   return (
@@ -61,20 +77,13 @@ export function ProductBasicCard({
         <Label htmlFor="type" className="text-xs font-semibold text-foreground">
           Type
         </Label>
-        <Select
-          value={typeValue}
-          onValueChange={(val: "PHYSICAL" | "DIGITAL") =>
-            setValue("type", val, { shouldValidate: true })
-          }
-        >
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="Select type" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="PHYSICAL">Physical</SelectItem>
-            <SelectItem value="DIGITAL">Digital</SelectItem>
-          </SelectContent>
-        </Select>
+        <NativeSelect id="type" {...register("type")} className="w-full">
+          {productTypes.map((type) => (
+            <NativeSelectOption key={type.value} value={type.value}>
+              {type.label}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
         {errors.type && (
           <p className="text-xs text-destructive font-medium">
             {errors.type.message}
@@ -85,7 +94,9 @@ export function ProductBasicCard({
       {/* Category Field (Extracted Component) */}
       <ProductCategorySelect
         storeId={storeId}
-        value={watch("categoryIds") || (categoryIdValue ? [categoryIdValue] : [])}
+        value={
+          watch("categoryIds") || (categoryIdValue ? [categoryIdValue] : [])
+        }
         onValueChange={(val) =>
           setValue("categoryId", val, { shouldValidate: true })
         }

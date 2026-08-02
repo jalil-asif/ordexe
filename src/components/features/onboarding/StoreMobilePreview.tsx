@@ -2,7 +2,6 @@
 
 import { Menu, Search, ShoppingBag, ShoppingCart } from "lucide-react";
 import { useFormContext } from "react-hook-form";
-import { BRAND_THEMES } from "@/data/brand-themes";
 import type { StoreFormValues } from "@/schemas/onboarding.schema";
 
 export function StoreMobilePreview() {
@@ -14,14 +13,14 @@ export function StoreMobilePreview() {
 
   const displayName = name?.trim() || "Blue Sky Shop";
   const displaySlug = slug?.trim() || "blue-sky-shop";
-  const selectedTheme =
-    BRAND_THEMES.find((t) => t.id === brandColor) || BRAND_THEMES[0];
+  const safeBrandColor = brandColor || "#0066FF";
 
   return (
     <div className="hidden lg:flex lg:col-span-6 bg-muted/30 p-8 sm:p-12 flex-col items-center justify-center relative overflow-hidden border-l border-border min-h-160">
       {/* Subtle background glow reactive to selected theme */}
       <div
-        className={`absolute -top-20 -right-20 size-72 rounded-full ${selectedTheme.bg} opacity-10 blur-3xl pointer-events-none transition-all duration-500`}
+        className={`absolute -top-20 -right-20 size-72 rounded-full opacity-10 blur-3xl pointer-events-none transition-all duration-500`}
+        style={{ backgroundColor: safeBrandColor }}
       />
       <div className="absolute -bottom-20 -left-20 size-72 rounded-full bg-chart-1 opacity-10 blur-3xl pointer-events-none" />
 
@@ -38,12 +37,14 @@ export function StoreMobilePreview() {
 
         {/* Store Banner Area */}
         <div
-          className={`h-24 ${selectedTheme.bg}/15 relative flex items-end justify-center pb-0 transition-colors duration-300`}
+          className={`h-24 relative flex items-end justify-center pb-0 transition-colors duration-300`}
+          style={{ backgroundColor: `${safeBrandColor}26` }}
         >
           {/* Overlapping Round Logo */}
           <div className="size-16 rounded-full bg-card border-2 border-border shadow-md flex items-center justify-center -mb-8 z-10 text-foreground">
             <ShoppingCart
-              className={`size-7 ${selectedTheme.text} transition-colors duration-300`}
+              className={`size-7 transition-colors duration-300`}
+              style={{ color: safeBrandColor }}
             />
           </div>
         </div>
@@ -67,7 +68,7 @@ export function StoreMobilePreview() {
               <div className="h-3.5 w-3/4 bg-muted-foreground/20 rounded-md" />
               <div className="h-3 w-1/2 bg-muted-foreground/10 rounded-md" />
             </div>
-            <div className={`text-xs font-bold ${selectedTheme.text} shrink-0`}>
+            <div className={`text-xs font-bold shrink-0`} style={{ color: safeBrandColor }}>
               ৳1,250
             </div>
           </div>
@@ -79,7 +80,7 @@ export function StoreMobilePreview() {
               <div className="h-3.5 w-2/3 bg-muted-foreground/20 rounded-md" />
               <div className="h-3 w-1/3 bg-muted-foreground/10 rounded-md" />
             </div>
-            <div className={`text-xs font-bold ${selectedTheme.text} shrink-0`}>
+            <div className={`text-xs font-bold shrink-0`} style={{ color: safeBrandColor }}>
               ৳850
             </div>
           </div>
@@ -91,7 +92,7 @@ export function StoreMobilePreview() {
               <div className="h-3.5 w-4/5 bg-muted-foreground/20 rounded-md" />
               <div className="h-3 w-2/5 bg-muted-foreground/10 rounded-md" />
             </div>
-            <div className={`text-xs font-bold ${selectedTheme.text} shrink-0`}>
+            <div className={`text-xs font-bold shrink-0`} style={{ color: safeBrandColor }}>
               ৳2,400
             </div>
           </div>
@@ -100,7 +101,8 @@ export function StoreMobilePreview() {
         {/* Live Bottom Cart Floating Bar */}
         <div className="p-4 bg-card/80 backdrop-blur-md border-t rounded-b-[2.5rem] border-border mt-auto">
           <div
-            className={`w-full ${selectedTheme.bg} text-primary-foreground rounded-xl py-3 px-4 shadow-md flex items-center justify-between text-xs font-semibold transition-colors duration-300`}
+            className={`w-full text-white rounded-xl py-3 px-4 shadow-md flex items-center justify-between text-xs font-semibold transition-colors duration-300`}
+            style={{ backgroundColor: safeBrandColor }}
           >
             <span className="size-5 rounded-full bg-background/20 flex items-center justify-center text-[10px]">
               1

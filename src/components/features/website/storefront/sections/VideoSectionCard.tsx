@@ -10,7 +10,7 @@ import {
   useUpdateStorefrontSection,
   useDeleteStorefrontSection,
 } from "@/hooks/use-website-design";
-import type { StorefrontSection } from "@/types/storefront";
+import type { StorefrontSection, VideoConfig } from "@/types/storefront";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import {
@@ -39,16 +39,18 @@ export const VideoSectionCard = memo(function VideoSectionCard({
 
   const updateMutation = useUpdateStorefrontSection(storeId, {
     onSuccess: () => toast.success("Video section updated"),
-    onError: (err) => toast.error(err.message || "Failed to update video section"),
+    onError: (err) =>
+      toast.error(err.message || "Failed to update video section"),
   });
 
   const deleteMutation = useDeleteStorefrontSection(storeId, {
     onSuccess: () => toast.success("Video section deleted"),
-    onError: (err) => toast.error(err.message || "Failed to delete video section"),
+    onError: (err) =>
+      toast.error(err.message || "Failed to delete video section"),
   });
 
   const currentTitle = section.title || "";
-  const currentVideoUrl = (section.config as any)?.videoUrl || "";
+  const currentVideoUrl = (section.config as VideoConfig)?.videoUrl || "";
 
   return (
     <DesignCard>
@@ -105,7 +107,9 @@ export const VideoSectionCard = memo(function VideoSectionCard({
         </div>
 
         <div className="flex items-center justify-between pt-2 border-t border-border">
-          <span className="text-xs text-muted-foreground">Changes save automatically</span>
+          <span className="text-xs text-muted-foreground">
+            Changes save automatically
+          </span>
           <Button
             type="button"
             variant="ghost"

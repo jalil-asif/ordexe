@@ -45,9 +45,7 @@ export function OrderSummaryCard({
       <div className="flex items-center justify-between border-b border-border pb-3">
         <h5 className="font-semibold text-base text-foreground flex items-center gap-2">
           <ShoppingBagIcon className="size-4" style={{ color: brandColor }} />
-          <span>
-            Summary ({itemsCount} items)
-          </span>
+          <span>Summary ({itemsCount} items)</span>
         </h5>
         <Link
           href={`/${storeSlug}/cart`}
@@ -63,7 +61,7 @@ export function OrderSummaryCard({
           {items.map((item) => (
             <div
               key={`${item.productId}-${item.variantId || "base"}`}
-              className="pt-3 first:pt-0 flex items-start justify-between gap-3 text-sm"
+              className="pt-3 pb-3 last:pb-0 first:pt-0 flex items-start justify-between gap-3 text-sm"
             >
               <div className="flex items-start gap-3 min-w-0 flex-1">
                 <div className="size-11 rounded-lg bg-subtle border border-border/60 flex items-center justify-center shrink-0 overflow-hidden text-lg">
@@ -115,7 +113,9 @@ export function OrderSummaryCard({
           <span className="font-medium text-foreground">
             {appliedDiscount?.code === "FREE_DELIVERY" ? (
               <span className="line-through opacity-50 mr-2">
-                {deliveryFee === 0 ? "" : `${deliveryFee.toLocaleString()} ${currency}`}
+                {deliveryFee === 0
+                  ? ""
+                  : `${deliveryFee.toLocaleString()} ${currency}`}
               </span>
             ) : null}
             {appliedDiscount?.code === "FREE_DELIVERY" || deliveryFee === 0
