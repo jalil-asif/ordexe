@@ -10,7 +10,14 @@ const SignInForm = () => {
   const handleGoogleSignIn = () => {
     setIsLoading(true);
     const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-    window.location.href = `${baseUrl}/auth/google`;
+    const searchParams = new URLSearchParams(window.location.search);
+    const callbackUrl = searchParams.get('callbackUrl');
+    
+    const targetUrl = new URL(`${baseUrl}/auth/google`);
+    if (callbackUrl) {
+      targetUrl.searchParams.set('callbackUrl', callbackUrl);
+    }
+    window.location.href = targetUrl.toString();
   };
 
   return (

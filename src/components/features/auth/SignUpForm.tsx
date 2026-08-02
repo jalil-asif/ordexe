@@ -10,7 +10,15 @@ const SignUpForm = () => {
   const handleGoogleSignUp = () => {
     setIsLoading(true);
     const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-    window.location.href = `${baseUrl}/auth/google?action=signup`;
+    const searchParams = new URLSearchParams(window.location.search);
+    const callbackUrl = searchParams.get('callbackUrl');
+    
+    const targetUrl = new URL(`${baseUrl}/auth/google`);
+    targetUrl.searchParams.set('action', 'signup');
+    if (callbackUrl) {
+      targetUrl.searchParams.set('callbackUrl', callbackUrl);
+    }
+    window.location.href = targetUrl.toString();
   };
 
   return (

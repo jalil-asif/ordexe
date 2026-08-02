@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Store as StoreIcon, Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useStores } from "@/hooks/use-stores";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -14,6 +15,14 @@ import { StoreCard } from "./StoreCard";
 export function StoreList() {
   const { stores, isLoading, isError } = useStores();
   const [searchQuery, setSearchQuery] = useState("");
+  const router = useRouter();
+
+  // Smart redirect: if there's exactly 1 store, go directly to it
+  React.useEffect(() => {
+    if (!isLoading && !isError && stores.length === 1) {
+      router.replace(`/admin/stores/${stores[0].id}`);
+    }
+  }, [stores, isLoading, isError, router]);
 
   const filteredStores = stores.filter(
     (store) =>
