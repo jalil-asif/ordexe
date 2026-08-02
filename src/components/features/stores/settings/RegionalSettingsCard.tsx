@@ -1,4 +1,4 @@
-import { Controller, useFormContext } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 import {
   Field,
   FieldLabel,
@@ -7,13 +7,9 @@ import {
   FieldDescription,
 } from "@/components/ui/field";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { Card, CardContent } from "@/components/ui/card";
 import { HelpCircle } from "lucide-react";
 import {
@@ -24,7 +20,7 @@ import {
 } from "@/components/ui/tooltip";
 
 export function RegionalSettingsCard() {
-  const { control } = useFormContext();
+  const { register, getFieldState } = useFormContext();
 
   return (
     <Card>
@@ -45,69 +41,72 @@ export function RegionalSettingsCard() {
           </h3>
         </div>
         <div className="space-y-5">
-          <Controller
-            control={control}
-            name="settings.country"
-            render={({ field, fieldState }) => (
-              <Field>
-                <FieldLabel>Country/Region</FieldLabel>
-                <FieldContent>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value || undefined}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select a country" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Bangladesh">Bangladesh</SelectItem>
-                      <SelectItem value="India">India</SelectItem>
-                      <SelectItem value="Pakistan">Pakistan</SelectItem>
-                      <SelectItem value="USA">United States</SelectItem>
-                      <SelectItem value="UK">United Kingdom</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FieldContent>
-                <FieldError errors={[fieldState.error]} />
-              </Field>
-            )}
-          />
+          <Field>
+            <FieldLabel>Country/Region</FieldLabel>
+            <FieldContent>
+              <NativeSelect
+                id="country"
+                {...register("settings.country")}
+                className="w-full"
+              >
+                <NativeSelectOption value="" disabled>
+                  Select a country
+                </NativeSelectOption>
+                <NativeSelectOption value="Bangladesh">
+                  Bangladesh
+                </NativeSelectOption>
+                <NativeSelectOption value="India">India</NativeSelectOption>
+                <NativeSelectOption value="Pakistan">
+                  Pakistan
+                </NativeSelectOption>
+                <NativeSelectOption value="United States">
+                  United States
+                </NativeSelectOption>
+                <NativeSelectOption value="United Kingdom">
+                  United Kingdom
+                </NativeSelectOption>
+              </NativeSelect>
+            </FieldContent>
+            <FieldError errors={[getFieldState("settings.country").error]} />
+          </Field>
 
-          <Controller
-            control={control}
-            name="settings.language"
-            render={({ field, fieldState }) => (
-              <Field>
-                <FieldLabel>Language</FieldLabel>
-                <FieldDescription>
-                  Select the language for your store. This will change the
-                  language of your store interface.
-                </FieldDescription>
-                <FieldContent>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value || "en"}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select a language" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="en">Default</SelectItem>
-                      <SelectItem value="bn">Bangla</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FieldContent>
-                <FieldError errors={[fieldState.error]} />
-              </Field>
-            )}
-          />
+          <Field>
+            <FieldLabel>Language</FieldLabel>
+            <FieldDescription>
+              Select the language for your store. This will change the language
+              of your store interface.
+            </FieldDescription>
+            <FieldContent>
+              <NativeSelect
+                id="language"
+                {...register("settings.language")}
+                className="w-full"
+              >
+                <NativeSelectOption value="en">
+                  Default (English)
+                </NativeSelectOption>
+                <NativeSelectOption value="bn">Bangla</NativeSelectOption>
+              </NativeSelect>
+            </FieldContent>
+            <FieldError errors={[getFieldState("settings.language").error]} />
+          </Field>
 
           <Field>
             <FieldLabel>Currency</FieldLabel>
             <FieldContent>
-              <Input placeholder="BDT" {...control.register("currency")} />
+              <NativeSelect
+                id="currency"
+                {...register("currency")}
+                className="w-full"
+              >
+                <NativeSelectOption value="BDT">BDT (৳)</NativeSelectOption>
+                <NativeSelectOption value="INR">INR (₹)</NativeSelectOption>
+                <NativeSelectOption value="PKR">PKR (Rs)</NativeSelectOption>
+                <NativeSelectOption value="USD">USD ($)</NativeSelectOption>
+                <NativeSelectOption value="GBP">GBP (£)</NativeSelectOption>
+              </NativeSelect>
             </FieldContent>
-            <FieldError errors={[control.getFieldState("currency").error]} />
+            <FieldError errors={[getFieldState("currency").error]} />
           </Field>
         </div>
       </CardContent>

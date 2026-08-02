@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
+
 import { Button } from "@/components/ui/button";
 import { GeneralSettingsCard } from "./GeneralSettingsCard";
 import { RegionalSettingsCard } from "./RegionalSettingsCard";
@@ -14,46 +14,20 @@ import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-
-const formSchema = z.object({
-  name: z.string().min(1, "Store name is required"),
-  email: z.string().email("Invalid email address").optional().or(z.literal("")),
-  phone: z.string().optional().or(z.literal("")),
-  slug: z
-    .string()
-    .min(1, "Store link (slug) is required")
-    .regex(
-      /^[a-z0-9-]+$/,
-      "Slug can only contain lowercase letters, numbers, and hyphens",
-    ),
-  category: z.string().optional(),
-  currency: z.string().optional(),
-  settings: z
-    .object({
-      country: z.string().nullable().optional(),
-      language: z.string().optional(),
-      communities: z
-        .object({
-          whatsapp: z.string().optional(),
-          telegram: z.string().optional(),
-          instagram: z.string().optional(),
-          facebook: z.string().optional(),
-        })
-        .optional(),
-      disableCheckout: z.boolean().optional(),
-      disableStore: z.boolean().optional(),
-    })
-    .optional(),
-});
-
-type SettingsFormValues = z.infer<typeof formSchema>;
+import {
+  settingsSchema,
+  SettingsFormValues,
+  Currency,
+  Country,
+  Language,
+} from "@/schemas/settings.schema";
 
 export function SettingsManager({ storeId }: { storeId: string }) {
   const { store, isLoading, error } = useStore(storeId);
   const updateStore = useUpdateStore();
   console.log(store);
   const form = useForm<SettingsFormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(settingsSchema),
     defaultValues: {
       name: "",
       email: "",
@@ -84,10 +58,10 @@ export function SettingsManager({ storeId }: { storeId: string }) {
         phone: store.phone || "",
         slug: store.slug || "",
         category: store.category || "",
-        currency: store.currency || "BDT",
+        currency: (store.currency as Currency) || "BDT",
         settings: {
-          country: store.settings?.country || null,
-          language: store.settings?.language || "en",
+          country: (store.settings?.country as Country | null) || null,
+          language: (store.settings?.language as Language) || "en",
           communities: {
             whatsapp: store.settings?.communities?.whatsapp || "",
             telegram: store.settings?.communities?.telegram || "",
