@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Store as StoreIcon, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -18,7 +18,7 @@ export function StoreList() {
   const router = useRouter();
 
   // Smart redirect: if there's exactly 1 store, go directly to it
-  React.useEffect(() => {
+  useEffect(() => {
     if (!isLoading && !isError && stores.length === 1) {
       router.replace(`/admin/stores/${stores[0].id}`);
     }

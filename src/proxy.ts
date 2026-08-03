@@ -3,13 +3,13 @@ import type { NextRequest } from 'next/server';
 import { isAuthRoute, isProtectedRoute, ROUTES } from '@/lib/auth/routes';
 
 /**
- * Edge middleware for route protection.
+ * Edge proxy for route protection.
  * Runs before any page renders. Checks for the `accessToken` cookie.
  * 
  * NOTE: This only checks if the cookie EXISTS. It does not verify the JWT payload.
  * Client-side guard components (AuthGuard/GuestGuard) will verify the actual auth state.
  */
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
   
   // Check if the auth cookie exists
@@ -46,7 +46,7 @@ export function middleware(request: NextRequest) {
 }
 
 /**
- * Configure which routes the middleware should run on.
+ * Configure which routes the proxy should run on.
  * We want to skip static files, images, and API routes to save execution time.
  */
 export const config = {

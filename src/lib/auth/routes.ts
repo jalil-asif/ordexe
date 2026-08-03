@@ -1,6 +1,6 @@
 /**
  * Centralized route configuration for authentication and authorization.
- * Single source of truth — used by both middleware and guard components.
+ * Single source of truth — used by both proxy and guard components.
  */
 
 /**

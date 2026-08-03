@@ -19,15 +19,12 @@ export function GuestGuard({ children }: { children: React.ReactNode }) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
-
-
   // If this isn't an auth route (e.g. it's /signout), we don't want to enforce guest mode
   const isAuth = isAuthRoute(pathname);
 
   useEffect(() => {
     // If we've finished loading, the user IS authenticated, and they are on an auth page (signin/signup)
     if (isAuth && !isLoading && isAuthenticated) {
-
       // If there was a callbackUrl in the query params, redirect there instead
       const callbackUrl = searchParams.get("callbackUrl");
       const redirectUrl = callbackUrl
