@@ -5,8 +5,8 @@ import { usePublicLanding } from "@/hooks/use-storefront";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { PublicLandingData } from "@/types/storefront";
 import { ProductCard } from "../shared/ProductCard";
+import { notFound } from "next/navigation";
 import { getStoreBackgroundStyle } from "../shared/store-background";
-import { StorefrontEmptyState } from "../shared/StorefrontEmptyState";
 import { SectionCountdown } from "../shared/SectionCountdown";
 import ProductCategories from "./ProductCategories";
 import { Card, CardContent } from "@/components/ui/card";
@@ -59,15 +59,7 @@ export function StorefrontClient({
   }
 
   if (isError || !store) {
-    return (
-      <div className="flex flex-col items-center justify-center">
-        <StorefrontEmptyState
-          icon="🏪"
-          title="Store Not Found"
-          description={`The storefront URL (/${storeSlug}) may be inactive or incorrect. Please contact the store owner.`}
-        />
-      </div>
-    );
+    notFound();
   }
 
   return (

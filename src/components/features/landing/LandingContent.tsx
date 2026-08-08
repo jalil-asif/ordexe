@@ -11,12 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-} from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Collapsible,
   CollapsibleTrigger,
@@ -58,7 +53,7 @@ export function LandingContent() {
   const [openFaq, setOpenFaq] = React.useState<number | null>(0);
 
   return (
-    <section className="w-full py-16 md:py-24 bg-background text-foreground">
+    <section className="w-full py-12 sm:py-16 bg-background text-foreground">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         <Tabs
           defaultValue="overview"
@@ -139,7 +134,8 @@ export function LandingContent() {
 
                       <div className="p-4 space-y-3 bg-muted/20 text-xs">
                         <div className="bg-card p-3 rounded-xl border border-border/50 max-w-[85%] text-foreground shadow-sm">
-                          Hi! Can I try on the new Autumn hoodie avatar wearable?
+                          Hi! Can I try on the new Autumn hoodie avatar
+                          wearable?
                         </div>
                         <div className="bg-primary text-primary-foreground p-3 rounded-xl max-w-[85%] ml-auto shadow-sm">
                           Yes! Sending the 3D wearable link to your spatial
@@ -323,7 +319,7 @@ export function LandingContent() {
                         <ChevronDown
                           className={cn(
                             "h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200 ml-4",
-                            isOpen && "rotate-180 text-foreground"
+                            isOpen && "rotate-180 text-foreground",
                           )}
                         />
                       </CollapsibleTrigger>
@@ -341,4 +337,3 @@ export function LandingContent() {
     </section>
   );
 }
-
