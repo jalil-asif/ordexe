@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PhoneMockup } from "@/components/common/phone-mockup";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export function HeroBanner() {
   return (
@@ -16,28 +16,31 @@ export function HeroBanner() {
         }}
       >
         <div className="flex max-w-6xl mx-auto flex-col items-center justify-between gap-12 px-4 md:flex-row md:gap-8 md:px-8">
-          <div className="flex w-full flex-col items-center lg:items-start justify-center lg:w-1/2 md:pr-8 lg:pr-16 ">
-            <h1 className="mb-6 font-heading text-3xl sm:text-4xl font-medium text-foreground">
-              Ordexe Business <br className="max-lg:hidden" />
-              Suite
+          <div className="flex w-full flex-col items-center lg:items-start justify-center lg:w-3/5 md:pr-8 lg:pr-16 ">
+            <h1 className="mb-6 font-heading text-4xl sm:text-5xl font-medium max-w-xl max-lg:mx-auto max-lg:text-center">
+              Launch a beautiful, <br className="max-lg:hidden" />
+              mobile-friendly online store in minutes.
             </h1>
-            <p className="mb-8 max-w-xl text-base sm:text-lg text-foreground max-lg:mx-auto max-lg:text-center">
-              Manage all of your immersive 3D storefronts, branded avatars, and
-              spatial customer analytics from one unified platform with Ordexe
-              Business Suite.
+            <p className="mb-8 max-w-xl text-lg sm:text-xl lg:text-[1.3rem] text-foreground/80 max-lg:mx-auto max-lg:text-center">
+              Easily manage your entire product catalog and receive customer
+              orders directly in your WhatsApp inbox - without paying any
+              commissions or transaction fees.
             </p>
-            <div>
-              <Button asChild className="py-6 px-10">
+            <div className="flex items-center max-lg:justify-center gap-6">
+              <Button
+                asChild
+                className="py-7 px-10 rounded-full text-base font-semibold"
+              >
                 <Link href="/signup">Get started</Link>
               </Button>
               <Button
                 asChild
                 variant="link"
-                className="ms-3 text-muted-foreground hover:no-underline hover:opacity-70 font-normal"
+                className="text-foreground hover:no-underline hover:opacity-70 font-medium text-base px-0"
               >
-                <Link href="#signup" className="flex items-center gap-2">
-                  <span className="size-5 rounded-full border border-primary flex items-center justify-center">
-                    <ChevronRight className="size-3 text-primary" />
+                <Link href="#signup" className="flex items-center gap-3">
+                  <span className="size-6 rounded-full border border-primary flex items-center justify-center">
+                    <ArrowRight className="size-3.5 text-primary" />
                   </span>
                   Keep learning
                 </Link>
@@ -46,7 +49,7 @@ export function HeroBanner() {
           </div>
         </div>
       </div>
-      <div className="max-w-6xl mx-auto px-4 md:px-8 flex justify-center lg:justify-end lg:-mt-125 max-lg:py-12">
+      <div className="max-w-6xl mx-auto px-4 md:px-8 flex justify-center lg:justify-end lg:-mt-140 max-lg:py-12">
         <PhoneMockup>
           <video
             src="/videos/1.mp4"

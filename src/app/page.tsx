@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import { Navbar } from "@/components/layouts/Navbar";
 import { HeroBanner } from "@/components/features/landing/HeroBanner";
-import { LandingContent } from "@/components/features/landing/LandingContent";
 import { PricingSection } from "@/components/features/landing/PricingSection";
 import { Footer } from "@/components/layouts/Footer";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import Overview from "@/components/features/landing/Overview";
+import KeyFeatures from "@/components/features/landing/KeyFeatures";
+import Faq from "@/components/features/landing/Faq";
+import HowItWorks from "@/components/features/landing/HowItWorks";
+import Cta from "@/components/features/landing/Cta";
 
 export const metadata: Metadata = {
   title: "Ordexe Business Suite - All-in-One Metaverse Business Management",
@@ -20,10 +24,13 @@ export default function Home() {
       <Navbar />
       <main className="flex-1">
         <HeroBanner />
-        <LandingContent />
+        <Overview />
+        <KeyFeatures />
+        <HowItWorks />
+        <Faq />
         <section className="w-full py-12 sm:py-16 overflow-hidden relative">
           <PricingSection />
-          <div className="text-center">
+          <div className="text-center mt-12">
             <Button variant="link">
               <Link
                 href="/pricing#compare-plans"
@@ -35,6 +42,7 @@ export default function Home() {
             </Button>
           </div>
         </section>
+        <Cta />
       </main>
       <Footer />
     </div>
