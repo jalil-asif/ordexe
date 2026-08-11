@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Navbar } from "@/components/layouts/Navbar";
 import { Footer } from "@/components/layouts/Footer";
-import Faq from "@/components/features/landing/Faq";
 import ContactSection from "@/components/features/landing/ContactSection";
 
 export const metadata: Metadata = {
@@ -15,7 +14,6 @@ export default function ContactPage() {
     <div>
       <Navbar />
       <ContactSection />
-      <Faq />
       <Footer />
     </div>
   );

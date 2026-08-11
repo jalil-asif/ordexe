@@ -34,9 +34,9 @@ const footerLinks = [
     links: [
       { label: "About Ordexe", href: "#" },
       { label: "Customer Case Studies", href: "#" },
-      { label: "Privacy Policy", href: "#" },
-      { label: "Terms of Service", href: "#" },
-      { label: "Security & Compliance", href: "#" },
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms of Service", href: "/terms" },
+      { label: "Security & Compliance", href: "/security" },
     ],
   },
 ];
@@ -97,7 +97,7 @@ export function Footer() {
                 the unsubscribe link included on our emails. For more
                 information about how Ordexe handles your data please read our{" "}
                 <Link
-                  href="#"
+                  href="/privacy"
                   className="underline text-slate-300 hover:text-white"
                 >
                   Privacy Policy
@@ -178,10 +178,10 @@ export function Footer() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <span>© 2026 Ordexe Inc. All rights reserved.</span>
-            <Link href="#" className="hover:text-slate-300 transition-colors">
+            <Link href="/privacy" className="hover:text-slate-300 transition-colors">
               Privacy
             </Link>
-            <Link href="#" className="hover:text-slate-300 transition-colors">
+            <Link href="/terms" className="hover:text-slate-300 transition-colors">
               Terms
             </Link>
             <Link href="#" className="hover:text-slate-300 transition-colors">

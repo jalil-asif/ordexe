@@ -22,7 +22,7 @@ export default function ContactSection() {
           </div>
         </div>
       </section>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto px-4 md:px-8 relative z-10 -mt-32 mb-12">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto px-4 md:px-8 relative z-10 -mt-32 mb-24">
         {/* Chat Card */}
         <Card className="p-0 max-w-md mx-auto w-full">
           <CardContent className="p-6 text-center flex flex-col items-center">

@@ -20,7 +20,7 @@ export function PhoneMockup({
       <div className="absolute top-45 -right-0.5 h-18.75 w-0.75 bg-linear-to-b from-zinc-500 to-zinc-700 rounded-r-sm shadow-inner z-0"></div>
 
       {/* Main Phone Body (Outer Metallic Rim) */}
-      <div className="absolute inset-0 rounded-[3.4rem] p-0.75 bg-linear-to-br from-zinc-400 via-zinc-700 to-zinc-900 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5),inset_0_0_2px_1px_rgba(255,255,255,0.3)] z-10 overflow-hidden">
+      <div className="absolute inset-0 rounded-[3.4rem] p-0.75 bg-linear-to-br from-zinc-400 via-zinc-700 to-zinc-900 shadow-[0_16px_30px_-12px_rgba(0,0,0,0.5),inset_0_0_2px_1px_rgba(255,255,255,0.3)] z-10 overflow-hidden">
         {/* Antenna Bands (Cut into the rim) */}
         <div className="absolute top-20 -left-1 h-1.25 w-1.5 bg-zinc-800 z-20"></div>
         <div className="absolute top-20 -right-1 h-1.25 w-1.5 bg-zinc-800 z-20"></div>

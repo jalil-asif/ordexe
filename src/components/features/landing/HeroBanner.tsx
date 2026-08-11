@@ -42,7 +42,7 @@ export function HeroBanner() {
                   <span className="size-6 rounded-full border border-primary flex items-center justify-center">
                     <ArrowRight className="size-3.5 text-primary" />
                   </span>
-                  Keep learning
+                  Keep exploring
                 </Link>
               </Button>
             </div>

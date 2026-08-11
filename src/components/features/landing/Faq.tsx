@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { CornerDownRight, ChevronDown } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { CornerDownRight } from "lucide-react";
 import {
-  Collapsible,
-  CollapsibleTrigger,
-  CollapsibleContent,
-} from "@/components/ui/collapsible";
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 const faqItems = [
   {
@@ -33,8 +33,6 @@ const faqItems = [
 ];
 
 export default function Faq() {
-  const [openFaq, setOpenFaq] = React.useState<number | null>(0);
-
   return (
     <section className="py-16">
       <div className="max-w-5xl mx-auto px-4 md:px-8">
@@ -44,36 +42,23 @@ export default function Faq() {
             <span>FAQ</span>
           </div>
           <h2 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-foreground text-center">
-            Get answers to frequently asked questions{" "}
-            <br className="max-md:hidden" /> about Ordexe Business Suite.
+            Common Questions
           </h2>
         </div>
 
-        <div className="divide-y divide-border/80 border-t border-b border-border/80 pt-2">
-          {faqItems.map((item, index) => {
-            const isOpen = openFaq === index;
-            return (
-              <Collapsible
-                key={index}
-                open={isOpen}
-                onOpenChange={() => setOpenFaq(isOpen ? null : index)}
-                className="py-5"
-              >
-                <CollapsibleTrigger className="flex w-full items-center justify-between text-left font-medium text-foreground transition-colors hover:text-primary cursor-pointer">
-                  <span className="text-base sm:text-lg">{item.question}</span>
-                  <ChevronDown
-                    className={cn(
-                      "h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200 ml-4",
-                      isOpen && "rotate-180 text-foreground",
-                    )}
-                  />
-                </CollapsibleTrigger>
-                <CollapsibleContent className="mt-3.5 text-sm sm:text-base leading-relaxed text-muted-foreground pr-8">
+        <div className="pt-2">
+          <Accordion type="single" collapsible>
+            {faqItems.map((item, index) => (
+              <AccordionItem key={index} value={`item-${index}`}>
+                <AccordionTrigger className="text-lg">
+                  {item.question}
+                </AccordionTrigger>
+                <AccordionContent className="text-base">
                   {item.answer}
-                </CollapsibleContent>
-              </Collapsible>
-            );
-          })}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
       </div>
     </section>
