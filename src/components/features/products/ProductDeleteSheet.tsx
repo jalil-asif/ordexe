@@ -108,7 +108,7 @@ export function ProductDeleteSheet({
               onChange={(e) => setConfirmText(e.target.value)}
               placeholder={product.name}
               disabled={isPending}
-              className="h-10 font-mono text-sm selection:bg-destructive/20 selection:text-destructive focus-visible:ring-destructive"
+              className="h-10 font-mono text-sm focus-visible:ring-destructive"
             />
           </div>
         </div>

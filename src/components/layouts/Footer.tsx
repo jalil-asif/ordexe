@@ -6,28 +6,9 @@ import { Globe, Check } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import Image from "next/image";
 
 const footerLinks = [
-  {
-    title: "Ordexe Platform",
-    links: [
-      { label: "3D Storefront Builder", href: "#" },
-      { label: "Avatar Wearables Studio", href: "#" },
-      { label: "Spatial Analytics & Heatmaps", href: "#" },
-      { label: "Real-time Inventory Sync", href: "#" },
-      { label: "WebVR & Spatial Engine", href: "#" },
-    ],
-  },
-  {
-    title: "Solutions & Goals",
-    links: [
-      { label: "Launch a 3D Storefront", href: "#" },
-      { label: "Drive Virtual Foot Traffic", href: "#" },
-      { label: "Host Spatial Events & Drops", href: "#" },
-      { label: "Scale Cross-Platform Sales", href: "#" },
-      { label: "Integrate Shopify / API", href: "#" },
-    ],
-  },
   {
     title: "Industries",
     links: [
@@ -53,9 +34,9 @@ const footerLinks = [
     links: [
       { label: "About Ordexe", href: "#" },
       { label: "Customer Case Studies", href: "#" },
-      { label: "Privacy Policy", href: "#" },
-      { label: "Terms of Service", href: "#" },
-      { label: "Security & Compliance", href: "#" },
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms of Service", href: "/terms" },
+      { label: "Security & Compliance", href: "/security" },
     ],
   },
 ];
@@ -116,7 +97,7 @@ export function Footer() {
                 the unsubscribe link included on our emails. For more
                 information about how Ordexe handles your data please read our{" "}
                 <Link
-                  href="#"
+                  href="/privacy"
                   className="underline text-slate-300 hover:text-white"
                 >
                   Privacy Policy
@@ -147,6 +128,29 @@ export function Footer() {
 
         {/* Middle Section: Multi-column Links Directory (Matching Screenshot 2) */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-6">
+          <div className="col-span-2">
+            <Link href="/" className="flex items-center space-x-2.5">
+              <Image
+                src="/images/logo/logo.svg"
+                className="h-8 w-auto"
+                width={40}
+                height={40}
+                alt="Ordexe Logo"
+              />
+              <span className="text-xl font-semibold tracking-tight text-white">
+                Ordexe
+              </span>
+            </Link>
+            <p className="text-sm text-slate-400 mt-4">
+              Ordexe is the leading spatial commerce platform for brands and
+              collectors to create, share, and shop immersive 3D experiences.
+            </p>
+            <p className="text-sm text-slate-400 mt-4">
+              Ordexe Business Suite lets you launch a beautiful 3D storefront,
+              showcase products in immersive detail, and receive orders directly
+              in WhatsApp.
+            </p>
+          </div>
           {footerLinks.map((section, idx) => (
             <div key={idx} className="space-y-4">
               <h4 className="text-sm font-medium text-white tracking-wide">
@@ -174,10 +178,10 @@ export function Footer() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <span>© 2026 Ordexe Inc. All rights reserved.</span>
-            <Link href="#" className="hover:text-slate-300 transition-colors">
+            <Link href="/privacy" className="hover:text-slate-300 transition-colors">
               Privacy
             </Link>
-            <Link href="#" className="hover:text-slate-300 transition-colors">
+            <Link href="/terms" className="hover:text-slate-300 transition-colors">
               Terms
             </Link>
             <Link href="#" className="hover:text-slate-300 transition-colors">
@@ -198,4 +202,3 @@ export function Footer() {
     </footer>
   );
 }
-

@@ -68,7 +68,10 @@ export function StoreMobilePreview() {
               <div className="h-3.5 w-3/4 bg-muted-foreground/20 rounded-md" />
               <div className="h-3 w-1/2 bg-muted-foreground/10 rounded-md" />
             </div>
-            <div className={`text-xs font-bold shrink-0`} style={{ color: safeBrandColor }}>
+            <div
+              className={`text-xs font-bold shrink-0`}
+              style={{ color: safeBrandColor }}
+            >
               ৳1,250
             </div>
           </div>
@@ -80,7 +83,10 @@ export function StoreMobilePreview() {
               <div className="h-3.5 w-2/3 bg-muted-foreground/20 rounded-md" />
               <div className="h-3 w-1/3 bg-muted-foreground/10 rounded-md" />
             </div>
-            <div className={`text-xs font-bold shrink-0`} style={{ color: safeBrandColor }}>
+            <div
+              className={`text-xs font-bold shrink-0`}
+              style={{ color: safeBrandColor }}
+            >
               ৳850
             </div>
           </div>
@@ -92,16 +98,19 @@ export function StoreMobilePreview() {
               <div className="h-3.5 w-4/5 bg-muted-foreground/20 rounded-md" />
               <div className="h-3 w-2/5 bg-muted-foreground/10 rounded-md" />
             </div>
-            <div className={`text-xs font-bold shrink-0`} style={{ color: safeBrandColor }}>
+            <div
+              className={`text-xs font-bold shrink-0`}
+              style={{ color: safeBrandColor }}
+            >
               ৳2,400
             </div>
           </div>
         </div>
 
         {/* Live Bottom Cart Floating Bar */}
-        <div className="p-4 bg-card/80 backdrop-blur-md border-t rounded-b-[2.5rem] border-border mt-auto">
+        <div className="p-4">
           <div
-            className={`w-full text-white rounded-xl py-3 px-4 shadow-md flex items-center justify-between text-xs font-semibold transition-colors duration-300`}
+            className={`w-full text-white rounded-xl py-3 px-4 flex items-center justify-between text-xs font-semibold`}
             style={{ backgroundColor: safeBrandColor }}
           >
             <span className="size-5 rounded-full bg-background/20 flex items-center justify-center text-[10px]">

@@ -1,18 +1,17 @@
 "use client";
 
-import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Search, Menu } from "lucide-react";
-import { cn } from "@/lib/utils";
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu";
+import { Menu } from "lucide-react";
+// import { cn } from "@/lib/utils";
+// import {
+//   NavigationMenu,
+//   NavigationMenuContent,
+//   NavigationMenuItem,
+//   NavigationMenuLink,
+//   NavigationMenuList,
+//   NavigationMenuTrigger,
+// } from "@/components/ui/navigation-menu";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -22,24 +21,24 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-const components: { title: string; href: string; description: string }[] = [
-  {
-    title: "Storefronts",
-    href: "/products/storefronts",
-    description:
-      "Fully immersive 3D storefronts for your meta-oriented business.",
-  },
-  {
-    title: "Avatars",
-    href: "/products/avatars",
-    description: "Custom branded avatars and wearables for your customers.",
-  },
-  {
-    title: "Analytics",
-    href: "/products/analytics",
-    description: "Real-time spatial analytics to track engagement and traffic.",
-  },
-];
+// const components: { title: string; href: string; description: string }[] = [
+//   {
+//     title: "Storefronts",
+//     href: "/products/storefronts",
+//     description:
+//       "Fully immersive 3D storefronts for your meta-oriented business.",
+//   },
+//   {
+//     title: "Avatars",
+//     href: "/products/avatars",
+//     description: "Custom branded avatars and wearables for your customers.",
+//   },
+//   {
+//     title: "Analytics",
+//     href: "/products/analytics",
+//     description: "Real-time spatial analytics to track engagement and traffic.",
+//   },
+// ];
 
 export function Navbar() {
   return (
@@ -66,7 +65,7 @@ export function Navbar() {
             >
               Get started
             </Link>
-
+            {/* 
             <NavigationMenu>
               <NavigationMenuList>
                 <NavigationMenuItem>
@@ -104,32 +103,32 @@ export function Navbar() {
                   </NavigationMenuContent>
                 </NavigationMenuItem>
               </NavigationMenuList>
-            </NavigationMenu>
+            </NavigationMenu> */}
 
             <Link
               href="/about"
               className="rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
             >
-              Learn
+              Demos
             </Link>
             <Link
-              href="/contact"
+              href="/pricing"
               className="rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
             >
-              Support
+              Pricing
             </Link>
           </nav>
         </div>
 
         <div className="flex items-center gap-3">
-          <Button
+          {/* <Button
             variant="ghost"
             size="icon"
             className="h-9 w-9 rounded-full text-foreground hover:bg-muted"
             aria-label="Search"
           >
             <Search className="h-4 w-4" />
-          </Button>
+          </Button> */}
 
           <Button asChild className="rounded-full" variant="ghost">
             <Link href="/signin">Sign in</Link>
@@ -164,7 +163,7 @@ export function Navbar() {
                     <span>Ordexe</span>
                   </SheetTitle>
                 </SheetHeader>
-                <div className="mt-6 flex flex-col gap-3">
+                <div className="mt-6 flex flex-col gap-2 px-2">
                   <Link
                     href="/signup"
                     className="rounded-md px-3 py-2 text-base font-medium text-foreground hover:bg-muted"
@@ -172,34 +171,16 @@ export function Navbar() {
                     Get started
                   </Link>
                   <Link
-                    href="/products/storefronts"
+                    href="/demos"
                     className="rounded-md px-3 py-2 text-base font-medium text-foreground hover:bg-muted"
                   >
-                    Storefronts
+                    Demos
                   </Link>
                   <Link
-                    href="/products/avatars"
+                    href="/pricing"
                     className="rounded-md px-3 py-2 text-base font-medium text-foreground hover:bg-muted"
                   >
-                    Avatars
-                  </Link>
-                  <Link
-                    href="/products/analytics"
-                    className="rounded-md px-3 py-2 text-base font-medium text-foreground hover:bg-muted"
-                  >
-                    Analytics
-                  </Link>
-                  <Link
-                    href="/about"
-                    className="rounded-md px-3 py-2 text-base font-medium text-foreground hover:bg-muted"
-                  >
-                    Learn
-                  </Link>
-                  <Link
-                    href="/contact"
-                    className="rounded-md px-3 py-2 text-base font-medium text-foreground hover:bg-muted"
-                  >
-                    Support
+                    Pricing
                   </Link>
                   <div className="mt-4 border-t border-border pt-4">
                     <Button asChild className="w-full rounded-full">
@@ -216,28 +197,28 @@ export function Navbar() {
   );
 }
 
-const ListItem = React.forwardRef<
-  React.ElementRef<"a">,
-  React.ComponentPropsWithoutRef<"a">
->(({ className, title, children, ...props }, ref) => {
-  return (
-    <li>
-      <NavigationMenuLink asChild>
-        <a
-          ref={ref}
-          className={cn(
-            "block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
-            className,
-          )}
-          {...props}
-        >
-          <div className="text-sm font-medium leading-none">{title}</div>
-          <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
-            {children}
-          </p>
-        </a>
-      </NavigationMenuLink>
-    </li>
-  );
-});
-ListItem.displayName = "ListItem";
+// const ListItem = React.forwardRef<
+//   React.ElementRef<"a">,
+//   React.ComponentPropsWithoutRef<"a">
+// >(({ className, title, children, ...props }, ref) => {
+//   return (
+//     <li>
+//       <NavigationMenuLink asChild>
+//         <a
+//           ref={ref}
+//           className={cn(
+//             "block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
+//             className,
+//           )}
+//           {...props}
+//         >
+//           <div className="text-sm font-medium leading-none">{title}</div>
+//           <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
+//             {children}
+//           </p>
+//         </a>
+//       </NavigationMenuLink>
+//     </li>
+//   );
+// });
+// ListItem.displayName = "ListItem";

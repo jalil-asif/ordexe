@@ -89,7 +89,7 @@ export default async function StorefrontLayout({
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/20">
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
       {store?.settings?.disableCheckout && (
         <div className="bg-destructive text-white text-center py-2 px-4 text-sm font-medium">
           Temporarily closed

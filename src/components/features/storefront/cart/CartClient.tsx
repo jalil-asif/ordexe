@@ -42,7 +42,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
   const isCheckoutDisabled = !!store?.settings?.disableCheckout;
 
   return (
-    <div className="bg-background text-foreground flex flex-col selection:bg-primary/20 pb-28">
+    <div className="bg-background text-foreground flex flex-col pb-28">
       {/* Main Content Area */}
       <main className="max-w-2xl mx-auto px-4 py-6 w-full flex-1 space-y-4">
         {items.length === 0 ? (

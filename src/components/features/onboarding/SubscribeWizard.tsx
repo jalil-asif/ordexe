@@ -9,7 +9,7 @@ import { SubscribeActions } from "./SubscribeActions";
 
 export function SubscribeWizard() {
   return (
-    <div className="min-h-screen bg-subtle dark:bg-background flex flex-col font-sans selection:bg-primary/20 selection:text-primary relative overflow-hidden">
+    <div className="min-h-screen bg-subtle dark:bg-background flex flex-col font-sans relative overflow-hidden">
       {/* Subtle ambient gradient glows using design tokens */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-75 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 right-10 w-75 h-75 bg-chart-2/10 rounded-full blur-3xl pointer-events-none" />

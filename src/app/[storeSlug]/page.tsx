@@ -1,5 +1,6 @@
 import { StorefrontClient } from "@/components/features/storefront/landing/StorefrontClient";
 import { getCachedPublicLandingData } from "@/services/storefront.service";
+import { notFound } from "next/navigation";
 
 export default async function StorefrontPage({
   params,
@@ -12,7 +13,11 @@ export default async function StorefrontPage({
   try {
     initialLandingData = await getCachedPublicLandingData(storeSlug);
   } catch {
-    // If SSR fetch fails or store is inactive, client will handle gracefully
+    // If SSR fetch fails or store is inactive, handle gracefully
+  }
+
+  if (!initialLandingData) {
+    notFound();
   }
 
   return (
