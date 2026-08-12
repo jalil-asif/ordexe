@@ -34,7 +34,7 @@ export function OnboardingWizard() {
   const { category, setCategory } = useOnboardingStore();
 
   return (
-    <div className="min-h-screen bg-subtle dark:bg-background flex flex-col font-sans selection:bg-primary/20 selection:text-primary">
+    <div className="flex flex-col h-screen">
       {/* Top Navigation */}
       <OnboardingNavbar />
 

@@ -64,7 +64,7 @@ export function StorefrontClient({
 
   return (
     <div
-      className="bg-background text-foreground flex flex-col selection:bg-primary/20"
+      className="bg-background text-foreground flex flex-col"
       style={getStoreBackgroundStyle(store)}
     >
       {/* Hero Banner Section */}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { Store as StoreIcon, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -9,32 +9,22 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StoreListHeader } from "./StoreListHeader";
-import { StoreListFilter } from "./StoreListFilter";
 import { StoreCard } from "./StoreCard";
 
 export function StoreList() {
   const { stores, isLoading, isError } = useStores();
-  const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
 
-  // Smart redirect: if there's exactly 1 store, go directly to it
   useEffect(() => {
     if (!isLoading && !isError && stores.length === 1) {
       router.replace(`/admin/stores/${stores[0].id}`);
     }
   }, [stores, isLoading, isError, router]);
 
-  const filteredStores = stores.filter(
-    (store) =>
-      store.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      store.slug.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      store.category.toLowerCase().includes(searchQuery.toLowerCase()),
-  );
-
   return (
-    <div className="min-h-screen bg-subtle dark:bg-background flex flex-col font-sans">
+    <div className="flex flex-col font-sans">
       {/* Main Workspace Container */}
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl flex-1 py-8 space-y-8">
+      <main className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl flex-1 py-8 space-y-8">
         {isLoading ? (
           <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -44,19 +34,20 @@ export function StoreList() {
               </div>
               <Skeleton className="h-10 w-36" />
             </div>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="flex flex-col gap-4 max-w-2xl mx-auto w-full mt-4">
               {[1, 2, 3].map((i) => (
-                <Card key={i} className="p-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <Skeleton className="size-10 rounded-lg" />
-                    <Skeleton className="h-6 w-20 rounded-full" />
+                <Card
+                  key={i}
+                  className="p-4 flex items-center justify-between border-border/60"
+                >
+                  <div className="flex items-center gap-4">
+                    <Skeleton className="size-12 rounded-xl" />
+                    <div className="space-y-2">
+                      <Skeleton className="h-5 w-32" />
+                      <Skeleton className="h-4 w-48" />
+                    </div>
                   </div>
-                  <Skeleton className="h-6 w-3/4" />
-                  <Skeleton className="h-4 w-1/2" />
-                  <div className="pt-4 flex justify-between items-center border-t border-border">
-                    <Skeleton className="h-4 w-24" />
-                    <Skeleton className="h-8 w-24" />
-                  </div>
+                  <Skeleton className="size-8 rounded-full" />
                 </Card>
               ))}
             </div>
@@ -65,14 +56,6 @@ export function StoreList() {
           <>
             {/* Header section */}
             <StoreListHeader totalCount={stores.length} />
-
-            {/* Search and filters */}
-            {stores.length > 0 && (
-              <StoreListFilter
-                searchQuery={searchQuery}
-                onSearchChange={setSearchQuery}
-              />
-            )}
 
             {/* Error state */}
             {isError && (
@@ -106,22 +89,13 @@ export function StoreList() {
               </Card>
             )}
 
-            {/* Store cards grid */}
-            {!isError && filteredStores.length > 0 && (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {filteredStores.map((store) => (
+            {/* Store cards list */}
+            {!isError && stores.length > 0 && (
+              <div className="flex flex-col gap-4 max-w-2xl mx-auto w-full mt-12">
+                {stores.map((store) => (
                   <StoreCard key={store.id} store={store} />
                 ))}
               </div>
-            )}
-
-            {/* No search results */}
-            {!isError && stores.length > 0 && filteredStores.length === 0 && (
-              <Card className="p-8 text-center border-dashed bg-card/50">
-                <p className="text-sm text-muted-foreground">
-                  No stores match your search query &ldquo;{searchQuery}&rdquo;.
-                </p>
-              </Card>
             )}
           </>
         )}

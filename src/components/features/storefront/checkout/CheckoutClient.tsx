@@ -369,7 +369,7 @@ export function CheckoutClient({
   }
 
   return (
-    <div className={`flex flex-col selection:bg-primary/20`}>
+    <div className={`flex flex-col`}>
       {isAdminMode && displayItems.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
           <p className="mb-4">No items added to the order yet.</p>
