@@ -1,10 +1,10 @@
-import type { Merchant, UpdateMerchantPayload } from "@/types/user";
+import type { Merchant, UpdateUserPayload } from "@/types/user";
 import { api } from "@/lib/https";
 
 export const getMerchant = () => {
-  return api.get<Merchant>("/auth/user");
+  return api.get<Merchant>("/users/me");
 };
 
-export const updateMerchant = (payload: UpdateMerchantPayload) => {
-  return api.patch<Merchant>("/merchants/me", payload);
+export const updateMerchant = (payload: UpdateUserPayload) => {
+  return api.patch<Merchant>("/users/me", payload);
 };

@@ -1,6 +1,6 @@
 export interface User {
   id: string;
-  merchantId: string;
+  userId: string;
   name: string;
   email: string;
   avatar: string | null;
@@ -22,7 +22,7 @@ export interface Merchant {
   createdAt: string;
 }
 
-export interface UpdateMerchantPayload {
+export interface UpdateUserPayload {
   name?: string;
   phone?: string | null;
   avatarUrl?: string | null;
