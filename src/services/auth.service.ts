@@ -2,7 +2,7 @@ import type { User } from "@/types/user";
 import { api } from "@/lib/https";
 
 export const getUser = () => {
-  return api.get<User>("/auth/user");
+  return api.get<User>("/users/me");
 };
 
 export const logout = () => {

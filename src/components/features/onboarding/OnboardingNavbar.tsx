@@ -49,8 +49,8 @@ export function OnboardingNavbar({
           asChild
         >
           <Link href="/signout">
-            <span>Log out</span>
             <LogOut className="size-3.5" />
+            <span>Sign out</span>
           </Link>
         </Button>
       </div>
