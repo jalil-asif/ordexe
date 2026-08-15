@@ -103,7 +103,7 @@ export function NavUser() {
             <DropdownMenuItem asChild>
               <Link href="/signout" className="w-full cursor-pointer">
                 <LogOutIcon />
-                Log out
+                Sign out
               </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>

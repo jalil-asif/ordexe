@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getMe } from "@/services/auth.service";
+import { getUser } from "@/services/auth.service";
 
-export const authQueryKey = ["auth", "me"] as const;
+export const authQueryKey = ["auth", "user"] as const;
 
 /**
  * Single source of truth for auth state, backed by TanStack Query cache.
@@ -12,7 +12,7 @@ export const authQueryKey = ["auth", "me"] as const;
 export function useAuth() {
   const { data: user, isLoading, isError } = useQuery({
     queryKey: authQueryKey,
-    queryFn: getMe,
+    queryFn: getUser,
     retry: false, // Don't retry on 401
     staleTime: 5 * 60 * 1000, // Cache session for 5 minutes
     gcTime: Infinity, // Never garbage-collect auth data while the app is open

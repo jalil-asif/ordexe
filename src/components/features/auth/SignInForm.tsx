@@ -22,7 +22,7 @@ const SignInForm = () => {
 
   return (
     <div className="text-center">
-      <h2 className="text-xl font-heading font-semibold mb-2">Sign In</h2>
+      <h2 className="text-xl font-heading font-semibold mb-2">Sign in</h2>
       <p className="text-sm text-muted-foreground mb-6">
         Sign in to your account using Google.
       </p>
@@ -40,13 +40,13 @@ const SignInForm = () => {
         ) : (
           <>
             <Google />
-            <span>Sign In with Google</span>
+            <span>Sign in with Google</span>
           </>
         )}
       </Button>
       <div className="flex items-center justify-center mt-4">
         <Button variant="link" asChild>
-          <Link href="/signup">Sign Up</Link>
+          <Link href="/signup">Sign up</Link>
         </Button>
       </div>
     </div>

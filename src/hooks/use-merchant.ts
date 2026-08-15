@@ -10,7 +10,7 @@ import {
   getMerchant,
   updateMerchant as updateMerchantService,
 } from "@/services/merchant.service";
-import type { Merchant, UpdateMerchantPayload } from "@/types/user";
+import type { Merchant, UpdateUserPayload } from "@/types/user";
 import type { ApiError } from "@/lib/https";
 
 export const merchantQueryKey = ["merchant", "me"] as const;
@@ -38,11 +38,11 @@ export function useMerchant() {
  * Hook to update the authenticated merchant's profile.
  */
 export function useUpdateMerchant(
-  options?: UseMutationOptions<Merchant, ApiError, UpdateMerchantPayload>
+  options?: UseMutationOptions<Merchant, ApiError, UpdateUserPayload>
 ) {
   const queryClient = useQueryClient();
 
-  return useMutation<Merchant, ApiError, UpdateMerchantPayload>({
+  return useMutation<Merchant, ApiError, UpdateUserPayload>({
     mutationFn: (payload) => updateMerchantService(payload),
     ...options,
     onSuccess: (...args) => {

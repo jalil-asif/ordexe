@@ -9,7 +9,7 @@ import { FullPageLoader } from "./FullPageLoader";
 /**
  * Client-side guard for protected routes.
  *
- * - Verifies the JWT via the useAuth hook (which calls GET /auth/me)
+ * - Verifies the JWT via the useAuth hook (which calls GET /auth/user)
  * - Shows a loading skeleton while verifying
  * - Redirects to /signin if not authenticated
  * - Renders children only when auth is confirmed

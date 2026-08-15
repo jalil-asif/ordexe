@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useMerchant, useUpdateMerchant } from "@/hooks/use-merchant";
-import type { UpdateMerchantPayload } from "@/types/user";
+import type { UpdateUserPayload } from "@/types/user";
 import { Card, CardContent } from "@/components/ui/card";
 import { useRouter } from "next/navigation";
 
@@ -46,7 +46,7 @@ export function AccountSettings() {
   });
 
   const onSubmit = (data: AccountFormValues) => {
-    const payload: UpdateMerchantPayload = {
+    const payload: UpdateUserPayload = {
       name: data.name.trim(),
       phone: data.phone.trim() || null,
     };
