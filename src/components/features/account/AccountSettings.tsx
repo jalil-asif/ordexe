@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { useMerchant, useUpdateMerchant } from "@/hooks/use-merchant";
+import { useUser, useUpdateUser } from "@/hooks/use-user";
 import type { UpdateUserPayload } from "@/types/user";
 import { Card, CardContent } from "@/components/ui/card";
 import { useRouter } from "next/navigation";
@@ -21,7 +21,7 @@ interface AccountFormValues {
 }
 
 export function AccountSettings() {
-  const { merchant, isLoading } = useMerchant();
+  const { user, isLoading } = useUser();
   const router = useRouter();
   const form = useForm<AccountFormValues>({
     defaultValues: {
@@ -32,15 +32,15 @@ export function AccountSettings() {
   const { handleSubmit, reset, register } = form;
 
   useEffect(() => {
-    if (merchant) {
+    if (user) {
       reset({
-        name: merchant.name || "",
-        phone: merchant.phone || "",
+        name: user.name || "",
+        phone: user.phone || "",
       });
     }
-  }, [merchant, reset]);
+  }, [user, reset]);
 
-  const updateMutation = useUpdateMerchant({
+  const updateMutation = useUpdateUser({
     onSuccess: () => toast.success("Account profile updated successfully!"),
     onError: (err) => toast.error(err.message || "Failed to update profile"),
   });
@@ -62,10 +62,10 @@ export function AccountSettings() {
     );
   }
 
-  if (!merchant) return null;
+  if (!user) return null;
 
-  const initials = merchant.name
-    ? merchant.name
+  const initials = user.name
+    ? user.name
         .split(" ")
         .map((n) => n[0])
         .join("")
@@ -99,8 +99,8 @@ export function AccountSettings() {
               <div className="flex items-center gap-4 mb-6">
                 <Avatar className="size-16 rounded-full">
                   <AvatarImage
-                    src={merchant.avatarUrl ?? undefined}
-                    alt={merchant.name}
+                    src={user.avatarUrl ?? undefined}
+                    alt={user.name}
                     className="object-cover"
                   />
                   <AvatarFallback className="text-xl">
@@ -109,11 +109,11 @@ export function AccountSettings() {
                 </Avatar>
                 <div className="space-y-0.5">
                   <p className="font-semibold text-foreground">
-                    {merchant.name}
+                    {user.name}
                   </p>
                   <div className="flex items-center gap-2">
                     <p className="text-sm text-muted-foreground">
-                      {merchant.email}
+                      {user.email}
                     </p>
                     <Badge
                       variant="secondary"
@@ -130,7 +130,7 @@ export function AccountSettings() {
               <div className="space-y-5">
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" value={merchant.email} disabled />
+                  <Input id="email" value={user.email} disabled />
                   <p className="text-xs text-muted-foreground">
                     Linked to your Google account and cannot be changed.
                   </p>
