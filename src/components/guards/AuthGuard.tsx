@@ -15,7 +15,7 @@ import { FullPageLoader } from "./FullPageLoader";
  * - Renders children only when auth is confirmed
  */
 export function AuthGuard({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -39,8 +39,18 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
           : `${ROUTES.SIGNIN}?callbackUrl=${encodeURIComponent(callbackUrl)}`;
 
       router.replace(redirectUrl);
+    } else if (!isLoading && isAuthenticated && user) {
+      // If the user is authenticated but has no stores, force them to onboarding
+      const hasNoStores = !user.stores || user.stores.length === 0;
+      
+      if (hasNoStores && !pathname.startsWith("/onboarding")) {
+        router.replace("/onboarding");
+      } else if (!hasNoStores && pathname.startsWith("/onboarding")) {
+        // Optional: If they have a store, don't let them go to onboarding again
+        router.replace(ROUTES.DEFAULT_AUTHENTICATED);
+      }
     }
-  }, [isLoading, isAuthenticated, pathname, searchParams, router]);
+  }, [isLoading, isAuthenticated, user, pathname, searchParams, router]);
 
   // Show loader while checking auth, or while waiting for the router redirect to complete
   if (isLoading || !isAuthenticated) {
