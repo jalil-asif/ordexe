@@ -1,11 +1,14 @@
 "use client";
 
-import { Menu, Search, ShoppingBag, ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import type { StoreFormValues } from "@/schemas/onboarding.schema";
+import { useOnboardingStore } from "@/store/use-onboarding-store";
+import Image from "next/image";
 
 export function StoreMobilePreview() {
   const { watch } = useFormContext<StoreFormValues>();
+  const { currencySymbol, logoPreview } = useOnboardingStore();
 
   const name = watch("name");
   const slug = watch("slug");
@@ -26,26 +29,27 @@ export function StoreMobilePreview() {
 
       {/* Smartphone Device Mockup Frame */}
       <div className="w-75 bg-card border border-border rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col relative h-140 z-10 transition-all duration-300">
-        {/* Device Top Bar */}
-        <div className="px-5 pt-4 pb-2 flex items-center justify-between text-foreground/80 bg-card z-20">
-          <Menu className="size-4" />
-          <div className="flex items-center gap-3">
-            <Search className="size-4" />
-            <ShoppingBag className="size-4" />
-          </div>
-        </div>
-
         {/* Store Banner Area */}
         <div
           className={`h-24 relative flex items-end justify-center pb-0 transition-colors duration-300`}
           style={{ backgroundColor: `${safeBrandColor}26` }}
         >
           {/* Overlapping Round Logo */}
-          <div className="size-16 rounded-full bg-card border-2 border-border shadow-md flex items-center justify-center -mb-8 z-10 text-foreground">
-            <ShoppingCart
-              className={`size-7 transition-colors duration-300`}
-              style={{ color: safeBrandColor }}
-            />
+          <div className="size-16 rounded-full bg-card border-2 border-border shadow-md flex items-center justify-center -mb-8 z-10 text-foreground overflow-hidden">
+            {logoPreview ? (
+              <Image
+                src={logoPreview}
+                alt="Logo"
+                className="w-full h-full object-cover"
+                width={64}
+                height={64}
+              />
+            ) : (
+              <ShoppingCart
+                className={`size-7 transition-colors duration-300`}
+                style={{ color: safeBrandColor }}
+              />
+            )}
           </div>
         </div>
 
@@ -72,7 +76,7 @@ export function StoreMobilePreview() {
               className={`text-xs font-bold shrink-0`}
               style={{ color: safeBrandColor }}
             >
-              ৳1,250
+              {currencySymbol}1,250
             </div>
           </div>
 
@@ -87,7 +91,7 @@ export function StoreMobilePreview() {
               className={`text-xs font-bold shrink-0`}
               style={{ color: safeBrandColor }}
             >
-              ৳850
+              {currencySymbol}850
             </div>
           </div>
 
@@ -102,7 +106,7 @@ export function StoreMobilePreview() {
               className={`text-xs font-bold shrink-0`}
               style={{ color: safeBrandColor }}
             >
-              ৳2,400
+              {currencySymbol}2,400
             </div>
           </div>
         </div>
@@ -117,7 +121,7 @@ export function StoreMobilePreview() {
               1
             </span>
             <span>View Cart</span>
-            <span>৳1,250</span>
+            <span>{currencySymbol}1,250</span>
           </div>
         </div>
       </div>

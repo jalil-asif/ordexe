@@ -36,9 +36,9 @@ export function SubscribeActions() {
         variant="default"
         onClick={handleSubscribe}
         disabled={isLoading}
-        className="w-full h-12 gap-2.5 cursor-pointer text-base"
+        className="w-full gap-2.5"
       >
-        <CreditCard className="size-5 shrink-0" />
+        <CreditCard />
         <span>Start for ৳100</span>
         <span className="line-through opacity-70 text-sm">৳5,000/mo</span>
       </Button>

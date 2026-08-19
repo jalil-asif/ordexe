@@ -22,7 +22,7 @@ export function SubscribeWizard() {
         <div className="w-full max-w-xl mx-auto space-y-6">
           {/* Header Title */}
           <div className="text-center space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-heading font-bold tracking-tight text-foreground">
+            <h1 className="text-2xl font-heading font-medium tracking-tight text-foreground">
               Get Your First Month for ৳100
             </h1>
             <p className="text-sm text-muted-foreground max-w-md mx-auto">

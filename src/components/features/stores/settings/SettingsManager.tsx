@@ -58,7 +58,7 @@ export function SettingsManager({ storeId }: { storeId: string }) {
         phone: store.phone || "",
         slug: store.slug || "",
         category: store.category || "",
-        currency: (store.currency as Currency) || "BDT",
+        currency: (store.settings?.currency as Currency) || "BDT",
         settings: {
           country: (store.settings?.country as Country | null) || null,
           language: (store.settings?.language as Language) || "en",
@@ -76,10 +76,16 @@ export function SettingsManager({ storeId }: { storeId: string }) {
   }, [store, form]);
 
   const onSubmit = (data: SettingsFormValues) => {
-    const payload: Omit<SettingsFormValues, "email" | "phone"> & {
+    const { currency, ...rest } = data;
+    const payload: Omit<SettingsFormValues, "email" | "phone" | "currency"> & {
       email?: string | null;
       phone?: string | null;
-    } = { ...data };
+      settings?: SettingsFormValues["settings"] & { currency?: string };
+    } = { ...rest };
+    
+    if (payload.settings) {
+      payload.settings.currency = currency;
+    }
     if (payload.email === "") payload.email = null;
     if (payload.phone === "") payload.phone = null;
     if (payload.category === "") delete payload.category;

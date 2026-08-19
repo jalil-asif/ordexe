@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { useRouter } from "next/navigation";
 import { ChevronsUpDown, Check, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +14,9 @@ import { OnboardingNavbar } from "./OnboardingNavbar";
 import { OnboardingShowcase } from "./OnboardingShowcase";
 import { OnboardingFooter } from "./OnboardingFooter";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
+import { CityCombobox } from "./CityCombobox";
+import { type LocationResult } from "@/services/location.service";
+import { Label } from "@/components/ui/label";
 
 const INDUSTRIES = [
   "Metaverse & Virtual Goods",
@@ -31,7 +33,7 @@ const INDUSTRIES = [
 
 export function OnboardingWizard() {
   const router = useRouter();
-  const { category, setCategory } = useOnboardingStore();
+  const { category, setCategory, location, setLocation } = useOnboardingStore();
 
   return (
     <div className="flex flex-col h-screen">
@@ -45,28 +47,28 @@ export function OnboardingWizard() {
           <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-between bg-card z-10">
             <div>
               <div className="mb-6">
-                <h1 className="text-xl sm:text-2xl font-heading font-bold tracking-tight text-foreground">
-                  Select your industry
+                <h1 className="text-2xl font-heading font-medium">
+                  Welcome to Ordexe
                 </h1>
-                <p className="text-sm text-muted-foreground mt-1.5">
-                  Choose your category to customize your store setup.
+                <p className="text-sm text-muted-foreground mt-1">
+                  Let&apos;s get started by setting up your basic details.
                 </p>
               </div>
 
               <div className="space-y-6 mt-8">
                 {/* Shadcn DropdownMenu for Industry Selection */}
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-foreground block">
+                  <Label>
                     Industry Category{" "}
                     <span className="text-destructive">*</span>
-                  </label>
+                  </Label>
 
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
                         variant="outline"
                         size="lg"
-                        className="w-full justify-between h-12 px-4 bg-background border-border text-foreground hover:bg-muted/50 transition-all font-normal text-sm cursor-pointer"
+                        className="w-full justify-between"
                       >
                         <span
                           className={
@@ -103,6 +105,17 @@ export function OnboardingWizard() {
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
+
+                {/* City Selection */}
+                <div className="space-y-2">
+                  <Label>
+                    City <span className="text-destructive">*</span>
+                  </Label>
+                  <CityCombobox
+                    value={location?.label || ""}
+                    onChange={(loc: LocationResult | null) => setLocation(loc)}
+                  />
+                </div>
               </div>
             </div>
 
@@ -113,12 +126,10 @@ export function OnboardingWizard() {
               </span>
               <Button
                 size="lg"
-                variant="default"
                 onClick={() => router.push("/onboarding/store")}
-                disabled={!category}
-                className="w-full sm:w-auto px-8 h-11 gap-2 cursor-pointer ml-auto font-semibold"
+                disabled={!category || !location}
               >
-                <span>Continue</span>
+                Continue
                 <ArrowRight className="size-4" />
               </Button>
             </div>

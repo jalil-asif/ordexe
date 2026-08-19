@@ -2,6 +2,9 @@ export interface StoreSettings {
   id?: string;
   storeId?: string;
   country?: string | null;
+  city?: string | null;
+  timezone?: string | null;
+  currency?: string;
   language?: string;
   communities?: Record<string, string> | null;
   disableCheckout?: boolean;
@@ -18,7 +21,6 @@ export interface Store {
   logo?: string;
   storeLogo?: string;
   category: string;
-  currency?: string;
   createdAt: string;
   updatedAt: string;
   settings?: StoreSettings;
@@ -30,6 +32,8 @@ export interface CreateStorePayload {
   slug: string;
   brandColor: string;
   category: string;
+  city: string;
+  countryCode: string;
 }
 
 export interface UpdateStorePayload {
@@ -41,6 +45,6 @@ export interface UpdateStorePayload {
   category?: string;
   storeLogo?: string;
   profileImage?: string;
-  currency?: string;
+
   settings?: StoreSettings;
 }

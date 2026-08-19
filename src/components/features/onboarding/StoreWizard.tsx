@@ -14,10 +14,13 @@ import {
   type StoreFormValues,
 } from "@/schemas/onboarding.schema";
 import { DEFAULT_BRAND_COLOR } from "@/lib/constants";
+import { useOnboardingStore } from "@/store/use-onboarding-store";
+import { type LocationResult } from "@/services/location.service";
 
-/** Derive initial form values from the authenticated user. */
+/** Derive initial form values from the authenticated user and store location. */
 function deriveDefaults(
   user: { name?: string; email?: string } | null,
+  location: LocationResult | null
 ): StoreFormValues {
   const name = user?.name || "";
   const slug = user?.email
@@ -31,25 +34,33 @@ function deriveDefaults(
         .replace(/[^a-z0-9-]+/g, "")
         .slice(0, 30);
 
-  return { name, phone: "", slug, brandColor: DEFAULT_BRAND_COLOR };
+  return { 
+    name, 
+    phone: "", 
+    slug, 
+    brandColor: DEFAULT_BRAND_COLOR,
+    city: location?.city || "",
+    countryCode: location?.countryCode || "",
+  };
 }
 
 export function StoreWizard() {
   const { user } = useAuth();
+  const { location } = useOnboardingStore();
   const isInitialized = useRef(false);
 
   const methods = useForm<StoreFormValues>({
     resolver: zodResolver(storeFormSchema),
-    defaultValues: deriveDefaults(null),
+    defaultValues: deriveDefaults(null, location),
   });
 
   // Populate form defaults from auth user (runs once when user loads)
   useEffect(() => {
     if (user && !isInitialized.current) {
       isInitialized.current = true;
-      methods.reset(deriveDefaults(user));
+      methods.reset(deriveDefaults(user, location));
     }
-  }, [user, methods]);
+  }, [user, methods, location]);
 
   return (
     <div className="min-h-screen bg-subtle flex flex-col font-sans relative overflow-hidden">
