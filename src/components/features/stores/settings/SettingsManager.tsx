@@ -18,7 +18,6 @@ import {
   settingsSchema,
   SettingsFormValues,
   Currency,
-  Country,
   Language,
 } from "@/schemas/settings.schema";
 
@@ -37,6 +36,8 @@ export function SettingsManager({ storeId }: { storeId: string }) {
       currency: "BDT",
       settings: {
         country: null,
+        city: null,
+        timezone: null,
         language: "en",
         communities: {
           whatsapp: "",
@@ -60,7 +61,9 @@ export function SettingsManager({ storeId }: { storeId: string }) {
         category: store.category || "",
         currency: (store.settings?.currency as Currency) || "BDT",
         settings: {
-          country: (store.settings?.country as Country | null) || null,
+          country: store.settings?.country || null,
+          city: store.settings?.city || null,
+          timezone: store.settings?.timezone || null,
           language: (store.settings?.language as Language) || "en",
           communities: {
             whatsapp: store.settings?.communities?.whatsapp || "",
@@ -82,7 +85,7 @@ export function SettingsManager({ storeId }: { storeId: string }) {
       phone?: string | null;
       settings?: SettingsFormValues["settings"] & { currency?: string };
     } = { ...rest };
-    
+
     if (payload.settings) {
       payload.settings.currency = currency;
     }
