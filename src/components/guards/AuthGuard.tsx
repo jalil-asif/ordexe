@@ -23,7 +23,6 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // If we've finished loading and the user is not authenticated
     if (!isLoading && !isAuthenticated) {
-
       // Preserve the intended destination in callbackUrl
       let callbackUrl = pathname;
       const params = searchParams.toString();
@@ -42,18 +41,21 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     } else if (!isLoading && isAuthenticated && user) {
       // If the user is authenticated but has no stores, force them to onboarding
       const hasNoStores = !user.stores || user.stores.length === 0;
-      
+
       if (hasNoStores && !pathname.startsWith("/onboarding")) {
         router.replace("/onboarding");
-      } else if (!hasNoStores && pathname.startsWith("/onboarding")) {
-        // Optional: If they have a store, don't let them go to onboarding again
-        router.replace(ROUTES.DEFAULT_AUTHENTICATED);
       }
     }
   }, [isLoading, isAuthenticated, user, pathname, searchParams, router]);
 
   // Show loader while checking auth, or while waiting for the router redirect to complete
   if (isLoading || !isAuthenticated) {
+    return <FullPageLoader />;
+  }
+
+  // Prevent flash of protected content while redirecting to onboarding
+  const hasNoStores = !user?.stores || user.stores.length === 0;
+  if (hasNoStores && !pathname.startsWith("/onboarding")) {
     return <FullPageLoader />;
   }
 

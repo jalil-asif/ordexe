@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
 import { Store as StoreIcon, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useStores } from "@/hooks/use-stores";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,13 +11,6 @@ import { StoreCard } from "./StoreCard";
 
 export function StoreList() {
   const { stores, isLoading, isError } = useStores();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!isLoading && !isError && stores.length === 1) {
-      router.replace(`/admin/stores/${stores[0].id}`);
-    }
-  }, [stores, isLoading, isError, router]);
 
   return (
     <div className="flex flex-col font-sans">
