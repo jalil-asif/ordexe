@@ -1,22 +1,29 @@
 import { Customer } from './customer';
 import { Store } from './store';
 
-export type OrderStatus =
-  | 'PENDING'
-  | 'CONFIRMED'
-  | 'PROCESSING'
-  | 'SHIPPED'
-  | 'DELIVERED'
-  | 'COMPLETED'
-  | 'CANCELLED'
-  | 'REFUNDED'
-  | 'DRAFT';
+export const ORDER_STATUS = {
+  PENDING: 'pending',
+  CONFIRMED: 'confirmed',
+  PROCESSING: 'processing',
+  SHIPPED: 'shipped',
+  DELIVERED: 'delivered',
+  COMPLETED: 'completed',
+  CANCELLED: 'cancelled',
+  REFUNDED: 'refunded',
+  DRAFT: 'draft',
+} as const;
+
+export type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
+
+export const PAYMENT_STATUS = {
+  UNPAID: 'unpaid',
+  PAID: 'paid',
+  PARTIALLY_PAID: 'partially-paid',
+  REFUNDED: 'refunded',
+} as const;
 
 export type PaymentStatus =
-  | 'UNPAID'
-  | 'PAID'
-  | 'PARTIALLY_PAID'
-  | 'REFUNDED';
+  (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS];
 
 export interface OrderItem {
   id: string;

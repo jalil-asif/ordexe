@@ -1,6 +1,7 @@
 "use client";
 
 import { useOrderFilterStore } from "@/store/use-order-filter-store";
+import { ORDER_STATUS } from "@/types/order";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
@@ -14,10 +15,10 @@ export function OrdersToolbar() {
 
   const TABS = [
     { label: "All", value: "ALL" },
-    { label: "Pending", value: "PENDING" },
-    { label: "Confirmed", value: "CONFIRMED" },
-    { label: "Completed", value: "COMPLETED" },
-    { label: "Draft", value: "DRAFT" },
+    { label: "Pending", value: ORDER_STATUS.PENDING },
+    { label: "Confirmed", value: ORDER_STATUS.CONFIRMED },
+    { label: "Completed", value: ORDER_STATUS.COMPLETED },
+    { label: "Draft", value: ORDER_STATUS.DRAFT },
   ];
 
   return (
