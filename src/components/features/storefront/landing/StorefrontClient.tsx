@@ -3,7 +3,11 @@
 import Image from "next/image";
 import { usePublicLanding } from "@/hooks/use-storefront";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { PublicLandingData } from "@/types/storefront";
+import {
+  STOREFRONT_SECTION_LAYOUT,
+  STOREFRONT_SECTION_TYPE,
+  type PublicLandingData,
+} from "@/types/storefront";
 import { ProductCard } from "../shared/ProductCard";
 import { notFound } from "next/navigation";
 import { getStoreBackgroundStyle } from "../shared/store-background";
@@ -100,7 +104,7 @@ export function StorefrontClient({
           sections.map((section) => {
             const config = (section.config || {}) as StoreSection;
 
-            if (section.type === "LINK") {
+            if (section.type === "link") {
               if (!config.url) return null;
               return (
                 <section key={section.id} className="py-2">
@@ -119,7 +123,7 @@ export function StorefrontClient({
               );
             }
 
-            if (section.type === "TEXT") {
+            if (section.type === "text") {
               if (!section.title && !config.description) return null;
               return (
                 <Card key={section.id}>
@@ -139,7 +143,7 @@ export function StorefrontClient({
               );
             }
 
-            if (section.type === "IMAGE") {
+            if (section.type === "image") {
               if (!config.imageUrl) return null;
               const imgContent = (
                 <div className="rounded-2xl overflow-hidden border border-border/80 relative group shadow-sm bg-muted/20">
@@ -175,7 +179,7 @@ export function StorefrontClient({
               );
             }
 
-            if (section.type === "VIDEO") {
+            if (section.type === "video") {
               if (!config.videoUrl) return null;
               let embedUrl = config.videoUrl;
               if (embedUrl.includes("youtube.com/watch?v=")) {
@@ -214,7 +218,7 @@ export function StorefrontClient({
               );
             }
 
-            if (section.type === "COUNTDOWN") {
+            if (section.type === STOREFRONT_SECTION_TYPE.COUNTDOWN) {
               return (
                 <section key={section.id} className="py-2">
                   <SectionCountdown
@@ -227,7 +231,7 @@ export function StorefrontClient({
               );
             }
 
-            if (section.type === "MAP") {
+            if (section.type === "map") {
               const lat = config.latitude ?? 23.8103;
               const lng = config.longitude ?? 90.4125;
               const mapUrl = `https://www.google.com/maps?q=${lat},${lng}&hl=es;z=14&output=embed`;
@@ -260,7 +264,7 @@ export function StorefrontClient({
             const products = section.products || [];
             if (products.length === 0) return null;
 
-            const isGrid = section.layout === "GRID";
+            const isGrid = section.layout === STOREFRONT_SECTION_LAYOUT.GRID;
 
             return (
               <section key={section.id} className="space-y-4">

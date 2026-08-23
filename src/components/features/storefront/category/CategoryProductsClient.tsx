@@ -3,7 +3,11 @@
 import { usePublicLanding, usePublicProducts } from "@/hooks/use-storefront";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getBrandColor } from "@/lib/utils";
-import type { PublicLandingData, StorefrontProduct } from "@/types/storefront";
+import {
+  STOREFRONT_SECTION_LAYOUT,
+  type PublicLandingData,
+  type StorefrontProduct,
+} from "@/types/storefront";
 import { ProductCard } from "../shared/ProductCard";
 import { getStoreBackgroundStyle } from "../shared/store-background";
 import { StorefrontEmptyState } from "../shared/StorefrontEmptyState";
@@ -121,7 +125,7 @@ export function CategoryProductsClient({
               key={product.id}
               storeSlug={storeSlug}
               product={product}
-              layout="GRID"
+              layout={STOREFRONT_SECTION_LAYOUT.GRID}
               brandColor={brandColor}
               currency={currency}
             />

@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCreateStorefrontSection } from "@/hooks/use-website-design";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
+import { STOREFRONT_SECTION_TYPE } from "@/types/storefront";
 
 interface AddTextSectionFormProps {
   onClose: () => void;
@@ -73,7 +74,7 @@ export function AddTextSectionForm({ onClose }: AddTextSectionFormProps) {
             type="button"
             onClick={() =>
               createMutation.mutate({
-                type: "TEXT",
+                type: STOREFRONT_SECTION_TYPE.TEXT,
                 title: title.trim() || "Text Section",
                 config: { description: description.trim() },
               })

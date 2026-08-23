@@ -8,6 +8,7 @@ import {
   useReorderStorefrontSections,
 } from "@/hooks/use-website-design";
 import { useDesignStoreId } from "../store-design-context";
+import { STOREFRONT_SECTION_TYPE } from "@/types/storefront";
 import type { MoveDirection } from "../shared/ReorderButtons";
 import { AddSectionControl } from "./AddSectionControl";
 import {
@@ -74,19 +75,19 @@ export function StorefrontManager() {
             };
 
             switch (section.type) {
-              case "LINK":
+              case STOREFRONT_SECTION_TYPE.LINK:
                 return <LinkSectionCard key={section.id} {...commonProps} />;
-              case "TEXT":
+              case STOREFRONT_SECTION_TYPE.TEXT:
                 return <TextSectionCard key={section.id} {...commonProps} />;
-              case "IMAGE":
+              case STOREFRONT_SECTION_TYPE.IMAGE:
                 return <ImageSectionCard key={section.id} {...commonProps} />;
-              case "VIDEO":
+              case STOREFRONT_SECTION_TYPE.VIDEO:
                 return <VideoSectionCard key={section.id} {...commonProps} />;
-              case "COUNTDOWN":
+              case STOREFRONT_SECTION_TYPE.COUNTDOWN:
                 return <CountdownSectionCard key={section.id} {...commonProps} />;
-              case "MAP":
+              case STOREFRONT_SECTION_TYPE.MAP:
                 return <MapSectionCard key={section.id} {...commonProps} />;
-              case "PRODUCT_CATEGORY":
+              case STOREFRONT_SECTION_TYPE.PRODUCT_CATEGORY:
               default:
                 return <CategorySectionCard key={section.id} {...commonProps} />;
             }

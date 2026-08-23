@@ -5,10 +5,11 @@ import { PlusIcon, CheckIcon, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCartStore, useStoreCartItems } from "@/store/use-cart-store";
-import type {
-  StorefrontSectionLayout,
-  StorefrontProduct,
-  StorefrontProductVariant,
+import {
+  STOREFRONT_SECTION_LAYOUT,
+  type StorefrontSectionLayout,
+  type StorefrontProduct,
+  type StorefrontProductVariant,
 } from "@/types/storefront";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,7 +30,7 @@ interface ProductCardProps {
 export function ProductCard({
   storeSlug,
   product,
-  layout = "GRID",
+  layout = STOREFRONT_SECTION_LAYOUT.GRID,
   brandColor = DEFAULT_BRAND_COLOR,
   currency = "BDT",
 }: ProductCardProps) {
@@ -88,7 +89,7 @@ export function ProductCard({
     setTimeout(() => setAddedEffect(false), 600);
   };
 
-  if (layout === "LIST") {
+  if (layout === STOREFRONT_SECTION_LAYOUT.LIST) {
     return (
       <Link
         href={`/${storeSlug}/products/${product.slug || product.id}`}

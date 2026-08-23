@@ -7,6 +7,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, FreeMode } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
+import { STOREFRONT_SECTION_LAYOUT } from "@/types/storefront";
 import "swiper/css/free-mode";
 
 interface RelatedProductsSectionProps {
@@ -54,7 +55,7 @@ export function RelatedProductsSection({
               key={p.id}
               storeSlug={storeSlug}
               product={p}
-              layout="GRID"
+              layout={STOREFRONT_SECTION_LAYOUT.GRID}
               brandColor={brandColor}
               currency={currency}
             />
@@ -80,7 +81,7 @@ export function RelatedProductsSection({
                   <ProductCard
                     storeSlug={storeSlug}
                     product={p}
-                    layout="GRID"
+                    layout={STOREFRONT_SECTION_LAYOUT.GRID}
                     brandColor={brandColor}
                     currency={currency}
                   />
