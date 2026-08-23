@@ -13,6 +13,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { useCategories } from "@/hooks/use-categories";
 import { useProductFilterStore } from "@/store/use-product-filter-store";
+import { PRODUCT_TYPE, type ProductType } from "@/types/product";
 
 interface ProductsFilterProps {
   storeId: string;
@@ -201,13 +202,15 @@ export function ProductsFilter({ storeId }: ProductsFilterProps) {
 
             {/* Product Type Section */}
             <FilterSection title="Product Type" defaultOpen={true}>
-              {[
-                { label: "Physical", val: "PHYSICAL" },
-                { label: "Digital", val: "DIGITAL" },
-                { label: "Subscription", val: "SUBSCRIPTION" },
-                { label: "Booking", val: "BOOKING" },
-                { label: "Others", val: "OTHERS" },
-              ].map((type) => (
+              {(
+                [
+                  { label: "Physical", val: PRODUCT_TYPE.PHYSICAL },
+                  { label: "Digital", val: PRODUCT_TYPE.DIGITAL },
+                  { label: "Subscription", val: PRODUCT_TYPE.SUBSCRIPTION },
+                  { label: "Booking", val: PRODUCT_TYPE.BOOKING },
+                  { label: "Others", val: PRODUCT_TYPE.OTHERS },
+                ] as { label: string; val: ProductType }[]
+              ).map((type) => (
                 <label
                   key={type.val}
                   className="flex items-center gap-3 py-1 cursor-pointer text-sm font-medium text-foreground/90 hover:text-foreground select-none"
