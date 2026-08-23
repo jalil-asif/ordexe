@@ -25,7 +25,11 @@ import {
   useCreateDeliveryOption,
   useUpdateDeliveryOption,
 } from "@/hooks/use-delivery-options";
-import type { DeliveryOption } from "@/types/storefront";
+import {
+  DELIVERY_OPTION_TYPE,
+  type DeliveryOption,
+  type DeliveryOptionType,
+} from "@/types/storefront";
 
 interface DeliveryOptionDialogProps {
   storeId: string;
@@ -36,7 +40,7 @@ interface DeliveryOptionDialogProps {
 
 interface FormValues {
   name: string;
-  type: "DELIVERY" | "PICKUP";
+  type: DeliveryOptionType;
   price: number;
   instructions: string;
 }
@@ -62,7 +66,7 @@ export function DeliveryOptionDialog({
   } = useForm<FormValues>({
     defaultValues: {
       name: "",
-      type: "DELIVERY",
+      type: DELIVERY_OPTION_TYPE.DELIVERY,
       price: 0,
       instructions: "",
     },
@@ -80,7 +84,7 @@ export function DeliveryOptionDialog({
       } else {
         reset({
           name: "",
-          type: "DELIVERY",
+          type: DELIVERY_OPTION_TYPE.DELIVERY,
           price: 0,
           instructions: "",
         });
@@ -149,8 +153,8 @@ export function DeliveryOptionDialog({
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="DELIVERY">Delivery</SelectItem>
-                      <SelectItem value="PICKUP">Pickup</SelectItem>
+                      <SelectItem value={DELIVERY_OPTION_TYPE.DELIVERY}>Delivery</SelectItem>
+                      <SelectItem value={DELIVERY_OPTION_TYPE.PICKUP}>Pickup</SelectItem>
                     </SelectContent>
                   </Select>
                 )}

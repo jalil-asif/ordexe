@@ -38,7 +38,7 @@ export function DeliveryOptionsView({ storeId }: DeliveryOptionsViewProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">
-            Delivery Options
+            Delivery options
           </h2>
         </div>
         <Button onClick={handleCreateNew} size="sm" className="gap-2 shrink-0">
@@ -47,7 +47,7 @@ export function DeliveryOptionsView({ storeId }: DeliveryOptionsViewProps) {
         </Button>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
         {isError ? (
           <div className="p-8 text-center bg-destructive/5 text-destructive font-medium text-sm rounded-lg">
             Failed to load delivery options. Please refresh the page.
