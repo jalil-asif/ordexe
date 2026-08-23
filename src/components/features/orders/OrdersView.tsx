@@ -142,7 +142,7 @@ export function OrdersView({ storeId }: OrdersViewProps) {
         </Button>
       </div>
 
-      <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
         <OrdersToolbar />
 
         {isError ? (
