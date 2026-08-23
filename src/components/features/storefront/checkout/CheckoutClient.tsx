@@ -21,7 +21,11 @@ import {
 } from "@/hooks/use-storefront";
 import { useCreateAdminOrder, useUpdateAdminOrder } from "@/hooks/use-orders";
 import type { CheckoutField, PublicLandingData } from "@/types/storefront";
-import type { Order } from "@/types/order";
+import { ORDER_STATUS, PAYMENT_STATUS, type Order } from "@/types/order";
+import {
+  DISCOUNT_TYPE,
+  DISCOUNT_VALUE_TYPE,
+} from "@/types/discount";
 import { MOCK_PREVIEW_ITEMS, resolveCheckoutFields } from "./checkout-fields";
 import { CustomerFieldsCard } from "./CustomerFieldsCard";
 import { DiscountCodeCard, type AppliedDiscount } from "./DiscountCodeCard";
@@ -128,7 +132,7 @@ export function CheckoutClient({
           code: initialOrder.discountCode,
           title: "Applied Discount",
           discountAmount: Number(initialOrder.discountAmount),
-          valueType: "FIXED_AMOUNT", // fallback
+          valueType: DISCOUNT_VALUE_TYPE.FIXED_AMOUNT, // fallback
           value: initialOrder.discountAmount.toString(),
         };
       }
@@ -218,7 +222,7 @@ export function CheckoutClient({
 
   const deliveryFee = useMemo(() => {
     if (!selectedDelivery) return 0;
-    if (appliedDiscount?.code === "FREE_DELIVERY") return 0;
+    if (appliedDiscount?.code === DISCOUNT_TYPE.FREE_DELIVERY) return 0;
     return Number(selectedDelivery.price) || 0;
   }, [selectedDelivery, appliedDiscount?.code]);
 
@@ -254,8 +258,8 @@ export function CheckoutClient({
         deliveryOptionId: selectedDelivery?.id,
         discountCode: appliedDiscount?.code,
         note: values.note?.trim() || undefined,
-        status: initialOrder?.status || "PENDING",
-        paymentStatus: initialOrder?.paymentStatus || "UNPAID",
+        status: initialOrder?.status || ORDER_STATUS.PENDING,
+        paymentStatus: initialOrder?.paymentStatus || PAYMENT_STATUS.UNPAID,
         customerCustomFields: values.customFields,
         items: displayItems.map((i) => ({
           productId: i.productId,
