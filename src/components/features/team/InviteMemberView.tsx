@@ -1,0 +1,166 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm, Controller } from "react-hook-form";
+import { toast } from "sonner";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useInviteMember } from "@/hooks/use-team";
+import { STORE_ROLE, type StoreRole } from "@/types/team";
+
+interface InviteMemberViewProps {
+  storeId: string;
+}
+
+interface FormValues {
+  email: string;
+  role: StoreRole;
+}
+
+const ROLE_OPTIONS: {
+  value: FormValues["role"];
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: STORE_ROLE.ADMIN,
+    label: "Admin",
+    description: "Full access except owner-only actions",
+  },
+  {
+    value: STORE_ROLE.STAFF,
+    label: "Staff",
+    description: "Can manage day-to-day operations",
+  },
+  {
+    value: STORE_ROLE.VIEWER,
+    label: "Viewer",
+    description: "Read-only access",
+  },
+];
+
+export function InviteMemberView({ storeId }: InviteMemberViewProps) {
+  const router = useRouter();
+  const { mutateAsync: inviteMember, isPending } = useInviteMember(storeId);
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = useForm<FormValues>({
+    defaultValues: { email: "", role: STORE_ROLE.STAFF },
+  });
+
+  const onSubmit = async (values: FormValues) => {
+    try {
+      await inviteMember({ email: values.email, role: values.role });
+      toast.success("Invitation sent successfully");
+      router.push(`/admin/stores/${storeId}/settings/team`);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to send invitation",
+      );
+    }
+  };
+
+  return (
+    <div className="max-w-2xl mx-auto">
+      <div className="flex items-center gap-3 mb-6">
+        <Button variant="ghost" size="icon" asChild>
+          <Link href={`/admin/stores/${storeId}/settings/team`}>
+            <ArrowLeft />
+          </Link>
+        </Button>
+        <h1 className="text-xl font-semibold">Invite team member</h1>
+      </div>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="space-y-6"
+      >
+        <Card>
+          <CardHeader>
+            <CardTitle>Invitation</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email address *</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="colleague@company.com"
+                {...register("email", {
+                  required: "Email is required",
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "Please enter a valid email address",
+                  },
+                })}
+              />
+              {errors.email && (
+                <p className="text-xs text-destructive">
+                  {errors.email.message}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label>Role</Label>
+              <Controller
+                name="role"
+                control={control}
+                render={({ field }) => (
+                  <RadioGroup
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    className="space-y-3 pt-1"
+                  >
+                    {ROLE_OPTIONS.map((option) => (
+                      <div
+                        key={option.value}
+                        className="flex items-start gap-3"
+                      >
+                        <RadioGroupItem
+                          value={option.value}
+                          id={`role-${option.value}`}
+                          className="cursor-pointer mt-0.5"
+                        />
+                        <div className="space-y-1">
+                          <Label
+                            htmlFor={`role-${option.value}`}
+                            className="text-sm text-foreground/90 font-normal cursor-pointer"
+                          >
+                            {option.label}
+                          </Label>
+                          <p className="text-xs text-muted-foreground">
+                            {option.description}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </RadioGroup>
+                )}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="flex items-center justify-end gap-2">
+          <Button type="button" variant="outline" asChild>
+            <Link href={`/admin/stores/${storeId}/settings/team`}>
+              Cancel
+            </Link>
+          </Button>
+          <Button type="submit" disabled={isPending}>
+            {isPending ? "Sending..." : "Send invitation"}
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}
