@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { DiscountType, DiscountAppliesTo } from "@/types/discount";
+import { DISCOUNT_TYPE, DISCOUNT_APPLIES_TO } from "@/types/discount";
 
 export interface DiscountFilters {
   status: "all" | "active" | "inactive";
@@ -149,9 +150,9 @@ export function DiscountFilterSheet({
                   className="space-y-2 pt-3"
                 >
                   {[
-                    { id: "DISCOUNT_CODE", label: "Discount code" },
-                    { id: "ORDER_VALUE", label: "Order value" },
-                    { id: "FREE_DELIVERY", label: "Free delivery" },
+                    { id: DISCOUNT_TYPE.DISCOUNT_CODE, label: "Discount code" },
+                    { id: DISCOUNT_TYPE.ORDER_VALUE, label: "Order value" },
+                    { id: DISCOUNT_TYPE.FREE_DELIVERY, label: "Free delivery" },
                   ].map((item) => {
                     const selected = filters.type === item.id;
                     return (
@@ -213,9 +214,9 @@ export function DiscountFilterSheet({
                   className="space-y-2 pt-3"
                 >
                   {[
-                    { id: "ORDERS", label: "Order" },
-                    { id: "SPECIFIC_PRODUCTS", label: "Products" },
-                    { id: "SPECIFIC_CATEGORIES", label: "Categories" },
+                    { id: DISCOUNT_APPLIES_TO.ORDERS, label: "Order" },
+                    { id: DISCOUNT_APPLIES_TO.SPECIFIC_PRODUCTS, label: "Products" },
+                    { id: DISCOUNT_APPLIES_TO.SPECIFIC_CATEGORIES, label: "Categories" },
                   ].map((item) => {
                     const selected = filters.applyType === item.id;
                     return (
