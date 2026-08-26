@@ -7,7 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { DiscountFormValues } from "./DiscountFormView";
-import type { DiscountMinRequirement } from "@/types/discount";
+import {
+  DISCOUNT_MIN_REQUIREMENT,
+  type DiscountMinRequirement,
+} from "@/types/discount";
 
 interface DiscountRequirementsCardProps {
   register: UseFormRegister<DiscountFormValues>;
@@ -40,9 +43,9 @@ export function DiscountRequirementsCard({
         className="space-y-3 pt-1"
       >
         {[
-          { id: "NONE", label: "No minimum requirements" },
-          { id: "MIN_PURCHASE_AMOUNT", label: "Minimum purchase amount" },
-          { id: "MIN_TOTAL_ITEMS", label: "Minimum total items in order" },
+          { id: DISCOUNT_MIN_REQUIREMENT.NONE, label: "No minimum requirements" },
+          { id: DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT, label: "Minimum purchase amount" },
+          { id: DISCOUNT_MIN_REQUIREMENT.MIN_TOTAL_ITEMS, label: "Minimum total items in order" },
         ].map((item) => {
           const selected = watchMinRequirement === item.id;
           return (
@@ -55,7 +58,7 @@ export function DiscountRequirementsCard({
               </div>
 
               {/* Conditional Input for Purchase Amount */}
-              {item.id === "MIN_PURCHASE_AMOUNT" && selected && (
+              {item.id === DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT && selected && (
                 <div className="pl-7 pt-1">
                   <div className="relative max-w-xs">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-medium pointer-events-none">
@@ -73,7 +76,7 @@ export function DiscountRequirementsCard({
               )}
 
               {/* Conditional Input for Total Items */}
-              {item.id === "MIN_TOTAL_ITEMS" && selected && (
+              {item.id === DISCOUNT_MIN_REQUIREMENT.MIN_TOTAL_ITEMS && selected && (
                 <div className="pl-7 pt-1">
                   <Input
                     type="number"

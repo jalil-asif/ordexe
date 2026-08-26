@@ -8,6 +8,7 @@ import type {
   FieldErrors,
 } from "react-hook-form";
 import type { CreateProductFormValues } from "@/schemas/product.schema";
+import { PRODUCT_TYPE, type ProductType } from "@/types/product";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -24,24 +25,17 @@ interface ProductBasicCardProps {
   errors: FieldErrors<CreateProductFormValues>;
 }
 
-type ProductType =
-  | "PHYSICAL"
-  | "DIGITAL"
-  | "SUBSCRIPTION"
-  | "BOOKING"
-  | "OTHERS";
-
 interface ProductTypeOption {
   value: ProductType;
   label: string;
 }
 
 const productTypes: ProductTypeOption[] = [
-  { value: "PHYSICAL", label: "Physical" },
-  { value: "DIGITAL", label: "Digital" },
-  { value: "SUBSCRIPTION", label: "Subscription" },
-  { value: "BOOKING", label: "Booking" },
-  { value: "OTHERS", label: "Others" },
+  { value: PRODUCT_TYPE.PHYSICAL, label: "Physical" },
+  { value: PRODUCT_TYPE.DIGITAL, label: "Digital" },
+  { value: PRODUCT_TYPE.SUBSCRIPTION, label: "Subscription" },
+  { value: PRODUCT_TYPE.BOOKING, label: "Booking" },
+  { value: PRODUCT_TYPE.OTHERS, label: "Others" },
 ];
 
 export function ProductBasicCard({

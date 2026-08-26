@@ -19,7 +19,12 @@ import {
 } from "@/components/ui/select";
 import { useGenerateDiscountCode } from "@/hooks/use-discounts";
 import type { DiscountFormValues } from "./DiscountFormView";
-import type { DiscountType } from "@/types/discount";
+import {
+  DISCOUNT_TYPE,
+  DISCOUNT_MIN_REQUIREMENT,
+  DISCOUNT_VALUE_TYPE,
+  type DiscountType,
+} from "@/types/discount";
 
 interface DiscountBasicCardProps {
   storeId: string;
@@ -52,24 +57,24 @@ export function DiscountBasicCard({
     const type = value as DiscountType;
     setValue("type", type);
 
-    if (type === "ORDER_VALUE") {
-      setValue("minimumRequirement", "MIN_PURCHASE_AMOUNT");
+    if (type === DISCOUNT_TYPE.ORDER_VALUE) {
+      setValue("minimumRequirement", DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT);
       if (!watch("minimumPurchaseAmount")) {
         setValue("minimumPurchaseAmount", 0);
       }
-    } else if (type === "FREE_DELIVERY") {
+    } else if (type === DISCOUNT_TYPE.FREE_DELIVERY) {
       setValue("valueType", undefined);
       setValue("value", undefined);
     } else {
-      if (!watch("valueType")) setValue("valueType", "PERCENTAGE");
+      if (!watch("valueType")) setValue("valueType", DISCOUNT_VALUE_TYPE.PERCENTAGE);
       if (!watch("value")) setValue("value", 10);
     }
   };
 
   const typeLabels: Record<DiscountType, string> = {
-    DISCOUNT_CODE: "Discount code",
-    ORDER_VALUE: "Order value discount",
-    FREE_DELIVERY: "Free delivery",
+    [DISCOUNT_TYPE.DISCOUNT_CODE]: "Discount code",
+    [DISCOUNT_TYPE.ORDER_VALUE]: "Order value discount",
+    [DISCOUNT_TYPE.FREE_DELIVERY]: "Free delivery",
   };
 
   return (
@@ -90,19 +95,19 @@ export function DiscountBasicCard({
             </SelectTrigger>
             <SelectContent>
               <SelectItem
-                value="DISCOUNT_CODE"
+                value={DISCOUNT_TYPE.DISCOUNT_CODE}
                 className="cursor-pointer text-sm"
               >
                 Discount code
               </SelectItem>
               <SelectItem
-                value="ORDER_VALUE"
+                value={DISCOUNT_TYPE.ORDER_VALUE}
                 className="cursor-pointer text-sm"
               >
                 Order value discount
               </SelectItem>
               <SelectItem
-                value="FREE_DELIVERY"
+                value={DISCOUNT_TYPE.FREE_DELIVERY}
                 className="cursor-pointer text-sm"
               >
                 Free delivery
@@ -138,7 +143,7 @@ export function DiscountBasicCard({
       </div>
 
       {/* Code Field (if applicable) */}
-      {watchType !== "ORDER_VALUE" && (
+      {watchType !== DISCOUNT_TYPE.ORDER_VALUE && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label

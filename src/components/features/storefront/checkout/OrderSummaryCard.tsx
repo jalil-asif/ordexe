@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { ShoppingBagIcon } from "lucide-react";
+import { DISCOUNT_TYPE } from "@/types/discount";
 import type { AppliedDiscount } from "./DiscountCodeCard";
 
 interface SummaryItem {
@@ -111,14 +112,15 @@ export function OrderSummaryCard({
         <div className="flex justify-between text-muted-foreground">
           <span>Delivery Fee:</span>
           <span className="font-medium text-foreground">
-            {appliedDiscount?.code === "FREE_DELIVERY" ? (
+            {appliedDiscount?.code === DISCOUNT_TYPE.FREE_DELIVERY ? (
               <span className="line-through opacity-50 mr-2">
                 {deliveryFee === 0
                   ? ""
                   : `${deliveryFee.toLocaleString()} ${currency}`}
               </span>
             ) : null}
-            {appliedDiscount?.code === "FREE_DELIVERY" || deliveryFee === 0
+            {appliedDiscount?.code === DISCOUNT_TYPE.FREE_DELIVERY ||
+            deliveryFee === 0
               ? "Free"
               : `${deliveryFee.toLocaleString()} ${currency}`}
           </span>

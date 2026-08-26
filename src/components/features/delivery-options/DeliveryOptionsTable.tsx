@@ -68,7 +68,7 @@ export function DeliveryOptionsTable({
   if (options.length === 0) {
     return (
       <div className="p-8 text-center text-muted-foreground text-sm">
-        No delivery options created yet. Click {'"'}New Option{'"'} to add one.
+        No delivery options created yet.
       </div>
     );
   }
@@ -92,7 +92,7 @@ export function DeliveryOptionsTable({
                     {opt.name}
                   </p>
                   <Badge
-                    variant={opt.type === "DELIVERY" ? "default" : "secondary"}
+                    variant={opt.type === "delivery" ? "default" : "secondary"}
                     className="text-[10px] px-1.5 h-4 shrink-0"
                   >
                     {opt.type}
@@ -170,7 +170,7 @@ export function DeliveryOptionsTable({
                 </td>
                 <td className="px-4 py-3">
                   <Badge
-                    variant={opt.type === "DELIVERY" ? "default" : "secondary"}
+                    variant={opt.type === "delivery" ? "default" : "secondary"}
                   >
                     {opt.type}
                   </Badge>

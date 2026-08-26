@@ -1,20 +1,43 @@
 import * as z from "zod";
+import {
+  DISCOUNT_TYPE,
+  DISCOUNT_VALUE_TYPE,
+  DISCOUNT_MIN_REQUIREMENT,
+  DISCOUNT_APPLIES_TO,
+} from "@/types/discount";
 
 export const discountFormSchema = z.object({
-  type: z.enum(["DISCOUNT_CODE", "ORDER_VALUE", "FREE_DELIVERY"]),
+  type: z.enum([
+    DISCOUNT_TYPE.DISCOUNT_CODE,
+    DISCOUNT_TYPE.ORDER_VALUE,
+    DISCOUNT_TYPE.FREE_DELIVERY,
+  ]),
   title: z.string().min(1, "Title is required"),
   code: z.string().optional(),
   isActive: z.boolean().default(true),
-  valueType: z.enum(["PERCENTAGE", "FIXED_AMOUNT"]).optional(),
+  valueType: z
+    .enum([
+      DISCOUNT_VALUE_TYPE.PERCENTAGE,
+      DISCOUNT_VALUE_TYPE.FIXED_AMOUNT,
+    ])
+    .optional(),
   value: z.coerce.number().min(0).optional(),
   minimumRequirement: z
-    .enum(["NONE", "MIN_PURCHASE_AMOUNT", "MIN_TOTAL_ITEMS"])
-    .default("NONE"),
+    .enum([
+      DISCOUNT_MIN_REQUIREMENT.NONE,
+      DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT,
+      DISCOUNT_MIN_REQUIREMENT.MIN_TOTAL_ITEMS,
+    ])
+    .default(DISCOUNT_MIN_REQUIREMENT.NONE),
   minimumPurchaseAmount: z.coerce.number().min(0).optional(),
   minimumTotalItems: z.coerce.number().int().min(0).optional(),
   appliesTo: z
-    .enum(["ORDERS", "SPECIFIC_PRODUCTS", "SPECIFIC_CATEGORIES"])
-    .default("ORDERS"),
+    .enum([
+      DISCOUNT_APPLIES_TO.ORDERS,
+      DISCOUNT_APPLIES_TO.SPECIFIC_PRODUCTS,
+      DISCOUNT_APPLIES_TO.SPECIFIC_CATEGORIES,
+    ])
+    .default(DISCOUNT_APPLIES_TO.ORDERS),
   productIds: z.array(z.string()).default([]),
   categoryIds: z.array(z.string()).default([]),
   limitTotalUses: z.boolean().default(false),

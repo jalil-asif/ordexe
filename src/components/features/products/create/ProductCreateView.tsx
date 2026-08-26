@@ -7,6 +7,7 @@ import {
   createProductSchema,
   type CreateProductFormValues,
 } from "@/schemas/product.schema";
+import { PRODUCT_TYPE } from "@/types/product";
 import { useCreateProduct } from "@/hooks/use-products";
 import { toast } from "sonner";
 import { ProductCreateHeader } from "./ProductCreateHeader";
@@ -40,7 +41,7 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
     defaultValues: {
       name: "",
       description: "",
-      type: "PHYSICAL",
+      type: PRODUCT_TYPE.PHYSICAL,
       categoryId: "",
       sku: "",
       weight: undefined,

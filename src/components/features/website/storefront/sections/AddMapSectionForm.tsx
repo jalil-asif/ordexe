@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useCreateStorefrontSection } from "@/hooks/use-website-design";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
+import { STOREFRONT_SECTION_TYPE } from "@/types/storefront";
 
 interface AddMapSectionFormProps {
   onClose: () => void;
@@ -106,7 +107,7 @@ export function AddMapSectionForm({ onClose }: AddMapSectionFormProps) {
             type="button"
             onClick={() =>
               createMutation.mutate({
-                type: "MAP",
+                type: STOREFRONT_SECTION_TYPE.MAP,
                 title: title.trim() || "Our Location",
                 config: {
                   address: address.trim() || undefined,

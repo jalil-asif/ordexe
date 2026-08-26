@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Plus, CreditCard } from "lucide-react";
 import { format } from "date-fns";
-import type { Order, OrderStatus, PaymentStatus } from "@/types/order";
+import { ORDER_STATUS, PAYMENT_STATUS, type Order, type OrderStatus, type PaymentStatus } from "@/types/order";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -56,9 +56,9 @@ function OrderStatusCell({
         <DropdownMenuTrigger asChild>
           <Badge
             variant={
-              order.status === "CONFIRMED"
+              order.status === ORDER_STATUS.CONFIRMED
                 ? "warning"
-                : order.status === "COMPLETED"
+                : order.status === ORDER_STATUS.COMPLETED
                   ? "success"
                   : "secondary"
             }
@@ -69,17 +69,7 @@ function OrderStatusCell({
           </Badge>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {[
-            "PENDING",
-            "CONFIRMED",
-            "PROCESSING",
-            "SHIPPED",
-            "DELIVERED",
-            "COMPLETED",
-            "CANCELLED",
-            "REFUNDED",
-            "DRAFT",
-          ].map((status) => (
+          {Object.values(ORDER_STATUS).map((status) => (
             <DropdownMenuItem
               key={status}
               onClick={() => updateStatus.mutate(status as OrderStatus)}
@@ -108,9 +98,9 @@ function PaymentStatusCell({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Badge
-            variant={order.paymentStatus === "PAID" ? "success" : "outline"}
+            variant={order.paymentStatus === "paid" ? "success" : "outline"}
             className={`uppercase text-[10px] font-bold cursor-pointer hover:opacity-80 transition-opacity gap-1 flex items-center ${
-              order.paymentStatus === "PAID"
+              order.paymentStatus === "paid"
                 ? "bg-green-50 text-green-700 border-green-200"
                 : ""
             }`}
@@ -120,7 +110,7 @@ function PaymentStatusCell({
           </Badge>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {["UNPAID", "PAID", "PARTIALLY_PAID", "REFUNDED"].map((status) => (
+          {Object.values(PAYMENT_STATUS).map((status) => (
             <DropdownMenuItem
               key={status}
               onClick={() =>
@@ -318,9 +308,9 @@ export function OrdersTable({
               <div className="flex items-center gap-2 mt-1 flex-wrap">
                 <Badge
                   variant={
-                    order.status === "CONFIRMED"
+                    order.status === ORDER_STATUS.CONFIRMED
                       ? "warning"
-                      : order.status === "COMPLETED"
+                      : order.status === ORDER_STATUS.COMPLETED
                         ? "success"
                         : "secondary"
                   }
@@ -330,15 +320,15 @@ export function OrdersTable({
                 </Badge>
                 <Badge
                   variant={
-                    order.paymentStatus === "PAID" ? "success" : "outline"
+                    order.paymentStatus === "paid" ? "success" : "outline"
                   }
                   className={`uppercase text-[10px] font-bold gap-1 ${
-                    order.paymentStatus === "PAID"
+                    order.paymentStatus === "paid"
                       ? "bg-green-50 text-green-700 border-green-200"
                       : ""
                   }`}
                 >
-                  {order.paymentStatus === "PAID" && (
+                  {order.paymentStatus === "paid" && (
                     <CreditCard className="h-3 w-3" />
                   )}
                   {order.paymentStatus}

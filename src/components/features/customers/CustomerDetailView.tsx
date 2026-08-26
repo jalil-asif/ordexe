@@ -30,7 +30,7 @@ import {
   CardContent,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import type { Order } from "@/types/order";
+import { ORDER_STATUS, PAYMENT_STATUS, type Order } from "@/types/order";
 
 interface CustomerDetailViewProps {
   storeId: string;
@@ -245,7 +245,7 @@ export function CustomerDetailView({
                           </span>
                           <Badge
                             variant={
-                              order.status === "CONFIRMED"
+                              order.status === ORDER_STATUS.CONFIRMED
                                 ? "warning"
                                 : "secondary"
                             }
@@ -255,7 +255,7 @@ export function CustomerDetailView({
                           </Badge>
                           <Badge
                             variant={
-                              order.paymentStatus === "PAID"
+                              order.paymentStatus === PAYMENT_STATUS.PAID
                                 ? "success"
                                 : "outline"
                             }

@@ -24,19 +24,19 @@ export function resolveCheckoutFields(
   const nameField = fieldsConfig.find(
     (f) =>
       f.fieldKey === "name" ||
-      (f.fieldType === "TEXT" && f.label?.toLowerCase().includes("name")),
+      (f.fieldType === "text" && f.label?.toLowerCase().includes("name")),
   );
   const phoneField = fieldsConfig.find(
-    (f) => f.fieldKey === "phone" || f.fieldType === "PHONE",
+    (f) => f.fieldKey === "phone" || f.fieldType === "phone",
   );
   const emailField = fieldsConfig.find(
-    (f) => f.fieldKey === "email" || f.fieldType === "EMAIL",
+    (f) => f.fieldKey === "email" || f.fieldType === "email",
   );
   const noteField = fieldsConfig.find(
-    (f) => f.fieldKey === "note" || f.fieldType === "TEXTAREA",
+    (f) => f.fieldKey === "note" || f.fieldType === "textarea",
   );
   const showCartItemsField = fieldsConfig.find(
-    (f) => f.fieldKey === "showCartItems" || f.section === "ITEMS",
+    (f) => f.fieldKey === "showCartItems" || f.section === "items",
   );
 
   return {

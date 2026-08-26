@@ -3,8 +3,8 @@ import { create } from 'zustand';
 
 export interface OrderFilterState {
   searchQuery: string;
-  selectedStatus: string[]; // 'PENDING', 'CONFIRMED', etc.
-  selectedPaymentStatus: string[]; // 'PAID', 'UNPAID', etc.
+  selectedStatus: string[]; // 'pending', 'confirmed', etc.
+  selectedPaymentStatus: string[]; // 'paid', 'unpaid', etc.
   pageSize: number;
   currentPage: number;
 }

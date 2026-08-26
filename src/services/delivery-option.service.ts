@@ -1,16 +1,16 @@
 import { api } from "@/lib/https";
-import type { DeliveryOption } from "@/types/storefront";
+import type { DeliveryOption, DeliveryOptionType } from "@/types/storefront";
 
 export interface CreateDeliveryOptionPayload {
   name: string;
-  type: "DELIVERY" | "PICKUP";
+  type: DeliveryOptionType;
   price: number;
   instructions?: string;
 }
 
 export interface UpdateDeliveryOptionPayload {
   name?: string;
-  type?: "DELIVERY" | "PICKUP";
+  type?: DeliveryOptionType;
   price?: number;
   instructions?: string;
   isActive?: boolean;

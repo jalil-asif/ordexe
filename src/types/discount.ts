@@ -1,10 +1,36 @@
-export type DiscountType = 'DISCOUNT_CODE' | 'ORDER_VALUE' | 'FREE_DELIVERY';
+export const DISCOUNT_TYPE = {
+  DISCOUNT_CODE: 'discount-code',
+  ORDER_VALUE: 'order-value',
+  FREE_DELIVERY: 'free-delivery',
+} as const;
 
-export type DiscountValueType = 'PERCENTAGE' | 'FIXED_AMOUNT';
+export type DiscountType = (typeof DISCOUNT_TYPE)[keyof typeof DISCOUNT_TYPE];
 
-export type DiscountAppliesTo = 'ORDERS' | 'SPECIFIC_PRODUCTS' | 'SPECIFIC_CATEGORIES';
+export const DISCOUNT_VALUE_TYPE = {
+  PERCENTAGE: 'percentage',
+  FIXED_AMOUNT: 'fixed-amount',
+} as const;
 
-export type DiscountMinRequirement = 'NONE' | 'MIN_PURCHASE_AMOUNT' | 'MIN_TOTAL_ITEMS';
+export type DiscountValueType =
+  (typeof DISCOUNT_VALUE_TYPE)[keyof typeof DISCOUNT_VALUE_TYPE];
+
+export const DISCOUNT_APPLIES_TO = {
+  ORDERS: 'orders',
+  SPECIFIC_PRODUCTS: 'specific-products',
+  SPECIFIC_CATEGORIES: 'specific-categories',
+} as const;
+
+export type DiscountAppliesTo =
+  (typeof DISCOUNT_APPLIES_TO)[keyof typeof DISCOUNT_APPLIES_TO];
+
+export const DISCOUNT_MIN_REQUIREMENT = {
+  NONE: 'none',
+  MIN_PURCHASE_AMOUNT: 'min-purchase-amount',
+  MIN_TOTAL_ITEMS: 'min-total-items',
+} as const;
+
+export type DiscountMinRequirement =
+  (typeof DISCOUNT_MIN_REQUIREMENT)[keyof typeof DISCOUNT_MIN_REQUIREMENT];
 
 export interface Discount {
   id: string;

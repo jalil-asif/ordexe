@@ -17,7 +17,16 @@ import {
   discountFormSchema,
   type DiscountFormValues,
 } from "@/schemas/discount.schema";
-import type { CreateDiscountPayload, Discount } from "@/types/discount";
+import type {
+  CreateDiscountPayload,
+  Discount,
+} from "@/types/discount";
+import {
+  DISCOUNT_TYPE,
+  DISCOUNT_VALUE_TYPE,
+  DISCOUNT_MIN_REQUIREMENT,
+  DISCOUNT_APPLIES_TO,
+} from "@/types/discount";
 
 export type { DiscountFormValues };
 
@@ -63,16 +72,16 @@ export function DiscountFormView({
   } = useForm<DiscountFormValues>({
     resolver: zodResolver(discountFormSchema) as Resolver<DiscountFormValues>,
     defaultValues: {
-      type: "DISCOUNT_CODE",
+      type: DISCOUNT_TYPE.DISCOUNT_CODE,
       title: "",
       code: "",
       isActive: true,
-      valueType: "PERCENTAGE",
+      valueType: DISCOUNT_VALUE_TYPE.PERCENTAGE,
       value: 0,
-      minimumRequirement: "NONE",
+      minimumRequirement: DISCOUNT_MIN_REQUIREMENT.NONE,
       minimumPurchaseAmount: 0,
       minimumTotalItems: 0,
-      appliesTo: "ORDERS",
+      appliesTo: DISCOUNT_APPLIES_TO.ORDERS,
       productIds: [],
       categoryIds: [],
       limitTotalUses: false,
@@ -92,14 +101,14 @@ export function DiscountFormView({
         title: initialData.title || "",
         code: initialData.code || "",
         isActive: initialData.isActive ?? true,
-        valueType: initialData.valueType || "PERCENTAGE",
+        valueType: initialData.valueType || DISCOUNT_VALUE_TYPE.PERCENTAGE,
         value: initialData.value ? Number(initialData.value) : 0,
-        minimumRequirement: initialData.minimumRequirement || "NONE",
+        minimumRequirement: initialData.minimumRequirement || DISCOUNT_MIN_REQUIREMENT.NONE,
         minimumPurchaseAmount: initialData.minimumPurchaseAmount
           ? Number(initialData.minimumPurchaseAmount)
           : 0,
         minimumTotalItems: initialData.minimumTotalItems ?? 0,
-        appliesTo: initialData.appliesTo || "ORDERS",
+        appliesTo: initialData.appliesTo || DISCOUNT_APPLIES_TO.ORDERS,
         productIds: initialData.productIds || [],
         categoryIds: initialData.categoryIds || [],
         limitTotalUses: initialData.limitTotalUses ?? false,
@@ -118,13 +127,13 @@ export function DiscountFormView({
   }, [initialData, reset]);
 
   const onSubmit = (data: DiscountFormValues) => {
-    if (data.type === "DISCOUNT_CODE" && !data.code?.trim()) {
+    if (data.type === DISCOUNT_TYPE.DISCOUNT_CODE && !data.code?.trim()) {
       toast.error("Validation Error", {
         description: "Discount code is required for Discount Code policy.",
       });
       return;
     }
-    if (data.type === "FREE_DELIVERY" && !data.code?.trim()) {
+    if (data.type === DISCOUNT_TYPE.FREE_DELIVERY && !data.code?.trim()) {
       toast.error("Validation Error", {
         description: "Discount code is required for Free Delivery policy.",
       });
@@ -136,21 +145,28 @@ export function DiscountFormView({
       title: data.title.trim(),
       code: data.code?.trim() ? data.code.trim().toUpperCase() : null,
       isActive: data.isActive,
-      valueType: data.type !== "FREE_DELIVERY" ? data.valueType : null,
-      value: data.type !== "FREE_DELIVERY" ? data.value : null,
+      valueType:
+        data.type !== DISCOUNT_TYPE.FREE_DELIVERY ? data.valueType : null,
+      value: data.type !== DISCOUNT_TYPE.FREE_DELIVERY ? data.value : null,
       minimumRequirement: data.minimumRequirement,
       minimumPurchaseAmount:
-        data.minimumRequirement === "MIN_PURCHASE_AMOUNT"
+        data.minimumRequirement ===
+        DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT
           ? data.minimumPurchaseAmount
           : null,
       minimumTotalItems:
-        data.minimumRequirement === "MIN_TOTAL_ITEMS"
+        data.minimumRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_TOTAL_ITEMS
           ? data.minimumTotalItems
           : null,
       appliesTo: data.appliesTo,
-      productIds: data.appliesTo === "SPECIFIC_PRODUCTS" ? data.productIds : [],
+      productIds:
+        data.appliesTo === DISCOUNT_APPLIES_TO.SPECIFIC_PRODUCTS
+          ? data.productIds
+          : [],
       categoryIds:
-        data.appliesTo === "SPECIFIC_CATEGORIES" ? data.categoryIds : [],
+        data.appliesTo === DISCOUNT_APPLIES_TO.SPECIFIC_CATEGORIES
+          ? data.categoryIds
+          : [],
       limitTotalUses: data.limitTotalUses,
       maxTotalUses: data.limitTotalUses ? data.maxTotalUses : null,
       limitPerCustomer: data.limitPerCustomer,

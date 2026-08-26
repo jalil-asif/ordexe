@@ -34,7 +34,7 @@ export default function StoreDashboardLayout({ children }: PropsWithChildren) {
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="hidden md:block" />
                 <BreadcrumbItem>
-                  <BreadcrumbPage>Store Management</BreadcrumbPage>
+                  <BreadcrumbPage>Store management</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>

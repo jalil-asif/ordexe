@@ -1,9 +1,39 @@
+import type { DiscountValueType } from "./discount";
 import { ProductCategory } from "./product";
 import { StoreMeta } from "./store";
 
-export type StorefrontSectionLayout = "LIST" | "GRID";
+export const STOREFRONT_SECTION_LAYOUT = {
+  LIST: "list",
+  GRID: "grid",
+} as const;
 
-export type DeliveryOptionType = "DELIVERY" | "PICKUP";
+export type StorefrontSectionLayout =
+  (typeof STOREFRONT_SECTION_LAYOUT)[keyof typeof STOREFRONT_SECTION_LAYOUT];
+
+export const DELIVERY_OPTION_TYPE = {
+  DELIVERY: "delivery",
+  PICKUP: "pickup",
+} as const;
+
+export type DeliveryOptionType =
+  (typeof DELIVERY_OPTION_TYPE)[keyof typeof DELIVERY_OPTION_TYPE];
+
+export const CHECKOUT_FIELD_SECTION = {
+  CUSTOMER: "customer",
+  ITEMS: "items",
+  DELIVERY: "delivery",
+  PAYMENT: "payment",
+  CUSTOM: "custom",
+} as const;
+
+export const CHECKOUT_FIELD_TYPE = {
+  TEXT: "text",
+  PHONE: "phone",
+  EMAIL: "email",
+  TOGGLE: "toggle",
+  TEXTAREA: "textarea",
+  SELECT: "select",
+} as const;
 
 export interface DeliveryOption {
   id: string;
@@ -53,14 +83,18 @@ export interface StorefrontProduct {
   };
 }
 
+export const STOREFRONT_SECTION_TYPE = {
+  PRODUCT_CATEGORY: "product-category",
+  LINK: "link",
+  TEXT: "text",
+  IMAGE: "image",
+  VIDEO: "video",
+  COUNTDOWN: "countdown",
+  MAP: "map",
+} as const;
+
 export type StorefrontSectionType =
-  | "PRODUCT_CATEGORY"
-  | "LINK"
-  | "TEXT"
-  | "IMAGE"
-  | "VIDEO"
-  | "COUNTDOWN"
-  | "MAP";
+  (typeof STOREFRONT_SECTION_TYPE)[keyof typeof STOREFRONT_SECTION_TYPE];
 
 export interface ProductCategoryConfig {
   featureProducts?: boolean;
@@ -133,10 +167,10 @@ export interface CheckoutFieldOptions {
 export interface CheckoutField {
   id: string;
   storeId: string;
-  section: "CUSTOMER" | "ITEMS" | "DELIVERY" | "PAYMENT" | "CUSTOM";
+  section: (typeof CHECKOUT_FIELD_SECTION)[keyof typeof CHECKOUT_FIELD_SECTION];
   fieldKey?: string;
   label: string;
-  fieldType: "TEXT" | "PHONE" | "EMAIL" | "TOGGLE" | "TEXTAREA" | "SELECT";
+  fieldType: (typeof CHECKOUT_FIELD_TYPE)[keyof typeof CHECKOUT_FIELD_TYPE];
   placeholder: string | null;
   isEnabled: boolean;
   isRequired: boolean;
@@ -186,7 +220,7 @@ export interface ValidateDiscountResponse {
   code?: string;
   title?: string;
   discountAmount?: number;
-  valueType?: "PERCENTAGE" | "FIXED_AMOUNT";
+  valueType?: DiscountValueType | null;
   value?: number | string;
 }
 

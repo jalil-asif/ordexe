@@ -29,14 +29,6 @@ const data = {
       icon: <Settings2Icon />,
       items: [
         {
-          title: "General",
-          url: "#",
-        },
-        {
-          title: "Team",
-          url: "#",
-        },
-        {
           title: "Billing",
           url: "#",
         },
@@ -129,7 +121,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         },
         {
           title: "Team",
-          url: "#",
+          url: storeId
+            ? `/admin/stores/${storeId}/settings/team`
+            : "/admin/stores",
         },
         {
           title: "Billing",

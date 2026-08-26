@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useCreateStorefrontSection } from "@/hooks/use-website-design";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
+import { STOREFRONT_SECTION_TYPE } from "@/types/storefront";
 
 interface AddLinkSectionFormProps {
   onClose: () => void;
@@ -72,7 +73,7 @@ export function AddLinkSectionForm({ onClose }: AddLinkSectionFormProps) {
             type="button"
             onClick={() =>
               createMutation.mutate({
-                type: "LINK",
+                type: STOREFRONT_SECTION_TYPE.LINK,
                 title: title.trim() || "Link",
                 config: { url: url.trim() },
               })

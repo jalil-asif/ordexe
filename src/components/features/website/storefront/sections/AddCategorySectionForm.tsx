@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useCreateStorefrontSection } from "@/hooks/use-website-design";
-import type { StorefrontSectionLayout } from "@/types/storefront";
+import {
+  STOREFRONT_SECTION_LAYOUT,
+  STOREFRONT_SECTION_TYPE,
+  type StorefrontSectionLayout,
+} from "@/types/storefront";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import { LayoutStyleToggle } from "../../shared/LayoutStyleToggle";
@@ -21,7 +25,7 @@ export function AddCategorySectionForm({
 }: AddCategorySectionFormProps) {
   const storeId = useDesignStoreId();
   const [categoryId, setCategoryId] = useState("");
-  const [layout, setLayout] = useState<StorefrontSectionLayout>("GRID");
+  const [layout, setLayout] = useState<StorefrontSectionLayout>(STOREFRONT_SECTION_LAYOUT.GRID);
   const [featureProducts, setFeatureProducts] = useState(false);
 
   const createMutation = useCreateStorefrontSection(storeId, {
@@ -70,7 +74,7 @@ export function AddCategorySectionForm({
             type="button"
             onClick={() =>
               createMutation.mutate({
-                type: "PRODUCT_CATEGORY",
+                type: STOREFRONT_SECTION_TYPE.PRODUCT_CATEGORY,
                 categoryId,
                 layout,
                 featureProducts,

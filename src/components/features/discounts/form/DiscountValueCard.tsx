@@ -9,7 +9,12 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useProducts } from "@/hooks/use-products";
 import { useCategories } from "@/hooks/use-categories";
 import type { DiscountFormValues } from "./DiscountFormView";
-import type { DiscountAppliesTo } from "@/types/discount";
+import {
+  DISCOUNT_TYPE,
+  DISCOUNT_VALUE_TYPE,
+  DISCOUNT_APPLIES_TO,
+  type DiscountAppliesTo,
+} from "@/types/discount";
 
 interface DiscountValueCardProps {
   storeId: string;
@@ -74,7 +79,7 @@ export function DiscountValueCard({
   return (
     <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-6">
       {/* Value Heading & Inputs (Hidden only if FREE_DELIVERY) */}
-      {watchType !== "FREE_DELIVERY" && (
+      {watchType !== DISCOUNT_TYPE.FREE_DELIVERY && (
         <div className="space-y-4">
           <h2 className="text-base font-semibold text-foreground tracking-tight">
             Value
@@ -85,9 +90,9 @@ export function DiscountValueCard({
             <div className="grid grid-cols-2 p-1 bg-muted/60 rounded-xl border border-border/40 shrink-0">
               <button
                 type="button"
-                onClick={() => setValue("valueType", "PERCENTAGE")}
+                onClick={() => setValue("valueType", DISCOUNT_VALUE_TYPE.PERCENTAGE)}
                 className={`py-1.5 px-3 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                  watchValueType === "PERCENTAGE"
+                  watchValueType === DISCOUNT_VALUE_TYPE.PERCENTAGE
                     ? "bg-background text-foreground shadow-2xs"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
@@ -96,9 +101,9 @@ export function DiscountValueCard({
               </button>
               <button
                 type="button"
-                onClick={() => setValue("valueType", "FIXED_AMOUNT")}
+                onClick={() => setValue("valueType", DISCOUNT_VALUE_TYPE.FIXED_AMOUNT)}
                 className={`py-1.5 px-3 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                  watchValueType === "FIXED_AMOUNT"
+                  watchValueType === DISCOUNT_VALUE_TYPE.FIXED_AMOUNT
                     ? "bg-background text-foreground shadow-2xs"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
@@ -110,7 +115,7 @@ export function DiscountValueCard({
             {/* Value Amount Input with Prefix */}
             <div className="relative flex-1">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-medium pointer-events-none">
-                {watchValueType === "PERCENTAGE" ? "%" : "৳"}
+                {watchValueType === DISCOUNT_VALUE_TYPE.PERCENTAGE ? "%" : "৳"}
               </span>
               <Input
                 type="number"
@@ -134,7 +139,7 @@ export function DiscountValueCard({
       )}
 
       {/* Applies to Section */}
-      <div className={`space-y-3 ${watchType !== "FREE_DELIVERY" ? "pt-2" : ""}`}>
+      <div className={`space-y-3 ${watchType !== DISCOUNT_TYPE.FREE_DELIVERY ? "pt-2" : ""}`}>
         <Label className="text-sm font-medium text-foreground">
           Applies to <span className="text-destructive">*</span>
         </Label>
@@ -147,9 +152,9 @@ export function DiscountValueCard({
           className="space-y-3 pt-1"
         >
           {[
-            { id: "ORDERS", label: "Orders" },
-            { id: "SPECIFIC_PRODUCTS", label: "Specific products" },
-            { id: "SPECIFIC_CATEGORIES", label: "Specific categories" },
+            { id: DISCOUNT_APPLIES_TO.ORDERS, label: "Orders" },
+            { id: DISCOUNT_APPLIES_TO.SPECIFIC_PRODUCTS, label: "Specific products" },
+            { id: DISCOUNT_APPLIES_TO.SPECIFIC_CATEGORIES, label: "Specific categories" },
           ].map((item) => (
             <div key={item.id} className="flex items-center gap-3">
               <RadioGroupItem value={item.id} id={`applies-${item.id}`} className="cursor-pointer" />
@@ -161,7 +166,7 @@ export function DiscountValueCard({
         </RadioGroup>
 
         {/* Product Selector Box */}
-        {watchAppliesTo === "SPECIFIC_PRODUCTS" && (
+        {watchAppliesTo === DISCOUNT_APPLIES_TO.SPECIFIC_PRODUCTS && (
           <div className="space-y-3 pt-3 pl-8">
             <div className="flex items-center justify-between">
               <span className="text-xs text-muted-foreground font-medium">
@@ -229,7 +234,7 @@ export function DiscountValueCard({
         )}
 
         {/* Category Selector Box */}
-        {watchAppliesTo === "SPECIFIC_CATEGORIES" && (
+        {watchAppliesTo === DISCOUNT_APPLIES_TO.SPECIFIC_CATEGORIES && (
           <div className="space-y-3 pt-3 pl-8">
             <div className="flex items-center justify-between">
               <span className="text-xs text-muted-foreground font-medium">
