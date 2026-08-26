@@ -77,7 +77,7 @@ export default async function StorefrontLayout({
 
   const store = landingData?.store;
 
-  if (store?.settings?.disableStore) {
+  if (store?.meta?.disableStore) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 text-center">
         <h1 className="text-3xl font-bold mb-2">Store Unavailable</h1>
@@ -90,7 +90,7 @@ export default async function StorefrontLayout({
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      {store?.settings?.disableCheckout && (
+      {store?.meta?.disableCheckout && (
         <div className="bg-destructive text-white text-center py-2 px-4 text-sm font-medium">
           Temporarily closed
         </div>

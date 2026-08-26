@@ -5,6 +5,7 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import type { DiscountFilters } from "./DiscountFilterSheet";
+import { DISCOUNT_FILTER_STATUS } from "@/types/discount";
 
 interface DiscountsToolbarProps {
   searchQuery: string;
@@ -21,9 +22,9 @@ export function DiscountsToolbar({
 }: DiscountsToolbarProps) {
   // Count active filters
   const activeFiltersCount =
-    (filters.status !== "all" ? 1 : 0) +
-    (filters.type !== "all" ? 1 : 0) +
-    (filters.applyType !== "all" ? 1 : 0);
+    (filters.status !== DISCOUNT_FILTER_STATUS.ALL ? 1 : 0) +
+    (filters.type !== DISCOUNT_FILTER_STATUS.ALL ? 1 : 0) +
+    (filters.applyType !== DISCOUNT_FILTER_STATUS.ALL ? 1 : 0);
 
   return (
     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 bg-card border-b border-border">

@@ -37,7 +37,7 @@ export function ProductImageGallery({
 
       {/* Thumbnails */}
       <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
-        {images.length > 0 ? (
+        {images.length ? (
           images.map((imgUrl, idx) => {
             const isSelected = idx === activeIndex;
             return (

@@ -92,7 +92,7 @@ export function AddSectionControl() {
         <DropdownMenuSeparator className="my-1" />
 
         <DropdownMenuItem
-          onClick={() => setActiveForm("link")}
+          onClick={() => setActiveForm(STOREFRONT_SECTION_TYPE.LINK)}
           className="cursor-pointer gap-3 p-2.5 rounded-lg focus:bg-accent/80"
         >
           <div className="size-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
@@ -109,7 +109,7 @@ export function AddSectionControl() {
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          onClick={() => setActiveForm("text")}
+          onClick={() => setActiveForm(STOREFRONT_SECTION_TYPE.TEXT)}
           className="cursor-pointer gap-3 p-2.5 rounded-lg focus:bg-accent/80"
         >
           <div className="size-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
@@ -126,7 +126,7 @@ export function AddSectionControl() {
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          onClick={() => setActiveForm("image")}
+          onClick={() => setActiveForm(STOREFRONT_SECTION_TYPE.IMAGE)}
           className="cursor-pointer gap-3 p-2.5 rounded-lg focus:bg-accent/80"
         >
           <div className="size-8 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center shrink-0">
@@ -143,7 +143,7 @@ export function AddSectionControl() {
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          onClick={() => setActiveForm("video")}
+          onClick={() => setActiveForm(STOREFRONT_SECTION_TYPE.VIDEO)}
           className="cursor-pointer gap-3 p-2.5 rounded-lg focus:bg-accent/80"
         >
           <div className="size-8 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center shrink-0">
@@ -177,7 +177,7 @@ export function AddSectionControl() {
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          onClick={() => setActiveForm("map")}
+          onClick={() => setActiveForm(STOREFRONT_SECTION_TYPE.MAP)}
           className="cursor-pointer gap-3 p-2.5 rounded-lg focus:bg-accent/80"
         >
           <div className="size-8 rounded-lg bg-cyan-500/10 text-cyan-500 flex items-center justify-center shrink-0">

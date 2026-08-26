@@ -68,10 +68,10 @@ export function parseProductFiltersFromURL(
     searchQuery: searchParams.get("search") || "",
     sortBy: searchParams.get("sortBy") || "createdAt",
     sortOrder: (searchParams.get("sortOrder") === "ASC" ? "ASC" : "DESC") as "ASC" | "DESC",
-    selectedCategories: categories && categories.length > 0 ? categories : EMPTY_ARRAY,
-    selectedVisibility: visibility && visibility.length > 0 ? visibility : EMPTY_ARRAY,
-    selectedTypes: types && types.length > 0 ? types : EMPTY_ARRAY,
-    selectedTags: tags && tags.length > 0 ? tags : EMPTY_ARRAY,
+    selectedCategories: categories && categories.length ? categories : EMPTY_ARRAY,
+    selectedVisibility: visibility && visibility.length ? visibility : EMPTY_ARRAY,
+    selectedTypes: types && types.length ? types : EMPTY_ARRAY,
+    selectedTags: tags && tags.length ? tags : EMPTY_ARRAY,
     currentPage: parseInt(searchParams.get("page") || "1", 10) || 1,
     pageSize: parseInt(searchParams.get("limit") || "50", 10) || 50,
   };
@@ -92,13 +92,13 @@ export function serializeProductFiltersToURL(state: {
   if (state.searchQuery) params.set("search", state.searchQuery);
   if (state.sortBy && state.sortBy !== "createdAt") params.set("sortBy", state.sortBy);
   if (state.sortOrder && state.sortOrder !== "DESC") params.set("sortOrder", state.sortOrder);
-  if (state.selectedCategories && state.selectedCategories.length > 0)
+  if (state.selectedCategories && state.selectedCategories.length)
     params.set("categories", state.selectedCategories.join(","));
-  if (state.selectedVisibility && state.selectedVisibility.length > 0)
+  if (state.selectedVisibility && state.selectedVisibility.length)
     params.set("visibility", state.selectedVisibility.join(","));
-  if (state.selectedTypes && state.selectedTypes.length > 0)
+  if (state.selectedTypes && state.selectedTypes.length)
     params.set("types", state.selectedTypes.join(","));
-  if (state.selectedTags && state.selectedTags.length > 0)
+  if (state.selectedTags && state.selectedTags.length)
     params.set("tags", state.selectedTags.join(","));
   if (state.currentPage && state.currentPage > 1)
     params.set("page", String(state.currentPage));

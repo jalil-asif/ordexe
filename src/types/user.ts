@@ -1,3 +1,10 @@
+export interface UserStore {
+  id: string;
+  name: string;
+  slug: string;
+  storeLogo: string | null;
+}
+
 export interface User {
   id: string;
   userId: string;
@@ -9,17 +16,7 @@ export interface User {
   phone: string | null;
   status: string;
   createdAt: string;
-}
-
-export interface Merchant {
-  id: string;
-  name: string;
-  email: string;
-  googleId: string;
-  avatarUrl: string | null;
-  phone: string | null;
-  status: string;
-  createdAt: string;
+  stores: UserStore[];
 }
 
 export interface UpdateUserPayload {

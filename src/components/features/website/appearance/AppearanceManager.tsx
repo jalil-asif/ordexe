@@ -36,9 +36,6 @@ export function AppearanceManager() {
     const cleanPayload: Partial<StoreAppearance> = {
       name: data.name?.trim(),
       storeLogo: data.storeLogo,
-      phone: data.phone?.trim(),
-      location: data.location?.trim(),
-      currency: data.currency || "BDT",
       description: data.description?.trim(),
       brandColor: data.brandColor || DEFAULT_BRAND_COLOR,
       backgroundColor: data.backgroundColor || "#FFFFFF",

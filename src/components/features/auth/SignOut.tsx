@@ -35,9 +35,9 @@ export default function SignOut() {
     <div className="flex min-h-[50vh] w-full items-center justify-center p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Sign Out</CardTitle>
+          <CardTitle>Sign out</CardTitle>
           <CardDescription>
-            Are you sure you want to sign out of your account?
+            Are you sure you want to sign out?
           </CardDescription>
         </CardHeader>
         <CardFooter className="flex justify-end gap-2">
@@ -54,7 +54,7 @@ export default function SignOut() {
             disabled={isLoading}
           >
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Sign Out
+            Sign out
           </Button>
         </CardFooter>
       </Card>

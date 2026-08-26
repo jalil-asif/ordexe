@@ -39,7 +39,7 @@ export function DiscountEditView({
     },
     onError: (error) => {
       const detailsMsg =
-        error.details && error.details.length > 0
+        error.details && error.details.length
           ? error.details.map((d) => `${d.field}: ${d.message}`).join(", ")
           : error.message || "Could not update discount.";
       toast.error("Update Failed", {

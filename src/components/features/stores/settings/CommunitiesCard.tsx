@@ -45,12 +45,12 @@ export function CommunitiesCard() {
             <FieldContent>
               <Input
                 placeholder="https://"
-                {...control.register("settings.communities.whatsapp")}
+                {...control.register("meta.communities.whatsapp")}
               />
             </FieldContent>
             <FieldError
               errors={[
-                control.getFieldState("settings.communities.whatsapp").error,
+                control.getFieldState("meta.communities.whatsapp").error,
               ]}
             />
           </Field>
@@ -60,12 +60,12 @@ export function CommunitiesCard() {
             <FieldContent>
               <Input
                 placeholder="https://"
-                {...control.register("settings.communities.telegram")}
+                {...control.register("meta.communities.telegram")}
               />
             </FieldContent>
             <FieldError
               errors={[
-                control.getFieldState("settings.communities.telegram").error,
+                control.getFieldState("meta.communities.telegram").error,
               ]}
             />
           </Field>
@@ -75,12 +75,12 @@ export function CommunitiesCard() {
             <FieldContent>
               <Input
                 placeholder="https://"
-                {...control.register("settings.communities.instagram")}
+                {...control.register("meta.communities.instagram")}
               />
             </FieldContent>
             <FieldError
               errors={[
-                control.getFieldState("settings.communities.instagram").error,
+                control.getFieldState("meta.communities.instagram").error,
               ]}
             />
           </Field>
@@ -90,12 +90,12 @@ export function CommunitiesCard() {
             <FieldContent>
               <Input
                 placeholder="https://"
-                {...control.register("settings.communities.facebook")}
+                {...control.register("meta.communities.facebook")}
               />
             </FieldContent>
             <FieldError
               errors={[
-                control.getFieldState("settings.communities.facebook").error,
+                control.getFieldState("meta.communities.facebook").error,
               ]}
             />
           </Field>

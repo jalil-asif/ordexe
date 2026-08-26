@@ -36,7 +36,7 @@ export function StorefrontMenuBar({
             </NavigationMenuItem>
 
             {/* Categories Dropdown */}
-            {categories.length > 0 && (
+            {categories.length && (
               <NavigationMenuItem>
                 <NavigationMenuTrigger className="font-normal">
                   Categories

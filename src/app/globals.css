@@ -127,3 +127,6 @@
 .cn-toast [data-description] {
   @apply text-muted-foreground!;
 }
+.google-auth-button [role="button"] {
+  border-radius: 3rem !important;
+}

@@ -9,7 +9,6 @@ import { DesignCard } from "../shared/DesignCard";
 import { AppearanceImageDropzone } from "./AppearanceImageDropzone";
 import { BRAND_COLORS, DEFAULT_BRAND_COLOR } from "@/lib/constants";
 
-
 function toValidHex(color: string | undefined): string {
   return color && color.startsWith("#") && color.length === 7
     ? color
@@ -68,7 +67,8 @@ export function BrandCard() {
             <div className="flex flex-wrap items-center gap-2">
               {BRAND_COLORS.map((color) => {
                 const isSelected =
-                  currentBrandColor?.toUpperCase() === color.value.toUpperCase();
+                  currentBrandColor?.toUpperCase() ===
+                  color.value.toUpperCase();
                 return (
                   <button
                     key={color.value}
@@ -127,7 +127,6 @@ export function BrandCard() {
             <Input
               id="bannerText"
               {...register("bannerText")}
-              placeholder="e.g. Free delivery on orders over 1000 BDT!"
               className="h-10 text-sm"
             />
           </div>
@@ -141,7 +140,6 @@ export function BrandCard() {
             <Input
               id="bannerLink"
               {...register("bannerLink")}
-              placeholder="e.g. #discounts or /category/sale"
               className="h-10 text-sm"
             />
           </div>

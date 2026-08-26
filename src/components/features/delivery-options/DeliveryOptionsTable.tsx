@@ -11,6 +11,7 @@ import {
   useDeleteDeliveryOption,
 } from "@/hooks/use-delivery-options";
 import type { DeliveryOption } from "@/types/storefront";
+import { DELIVERY_OPTION_TYPE } from "@/types/storefront";
 
 interface DeliveryOptionsTableProps {
   storeId: string;
@@ -92,7 +93,7 @@ export function DeliveryOptionsTable({
                     {opt.name}
                   </p>
                   <Badge
-                    variant={opt.type === "delivery" ? "default" : "secondary"}
+                    variant={opt.type === DELIVERY_OPTION_TYPE.DELIVERY ? "default" : "secondary"}
                     className="text-[10px] px-1.5 h-4 shrink-0"
                   >
                     {opt.type}
@@ -170,7 +171,7 @@ export function DeliveryOptionsTable({
                 </td>
                 <td className="px-4 py-3">
                   <Badge
-                    variant={opt.type === "delivery" ? "default" : "secondary"}
+                    variant={opt.type === DELIVERY_OPTION_TYPE.DELIVERY ? "default" : "secondary"}
                   >
                     {opt.type}
                   </Badge>

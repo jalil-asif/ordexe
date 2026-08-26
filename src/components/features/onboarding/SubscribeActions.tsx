@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ export function SubscribeActions() {
         "Welcome to Ordexe Meta Storefronts. Your ৳100 trial is now active.",
     });
     setTimeout(() => {
-      router.push("/dashboard");
+      router.push("/admin/stores");
     }, 1200);
   };
 
@@ -36,9 +36,9 @@ export function SubscribeActions() {
         variant="default"
         onClick={handleSubscribe}
         disabled={isLoading}
-        className="w-full h-12 gap-2.5 cursor-pointer text-base"
+        className="w-full gap-2.5"
       >
-        <CreditCard className="size-5 shrink-0" />
+        <CreditCard />
         <span>Start for ৳100</span>
         <span className="line-through opacity-70 text-sm">৳5,000/mo</span>
       </Button>

@@ -1,4 +1,8 @@
-import type { CheckoutField } from "@/types/storefront";
+import {
+  type CheckoutField,
+  CHECKOUT_FIELD_TYPE,
+  CHECKOUT_FIELD_SECTION,
+} from "@/types/storefront";
 
 export interface ResolvedCheckoutField {
   enabled: boolean;
@@ -22,21 +26,21 @@ export function resolveCheckoutFields(
   fieldsConfig: CheckoutField[],
 ): ResolvedCheckoutFields {
   const nameField = fieldsConfig.find(
-    (f) =>
-      f.fieldKey === "name" ||
-      (f.fieldType === "text" && f.label?.toLowerCase().includes("name")),
+    (field) =>
+      field.fieldKey === "name" ||
+      (field.fieldType === CHECKOUT_FIELD_TYPE.TEXT && field.label?.toLowerCase().includes("name")),
   );
   const phoneField = fieldsConfig.find(
-    (f) => f.fieldKey === "phone" || f.fieldType === "phone",
+    (field) => field.fieldKey === "phone" || field.fieldType === CHECKOUT_FIELD_TYPE.PHONE,
   );
   const emailField = fieldsConfig.find(
-    (f) => f.fieldKey === "email" || f.fieldType === "email",
+    (field) => field.fieldKey === "email" || field.fieldType === CHECKOUT_FIELD_TYPE.EMAIL,
   );
   const noteField = fieldsConfig.find(
-    (f) => f.fieldKey === "note" || f.fieldType === "textarea",
+    (field) => field.fieldKey === "note" || field.fieldType === CHECKOUT_FIELD_TYPE.TEXTAREA,
   );
   const showCartItemsField = fieldsConfig.find(
-    (f) => f.fieldKey === "showCartItems" || f.section === "items",
+    (field) => field.fieldKey === "showCartItems" || field.section === CHECKOUT_FIELD_SECTION.ITEMS,
   );
 
   return {

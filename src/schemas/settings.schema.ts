@@ -1,19 +1,6 @@
 import * as z from "zod";
 
-export const CURRENCIES = ["BDT", "INR", "PKR", "USD", "GBP"] as const;
-export type Currency = typeof CURRENCIES[number];
-
-export const COUNTRIES = [
-  "Bangladesh",
-  "India",
-  "Pakistan",
-  "United States",
-  "United Kingdom",
-] as const;
-export type Country = typeof COUNTRIES[number];
-
-export const LANGUAGES = ["en", "bn"] as const;
-export type Language = typeof LANGUAGES[number];
+export type Currency = string;
 
 export const settingsSchema = z.object({
   name: z.string().min(1, "Store name is required"),
@@ -27,11 +14,12 @@ export const settingsSchema = z.object({
       "Slug can only contain lowercase letters, numbers, and hyphens",
     ),
   category: z.string().optional(),
-  currency: z.enum(CURRENCIES).optional(),
-  settings: z
+  currency: z.string().optional(),
+  timezone: z.string().optional(),
+  meta: z
     .object({
-      country: z.enum(COUNTRIES).nullable().optional(),
-      language: z.enum(LANGUAGES).optional(),
+      country: z.string().nullable().optional(),
+      city: z.string().nullable().optional(),
       communities: z
         .object({
           whatsapp: z.string().optional(),

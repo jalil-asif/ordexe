@@ -15,6 +15,7 @@ import {
 } from "@/services/store.service";
 import type { CreateStorePayload, Store, UpdateStorePayload } from "@/types/store";
 import type { ApiError } from "@/lib/https";
+import { authQueryKey } from "./use-auth";
 
 export const storesQueryKey = ["stores"] as const;
 export const storeQueryKey = (storeId: string) => ["stores", storeId] as const;
@@ -71,6 +72,7 @@ export function useCreateStore(
     ...options,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: storesQueryKey });
+      queryClient.invalidateQueries({ queryKey: authQueryKey });
       options?.onSuccess?.(...args);
     },
   });
@@ -89,6 +91,7 @@ export function useUpdateStore(
     ...options,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: storesQueryKey });
+      queryClient.invalidateQueries({ queryKey: authQueryKey });
       const [, variables] = args;
       if (variables?.storeId) {
         queryClient.invalidateQueries({ queryKey: storeQueryKey(variables.storeId) });
@@ -111,6 +114,7 @@ export function useDeleteStore(
     ...options,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: storesQueryKey });
+      queryClient.invalidateQueries({ queryKey: authQueryKey });
       const [, storeId] = args;
       if (storeId) {
         queryClient.removeQueries({ queryKey: storeQueryKey(storeId) });
@@ -128,6 +132,7 @@ export function useStoresActions() {
 
   const invalidateStores = () => {
     queryClient.invalidateQueries({ queryKey: storesQueryKey });
+    queryClient.invalidateQueries({ queryKey: authQueryKey });
   };
 
   const invalidateStore = (storeId: string) => {

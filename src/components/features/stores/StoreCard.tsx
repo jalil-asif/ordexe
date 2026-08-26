@@ -1,32 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
+import type { MouseEvent } from "react";
 import Link from "next/link";
-import { Copy, Check, ChevronRight } from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { toast } from "sonner";
 import type { Store } from "@/types/store";
 import { getBrandColor } from "@/lib/utils";
+import { APP_URL } from "@/lib/constants";
 
 interface StoreCardProps {
   store: Store;
 }
 
 export function StoreCard({ store }: StoreCardProps) {
-  const [copied, setCopied] = useState(false);
-
   const safeBrandColor = getBrandColor(store.brandColor);
   const brandLogo = store?.storeLogo || store?.logo;
 
-  const handleCopyLink = (e: React.MouseEvent) => {
+  const handleOpenStorefront = (e: MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
-    navigator.clipboard.writeText(`ordexe.app/${store.slug}`);
-    setCopied(true);
-    toast.success("Link copied", {
-      description: `ordexe.app/${store.slug} copied to clipboard.`,
-    });
-    setTimeout(() => setCopied(false), 2000);
+    window.open(`/${store.slug}`, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -53,31 +46,21 @@ export function StoreCard({ store }: StoreCardProps) {
             {store.name}
           </h3>
           <div className="flex items-center gap-1.5 mt-0.5">
-            <span className="text-xs font-mono text-muted-foreground truncate">
-              ordexe.app/{store.slug}
-            </span>
             <button
               type="button"
-              onClick={handleCopyLink}
-              aria-label="Copy store link"
-              className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors cursor-pointer shrink-0"
+              onClick={handleOpenStorefront}
+              aria-label="Open storefront in a new tab"
+              className="group/link flex items-center gap-1.5 mt-0.5 cursor-pointer text-left min-w-0"
             >
-              {copied ? (
-                <Check className="size-3 text-emerald-500" />
-              ) : (
-                <Copy className="size-3 opacity-70" />
-              )}
+                <span className="text-xs font-mono text-muted-foreground truncate">
+                  {APP_URL ? `${APP_URL}/${store.slug}` : `/${store.slug}`}
+                </span>
+              <ExternalLink className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/link:opacity-100" />
             </button>
           </div>
         </div>
       </div>
       <div className="flex items-center gap-4 pl-4 shrink-0">
-        <div className="hidden sm:flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-xs text-muted-foreground font-medium">
-            Active
-          </span>
-        </div>
         <div className="size-8 rounded-full flex items-center justify-center bg-muted/40 group-hover:bg-primary group-hover:text-primary-foreground transition-colors text-muted-foreground shadow-sm">
           <ChevronRight className="size-4" />
         </div>

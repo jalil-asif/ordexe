@@ -135,7 +135,7 @@ export function StorefrontHeader({
                         </Link>
                       </SheetClose>
 
-                      {categories.length > 0 && (
+                      {categories.length && (
                         <div className="pt-4 pb-2">
                           <h4 className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                             Categories
@@ -153,7 +153,7 @@ export function StorefrontHeader({
                         </div>
                       )}
 
-                      {menus.length > 0 && (
+                      {menus.length && (
                         <div className="pt-4 pb-2">
                           <h4 className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                             Quick Links
@@ -227,7 +227,7 @@ export function StorefrontHeader({
               </a>
             )}
 
-            {!store.settings?.disableCheckout && (
+            {!store.meta?.disableCheckout && (
               <Button
                 asChild
                 size="sm"

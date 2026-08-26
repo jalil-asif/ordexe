@@ -107,11 +107,11 @@ export function OrdersView({ storeId }: OrdersViewProps) {
     () => ({
       search: debouncedSearch || undefined,
       status:
-        selectedStatus.length > 0
+        selectedStatus.length
           ? (selectedStatus[0] as OrderStatus)
           : undefined,
       paymentStatus:
-        selectedPaymentStatus.length > 0
+        selectedPaymentStatus.length
           ? (selectedPaymentStatus[0] as PaymentStatus)
           : undefined,
       page: currentPage,
