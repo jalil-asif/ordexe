@@ -1,3 +1,12 @@
+export const DISCOUNT_FILTER_STATUS = {
+  ALL: 'all',
+  ACTIVE: 'active',
+  INACTIVE: 'inactive',
+} as const;
+
+export type DiscountFilterStatus =
+  (typeof DISCOUNT_FILTER_STATUS)[keyof typeof DISCOUNT_FILTER_STATUS];
+
 export const DISCOUNT_TYPE = {
   DISCOUNT_CODE: 'discount-code',
   ORDER_VALUE: 'order-value',

@@ -41,7 +41,7 @@ export function ProductMediaCards({
 
       const uploadedUrls = await uploadMultiple(acceptedFiles);
 
-      if (uploadedUrls.length > 0) {
+      if (uploadedUrls.length) {
         const newImages = uploadedUrls.map((url) => ({
           url,
           alt: "",
@@ -139,7 +139,7 @@ export function ProductMediaCards({
         </div>
 
         {/* Uploading Files Progress */}
-        {uploadingFiles.length > 0 && (
+        {uploadingFiles.length && (
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 pt-2">
             {uploadingFiles.map((uf) => (
               <div
@@ -168,7 +168,7 @@ export function ProductMediaCards({
         )}
 
         {/* Image Gallery Thumbnails */}
-        {images.length > 0 && (
+        {images.length && (
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 pt-2">
             {images.map((img, idx) => (
               <div
@@ -225,7 +225,7 @@ export function ProductMediaCards({
         </div>
 
         {/* Links List */}
-        {links.length > 0 && (
+        {links.length && (
           <div className="space-y-3 pt-2">
             {links.map((link, idx) => (
               <div

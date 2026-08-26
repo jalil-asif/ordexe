@@ -134,15 +134,15 @@ export function ProductsView({ storeId }: ProductsViewProps) {
     () => ({
       search: debouncedSearch || undefined,
       categoryId:
-        selectedCategories.length > 0
+        selectedCategories.length
           ? selectedCategories.join(",")
           : undefined,
       visibility:
-        selectedVisibility.length > 0
+        selectedVisibility.length
           ? selectedVisibility.join(",")
           : undefined,
-      type: selectedTypes.length > 0 ? selectedTypes.join(",") : undefined,
-      tags: selectedTags.length > 0 ? selectedTags.join(",") : undefined,
+      type: selectedTypes.length ? selectedTypes.join(",") : undefined,
+      tags: selectedTags.length ? selectedTags.join(",") : undefined,
       sortBy,
       sortOrder,
       page: currentPage,

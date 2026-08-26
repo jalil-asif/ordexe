@@ -244,7 +244,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant={
-                        order.paymentStatus === "paid" ? "success" : "outline"
+                        order.paymentStatus === PAYMENT_STATUS.PAID ? "success" : "outline"
                       }
                       size="sm"
                       className="capitalize"
@@ -278,7 +278,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                   <span className="text-muted-foreground">Amount paid</span>
                   <span>
                     ৳
-                    {order.paymentStatus === "paid"
+                    {order.paymentStatus === PAYMENT_STATUS.PAID
                       ? Number(order.total).toFixed(2)
                       : "0.00"}
                   </span>
@@ -287,7 +287,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                   <span>Amount due</span>
                   <span>
                     ৳
-                    {order.paymentStatus === "paid"
+                    {order.paymentStatus === PAYMENT_STATUS.PAID
                       ? "0.00"
                       : Number(order.total).toFixed(2)}
                   </span>

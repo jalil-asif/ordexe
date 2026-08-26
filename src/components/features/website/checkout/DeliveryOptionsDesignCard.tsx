@@ -12,6 +12,8 @@ import {
   useReorderDeliveryOptions,
 } from "@/hooks/use-delivery-options";
 import type { DeliveryOption } from "@/types/storefront";
+import { DELIVERY_OPTION_TYPE } from "@/types/storefront";
+import { MOVE_DIRECTION, type MoveDirection } from "../shared/ReorderButtons";
 
 interface DeliveryOptionsDesignCardProps {
   storeId: string;
@@ -122,8 +124,8 @@ export function DeliveryOptionsDesignCard({
                   <ReorderButtons
                     canMoveUp={index > 0}
                     canMoveDown={index < localOptions.length - 1}
-                    onMove={(dir: "UP" | "DOWN") =>
-                      dir === "UP" ? moveUp(index) : moveDown(index)
+                    onMove={(dir: MoveDirection) =>
+                      dir === MOVE_DIRECTION.UP ? moveUp(index) : moveDown(index)
                     }
                   />
                 </div>
@@ -135,7 +137,7 @@ export function DeliveryOptionsDesignCard({
                     </p>
                     <Badge
                       variant={
-                        opt.type === "delivery" ? "default" : "secondary"
+                        opt.type === DELIVERY_OPTION_TYPE.DELIVERY ? "default" : "secondary"
                       }
                       className="text-[10px] px-1.5 h-4 shrink-0"
                     >

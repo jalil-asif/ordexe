@@ -212,7 +212,7 @@ export function ProductDetailsClient({
           <QuantityStepper quantity={quantity} onChange={setQuantity} />
 
           {/* Add to Cart Button */}
-          {!store?.settings?.disableCheckout && (
+          {!store?.meta?.disableCheckout && (
             <div className="pt-4">
               <Button
                 type="button"

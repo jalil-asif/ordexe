@@ -1,14 +1,21 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import type { LocationResult } from "@/services/location.service";
 
 interface OnboardingStore {
   category: string;
+  currencySymbol: string;
+  location: LocationResult | null;
+  logoPreview: string | null;
   setCategory: (category: string) => void;
+  setCurrencySymbol: (symbol: string) => void;
+  setLocation: (location: LocationResult | null) => void;
+  setLogoPreview: (logoPreview: string | null) => void;
   reset: () => void;
 }
 
 /**
- * Minimal onboarding store — holds only cross-page state (category)
+ * Minimal onboarding store — holds only cross-page state (category, currency, location)
  * that must survive navigation between wizard steps.
  *
  * Form fields (name, phone, slug, brandColor) are owned by React Hook Form.
@@ -18,12 +25,27 @@ export const useOnboardingStore = create<OnboardingStore>()(
   persist(
     (set) => ({
       category: "",
+      currencySymbol: "৳",
+      location: null,
+      logoPreview: null,
       setCategory: (category) => set({ category }),
-      reset: () => set({ category: "" }),
+      setCurrencySymbol: (currencySymbol) => set({ currencySymbol }),
+      setLocation: (location) => {
+        set({
+          location,
+          currencySymbol: location?.currencySymbol || "৳",
+        });
+      },
+      setLogoPreview: (logoPreview) => set({ logoPreview }),
+      reset: () => set({ category: "", currencySymbol: "৳", location: null, logoPreview: null }),
     }),
     {
       name: "ordexe-onboarding",
       storage: createJSONStorage(() => sessionStorage),
+      partialize: (state) =>
+        Object.fromEntries(
+          Object.entries(state).filter(([key]) => !["logoPreview"].includes(key)),
+        ),
     },
   ),
 );

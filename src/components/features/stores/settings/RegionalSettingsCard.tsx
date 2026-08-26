@@ -1,4 +1,5 @@
-import { useFormContext } from "react-hook-form";
+import { useFormContext, Controller } from "react-hook-form";
+import { CityCombobox } from "../../onboarding/CityCombobox";
 import {
   Field,
   FieldLabel,
@@ -19,8 +20,22 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+const ALL_CURRENCIES = Intl.supportedValuesOf("currency").map((curr) => {
+  try {
+    const parts = new Intl.NumberFormat("en", {
+      style: "currency",
+      currency: curr,
+      currencyDisplay: "narrowSymbol",
+    }).formatToParts(0);
+    const symbol = parts.find((p) => p.type === "currency")?.value || curr;
+    return { value: curr, label: `${curr} (${symbol})` };
+  } catch {
+    return { value: curr, label: curr };
+  }
+});
+
 export function RegionalSettingsCard() {
-  const { register, getFieldState } = useFormContext();
+  const { register, getFieldState, control, setValue } = useFormContext();
 
   return (
     <Card>
@@ -42,53 +57,37 @@ export function RegionalSettingsCard() {
         </div>
         <div className="space-y-5">
           <Field>
-            <FieldLabel>Country/Region</FieldLabel>
+            <FieldLabel>City / Location</FieldLabel>
             <FieldContent>
-              <NativeSelect
-                id="country"
-                {...register("settings.country")}
-                className="w-full"
-              >
-                <NativeSelectOption value="" disabled>
-                  Select a country
-                </NativeSelectOption>
-                <NativeSelectOption value="Bangladesh">
-                  Bangladesh
-                </NativeSelectOption>
-                <NativeSelectOption value="India">India</NativeSelectOption>
-                <NativeSelectOption value="Pakistan">
-                  Pakistan
-                </NativeSelectOption>
-                <NativeSelectOption value="United States">
-                  United States
-                </NativeSelectOption>
-                <NativeSelectOption value="United Kingdom">
-                  United Kingdom
-                </NativeSelectOption>
-              </NativeSelect>
+              <Controller
+                control={control}
+                name="meta.city"
+                render={({ field }) => (
+                  <CityCombobox
+                    value={field.value || ""}
+                    onChange={(location) => {
+                      if (location) {
+                        field.onChange(location.city || location.label);
+                        setValue("timezone", location.timezone, {
+                          shouldDirty: true,
+                        });
+                        setValue("meta.country", location.country, {
+                          shouldDirty: true,
+                        });
+                        // Allow currency to update separately per user request, but seed it if they change city
+                        setValue("currency", location.currency, {
+                          shouldDirty: true,
+                        });
+                      } else {
+                        field.onChange("");
+                      }
+                    }}
+                    error={getFieldState("meta.city").error?.message}
+                  />
+                )}
+              />
             </FieldContent>
-            <FieldError errors={[getFieldState("settings.country").error]} />
-          </Field>
-
-          <Field>
-            <FieldLabel>Language</FieldLabel>
-            <FieldDescription>
-              Select the language for your store. This will change the language
-              of your store interface.
-            </FieldDescription>
-            <FieldContent>
-              <NativeSelect
-                id="language"
-                {...register("settings.language")}
-                className="w-full"
-              >
-                <NativeSelectOption value="en">
-                  Default (English)
-                </NativeSelectOption>
-                <NativeSelectOption value="bn">Bangla</NativeSelectOption>
-              </NativeSelect>
-            </FieldContent>
-            <FieldError errors={[getFieldState("settings.language").error]} />
+            <FieldError errors={[getFieldState("meta.city").error]} />
           </Field>
 
           <Field>
@@ -99,11 +98,11 @@ export function RegionalSettingsCard() {
                 {...register("currency")}
                 className="w-full"
               >
-                <NativeSelectOption value="BDT">BDT (৳)</NativeSelectOption>
-                <NativeSelectOption value="INR">INR (₹)</NativeSelectOption>
-                <NativeSelectOption value="PKR">PKR (Rs)</NativeSelectOption>
-                <NativeSelectOption value="USD">USD ($)</NativeSelectOption>
-                <NativeSelectOption value="GBP">GBP (£)</NativeSelectOption>
+                {ALL_CURRENCIES.map((c) => (
+                  <NativeSelectOption key={c.value} value={c.value}>
+                    {c.label}
+                  </NativeSelectOption>
+                ))}
               </NativeSelect>
             </FieldContent>
             <FieldError errors={[getFieldState("currency").error]} />

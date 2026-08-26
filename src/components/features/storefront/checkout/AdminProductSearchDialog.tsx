@@ -39,7 +39,7 @@ export function AdminProductSearchDialog({
   const { products, isLoading } = useProducts(storeId, { search, limit: 20 });
 
   const handleProductClick = (product: Product) => {
-    if (product.variants && product.variants.length > 0) {
+    if (product.variants && product.variants.length) {
       setSelectedProduct(product);
     } else {
       onSelect({ product, quantity: 1 });

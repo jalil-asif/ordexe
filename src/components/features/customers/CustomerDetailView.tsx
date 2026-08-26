@@ -226,7 +226,7 @@ export function CustomerDetailView({
               <CardTitle>Recent orders</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              {customer.orders && customer.orders.length > 0 ? (
+              {customer.orders && customer.orders.length ? (
                 <div className="divide-y divide-border">
                   {customer.orders.slice(0, 5).map((order: Order) => (
                     <div

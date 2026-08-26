@@ -1,8 +1,9 @@
-export interface StoreSettings {
+export interface StoreMeta {
   id?: string;
   storeId?: string;
   country?: string | null;
-  language?: string;
+  city?: string | null;
+  currency?: string;
   communities?: Record<string, string> | null;
   disableCheckout?: boolean;
   disableStore?: boolean;
@@ -15,13 +16,13 @@ export interface Store {
   phone: string;
   slug: string;
   brandColor: string;
+  timezone?: string;
   logo?: string;
   storeLogo?: string;
   category: string;
-  currency?: string;
   createdAt: string;
   updatedAt: string;
-  settings?: StoreSettings;
+  meta?: StoreMeta;
 }
 
 export interface CreateStorePayload {
@@ -30,6 +31,8 @@ export interface CreateStorePayload {
   slug: string;
   brandColor: string;
   category: string;
+  city: string;
+  countryCode: string;
 }
 
 export interface UpdateStorePayload {
@@ -41,6 +44,6 @@ export interface UpdateStorePayload {
   category?: string;
   storeLogo?: string;
   profileImage?: string;
-  currency?: string;
-  settings?: StoreSettings;
+
+  meta?: StoreMeta;
 }

@@ -73,7 +73,7 @@ export function CategoryProductsCard({
           >
             {selectedIds.length} assigned
           </Badge>
-          {selectedIds.length > 0 && (
+          {selectedIds.length && (
             <Button
               type="button"
               variant="ghost"
@@ -108,7 +108,7 @@ export function CategoryProductsCard({
           )}
         </div>
 
-        {filteredProducts.length > 0 && (
+        {filteredProducts.length && (
           <div className="flex items-center gap-2 text-xs">
             <Button
               type="button"

@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { CategoriesHeader } from "./CategoriesHeader";
-import { CategoriesToolbar, type CategoryTab } from "./CategoriesToolbar";
+import { CategoriesToolbar, CATEGORY_TAB, type CategoryTab } from "./CategoriesToolbar";
 import { CategoriesTable } from "./CategoriesTable";
 import { CategoriesFooter } from "./CategoriesFooter";
 import { CategoryDeleteSheet } from "./CategoryDeleteSheet";
@@ -18,7 +18,7 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
   const router = useRouter();
   const { categories, isLoading, isError } = useCategories(storeId);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState<CategoryTab>("all");
+  const [activeTab, setActiveTab] = useState<CategoryTab>(CATEGORY_TAB.ALL);
   const [pageSize, setPageSize] = useState(50);
   const [currentPage, setCurrentPage] = useState(1);
   const [sortAsc, setSortAsc] = useState(true);
@@ -43,8 +43,8 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
   const filteredCategories = useMemo(() => {
     const result = categories.filter((c) => {
       // Tab filter
-      if (activeTab === "active" && !c.isActive) return false;
-      if (activeTab === "inactive" && c.isActive) return false;
+      if (activeTab === CATEGORY_TAB.ACTIVE && !c.isActive) return false;
+      if (activeTab === CATEGORY_TAB.INACTIVE && c.isActive) return false;
 
       // Search filter
       if (!searchQuery.trim()) return true;

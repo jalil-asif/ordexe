@@ -5,7 +5,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-export type CategoryTab = "all" | "active" | "inactive";
+export const CATEGORY_TAB = {
+  ALL: "all",
+  ACTIVE: "active",
+  INACTIVE: "inactive",
+} as const;
+
+export type CategoryTab = (typeof CATEGORY_TAB)[keyof typeof CATEGORY_TAB];
 
 interface CategoriesToolbarProps {
   searchQuery: string;
@@ -37,19 +43,19 @@ export function CategoriesToolbar({
         className="w-full lg:w-auto"
       >
         <TabsList className="px-3 w-full">
-          <TabsTrigger value="all">
+          <TabsTrigger value={CATEGORY_TAB.ALL}>
             <span>All</span>
             <span className="text-[10px] font-mono bg-background/80 px-1.5 py-0.5 rounded-full border border-border/60 text-foreground">
               {counts.all}
             </span>
           </TabsTrigger>
-          <TabsTrigger value="active">
+          <TabsTrigger value={CATEGORY_TAB.ACTIVE}>
             <span>Active</span>
             <span className="text-[10px] font-mono bg-background/80 px-1.5 py-0.5 rounded-full border border-border/60 text-foreground">
               {counts.active}
             </span>
           </TabsTrigger>
-          <TabsTrigger value="inactive">
+          <TabsTrigger value={CATEGORY_TAB.INACTIVE}>
             <span>Inactive</span>
             <span className="text-[10px] font-mono bg-background/80 px-1.5 py-0.5 rounded-full border border-border/60 text-foreground">
               {counts.inactive}

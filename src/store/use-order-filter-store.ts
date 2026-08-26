@@ -53,9 +53,9 @@ export function parseOrderFiltersFromURL(
 
   return {
     searchQuery: searchParams.get('search') || '',
-    selectedStatus: status && status.length > 0 ? status : EMPTY_ARRAY,
+    selectedStatus: status && status.length ? status : EMPTY_ARRAY,
     selectedPaymentStatus:
-      paymentStatus && paymentStatus.length > 0 ? paymentStatus : EMPTY_ARRAY,
+      paymentStatus && paymentStatus.length ? paymentStatus : EMPTY_ARRAY,
     currentPage: parseInt(searchParams.get('page') || '1', 10) || 1,
     pageSize: parseInt(searchParams.get('limit') || '50', 10) || 50,
   };
@@ -70,9 +70,9 @@ export function serializeOrderFiltersToURL(state: {
 }): string {
   const params = new URLSearchParams();
   if (state.searchQuery) params.set('search', state.searchQuery);
-  if (state.selectedStatus && state.selectedStatus.length > 0)
+  if (state.selectedStatus && state.selectedStatus.length)
     params.set('status', state.selectedStatus.join(','));
-  if (state.selectedPaymentStatus && state.selectedPaymentStatus.length > 0)
+  if (state.selectedPaymentStatus && state.selectedPaymentStatus.length)
     params.set('paymentStatus', state.selectedPaymentStatus.join(','));
   if (state.currentPage && state.currentPage > 1)
     params.set('page', String(state.currentPage));

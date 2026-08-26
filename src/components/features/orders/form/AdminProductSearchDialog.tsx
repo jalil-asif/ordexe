@@ -107,7 +107,7 @@ export function AdminProductSearchDialog({
                     )}
                   </div>
 
-                  {product.variants && product.variants.length > 0 && (
+                  {product.variants && product.variants.length && (
                     <div className="pl-15 space-y-2 mt-2 pt-2">
                       {product.variants.map((variant) => (
                         <div

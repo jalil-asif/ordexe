@@ -1,6 +1,6 @@
 import type { DiscountValueType } from "./discount";
 import { ProductCategory } from "./product";
-import { StoreSettings } from "./store";
+import { StoreMeta } from "./store";
 
 export const STOREFRONT_SECTION_LAYOUT = {
   LIST: "list",
@@ -194,7 +194,7 @@ export interface StoreAppearance {
   phone?: string;
   currency?: string;
   showCategories?: boolean;
-  settings?: Partial<StoreSettings>; // Add settings to type (using any or partial StoreSettings since it's injected)
+  meta?: Partial<StoreMeta>; // Add settings to type (using any or partial StoreMeta since it's injected)
 }
 
 export interface StoreMenu {

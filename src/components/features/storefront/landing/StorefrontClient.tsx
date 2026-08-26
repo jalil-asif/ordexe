@@ -85,7 +85,7 @@ export function StorefrontClient({
           </div>
         </div>
       )}
-      {store.showCategories && categories.length > 0 && (
+      {store.showCategories && categories.length && (
         <ProductCategories categories={categories} storeSlug={storeSlug} />
       )}
 
@@ -104,7 +104,7 @@ export function StorefrontClient({
           sections.map((section) => {
             const config = (section.config || {}) as StoreSection;
 
-            if (section.type === "link") {
+            if (section.type === STOREFRONT_SECTION_TYPE.LINK) {
               if (!config.url) return null;
               return (
                 <section key={section.id} className="py-2">
@@ -123,7 +123,7 @@ export function StorefrontClient({
               );
             }
 
-            if (section.type === "text") {
+            if (section.type === STOREFRONT_SECTION_TYPE.TEXT) {
               if (!section.title && !config.description) return null;
               return (
                 <Card key={section.id}>
@@ -143,7 +143,7 @@ export function StorefrontClient({
               );
             }
 
-            if (section.type === "image") {
+            if (section.type === STOREFRONT_SECTION_TYPE.IMAGE) {
               if (!config.imageUrl) return null;
               const imgContent = (
                 <div className="rounded-2xl overflow-hidden border border-border/80 relative group shadow-sm bg-muted/20">
@@ -179,7 +179,7 @@ export function StorefrontClient({
               );
             }
 
-            if (section.type === "video") {
+            if (section.type === STOREFRONT_SECTION_TYPE.VIDEO) {
               if (!config.videoUrl) return null;
               let embedUrl = config.videoUrl;
               if (embedUrl.includes("youtube.com/watch?v=")) {
@@ -231,7 +231,7 @@ export function StorefrontClient({
               );
             }
 
-            if (section.type === "map") {
+            if (section.type === STOREFRONT_SECTION_TYPE.MAP) {
               const lat = config.latitude ?? 23.8103;
               const lng = config.longitude ?? 90.4125;
               const mapUrl = `https://www.google.com/maps?q=${lat},${lng}&hl=es;z=14&output=embed`;

@@ -1,3 +1,12 @@
+export const PRODUCT_VISIBILITY = {
+  VISIBLE: 'visible',
+  HIDDEN: 'hidden',
+  SOLD_OUT: 'sold-out',
+} as const;
+
+export type ProductVisibility =
+  (typeof PRODUCT_VISIBILITY)[keyof typeof PRODUCT_VISIBILITY];
+
 export const PRODUCT_TYPE = {
   PHYSICAL: "physical",
   DIGITAL: "digital",

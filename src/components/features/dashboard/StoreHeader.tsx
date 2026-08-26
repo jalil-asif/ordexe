@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getBrandColor } from "@/lib/utils";
+import { APP_URL } from "@/lib/constants";
 
 interface StoreHeaderProps {
   storeId: string;
@@ -41,8 +42,12 @@ export function StoreHeader({ storeId }: StoreHeaderProps) {
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-6">
       <div className="flex items-center gap-4">
         <Avatar className="size-12 rounded-lg shrink-0">
-          <AvatarImage src={brandLogo ?? undefined} alt={store?.name} className="object-cover" />
-          <AvatarFallback 
+          <AvatarImage
+            src={brandLogo ?? undefined}
+            alt={store?.name}
+            className="object-cover"
+          />
+          <AvatarFallback
             className="size-12 rounded-lg font-heading font-bold text-lg text-white"
             style={{ backgroundColor: safeBrandColor }}
           >
@@ -65,18 +70,15 @@ export function StoreHeader({ storeId }: StoreHeaderProps) {
           </div>
           <p className="text-sm text-muted-foreground mt-0.5 flex items-center gap-2">
             {store?.slug && (
-              <>
-                <span>•</span>
-                <Link
-                  href={`/${store.slug}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-primary transition-colors inline-flex items-center gap-1 text-xs"
-                >
-                  <span>ordexe.com/{store.slug}</span>
-                  <ExternalLink className="size-3" />
-                </Link>
-              </>
+              <Link
+                href={`/${store.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-primary transition-colors inline-flex items-center gap-1 text-xs"
+              >
+                <span>{APP_URL ? `${APP_URL}/${store.slug}` : `/${store.slug}`}</span>
+                <ExternalLink className="size-3" />
+              </Link>
             )}
           </p>
         </div>

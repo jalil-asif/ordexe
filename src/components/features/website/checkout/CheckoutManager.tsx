@@ -10,6 +10,7 @@ import {
   useSeedCheckoutFields,
 } from "@/hooks/use-website-design";
 import type { CheckoutField } from "@/types/storefront";
+import { CHECKOUT_FIELD_SECTION } from "@/types/storefront";
 import { useDesignStoreId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";
 import { CheckoutFieldRow } from "./CheckoutFieldRow";
@@ -33,11 +34,11 @@ function isCustomerField(field: CheckoutField): boolean {
     return false;
   }
   return (
-    field.section === "customer" ||
+    field.section === CHECKOUT_FIELD_SECTION.CUSTOMER ||
     CUSTOMER_FIELD_KEYS.includes(field.fieldKey || field.fieldType) ||
-    (field.section !== "items" &&
-      field.section !== "delivery" &&
-      field.section !== "payment")
+    (field.section !== CHECKOUT_FIELD_SECTION.ITEMS &&
+      field.section !== CHECKOUT_FIELD_SECTION.DELIVERY &&
+      field.section !== CHECKOUT_FIELD_SECTION.PAYMENT)
   );
 }
 
@@ -64,7 +65,7 @@ export function CheckoutManager() {
   const customerFields = useMemo(() => fields.filter(isCustomerField), [fields]);
 
   const showCartItemsField = fields.find(
-    (f) => f.fieldKey === "showCartItems" || f.section === "items",
+    (f) => f.fieldKey === "showCartItems" || f.section === CHECKOUT_FIELD_SECTION.ITEMS,
   );
 
   return (
@@ -73,7 +74,7 @@ export function CheckoutManager() {
         title="Customer Fields"
         description="Configure contact and identification information requested when placing an order."
         headerAction={
-          fields.length > 0 ? (
+          fields.length ? (
             <Button
               type="button"
               variant="outline"

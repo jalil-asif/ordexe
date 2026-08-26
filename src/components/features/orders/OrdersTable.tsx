@@ -98,9 +98,9 @@ function PaymentStatusCell({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Badge
-            variant={order.paymentStatus === "paid" ? "success" : "outline"}
+            variant={order.paymentStatus === PAYMENT_STATUS.PAID ? "success" : "outline"}
             className={`uppercase text-[10px] font-bold cursor-pointer hover:opacity-80 transition-opacity gap-1 flex items-center ${
-              order.paymentStatus === "paid"
+              order.paymentStatus === PAYMENT_STATUS.PAID
                 ? "bg-green-50 text-green-700 border-green-200"
                 : ""
             }`}
@@ -229,9 +229,9 @@ export function OrdersTable({
           <div className="flex items-center gap-3">
             <Checkbox
               checked={
-                selectedIds.length === orders.length && orders.length > 0
+                selectedIds.length === orders.length && orders.length
                   ? true
-                  : selectedIds.length > 0
+                  : selectedIds.length
                     ? "indeterminate"
                     : false
               }
@@ -244,12 +244,12 @@ export function OrdersTable({
               }}
             />
             <span className="text-sm font-medium">
-              {selectedIds.length > 0
+              {selectedIds.length
                 ? `${selectedIds.length} selected`
                 : "Select all"}
             </span>
           </div>
-          {selectedIds.length > 0 && (
+          {selectedIds.length && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
@@ -320,15 +320,15 @@ export function OrdersTable({
                 </Badge>
                 <Badge
                   variant={
-                    order.paymentStatus === "paid" ? "success" : "outline"
+                    order.paymentStatus === PAYMENT_STATUS.PAID ? "success" : "outline"
                   }
                   className={`uppercase text-[10px] font-bold gap-1 ${
-                    order.paymentStatus === "paid"
+                    order.paymentStatus === PAYMENT_STATUS.PAID
                       ? "bg-green-50 text-green-700 border-green-200"
                       : ""
                   }`}
                 >
-                  {order.paymentStatus === "paid" && (
+                  {order.paymentStatus === PAYMENT_STATUS.PAID && (
                     <CreditCard className="h-3 w-3" />
                   )}
                   {order.paymentStatus}
@@ -355,9 +355,9 @@ export function OrdersTable({
               <TableHead className="w-12 pl-4">
                 <Checkbox
                   checked={
-                    selectedIds.length === orders.length && orders.length > 0
+                    selectedIds.length === orders.length && orders.length
                       ? true
-                      : selectedIds.length > 0
+                      : selectedIds.length
                         ? "indeterminate"
                         : false
                   }
@@ -372,7 +372,7 @@ export function OrdersTable({
                 />
               </TableHead>
               <TableHead>
-                {selectedIds.length > 0 ? (
+                {selectedIds.length ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="outline" size="sm" className="-ml-3">
