@@ -46,7 +46,7 @@ export function StoreList() {
         ) : (
           <>
             {/* Header section */}
-            <StoreListHeader totalCount={stores.length} />
+            <StoreListHeader />
 
             {/* Error state */}
             {isError && (

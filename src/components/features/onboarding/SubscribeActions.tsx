@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ export function SubscribeActions() {
         "Welcome to Ordexe Meta Storefronts. Your ৳100 trial is now active.",
     });
     setTimeout(() => {
-      router.push("/dashboard");
+      router.push("/admin/stores");
     }, 1200);
   };
 

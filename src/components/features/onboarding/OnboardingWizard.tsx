@@ -59,7 +59,7 @@ export function OnboardingWizard() {
                 {/* Shadcn DropdownMenu for Industry Selection */}
                 <div className="space-y-2">
                   <Label>
-                    Industry Category{" "}
+                    Industry category
                     <span className="text-destructive">*</span>
                   </Label>
 

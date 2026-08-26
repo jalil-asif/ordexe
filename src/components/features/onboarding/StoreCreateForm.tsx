@@ -90,13 +90,13 @@ export function StoreCreateForm() {
             payload: { storeLogo: url },
           });
         }
-        toast.success("Storefront Created!", {
+        toast.success("Storefront created!", {
           description: `Ordexe environment for "${createdStore.name}" has been provisioned.`,
         });
         router.push("/onboarding/subscribe");
       });
     } else if (createdStore && !logoFile) {
-      toast.success("Storefront Created!", {
+      toast.success("Storefront created!", {
         description: `Ordexe environment for "${createdStore.name}" has been provisioned.`,
       });
       router.push("/onboarding/subscribe");
@@ -127,7 +127,7 @@ export function StoreCreateForm() {
           Create a new store
         </h1>
         <p className="text-sm text-muted-foreground">
-          Set up your brand identity and launch your Bangladeshi Meta storefront
+          Set up your brand identity and launch your Meta storefront
           in seconds.
         </p>
       </div>
@@ -286,7 +286,7 @@ export function StoreCreateForm() {
               ? "Uploading logo..."
               : isCreatingStore
                 ? "Creating..."
-                : "Create Storefront"}
+                : "Create storefront"}
           </Button>
         </div>
       </form>

@@ -64,7 +64,7 @@ export function StoreWizard() {
 
   return (
     <div className="min-h-screen bg-subtle flex flex-col font-sans relative overflow-hidden">
-      <OnboardingNavbar step={2} totalSteps={3} stepTitle="Create Storefront" />
+      <OnboardingNavbar step={2} totalSteps={3} stepTitle="Create storefront" />
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 md:p-10 z-10">
         <FormProvider {...methods}>

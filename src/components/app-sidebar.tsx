@@ -4,21 +4,18 @@ import * as React from "react";
 
 import { useParams } from "next/navigation";
 import { NavMain } from "@/components/nav-main";
-import { NavLanguage } from "@/components/nav-language";
 import { SidebarBrand } from "@/components/sidebar-brand";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar";
 import {
-  BookOpenIcon,
   Settings2Icon,
   PieChartIcon,
-  ListOrderedIcon,
-  Shirt,
+  ShoppingBagIcon,
+  PackageIcon,
   GlobeIcon,
   UsersIcon,
 } from "lucide-react";
@@ -49,29 +46,6 @@ const data = {
         },
       ],
     },
-    {
-      title: "Documentation",
-      url: "#",
-      icon: <BookOpenIcon />,
-      items: [
-        {
-          title: "Introduction",
-          url: "#",
-        },
-        {
-          title: "Get Started",
-          url: "#",
-        },
-        {
-          title: "Tutorials",
-          url: "#",
-        },
-        {
-          title: "Changelog",
-          url: "#",
-        },
-      ],
-    },
   ],
 };
 
@@ -93,7 +67,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     {
       title: "Orders",
       url: "#",
-      icon: <ListOrderedIcon />,
+      icon: <ShoppingBagIcon />,
       isActive: true,
       items: [
         {
@@ -113,7 +87,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     {
       title: "Products",
       url: "#",
-      icon: <Shirt />,
+      icon: <PackageIcon />,
       isActive: true,
       items: [
         {
@@ -133,7 +107,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       ],
     },
     {
-      title: "Customer",
+      title: "Customers",
       url: storeId ? `/admin/stores/${storeId}/customers` : "/admin/stores",
       icon: <UsersIcon />,
       directLink: true,
@@ -201,14 +175,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarBrand storeId={storeId ?? ""} />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={dynamicNavMain} label="Platform" />
+        <NavMain items={dynamicNavMain} />
         {salesChannelsNav.length > 0 && (
           <NavMain items={salesChannelsNav} label="Sales Channels" />
         )}
       </SidebarContent>
-      <SidebarFooter>
-        <NavLanguage />
-      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );
