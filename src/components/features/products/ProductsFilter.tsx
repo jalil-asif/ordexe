@@ -13,7 +13,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { useCategories } from "@/hooks/use-categories";
 import { useProductFilterStore } from "@/store/use-product-filter-store";
-import { PRODUCT_TYPE, type ProductType } from "@/types/product";
+import { PRODUCT_TYPE, type ProductType, PRODUCT_VISIBILITY } from "@/types/product";
 
 interface ProductsFilterProps {
   storeId: string;
@@ -161,11 +161,11 @@ export function ProductsFilter({ storeId }: ProductsFilterProps) {
             <FilterSection title="Visibility" defaultOpen={true}>
               <label className="flex items-center gap-3 py-1 cursor-pointer text-sm font-medium text-foreground/90 hover:text-foreground select-none">
                 <Checkbox
-                  checked={selectedVisibility.includes("visible")}
+                  checked={selectedVisibility.includes(PRODUCT_VISIBILITY.VISIBLE)}
                   onCheckedChange={() =>
                     toggleItem(
                       selectedVisibility,
-                      "visible",
+                      PRODUCT_VISIBILITY.VISIBLE,
                       setSelectedVisibility,
                     )
                   }
@@ -174,11 +174,11 @@ export function ProductsFilter({ storeId }: ProductsFilterProps) {
               </label>
               <label className="flex items-center gap-3 py-1 cursor-pointer text-sm font-medium text-foreground/90 hover:text-foreground select-none">
                 <Checkbox
-                  checked={selectedVisibility.includes("hidden")}
+                  checked={selectedVisibility.includes(PRODUCT_VISIBILITY.HIDDEN)}
                   onCheckedChange={() =>
                     toggleItem(
                       selectedVisibility,
-                      "hidden",
+                      PRODUCT_VISIBILITY.HIDDEN,
                       setSelectedVisibility,
                     )
                   }
@@ -187,11 +187,11 @@ export function ProductsFilter({ storeId }: ProductsFilterProps) {
               </label>
               <label className="flex items-center gap-3 py-1 cursor-pointer text-sm font-medium text-foreground/90 hover:text-foreground select-none">
                 <Checkbox
-                  checked={selectedVisibility.includes("sold_out")}
+                  checked={selectedVisibility.includes(PRODUCT_VISIBILITY.SOLD_OUT)}
                   onCheckedChange={() =>
                     toggleItem(
                       selectedVisibility,
-                      "sold_out",
+                      PRODUCT_VISIBILITY.SOLD_OUT,
                       setSelectedVisibility,
                     )
                   }
@@ -236,7 +236,7 @@ export function ProductsFilter({ storeId }: ProductsFilterProps) {
                   placeholder="Type tag & press Enter to filter..."
                   className="h-9 text-xs"
                 />
-                {selectedTags.length > 0 ? (
+                {selectedTags.length ? (
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {selectedTags.map((tag) => (
                       <span

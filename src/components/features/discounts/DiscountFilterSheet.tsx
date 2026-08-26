@@ -11,11 +11,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import type { DiscountType, DiscountAppliesTo } from "@/types/discount";
-import { DISCOUNT_TYPE, DISCOUNT_APPLIES_TO } from "@/types/discount";
+import type { DiscountType, DiscountAppliesTo, DiscountFilterStatus } from "@/types/discount";
+import { DISCOUNT_TYPE, DISCOUNT_APPLIES_TO, DISCOUNT_FILTER_STATUS } from "@/types/discount";
 
 export interface DiscountFilters {
-  status: "all" | "active" | "inactive";
+  status: DiscountFilterStatus;
   type: "all" | DiscountType;
   applyType: "all" | DiscountAppliesTo;
 }
@@ -77,18 +77,18 @@ export function DiscountFilterSheet({
 
               {openSections.status && (
                 <RadioGroup
-                  value={filters.status === "all" ? "" : filters.status}
+                  value={filters.status === DISCOUNT_FILTER_STATUS.ALL ? "" : filters.status}
                   onValueChange={(val) =>
                     onFilterChange({
                       ...filters,
-                      status: val as "active" | "inactive",
+                      status: val as DiscountFilterStatus,
                     })
                   }
                   className="space-y-2 pt-3"
                 >
                   {[
-                    { id: "active", label: "Active" },
-                    { id: "inactive", label: "Inactive" },
+                    { id: DISCOUNT_FILTER_STATUS.ACTIVE, label: "Active" },
+                    { id: DISCOUNT_FILTER_STATUS.INACTIVE, label: "Inactive" },
                   ].map((item) => {
                     const selected = filters.status === item.id;
                     return (
@@ -99,7 +99,7 @@ export function DiscountFilterSheet({
                           onClick={(e) => {
                             if (selected) {
                               e.preventDefault();
-                              onFilterChange({ ...filters, status: "all" });
+                              onFilterChange({ ...filters, status: DISCOUNT_FILTER_STATUS.ALL });
                             }
                           }}
                           className="cursor-pointer"
@@ -109,7 +109,7 @@ export function DiscountFilterSheet({
                           onClick={(e) => {
                             if (selected) {
                               e.preventDefault();
-                              onFilterChange({ ...filters, status: "all" });
+                              onFilterChange({ ...filters, status: DISCOUNT_FILTER_STATUS.ALL });
                             }
                           }}
                           className="text-sm text-foreground/90 font-normal cursor-pointer"
@@ -140,7 +140,7 @@ export function DiscountFilterSheet({
 
               {openSections.type && (
                 <RadioGroup
-                  value={filters.type === "all" ? "" : filters.type}
+                  value={filters.type === DISCOUNT_FILTER_STATUS.ALL ? "" : filters.type}
                   onValueChange={(val) =>
                     onFilterChange({
                       ...filters,
@@ -163,7 +163,7 @@ export function DiscountFilterSheet({
                           onClick={(e) => {
                             if (selected) {
                               e.preventDefault();
-                              onFilterChange({ ...filters, type: "all" });
+                              onFilterChange({ ...filters, type: DISCOUNT_FILTER_STATUS.ALL });
                             }
                           }}
                           className="cursor-pointer"
@@ -173,7 +173,7 @@ export function DiscountFilterSheet({
                           onClick={(e) => {
                             if (selected) {
                               e.preventDefault();
-                              onFilterChange({ ...filters, type: "all" });
+                              onFilterChange({ ...filters, type: DISCOUNT_FILTER_STATUS.ALL });
                             }
                           }}
                           className="text-sm text-foreground/90 font-normal cursor-pointer"
@@ -204,7 +204,7 @@ export function DiscountFilterSheet({
 
               {openSections.applyType && (
                 <RadioGroup
-                  value={filters.applyType === "all" ? "" : filters.applyType}
+                  value={filters.applyType === DISCOUNT_FILTER_STATUS.ALL ? "" : filters.applyType}
                   onValueChange={(val) =>
                     onFilterChange({
                       ...filters,
@@ -227,7 +227,7 @@ export function DiscountFilterSheet({
                           onClick={(e) => {
                             if (selected) {
                               e.preventDefault();
-                              onFilterChange({ ...filters, applyType: "all" });
+                              onFilterChange({ ...filters, applyType: DISCOUNT_FILTER_STATUS.ALL });
                             }
                           }}
                           className="cursor-pointer"
@@ -237,7 +237,7 @@ export function DiscountFilterSheet({
                           onClick={(e) => {
                             if (selected) {
                               e.preventDefault();
-                              onFilterChange({ ...filters, applyType: "all" });
+                              onFilterChange({ ...filters, applyType: DISCOUNT_FILTER_STATUS.ALL });
                             }
                           }}
                           className="text-sm text-foreground/90 font-normal cursor-pointer"

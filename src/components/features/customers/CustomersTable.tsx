@@ -71,9 +71,9 @@ export function CustomersTable({
           <div className="flex items-center gap-3">
             <Checkbox
               checked={
-                selectedIds.length === customers.length && customers.length > 0
+                selectedIds.length === customers.length && customers.length
                   ? true
-                  : selectedIds.length > 0
+                  : selectedIds.length
                     ? "indeterminate"
                     : false
               }
@@ -86,12 +86,12 @@ export function CustomersTable({
               }}
             />
             <span className="text-sm font-medium">
-              {selectedIds.length > 0
+              {selectedIds.length
                 ? `${selectedIds.length} selected`
                 : "Select all"}
             </span>
           </div>
-          {selectedIds.length > 0 && (
+          {selectedIds.length && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
@@ -180,9 +180,9 @@ export function CustomersTable({
               <TableHead className="w-12 pl-4">
                 <Checkbox
                   checked={
-                    selectedIds.length === customers.length && customers.length > 0
+                    selectedIds.length === customers.length && customers.length
                       ? true
-                      : selectedIds.length > 0
+                      : selectedIds.length
                         ? "indeterminate"
                         : false
                   }
@@ -197,7 +197,7 @@ export function CustomersTable({
                 />
               </TableHead>
               <TableHead>
-                {selectedIds.length > 0 ? (
+                {selectedIds.length ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="outline" size="sm" className="-ml-3">

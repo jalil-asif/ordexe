@@ -206,13 +206,13 @@ export function CheckoutClient({
 
   const displayItems = useMemo(
     () =>
-      items.length > 0 ? items : isPreviewIframe ? MOCK_PREVIEW_ITEMS : [],
+      items.length ? items : isPreviewIframe ? MOCK_PREVIEW_ITEMS : [],
     [items, isPreviewIframe],
   );
 
   const displaySubtotal = useMemo(
     () =>
-      items.length > 0
+      items.length
         ? subtotal
         : isPreviewIframe
           ? displayItems.reduce((acc, i) => acc + i.price * i.quantity, 0)

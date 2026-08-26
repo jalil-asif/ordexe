@@ -76,7 +76,7 @@ export function ProductVariantsCard({
       </h2>
 
       {/* Variants List */}
-      {variants.length > 0 ? (
+      {variants.length ? (
         <div className="space-y-4">
           {variants.map((variant, idx) => {
             const isOpen = Boolean(openStates[idx]);

@@ -170,7 +170,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={dynamicNavMain} />
-        {salesChannelsNav.length > 0 && (
+        {salesChannelsNav.length && (
           <NavMain items={salesChannelsNav} label="Sales Channels" />
         )}
       </SidebarContent>

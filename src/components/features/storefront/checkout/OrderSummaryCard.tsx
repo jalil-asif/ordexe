@@ -57,7 +57,7 @@ export function OrderSummaryCard({
         </Link>
       </div>
 
-      {showItems && items.length > 0 && (
+      {showItems && items.length && (
         <div className="divide-y divide-border border-b border-border pb-3 max-h-64 overflow-y-auto space-y-3 pt-1">
           {items.map((item) => (
             <div

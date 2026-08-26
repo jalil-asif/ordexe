@@ -164,7 +164,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
       </main>
 
       {/* Sticky Bottom Summary Bar */}
-      {items.length > 0 && (
+      {items.length && (
         <div className="fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-border p-4">
           <div className="max-w-2xl mx-auto space-y-3">
             <div className="flex items-center justify-between w-full font-semibold text-base sm:text-lg">

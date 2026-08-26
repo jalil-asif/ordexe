@@ -32,7 +32,7 @@ export function DeliveryOptionsCard({
 
   // Auto-select first option if none is selected
   useEffect(() => {
-    if (visibleOptions.length > 0 && !selectedOptionId) {
+    if (visibleOptions.length && !selectedOptionId) {
       onSelectOption(visibleOptions[0]);
     }
   }, [visibleOptions, selectedOptionId, onSelectOption]);

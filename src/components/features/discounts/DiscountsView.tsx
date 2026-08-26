@@ -13,6 +13,7 @@ import {
 import { useDiscounts, useDeleteDiscount } from "@/hooks/use-discounts";
 import { toast } from "sonner";
 import type { Discount } from "@/types/discount";
+import { DISCOUNT_FILTER_STATUS } from "@/types/discount";
 
 interface DiscountsViewProps {
   storeId: string;
@@ -24,9 +25,9 @@ export function DiscountsView({ storeId }: DiscountsViewProps) {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState<DiscountFilters>({
-    status: "all",
-    type: "all",
-    applyType: "all",
+    status: DISCOUNT_FILTER_STATUS.ALL,
+    type: DISCOUNT_FILTER_STATUS.ALL,
+    applyType: DISCOUNT_FILTER_STATUS.ALL,
   });
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
 
@@ -47,19 +48,19 @@ export function DiscountsView({ storeId }: DiscountsViewProps) {
         (!d.hasEndDate || !endDate || endDate >= now);
 
       // Status filter
-      if (filters.status === "active") {
+      if (filters.status === DISCOUNT_FILTER_STATUS.ACTIVE) {
         if (!isCurActive) return false;
-      } else if (filters.status === "inactive") {
+      } else if (filters.status === DISCOUNT_FILTER_STATUS.INACTIVE) {
         if (isCurActive) return false;
       }
 
       // Type filter
-      if (filters.type !== "all" && d.type !== filters.type) {
+      if (filters.type !== DISCOUNT_FILTER_STATUS.ALL && d.type !== filters.type) {
         return false;
       }
 
       // Apply type filter
-      if (filters.applyType !== "all" && d.appliesTo !== filters.applyType) {
+      if (filters.applyType !== DISCOUNT_FILTER_STATUS.ALL && d.appliesTo !== filters.applyType) {
         return false;
       }
 
@@ -153,7 +154,7 @@ export function DiscountsView({ storeId }: DiscountsViewProps) {
           setCurrentPage(1);
         }}
         onClearFilters={() => {
-          setFilters({ status: "all", type: "all", applyType: "all" });
+          setFilters({ status: DISCOUNT_FILTER_STATUS.ALL, type: DISCOUNT_FILTER_STATUS.ALL, applyType: DISCOUNT_FILTER_STATUS.ALL });
           setCurrentPage(1);
         }}
       />

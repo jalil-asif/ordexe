@@ -81,7 +81,7 @@ export function StoreList() {
             )}
 
             {/* Store cards list */}
-            {!isError && stores.length > 0 && (
+            {!isError && stores.length && (
               <div className="flex flex-col gap-4 max-w-2xl mx-auto w-full mt-12">
                 {stores.map((store) => (
                   <StoreCard key={store.id} store={store} />

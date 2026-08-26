@@ -53,7 +53,7 @@ export function ProductCategorySelect({
       onValuesChange(nextIds);
     }
     if (onValueChange) {
-      onValueChange(nextIds.length > 0 ? nextIds[0] : "");
+      onValueChange(nextIds.length ? nextIds[0] : "");
     }
   };
 

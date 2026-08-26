@@ -50,7 +50,7 @@ export function ProductCard({
       : Number(product.originalPrice) || 0;
 
   const firstImage =
-    Array.isArray(product.images) && product.images.length > 0
+    Array.isArray(product.images) && product.images.length
       ? typeof product.images[0] === "string"
         ? product.images[0]
         : product.images[0].url
@@ -65,7 +65,7 @@ export function ProductCard({
     e.preventDefault();
     e.stopPropagation();
     const defaultVariant =
-      product.variants && product.variants.length > 0
+      product.variants && product.variants.length
         ? product.variants[0]
         : undefined;
 

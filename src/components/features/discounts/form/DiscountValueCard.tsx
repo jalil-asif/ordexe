@@ -172,7 +172,7 @@ export function DiscountValueCard({
               <span className="text-xs text-muted-foreground font-medium">
                 {watchProductIds.length} product(s) selected
               </span>
-              {watchProductIds.length > 0 && (
+              {watchProductIds.length && (
                 <button
                   type="button"
                   onClick={() => setValue("productIds", [])}
@@ -240,7 +240,7 @@ export function DiscountValueCard({
               <span className="text-xs text-muted-foreground font-medium">
                 {watchCategoryIds.length} category(s) selected
               </span>
-              {watchCategoryIds.length > 0 && (
+              {watchCategoryIds.length && (
                 <button
                   type="button"
                   onClick={() => setValue("categoryIds", [])}
