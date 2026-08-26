@@ -1,3 +1,5 @@
+export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "";
+
 export const DEFAULT_BRAND_COLOR = "#0066FF";
 export const SUCCESS_COLOR = "#10B981";
 
