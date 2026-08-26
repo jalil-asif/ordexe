@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCreateStorefrontSection } from "@/hooks/use-website-design";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
+import { STOREFRONT_SECTION_TYPE } from "@/types/storefront";
 import { AppearanceImageDropzone } from "../../appearance/AppearanceImageDropzone";
 
 interface AddCountdownSectionFormProps {
@@ -107,7 +108,7 @@ export function AddCountdownSectionForm({
                 ? new Date(targetDate).toISOString()
                 : new Date(Date.now() + 86400000 * 3).toISOString();
               createMutation.mutate({
-                type: "COUNTDOWN",
+                type: STOREFRONT_SECTION_TYPE.COUNTDOWN,
                 title: title.trim() || "Flash Sale",
                 config: {
                   targetDate: isoDate,

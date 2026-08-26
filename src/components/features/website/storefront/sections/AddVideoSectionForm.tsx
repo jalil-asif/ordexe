@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useCreateStorefrontSection } from "@/hooks/use-website-design";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
+import { STOREFRONT_SECTION_TYPE } from "@/types/storefront";
 
 interface AddVideoSectionFormProps {
   onClose: () => void;
@@ -75,7 +76,7 @@ export function AddVideoSectionForm({ onClose }: AddVideoSectionFormProps) {
             type="button"
             onClick={() =>
               createMutation.mutate({
-                type: "VIDEO",
+                type: STOREFRONT_SECTION_TYPE.VIDEO,
                 title: title.trim() || null,
                 config: { videoUrl: videoUrl.trim() },
               })

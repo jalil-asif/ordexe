@@ -1,17 +1,8 @@
 "use client";
 
 import { ReactNode } from "react";
-// import { StoreRole } from "@/types/store"; // Replace with actual path once available
-
-/**
- * Expected to match the backend StoreRole enum
- */
-export enum StoreRole {
-  OWNER = 'OWNER',
-  ADMIN = 'ADMIN',
-  MANAGER = 'MANAGER',
-  SUPPORT = 'SUPPORT',
-}
+import { useStoreMemberRole } from "@/hooks/use-team";
+import { STORE_ROLE, type StoreRole } from "@/types/team";
 
 interface RoleGuardProps {
   storeId: string;
@@ -21,34 +12,35 @@ interface RoleGuardProps {
 }
 
 /**
- * Guards store-level pages based on the user's role in that specific store.
- * 
- * NOTE: This is prepared for future use. It needs to be wired up to a 
- * hook/service that fetches the user's role for the given storeId.
- * 
- * Example usage:
- * <RoleGuard storeId={storeId} requiredRoles={[StoreRole.OWNER, StoreRole.ADMIN]}>
- *   <SettingsPage />
- * </RoleGuard>
+ * Guards store-level UI based on the user's cached membership for that store.
+ * Display-only: the backend re-checks permissions on every request.
+ * Owners are treated as ADMIN for UI purposes.
  */
-export function RoleGuard({ storeId, requiredRoles, children, fallback }: RoleGuardProps) {
-  // TODO: Implement actual role fetching hook
-  // const { role, isLoading } = useStoreMemberRole(storeId);
-  
-  // For now, allow all members (bypass)
-  const role: StoreRole = StoreRole.OWNER;
-  const isLoading = false;
-  
+export function RoleGuard({
+  storeId,
+  requiredRoles,
+  children,
+  fallback,
+}: RoleGuardProps) {
+  const { data, isLoading, isError } = useStoreMemberRole(storeId);
+
   if (isLoading) {
-    // You could return a smaller inline loader here instead of FullPageLoader
-    // depending on where this guard is used in the component tree
-    return <div>Loading role access...</div>;
+    return (
+      <div className="p-12 text-center text-sm font-medium text-muted-foreground animate-pulse">
+        Loading...
+      </div>
+    );
   }
 
-  const hasAccess = requiredRoles.includes(role);
+  const effectiveRole: StoreRole | null = data
+    ? data.isOwner
+      ? STORE_ROLE.ADMIN
+      : data.role
+    : null;
+  const hasAccess =
+    !isError && effectiveRole !== null && requiredRoles.includes(effectiveRole);
 
   if (!hasAccess) {
-    // Render fallback (like a 403 Access Denied component) or redirect
     return fallback ? (
       <>{fallback}</>
     ) : (

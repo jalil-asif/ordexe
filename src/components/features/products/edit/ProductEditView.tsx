@@ -8,6 +8,7 @@ import {
   createProductSchema,
   type CreateProductFormValues,
 } from "@/schemas/product.schema";
+import { PRODUCT_TYPE } from "@/types/product";
 import {
   useProduct,
   useUpdateProduct,
@@ -57,7 +58,7 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
     defaultValues: {
       name: "",
       description: "",
-      type: "PHYSICAL",
+      type: PRODUCT_TYPE.PHYSICAL,
       categoryId: "",
       categoryIds: [],
       sku: "",
@@ -88,7 +89,7 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
       reset({
         name: product.name || "",
         description: product.description || "",
-        type: product.type || "PHYSICAL",
+        type: product.type || PRODUCT_TYPE.PHYSICAL,
         categoryId: product.categoryId || product.category?.id || "",
         categoryIds: product.categories?.length
           ? product.categories.map((c) => c.id)

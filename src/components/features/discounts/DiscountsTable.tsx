@@ -25,7 +25,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { Discount } from "@/types/discount";
+import {
+  DISCOUNT_TYPE,
+  DISCOUNT_VALUE_TYPE,
+  DISCOUNT_MIN_REQUIREMENT,
+  type Discount,
+} from "@/types/discount";
 
 interface DiscountsTableProps {
   storeId: string;
@@ -44,7 +49,7 @@ export function DiscountsTable({
 
   // Helper to format discount value string
   const formatDiscountDetails = (discount: Discount) => {
-    if (discount.type === "FREE_DELIVERY") {
+    if (discount.type === DISCOUNT_TYPE.FREE_DELIVERY) {
       return (
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Truck className="size-3.5 text-primary/70 shrink-0" />
@@ -59,18 +64,18 @@ export function DiscountsTable({
     }
 
     const valueStr =
-      discount.valueType === "PERCENTAGE"
+      discount.valueType === DISCOUNT_VALUE_TYPE.PERCENTAGE
         ? `${discount.value}% off`
         : `৳${Number(discount.value ?? 0).toFixed(2)} off`;
 
     const typeLabel =
-      discount.type === "DISCOUNT_CODE" ? "Discount code" : "Order value discount";
+      discount.type === DISCOUNT_TYPE.DISCOUNT_CODE ? "Discount code" : "Order value discount";
 
     const requirementStr =
-      discount.minimumRequirement === "MIN_PURCHASE_AMOUNT" &&
+      discount.minimumRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT &&
       discount.minimumPurchaseAmount
         ? ` on orders over ৳${Number(discount.minimumPurchaseAmount).toFixed(2)}`
-        : discount.minimumRequirement === "MIN_TOTAL_ITEMS" &&
+        : discount.minimumRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_TOTAL_ITEMS &&
           discount.minimumTotalItems
         ? ` on ${discount.minimumTotalItems}+ items`
         : "";

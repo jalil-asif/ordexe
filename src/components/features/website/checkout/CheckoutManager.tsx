@@ -33,11 +33,11 @@ function isCustomerField(field: CheckoutField): boolean {
     return false;
   }
   return (
-    field.section === "CUSTOMER" ||
+    field.section === "customer" ||
     CUSTOMER_FIELD_KEYS.includes(field.fieldKey || field.fieldType) ||
-    (field.section !== "ITEMS" &&
-      field.section !== "DELIVERY" &&
-      field.section !== "PAYMENT")
+    (field.section !== "items" &&
+      field.section !== "delivery" &&
+      field.section !== "payment")
   );
 }
 
@@ -64,7 +64,7 @@ export function CheckoutManager() {
   const customerFields = useMemo(() => fields.filter(isCustomerField), [fields]);
 
   const showCartItemsField = fields.find(
-    (f) => f.fieldKey === "showCartItems" || f.section === "ITEMS",
+    (f) => f.fieldKey === "showCartItems" || f.section === "items",
   );
 
   return (

@@ -135,7 +135,7 @@ export function DeliveryOptionsDesignCard({
                     </p>
                     <Badge
                       variant={
-                        opt.type === "DELIVERY" ? "default" : "secondary"
+                        opt.type === "delivery" ? "default" : "secondary"
                       }
                       className="text-[10px] px-1.5 h-4 shrink-0"
                     >

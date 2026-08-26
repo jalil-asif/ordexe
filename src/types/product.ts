@@ -1,9 +1,12 @@
-export type ProductType =
-  | "PHYSICAL"
-  | "DIGITAL"
-  | "SUBSCRIPTION"
-  | "BOOKING"
-  | "OTHERS";
+export const PRODUCT_TYPE = {
+  PHYSICAL: "physical",
+  DIGITAL: "digital",
+  SUBSCRIPTION: "subscription",
+  BOOKING: "booking",
+  OTHERS: "others",
+} as const;
+
+export type ProductType = (typeof PRODUCT_TYPE)[keyof typeof PRODUCT_TYPE];
 
 export interface ProductsQuery {
   search?: string;

@@ -19,7 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import type { StorefrontSectionType } from "@/types/storefront";
+import { STOREFRONT_SECTION_TYPE, type StorefrontSectionType } from "@/types/storefront";
 import {
   AddCategorySectionForm,
   AddLinkSectionForm,
@@ -37,25 +37,25 @@ export function AddSectionControl() {
 
   const handleClose = () => setActiveForm(null);
 
-  if (activeForm === "PRODUCT_CATEGORY") {
+  if (activeForm === STOREFRONT_SECTION_TYPE.PRODUCT_CATEGORY) {
     return <AddCategorySectionForm onClose={handleClose} />;
   }
-  if (activeForm === "LINK") {
+  if (activeForm === STOREFRONT_SECTION_TYPE.LINK) {
     return <AddLinkSectionForm onClose={handleClose} />;
   }
-  if (activeForm === "TEXT") {
+  if (activeForm === STOREFRONT_SECTION_TYPE.TEXT) {
     return <AddTextSectionForm onClose={handleClose} />;
   }
-  if (activeForm === "IMAGE") {
+  if (activeForm === STOREFRONT_SECTION_TYPE.IMAGE) {
     return <AddImageSectionForm onClose={handleClose} />;
   }
-  if (activeForm === "VIDEO") {
+  if (activeForm === STOREFRONT_SECTION_TYPE.VIDEO) {
     return <AddVideoSectionForm onClose={handleClose} />;
   }
-  if (activeForm === "COUNTDOWN") {
+  if (activeForm === STOREFRONT_SECTION_TYPE.COUNTDOWN) {
     return <AddCountdownSectionForm onClose={handleClose} />;
   }
-  if (activeForm === "MAP") {
+  if (activeForm === STOREFRONT_SECTION_TYPE.MAP) {
     return <AddMapSectionForm onClose={handleClose} />;
   }
 
@@ -73,7 +73,7 @@ export function AddSectionControl() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="center" className="w-72 p-1.5 shadow-lg">
         <DropdownMenuItem
-          onClick={() => setActiveForm("PRODUCT_CATEGORY")}
+          onClick={() => setActiveForm(STOREFRONT_SECTION_TYPE.PRODUCT_CATEGORY)}
           className="cursor-pointer gap-3 p-2.5 rounded-lg focus:bg-accent/80"
         >
           <div className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -92,7 +92,7 @@ export function AddSectionControl() {
         <DropdownMenuSeparator className="my-1" />
 
         <DropdownMenuItem
-          onClick={() => setActiveForm("LINK")}
+          onClick={() => setActiveForm("link")}
           className="cursor-pointer gap-3 p-2.5 rounded-lg focus:bg-accent/80"
         >
           <div className="size-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
@@ -109,7 +109,7 @@ export function AddSectionControl() {
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          onClick={() => setActiveForm("TEXT")}
+          onClick={() => setActiveForm("text")}
           className="cursor-pointer gap-3 p-2.5 rounded-lg focus:bg-accent/80"
         >
           <div className="size-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
@@ -126,7 +126,7 @@ export function AddSectionControl() {
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          onClick={() => setActiveForm("IMAGE")}
+          onClick={() => setActiveForm("image")}
           className="cursor-pointer gap-3 p-2.5 rounded-lg focus:bg-accent/80"
         >
           <div className="size-8 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center shrink-0">
@@ -143,7 +143,7 @@ export function AddSectionControl() {
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          onClick={() => setActiveForm("VIDEO")}
+          onClick={() => setActiveForm("video")}
           className="cursor-pointer gap-3 p-2.5 rounded-lg focus:bg-accent/80"
         >
           <div className="size-8 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center shrink-0">
@@ -160,7 +160,7 @@ export function AddSectionControl() {
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          onClick={() => setActiveForm("COUNTDOWN")}
+          onClick={() => setActiveForm(STOREFRONT_SECTION_TYPE.COUNTDOWN)}
           className="cursor-pointer gap-3 p-2.5 rounded-lg focus:bg-accent/80"
         >
           <div className="size-8 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
@@ -177,7 +177,7 @@ export function AddSectionControl() {
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          onClick={() => setActiveForm("MAP")}
+          onClick={() => setActiveForm("map")}
           className="cursor-pointer gap-3 p-2.5 rounded-lg focus:bg-accent/80"
         >
           <div className="size-8 rounded-lg bg-cyan-500/10 text-cyan-500 flex items-center justify-center shrink-0">

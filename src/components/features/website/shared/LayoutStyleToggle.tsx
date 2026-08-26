@@ -2,11 +2,11 @@
 
 import { LayoutGridIcon, ListIcon } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import type { StorefrontSectionLayout } from "@/types/storefront";
+import { STOREFRONT_SECTION_LAYOUT, type StorefrontSectionLayout } from "@/types/storefront";
 
 const LAYOUT_OPTIONS = [
-  { value: "LIST", label: "List", Icon: ListIcon },
-  { value: "GRID", label: "Grid", Icon: LayoutGridIcon },
+  { value: STOREFRONT_SECTION_LAYOUT.LIST, label: "List", Icon: ListIcon },
+  { value: STOREFRONT_SECTION_LAYOUT.GRID, label: "Grid", Icon: LayoutGridIcon },
 ] as const;
 
 interface LayoutStyleToggleProps {

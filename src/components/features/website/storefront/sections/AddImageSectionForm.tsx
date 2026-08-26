@@ -9,6 +9,7 @@ import { useCreateStorefrontSection } from "@/hooks/use-website-design";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import { AppearanceImageDropzone } from "../../appearance/AppearanceImageDropzone";
+import { STOREFRONT_SECTION_TYPE } from "@/types/storefront";
 
 interface AddImageSectionFormProps {
   onClose: () => void;
@@ -82,7 +83,7 @@ export function AddImageSectionForm({ onClose }: AddImageSectionFormProps) {
             type="button"
             onClick={() =>
               createMutation.mutate({
-                type: "IMAGE",
+                type: STOREFRONT_SECTION_TYPE.IMAGE,
                 title: title.trim() || null,
                 config: {
                   imageUrl: imageUrl.trim(),

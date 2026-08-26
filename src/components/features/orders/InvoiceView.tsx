@@ -1,7 +1,7 @@
 "use client";
 
 import { format } from "date-fns";
-import type { Order, OrderItem } from "@/types/order";
+import { ORDER_STATUS, PAYMENT_STATUS, type Order, type OrderItem } from "@/types/order";
 import Image from "next/image";
 
 import { useRouter } from "next/navigation";
@@ -35,10 +35,10 @@ export function InvoiceView({ order }: InvoiceViewProps) {
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           {/* Badges */}
           <div className="flex flex-wrap items-center gap-2">
-            {order.status === "CONFIRMED" && (
+            {order.status === ORDER_STATUS.CONFIRMED && (
               <Badge variant="warning">{order.status}</Badge>
             )}
-            {order.paymentStatus === "PAID" && (
+            {order.paymentStatus === PAYMENT_STATUS.PAID && (
               <Badge variant="success" className="flex items-center gap-1">
                 <CreditCard />
                 {order.paymentStatus}

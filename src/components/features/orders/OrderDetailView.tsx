@@ -31,27 +31,18 @@ import {
   CardAction,
   CardContent,
 } from "@/components/ui/card";
-import type { OrderStatus, PaymentStatus, OrderItem } from "@/types/order";
+import {
+  ORDER_STATUS,
+  PAYMENT_STATUS,
+  type OrderStatus,
+  type PaymentStatus,
+  type OrderItem,
+} from "@/types/order";
 import Image from "next/image";
 
-const ORDER_STATUSES: OrderStatus[] = [
-  "PENDING",
-  "CONFIRMED",
-  "PROCESSING",
-  "SHIPPED",
-  "DELIVERED",
-  "COMPLETED",
-  "CANCELLED",
-  "REFUNDED",
-  "DRAFT",
-];
+const ORDER_STATUSES: OrderStatus[] = Object.values(ORDER_STATUS);
 
-const PAYMENT_STATUSES: PaymentStatus[] = [
-  "UNPAID",
-  "PAID",
-  "PARTIALLY_PAID",
-  "REFUNDED",
-];
+const PAYMENT_STATUSES: PaymentStatus[] = Object.values(PAYMENT_STATUS);
 
 interface OrderDetailViewProps {
   storeId: string;
@@ -162,7 +153,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant={
-                        order.status === "CONFIRMED" ? "warning" : "secondary"
+                        order.status === ORDER_STATUS.CONFIRMED ? "warning" : "secondary"
                       }
                       size="sm"
                       className="capitalize"
@@ -253,7 +244,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant={
-                        order.paymentStatus === "PAID" ? "success" : "outline"
+                        order.paymentStatus === "paid" ? "success" : "outline"
                       }
                       size="sm"
                       className="capitalize"
@@ -287,7 +278,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                   <span className="text-muted-foreground">Amount paid</span>
                   <span>
                     ৳
-                    {order.paymentStatus === "PAID"
+                    {order.paymentStatus === "paid"
                       ? Number(order.total).toFixed(2)
                       : "0.00"}
                   </span>
@@ -296,7 +287,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                   <span>Amount due</span>
                   <span>
                     ৳
-                    {order.paymentStatus === "PAID"
+                    {order.paymentStatus === "paid"
                       ? "0.00"
                       : Number(order.total).toFixed(2)}
                   </span>
