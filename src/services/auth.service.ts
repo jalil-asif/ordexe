@@ -10,8 +10,11 @@ export const getUser = () => {
   return api.get<User>("/users/me");
 };
 
-export const verifyGoogleCredential = (credential: string) => {
-  return api.post<GoogleVerifyResponse>("/auth/google/verify", { credential });
+export const verifyGoogleCredential = (credential: string, nonce: string) => {
+  return api.post<GoogleVerifyResponse>("/auth/google/verify", {
+    credential,
+    nonce,
+  });
 };
 
 export const logout = () => {

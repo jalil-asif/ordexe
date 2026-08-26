@@ -42,6 +42,7 @@ interface GoogleIdConfig {
   cancel_on_tap_outside?: boolean;
   itp_support?: boolean;
   use_fedcm_for_prompt?: boolean;
+  nonce?: string;
 }
 
 interface GoogleButtonOptions {
@@ -68,8 +69,22 @@ export default function GoogleSignInButton({
   const searchParams = useSearchParams();
   const { setAuthUser } = useAuthLogin();
   const buttonRef = useRef<HTMLDivElement>(null);
+  const nonceRef = useRef<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // One random value per component mount; Google echoes it back inside the
+  // ID token's `nonce` claim, and the backend rejects tokens that don't match.
+  const getNonce = useCallback(() => {
+    if (!nonceRef.current) {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      nonceRef.current = Array.from(bytes, (b) =>
+        b.toString(16).padStart(2, "0"),
+      ).join("");
+    }
+    return nonceRef.current;
+  }, []);
 
   const handleCredentialResponse = useCallback(
     async (response: { credential: string }) => {
@@ -79,6 +94,7 @@ export default function GoogleSignInButton({
       try {
         const { user, isNew } = await verifyGoogleCredential(
           response.credential,
+          getNonce(),
         );
 
         setAuthUser(user);
@@ -99,7 +115,7 @@ export default function GoogleSignInButton({
         setIsVerifying(false);
       }
     },
-    [router, searchParams, setAuthUser],
+    [router, searchParams, setAuthUser, getNonce],
   );
 
   useEffect(() => {
@@ -113,6 +129,7 @@ export default function GoogleSignInButton({
         cancel_on_tap_outside: false, // Prevent the prompt from closing instantly
         itp_support: true,
         use_fedcm_for_prompt: false,
+        nonce: getNonce(),
       });
 
       // Render the standard explicit button
@@ -163,7 +180,7 @@ export default function GoogleSignInButton({
     return () => {
       script.removeEventListener("load", initializeGoogle);
     };
-  }, [handleCredentialResponse, text]);
+  }, [handleCredentialResponse, getNonce, text]);
 
   if (isVerifying) {
     return (
