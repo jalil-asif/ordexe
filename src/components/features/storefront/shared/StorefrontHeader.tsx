@@ -227,7 +227,7 @@ export function StorefrontHeader({
               </a>
             )}
 
-            {!store.settings?.disableCheckout && (
+            {!store.meta?.disableCheckout && (
               <Button
                 asChild
                 size="sm"

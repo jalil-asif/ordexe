@@ -48,7 +48,7 @@ export function DangerZoneCard({ store }: DangerZoneCardProps) {
         </div>
         <div className="space-y-6">
           <Controller
-            name="settings.disableCheckout"
+            name="meta.disableCheckout"
             control={control}
             render={({ field }) => (
               <div className="flex items-start space-x-4">
@@ -72,7 +72,7 @@ export function DangerZoneCard({ store }: DangerZoneCardProps) {
           />
 
           <Controller
-            name="settings.disableStore"
+            name="meta.disableStore"
             control={control}
             render={({ field }) => (
               <div className="flex items-start space-x-4">

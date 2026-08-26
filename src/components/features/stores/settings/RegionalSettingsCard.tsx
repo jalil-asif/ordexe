@@ -61,17 +61,17 @@ export function RegionalSettingsCard() {
             <FieldContent>
               <Controller
                 control={control}
-                name="settings.city"
+                name="meta.city"
                 render={({ field }) => (
                   <CityCombobox
                     value={field.value || ""}
                     onChange={(location) => {
                       if (location) {
                         field.onChange(location.city || location.label);
-                        setValue("settings.timezone", location.timezone, {
+                        setValue("timezone", location.timezone, {
                           shouldDirty: true,
                         });
-                        setValue("settings.country", location.country, {
+                        setValue("meta.country", location.country, {
                           shouldDirty: true,
                         });
                         // Allow currency to update separately per user request, but seed it if they change city
@@ -82,33 +82,12 @@ export function RegionalSettingsCard() {
                         field.onChange("");
                       }
                     }}
-                    error={getFieldState("settings.city").error?.message}
+                    error={getFieldState("meta.city").error?.message}
                   />
                 )}
               />
             </FieldContent>
-            <FieldError errors={[getFieldState("settings.city").error]} />
-          </Field>
-
-          <Field>
-            <FieldLabel>Language</FieldLabel>
-            <FieldDescription>
-              Select the language for your store. This will change the language
-              of your store interface.
-            </FieldDescription>
-            <FieldContent>
-              <NativeSelect
-                id="language"
-                {...register("settings.language")}
-                className="w-full"
-              >
-                <NativeSelectOption value="en">
-                  Default (English)
-                </NativeSelectOption>
-                <NativeSelectOption value="bn">Bangla</NativeSelectOption>
-              </NativeSelect>
-            </FieldContent>
-            <FieldError errors={[getFieldState("settings.language").error]} />
+            <FieldError errors={[getFieldState("meta.city").error]} />
           </Field>
 
           <Field>

@@ -343,7 +343,7 @@ export function CheckoutClient({
     );
   }
 
-  if (store?.settings?.disableCheckout && !isAdminMode) {
+  if (store?.meta?.disableCheckout && !isAdminMode) {
     return (
       <div className="bg-background text-foreground flex flex-col items-center justify-center p-6 text-center space-y-4 pt-16">
         <div className="h-20 w-20 rounded-full bg-subtle flex items-center justify-center text-3xl">

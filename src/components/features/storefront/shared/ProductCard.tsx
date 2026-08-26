@@ -137,7 +137,7 @@ export function ProductCard({
         </div>
 
         {/* Action Button */}
-        {!store?.settings?.disableCheckout && (
+        {!store?.meta?.disableCheckout && (
           <Button
             onClick={handleAddToCart}
             size="sm"
@@ -211,7 +211,7 @@ export function ProductCard({
             </span>
           )}
         </p>
-        {!store?.settings?.disableCheckout && (
+        {!store?.meta?.disableCheckout && (
           <Button
             onClick={handleAddToCart}
             size="sm"

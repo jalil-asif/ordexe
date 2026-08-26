@@ -18,7 +18,6 @@ import {
   settingsSchema,
   SettingsFormValues,
   Currency,
-  Language,
 } from "@/schemas/settings.schema";
 
 export function SettingsManager({ storeId }: { storeId: string }) {
@@ -34,11 +33,10 @@ export function SettingsManager({ storeId }: { storeId: string }) {
       slug: "",
       category: "",
       currency: "BDT",
-      settings: {
+      timezone: "",
+      meta: {
         country: null,
         city: null,
-        timezone: null,
-        language: "en",
         communities: {
           whatsapp: "",
           telegram: "",
@@ -59,20 +57,19 @@ export function SettingsManager({ storeId }: { storeId: string }) {
         phone: store.phone || "",
         slug: store.slug || "",
         category: store.category || "",
-        currency: (store.settings?.currency as Currency) || "BDT",
-        settings: {
-          country: store.settings?.country || null,
-          city: store.settings?.city || null,
-          timezone: store.settings?.timezone || null,
-          language: (store.settings?.language as Language) || "en",
+        currency: (store.meta?.currency as Currency) || "BDT",
+        timezone: store.timezone || "",
+        meta: {
+          country: store.meta?.country || null,
+          city: store.meta?.city || null,
           communities: {
-            whatsapp: store.settings?.communities?.whatsapp || "",
-            telegram: store.settings?.communities?.telegram || "",
-            instagram: store.settings?.communities?.instagram || "",
-            facebook: store.settings?.communities?.facebook || "",
+            whatsapp: store.meta?.communities?.whatsapp || "",
+            telegram: store.meta?.communities?.telegram || "",
+            instagram: store.meta?.communities?.instagram || "",
+            facebook: store.meta?.communities?.facebook || "",
           },
-          disableCheckout: store.settings?.disableCheckout || false,
-          disableStore: store.settings?.disableStore || false,
+          disableCheckout: store.meta?.disableCheckout || false,
+          disableStore: store.meta?.disableStore || false,
         },
       });
     }
@@ -83,11 +80,11 @@ export function SettingsManager({ storeId }: { storeId: string }) {
     const payload: Omit<SettingsFormValues, "email" | "phone" | "currency"> & {
       email?: string | null;
       phone?: string | null;
-      settings?: SettingsFormValues["settings"] & { currency?: string };
+      meta?: SettingsFormValues["meta"] & { currency?: string };
     } = { ...rest };
 
-    if (payload.settings) {
-      payload.settings.currency = currency;
+    if (payload.meta) {
+      payload.meta.currency = currency;
     }
     if (payload.email === "") payload.email = null;
     if (payload.phone === "") payload.phone = null;

@@ -39,7 +39,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
     );
   }
 
-  const isCheckoutDisabled = !!store?.settings?.disableCheckout;
+  const isCheckoutDisabled = !!store?.meta?.disableCheckout;
 
   return (
     <div className="bg-background text-foreground flex flex-col pb-28">
