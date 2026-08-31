@@ -26,7 +26,8 @@ export function ProductsView({ storeId }: ProductsViewProps) {
   const searchParams = useSearchParams();
   const searchParamsString = searchParams.toString();
   const searchParamsRef = useRef(searchParams);
-  const isInitialMount = useRef(true);
+
+  const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
     searchParamsRef.current = searchParams;
@@ -72,12 +73,13 @@ export function ProductsView({ storeId }: ProductsViewProps) {
         (parsed.selectedTypes?.join(",") || "") &&
       current.selectedTags.join(",") === (parsed.selectedTags?.join(",") || "");
 
-    if (!isSame) {
-      queueMicrotask(() => {
+    queueMicrotask(() => {
+      if (!isSame) {
         setAllFilters(parsed);
         setDebouncedSearch(parsed.searchQuery || "");
-      });
-    }
+      }
+      setIsInitialized(true);
+    });
   }, [searchParamsString, searchParams, setAllFilters]);
 
   // Debounce search query changes
@@ -93,8 +95,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
 
   // Sync store changes back to URL query parameters
   useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
+    if (!isInitialized) {
       return;
     }
 
@@ -127,20 +128,19 @@ export function ProductsView({ storeId }: ProductsViewProps) {
     pageSize,
     pathname,
     router,
+    isInitialized,
   ]);
 
   // Construct backend query params
   const queryParams: ProductsQuery = useMemo(
     () => ({
       search: debouncedSearch || undefined,
-      categoryId:
-        selectedCategories.length
-          ? selectedCategories.join(",")
-          : undefined,
-      visibility:
-        selectedVisibility.length
-          ? selectedVisibility.join(",")
-          : undefined,
+      categoryId: selectedCategories.length
+        ? selectedCategories.join(",")
+        : undefined,
+      visibility: selectedVisibility.length
+        ? selectedVisibility.join(",")
+        : undefined,
       type: selectedTypes.length ? selectedTypes.join(",") : undefined,
       tags: selectedTags.length ? selectedTags.join(",") : undefined,
       sortBy,

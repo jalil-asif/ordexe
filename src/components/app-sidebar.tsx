@@ -66,10 +66,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           title: "All",
           url: storeId ? `/admin/stores/${storeId}/orders` : "/admin/stores",
         },
-        {
-          title: "Payments",
-          url: storeId ? `/admin/stores/${storeId}/payments` : "/admin/stores",
-        },
+        // {
+        //   title: "Payments",
+        //   url: storeId ? `/admin/stores/${storeId}/payments` : "/admin/stores",
+        // },
         {
           title: "Summary",
           url: "#",
@@ -111,7 +111,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       items: [
         {
           title: "General",
-          url: storeId ? `/admin/stores/${storeId}/settings/general` : "/admin/stores",
+          url: storeId
+            ? `/admin/stores/${storeId}/settings/general`
+            : "/admin/stores",
         },
         {
           title: "Delivery",
