@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
+import { useExportOrders } from "@/hooks/use-csv";
+
 interface OrdersViewProps {
   storeId: string;
 }
@@ -126,6 +128,11 @@ export function OrdersView({ storeId }: OrdersViewProps) {
   );
 
   const { data, isLoading, isError } = useOrders(storeId, queryParams);
+  const { mutate: exportOrders } = useExportOrders(storeId);
+
+  const handleExport = () => {
+    exportOrders(queryParams);
+  };
 
   return (
     <div className="space-y-6">
@@ -142,7 +149,7 @@ export function OrdersView({ storeId }: OrdersViewProps) {
       </div>
 
       <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <OrdersToolbar />
+        <OrdersToolbar onExportClick={handleExport} />
 
         {isError ? (
           <div className="p-8 text-center bg-destructive/5 text-destructive font-medium text-sm">

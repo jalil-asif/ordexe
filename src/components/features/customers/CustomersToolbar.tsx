@@ -1,10 +1,16 @@
 "use client";
 
 import { useCustomerFilterStore } from "@/store/use-customer-filter-store";
-import { Search } from "lucide-react";
+import { Download, Upload, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
-export function CustomersToolbar() {
+interface CustomersToolbarProps {
+  onExportClick?: () => void;
+  onImportClick?: () => void;
+}
+
+export function CustomersToolbar({ onExportClick, onImportClick }: CustomersToolbarProps) {
   const { searchQuery, setSearchQuery, isWholesale, setIsWholesale } =
     useCustomerFilterStore();
 
@@ -30,16 +36,16 @@ export function CustomersToolbar() {
             onChange={handleSearch}
           />
         </div>
-        {/* <div className="ml-auto flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={onExportClick} className="h-9">
+        <div className="ml-auto flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={onImportClick}>
+            <Upload className="mr-2 h-4 w-4" />
+            Import
+          </Button>
+          <Button variant="outline" size="sm" onClick={onExportClick}>
             <Download className="mr-2 h-4 w-4" />
             Export
           </Button>
-          <Button variant="outline" size="sm" className="h-9">
-            <SlidersHorizontal className="mr-2 h-4 w-4" />
-            Filters
-          </Button>
-        </div> */}
+        </div>
       </div>
 
       <div className="flex items-center gap-2">

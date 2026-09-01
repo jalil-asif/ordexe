@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Upload } from "lucide-react";
+import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProductsSearch } from "./ProductsSearch";
 import { ProductsFilter } from "./ProductsFilter";
@@ -33,7 +33,7 @@ export function ProductsToolbar({
           onClick={onExportClick}
           className="gap-1.5"
         >
-          <Upload className="size-3.5" />
+          <Download className="size-3.5" />
           <span>Export</span>
         </Button>
       </div>
