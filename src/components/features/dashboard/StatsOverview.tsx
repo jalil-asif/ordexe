@@ -6,13 +6,15 @@ import { useStore } from "@/hooks/use-stores";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getCurrencySymbol } from "@/lib/utils";
 
 interface StatsOverviewProps {
   storeId: string;
 }
 
 export function StatsOverview({ storeId }: StatsOverviewProps) {
-  const { isLoading } = useStore(storeId);
+  const { store, isLoading } = useStore(storeId);
+  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
   if (isLoading) {
     return (
@@ -44,7 +46,7 @@ export function StatsOverview({ storeId }: StatsOverviewProps) {
         </div>
         <div className="flex items-baseline justify-between">
           <span className="text-2xl font-bold tracking-tight text-foreground">
-            ৳0.00
+            {currencySymbol}0.00
           </span>
           <Badge
             variant="outline"

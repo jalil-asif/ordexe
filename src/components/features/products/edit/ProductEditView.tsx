@@ -235,6 +235,7 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
               errors={errors}
             />
             <ProductPricingCard
+              storeId={storeId}
               register={register}
               setValue={setValue}
               watch={watch}
@@ -250,7 +251,7 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
               setValue={setValue}
               watch={watch}
             />
-            <ProductVariantsCard setValue={setValue} watch={watch} />
+            <ProductVariantsCard storeId={storeId} setValue={setValue} watch={watch} />
           </div>
 
           {/* Right Column: Availability, Inventory & Tags */}

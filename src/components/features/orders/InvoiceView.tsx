@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent } from "@/components/ui/card";
+import { getCurrencySymbol } from "@/lib/utils";
 
 interface InvoiceViewProps {
   order: Order;
@@ -27,6 +28,7 @@ export function InvoiceView({ order }: InvoiceViewProps) {
   const router = useRouter();
   const store = order.store;
   const storeLogo = store?.storeLogo;
+  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
   return (
     <Card className="max-w-xl mx-auto">
@@ -157,7 +159,7 @@ export function InvoiceView({ order }: InvoiceViewProps) {
                 </div>
               </div>
               <div className="font-medium text-foreground mt-0.5 shrink-0">
-                ৳{Number(item.totalPrice).toFixed(2)}
+                {currencySymbol}{Number(item.totalPrice).toFixed(2)}
               </div>
             </div>
           ))}
@@ -172,14 +174,14 @@ export function InvoiceView({ order }: InvoiceViewProps) {
               Items total (
               {order.items?.reduce((acc, item) => acc + item.quantity, 0) || 0})
             </span>
-            <span>৳{Number(order.subtotal).toFixed(2)}</span>
+            <span>{currencySymbol}{Number(order.subtotal).toFixed(2)}</span>
           </div>
 
           <Separator />
 
           <div className="flex justify-between font-semibold text-foreground">
             <span>Subtotal</span>
-            <span>৳{Number(order.subtotal).toFixed(2)}</span>
+            <span>{currencySymbol}{Number(order.subtotal).toFixed(2)}</span>
           </div>
         </div>
 
@@ -187,7 +189,7 @@ export function InvoiceView({ order }: InvoiceViewProps) {
 
         <div className="flex justify-between text-base font-semibold text-foreground mb-8">
           <span>Total</span>
-          <span>৳{Number(order.total).toFixed(2)}</span>
+          <span>{currencySymbol}{Number(order.total).toFixed(2)}</span>
         </div>
 
         <Separator className="mb-6" />

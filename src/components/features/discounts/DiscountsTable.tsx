@@ -31,6 +31,8 @@ import {
   DISCOUNT_MIN_REQUIREMENT,
   type Discount,
 } from "@/types/discount";
+import { useStore } from "@/hooks/use-stores";
+import { getCurrencySymbol } from "@/lib/utils";
 
 interface DiscountsTableProps {
   storeId: string;
@@ -41,12 +43,14 @@ interface DiscountsTableProps {
 }
 
 export function DiscountsTable({
+  storeId,
   discounts,
   isLoading,
   onEdit,
   onDelete,
 }: DiscountsTableProps) {
-
+  const { store } = useStore(storeId);
+  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
   // Helper to format discount value string
   const formatDiscountDetails = (discount: Discount) => {
     if (discount.type === DISCOUNT_TYPE.FREE_DELIVERY) {
@@ -66,7 +70,7 @@ export function DiscountsTable({
     const valueStr =
       discount.valueType === DISCOUNT_VALUE_TYPE.PERCENTAGE
         ? `${discount.value}% off`
-        : `৳${Number(discount.value ?? 0).toFixed(2)} off`;
+        : `${currencySymbol}${Number(discount.value ?? 0).toFixed(2)} off`;
 
     const typeLabel =
       discount.type === DISCOUNT_TYPE.DISCOUNT_CODE ? "Discount code" : "Order value discount";
@@ -74,7 +78,7 @@ export function DiscountsTable({
     const requirementStr =
       discount.minimumRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT &&
       discount.minimumPurchaseAmount
-        ? ` on orders over ৳${Number(discount.minimumPurchaseAmount).toFixed(2)}`
+        ? ` on orders over ${currencySymbol}${Number(discount.minimumPurchaseAmount).toFixed(2)}`
         : discount.minimumRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_TOTAL_ITEMS &&
           discount.minimumTotalItems
         ? ` on ${discount.minimumTotalItems}+ items`
