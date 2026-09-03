@@ -12,8 +12,8 @@ import { PackageOpen } from "lucide-react";
 import {
   OrderSummaryOrder,
   OrderSummaryTotals,
-  OrderStatus,
-  PaymentStatus,
+  ORDER_STATUS_COLORS,
+  PAYMENT_STATUS_COLORS,
 } from "@/types/order";
 import { format } from "date-fns";
 import Link from "next/link";
@@ -25,37 +25,6 @@ interface OrderSummaryOrdersTableProps {
   orders: OrderSummaryOrder[];
   totals?: OrderSummaryTotals;
   isLoading: boolean;
-}
-
-function getStatusColor(status: OrderStatus) {
-  switch (status) {
-    case "completed":
-    case "delivered":
-      return "success";
-    case "pending":
-    case "processing":
-      return "warning";
-    case "cancelled":
-    case "refunded":
-      return "destructive";
-    default:
-      return "secondary";
-  }
-}
-
-function getPaymentStatusColor(status: PaymentStatus) {
-  switch (status) {
-    case "paid":
-      return "success";
-    case "unpaid":
-      return "destructive";
-    case "partially-paid":
-      return "warning";
-    case "refunded":
-      return "secondary";
-    default:
-      return "secondary";
-  }
 }
 
 export function OrderSummaryOrdersTable({
@@ -154,11 +123,12 @@ export function OrderSummaryOrdersTable({
                   {order.deliveryOptionName || "—"}
                 </TableCell>
                 <TableCell className="text-right font-medium py-2 px-4 text-sm">
-                  {currencySymbol}{Number(order.total || 0).toFixed(2)}
+                  {currencySymbol}
+                  {Number(order.total || 0).toFixed(2)}
                 </TableCell>
                 <TableCell className="py-2 px-4">
                   <Badge
-                    variant={getStatusColor(order.status)}
+                    variant={ORDER_STATUS_COLORS[order.status]}
                     className="capitalize px-2 py-0 text-[11px]"
                   >
                     {order.status}
@@ -166,7 +136,7 @@ export function OrderSummaryOrdersTable({
                 </TableCell>
                 <TableCell className="py-2 px-4">
                   <Badge
-                    variant={getPaymentStatusColor(order.paymentStatus)}
+                    variant={PAYMENT_STATUS_COLORS[order.paymentStatus]}
                     className="capitalize px-2 py-0 text-[11px]"
                   >
                     {order.paymentStatus.replace("-", " ")}
@@ -192,7 +162,8 @@ export function OrderSummaryOrdersTable({
             <div>
               <span className="text-muted-foreground mr-1">Total amount:</span>
               <span className="font-semibold">
-                {currencySymbol}{Number(totals.totalAmount || 0).toFixed(2)}
+                {currencySymbol}
+                {Number(totals.totalAmount || 0).toFixed(2)}
               </span>
             </div>
             <div>
@@ -200,7 +171,8 @@ export function OrderSummaryOrdersTable({
                 Total delivery fee:
               </span>
               <span className="font-semibold">
-                {currencySymbol}{Number(totals.totalDeliveryFee || 0).toFixed(2)}
+                {currencySymbol}
+                {Number(totals.totalDeliveryFee || 0).toFixed(2)}
               </span>
             </div>
           </div>

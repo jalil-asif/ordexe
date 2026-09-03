@@ -4,7 +4,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Plus, CreditCard } from "lucide-react";
 import { format } from "date-fns";
-import { ORDER_STATUS, PAYMENT_STATUS, type Order, type OrderStatus, type PaymentStatus } from "@/types/order";
+import {
+  ORDER_STATUS,
+  PAYMENT_STATUS,
+  type Order,
+  type OrderStatus,
+  type PaymentStatus,
+  ORDER_STATUS_COLORS,
+  PAYMENT_STATUS_COLORS,
+} from "@/types/order";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -57,13 +65,7 @@ function OrderStatusCell({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Badge
-            variant={
-              order.status === ORDER_STATUS.CONFIRMED
-                ? "warning"
-                : order.status === ORDER_STATUS.COMPLETED
-                  ? "success"
-                  : "secondary"
-            }
+            variant={ORDER_STATUS_COLORS[order.status]}
             className="uppercase text-[10px] font-bold cursor-pointer hover:opacity-80 transition-opacity gap-1 flex items-center"
           >
             {order.status}
@@ -100,12 +102,8 @@ function PaymentStatusCell({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Badge
-            variant={order.paymentStatus === PAYMENT_STATUS.PAID ? "success" : "outline"}
-            className={`uppercase text-[10px] font-bold cursor-pointer hover:opacity-80 transition-opacity gap-1 flex items-center ${
-              order.paymentStatus === PAYMENT_STATUS.PAID
-                ? "bg-green-50 text-green-700 border-green-200"
-                : ""
-            }`}
+            variant={PAYMENT_STATUS_COLORS[order.paymentStatus]}
+            className="uppercase text-[10px] font-bold cursor-pointer hover:opacity-80 transition-opacity gap-1 flex items-center"
           >
             {order.paymentStatus}
             <ChevronDown className="h-3 w-3" />

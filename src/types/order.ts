@@ -25,6 +25,25 @@ export const PAYMENT_STATUS = {
 export type PaymentStatus =
   (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS];
 
+export const ORDER_STATUS_COLORS: Record<OrderStatus, "default" | "secondary" | "destructive" | "warning" | "success" | "outline"> = {
+  [ORDER_STATUS.PENDING]: 'secondary',
+  [ORDER_STATUS.CONFIRMED]: 'default',
+  [ORDER_STATUS.PROCESSING]: 'warning',
+  [ORDER_STATUS.SHIPPED]: 'default',
+  [ORDER_STATUS.DELIVERED]: 'success',
+  [ORDER_STATUS.COMPLETED]: 'success',
+  [ORDER_STATUS.CANCELLED]: 'destructive',
+  [ORDER_STATUS.REFUNDED]: 'destructive',
+  [ORDER_STATUS.DRAFT]: 'outline',
+};
+
+export const PAYMENT_STATUS_COLORS: Record<PaymentStatus, "default" | "secondary" | "destructive" | "warning" | "success" | "outline"> = {
+  [PAYMENT_STATUS.UNPAID]: 'destructive',
+  [PAYMENT_STATUS.PAID]: 'success',
+  [PAYMENT_STATUS.PARTIALLY_PAID]: 'warning',
+  [PAYMENT_STATUS.REFUNDED]: 'secondary',
+};
+
 export interface OrderItem {
   id: string;
   orderId: string;
