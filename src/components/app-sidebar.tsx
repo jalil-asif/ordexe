@@ -65,14 +65,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {
           title: "All",
           url: storeId ? `/admin/stores/${storeId}/orders` : "/admin/stores",
+          exactMatch: true,
         },
-        // {
-        //   title: "Payments",
-        //   url: storeId ? `/admin/stores/${storeId}/payments` : "/admin/stores",
-        // },
         {
           title: "Summary",
-          url: "#",
+          url: storeId
+            ? `/admin/stores/${storeId}/orders/summary`
+            : "/admin/stores",
         },
       ],
     },

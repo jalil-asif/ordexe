@@ -98,3 +98,42 @@ export interface AdminOrderPayload {
   customerCustomFields?: Record<string, unknown> | null;
   items: OrderPayloadItem[];
 }
+
+export interface OrderSummaryQuery {
+  dateFrom?: string;
+  dateTo?: string;
+  statuses?: OrderStatus[];
+  paymentStatuses?: PaymentStatus[];
+}
+
+export interface OrderSummaryItemQuantity {
+  productName: string;
+  variantName: string | null;
+  sku: string | null;
+  totalQuantity: number;
+}
+
+export interface OrderSummaryOrder {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  customerPhone: string | null;
+  deliveryOptionName: string | null;
+  total: number;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  createdAt: string;
+}
+
+export interface OrderSummaryTotals {
+  orderCount: number;
+  totalItems: number;
+  totalAmount: number;
+  totalDeliveryFee: number;
+}
+
+export interface OrderSummaryResponse {
+  itemQuantities: OrderSummaryItemQuantity[];
+  orders: OrderSummaryOrder[];
+  totals: OrderSummaryTotals;
+}

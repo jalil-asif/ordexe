@@ -32,6 +32,7 @@ export function NavMain({
     items?: {
       title: string;
       url: string;
+      exactMatch?: boolean;
     }[];
   }[];
   label?: string;
@@ -88,18 +89,18 @@ export function NavMain({
                       <SidebarMenuSubItem key={subItem.title}>
                         <SidebarMenuSubButton
                           asChild
-                          isActive={isLinkActive(subItem.url, true)}
+                          isActive={isLinkActive(subItem.url, !subItem.exactMatch)}
                         >
                           <Link href={subItem.url}>
                             <span>{subItem.title}</span>
                           </Link>
                         </SidebarMenuSubButton>
-                    </SidebarMenuSubItem>
-                  ))}
-                </SidebarMenuSub>
-              </CollapsibleContent>
-            </SidebarMenuItem>
-          </Collapsible>
+                      </SidebarMenuSubItem>
+                    ))}
+                  </SidebarMenuSub>
+                </CollapsibleContent>
+              </SidebarMenuItem>
+            </Collapsible>
           );
         })}
       </SidebarMenu>
