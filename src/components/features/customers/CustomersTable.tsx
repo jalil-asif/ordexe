@@ -23,6 +23,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useStore } from "@/hooks/use-stores";
+import { getCurrencySymbol } from "@/lib/utils";
 
 interface CustomersTableProps {
   storeId: string;
@@ -36,6 +38,8 @@ export function CustomersTable({
   isLoading,
 }: CustomersTableProps) {
   const router = useRouter();
+  const { store } = useStore(storeId);
+  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const bulkDelete = useBulkDeleteCustomers(storeId);
 
@@ -154,7 +158,7 @@ export function CustomersTable({
                 </span>{" "}
                 • Spent:{" "}
                 <span className="font-medium text-foreground">
-                  ৳{Number(customer.totalSpent).toFixed(2)}
+                  {currencySymbol}{Number(customer.totalSpent).toFixed(2)}
                 </span>
               </div>
               {customer.referralCode && (
@@ -275,7 +279,7 @@ export function CustomersTable({
                   </Badge>
                 </TableCell>
                 <TableCell>{customer.totalOrders}</TableCell>
-                <TableCell>৳{Number(customer.totalSpent).toFixed(2)}</TableCell>
+                <TableCell>{currencySymbol}{Number(customer.totalSpent).toFixed(2)}</TableCell>
                 <TableCell className="text-muted-foreground text-sm text-right pr-4">
                   {customer.lastOrderDate
                     ? format(new Date(customer.lastOrderDate), "dd MMM yyyy")

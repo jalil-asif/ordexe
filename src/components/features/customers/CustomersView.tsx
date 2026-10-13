@@ -5,7 +5,13 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { CustomersToolbar } from "./CustomersToolbar";
 import { CustomersTable } from "./CustomersTable";
 import { CustomersFooter } from "./CustomersFooter";
+import { CsvImportDialog } from "../csv/CsvImportDialog";
 import { useCustomers } from "@/hooks/use-customers";
+import { 
+  useExportCustomers, 
+  useImportCustomers, 
+  useDownloadCustomerTemplate 
+} from "@/hooks/use-csv";
 import {
   useCustomerFilterStore,
   parseCustomerFiltersFromURL,
@@ -26,7 +32,8 @@ export function CustomersView({ storeId }: CustomersViewProps) {
   const searchParams = useSearchParams();
   const searchParamsString = searchParams.toString();
   const searchParamsRef = useRef(searchParams);
-  const isInitialMount = useRef(true);
+  const [isInitialized, setIsInitialized] = useState(false);
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
 
   useEffect(() => {
     searchParamsRef.current = searchParams;
@@ -53,12 +60,13 @@ export function CustomersView({ storeId }: CustomersViewProps) {
       current.pageSize === parsed.pageSize &&
       current.isWholesale === parsed.isWholesale;
 
-    if (!isSame) {
-      queueMicrotask(() => {
+    queueMicrotask(() => {
+      if (!isSame) {
         setAllFilters(parsed);
         setDebouncedSearch(parsed.searchQuery || "");
-      });
-    }
+      }
+      setIsInitialized(true);
+    });
   }, [searchParamsString, searchParams, setAllFilters]);
 
   useEffect(() => {
@@ -72,8 +80,7 @@ export function CustomersView({ storeId }: CustomersViewProps) {
   }, [searchQuery, debouncedSearch, setCurrentPage]);
 
   useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
+    if (!isInitialized) {
       return;
     }
 
@@ -88,7 +95,7 @@ export function CustomersView({ storeId }: CustomersViewProps) {
       const newUrl = `${pathname}${queryString ? `?${queryString}` : ""}`;
       router.replace(newUrl, { scroll: false });
     }
-  }, [debouncedSearch, isWholesale, currentPage, pageSize, pathname, router]);
+  }, [debouncedSearch, isWholesale, currentPage, pageSize, pathname, router, isInitialized]);
 
   const queryParams: CustomersQuery = useMemo(
     () => ({
@@ -101,10 +108,18 @@ export function CustomersView({ storeId }: CustomersViewProps) {
   );
 
   const { data, isLoading, isError } = useCustomers(storeId, queryParams);
+  
+  const { mutate: exportCustomers } = useExportCustomers(storeId);
+  const { mutateAsync: importCustomersAsync, isPending: isImporting } = useImportCustomers(storeId);
+  const { mutate: downloadTemplate } = useDownloadCustomerTemplate(storeId);
 
-  // const handleExport = () => {
-  // Export functionality
-  // };
+  const handleExport = () => {
+    exportCustomers(queryParams);
+  };
+
+  const handleImport = () => {
+    setImportDialogOpen(true);
+  };
 
   return (
     <div className="space-y-6">
@@ -121,7 +136,7 @@ export function CustomersView({ storeId }: CustomersViewProps) {
       </div>
 
       <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-        <CustomersToolbar />
+        <CustomersToolbar onExportClick={handleExport} onImportClick={handleImport} />
 
         {isError ? (
           <div className="p-8 text-center bg-destructive/5 text-destructive font-medium text-sm">
@@ -138,6 +153,17 @@ export function CustomersView({ storeId }: CustomersViewProps) {
 
         {data?.meta && <CustomersFooter totalCount={data.meta.total} />}
       </div>
+
+      <CsvImportDialog
+        open={importDialogOpen}
+        onOpenChange={setImportDialogOpen}
+        title="Import Customers"
+        description="Upload a CSV file to import customers."
+        templateFileName="customers-template.csv"
+        onDownloadTemplate={() => downloadTemplate()}
+        onImport={importCustomersAsync}
+        isPending={isImporting}
+      />
     </div>
   );
 }

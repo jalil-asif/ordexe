@@ -13,18 +13,24 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { toast } from "sonner";
+import { useStore } from "@/hooks/use-stores";
+import { getCurrencySymbol } from "@/lib/utils";
 
 interface ProductVariantsCardProps {
+  storeId: string;
   setValue: UseFormSetValue<CreateProductFormValues>;
   watch: UseFormWatch<CreateProductFormValues>;
 }
 
 export function ProductVariantsCard({
+  storeId,
   setValue,
   watch,
 }: ProductVariantsCardProps) {
   const variants = watch("variants") || [];
   const [openStates, setOpenStates] = useState<Record<number, boolean>>({});
+  const { store } = useStore(storeId);
+  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
   const toggleOpen = (idx: number) => {
     setOpenStates((prev) => ({ ...prev, [idx]: !prev[idx] }));
@@ -117,7 +123,7 @@ export function ProductVariantsCard({
                     </Label>
                     <div className="relative">
                       <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground pointer-events-none">
-                        ৳
+                        {currencySymbol}
                       </span>
                       <Input
                         type="number"
@@ -139,7 +145,7 @@ export function ProductVariantsCard({
                     </Label>
                     <div className="relative">
                       <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground pointer-events-none">
-                        ৳
+                        {currencySymbol}
                       </span>
                       <Input
                         type="number"

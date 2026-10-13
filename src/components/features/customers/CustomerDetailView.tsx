@@ -22,15 +22,11 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardAction,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardAction, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ORDER_STATUS, PAYMENT_STATUS, type Order } from "@/types/order";
+import { useStore } from "@/hooks/use-stores";
+import { getCurrencySymbol } from "@/lib/utils";
 
 interface CustomerDetailViewProps {
   storeId: string;
@@ -42,6 +38,8 @@ export function CustomerDetailView({
   customerId,
 }: CustomerDetailViewProps) {
   const router = useRouter();
+  const { store } = useStore(storeId);
+  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
   const {
     data: customer,
     isLoading,
@@ -186,13 +184,13 @@ export function CustomerDetailView({
                     Gross Orders
                   </p>
                   <p className="text-lg font-semibold">
-                    ৳{Number(customer.totalSpent).toFixed(2)}
+                    {currencySymbol}{Number(customer.totalSpent).toFixed(2)}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground mb-1">Sales</p>
                   <p className="text-lg font-semibold">
-                    ৳{Number(customer.totalSpent).toFixed(2)}
+                    {currencySymbol}{Number(customer.totalSpent).toFixed(2)}
                   </p>
                 </div>
                 <div>
@@ -200,7 +198,7 @@ export function CustomerDetailView({
                     Average order value
                   </p>
                   <p className="text-lg font-semibold">
-                    ৳{averageOrderValue.toFixed(2)}
+                    {currencySymbol}{averageOrderValue.toFixed(2)}
                   </p>
                 </div>
                 <div className="col-span-2">
@@ -280,7 +278,7 @@ export function CustomerDetailView({
                         </p>
                       </div>
                       <div className="font-medium self-start sm:self-auto">
-                        ৳{Number(order.total).toFixed(2)}
+                        {currencySymbol}{Number(order.total).toFixed(2)}
                       </div>
                     </div>
                   ))}
@@ -377,7 +375,7 @@ export function CustomerDetailView({
             <CardContent>
               <div className="flex flex-col gap-2">
                 <span className="text-xl font-bold">
-                  ৳{Number(customer.storeCredit || 0).toFixed(2)}
+                  {currencySymbol}{Number(customer.storeCredit || 0).toFixed(2)}
                 </span>
                 <Button
                   variant="link"

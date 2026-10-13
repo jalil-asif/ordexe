@@ -4,7 +4,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Plus, CreditCard } from "lucide-react";
 import { format } from "date-fns";
-import { ORDER_STATUS, PAYMENT_STATUS, type Order, type OrderStatus, type PaymentStatus } from "@/types/order";
+import {
+  ORDER_STATUS,
+  PAYMENT_STATUS,
+  type Order,
+  type OrderStatus,
+  type PaymentStatus,
+  ORDER_STATUS_COLORS,
+  PAYMENT_STATUS_COLORS,
+} from "@/types/order";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -26,6 +34,8 @@ import {
   useUpdateOrderNote,
   useBulkDeleteOrders,
 } from "@/hooks/use-orders";
+import { useStore } from "@/hooks/use-stores";
+import { getCurrencySymbol } from "@/lib/utils";
 import {
   Table,
   TableBody,
@@ -55,13 +65,7 @@ function OrderStatusCell({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Badge
-            variant={
-              order.status === ORDER_STATUS.CONFIRMED
-                ? "warning"
-                : order.status === ORDER_STATUS.COMPLETED
-                  ? "success"
-                  : "secondary"
-            }
+            variant={ORDER_STATUS_COLORS[order.status]}
             className="uppercase text-[10px] font-bold cursor-pointer hover:opacity-80 transition-opacity gap-1 flex items-center"
           >
             {order.status}
@@ -98,12 +102,8 @@ function PaymentStatusCell({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Badge
-            variant={order.paymentStatus === PAYMENT_STATUS.PAID ? "success" : "outline"}
-            className={`uppercase text-[10px] font-bold cursor-pointer hover:opacity-80 transition-opacity gap-1 flex items-center ${
-              order.paymentStatus === PAYMENT_STATUS.PAID
-                ? "bg-green-50 text-green-700 border-green-200"
-                : ""
-            }`}
+            variant={PAYMENT_STATUS_COLORS[order.paymentStatus]}
+            className="uppercase text-[10px] font-bold cursor-pointer hover:opacity-80 transition-opacity gap-1 flex items-center"
           >
             {order.paymentStatus}
             <ChevronDown className="h-3 w-3" />
@@ -194,6 +194,8 @@ export function OrdersTable({
   isLoading,
 }: OrdersTableProps) {
   const router = useRouter();
+  const { store } = useStore(storeId);
+  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const bulkDelete = useBulkDeleteOrders(storeId);
 
@@ -300,7 +302,8 @@ export function OrdersTable({
                 </span>
               </div>
               <div className="text-sm text-muted-foreground">
-                ৳{Number(order.total).toFixed(2)}{" "}
+                {currencySymbol}
+                {Number(order.total).toFixed(2)}{" "}
                 {order.createdAt
                   ? format(new Date(order.createdAt), "dd MMM yyyy HH:mm")
                   : ""}
@@ -320,7 +323,9 @@ export function OrdersTable({
                 </Badge>
                 <Badge
                   variant={
-                    order.paymentStatus === PAYMENT_STATUS.PAID ? "success" : "outline"
+                    order.paymentStatus === PAYMENT_STATUS.PAID
+                      ? "success"
+                      : "outline"
                   }
                   className={`uppercase text-[10px] font-bold gap-1 ${
                     order.paymentStatus === PAYMENT_STATUS.PAID
@@ -433,7 +438,10 @@ export function OrdersTable({
                   #{order.orderNumber.replace("ORD-", "")}
                 </TableCell>
                 <TableCell>{order.customerName}</TableCell>
-                <TableCell>৳{Number(order.total).toFixed(2)}</TableCell>
+                <TableCell>
+                  {currencySymbol}
+                  {Number(order.total).toFixed(2)}
+                </TableCell>
                 <TableCell onClick={(e) => e.stopPropagation()}>
                   <OrderStatusCell order={order} storeId={storeId} />
                 </TableCell>

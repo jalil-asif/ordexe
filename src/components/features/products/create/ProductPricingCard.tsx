@@ -17,8 +17,11 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { useStore } from "@/hooks/use-stores";
+import { getCurrencySymbol } from "@/lib/utils";
 
 interface ProductPricingCardProps {
+  storeId: string;
   register: UseFormRegister<CreateProductFormValues>;
   setValue: UseFormSetValue<CreateProductFormValues>;
   watch: UseFormWatch<CreateProductFormValues>;
@@ -26,6 +29,7 @@ interface ProductPricingCardProps {
 }
 
 export function ProductPricingCard({
+  storeId,
   register,
   setValue,
   watch,
@@ -33,6 +37,8 @@ export function ProductPricingCard({
 }: ProductPricingCardProps) {
   const [isOpen, setIsOpen] = useState(false);
   const displayEstimated = watch("displayAsEstimatedPrice");
+  const { store } = useStore(storeId);
+  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
   return (
     <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-5">
@@ -49,7 +55,7 @@ export function ProductPricingCard({
           </Label>
           <div className="relative">
             <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground pointer-events-none">
-              ৳
+              {currencySymbol}
             </span>
             <Input
               id="price"
@@ -78,7 +84,7 @@ export function ProductPricingCard({
           </Label>
           <div className="relative">
             <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground pointer-events-none">
-              ৳
+              {currencySymbol}
             </span>
             <Input
               id="originalPrice"
@@ -127,7 +133,7 @@ export function ProductPricingCard({
             </Label>
             <div className="relative max-w-xs">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground pointer-events-none">
-                ৳
+                {currencySymbol}
               </span>
               <Input
                 id="costPerItem"

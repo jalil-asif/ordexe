@@ -9,6 +9,7 @@ interface ProductVariantSelectorProps {
   fallbackPrice: number;
   originalPrice: number;
   brandColor: string;
+  currencySymbol: string;
 }
 
 export function ProductVariantSelector({
@@ -18,6 +19,7 @@ export function ProductVariantSelector({
   fallbackPrice,
   originalPrice,
   brandColor,
+  currencySymbol,
 }: ProductVariantSelectorProps) {
   if (variants.length === 0) return null;
 
@@ -68,10 +70,10 @@ export function ProductVariantSelector({
               </div>
 
               <div className="flex items-center gap-2 font-mono text-sm font-semibold">
-                <span>৳{vPrice.toLocaleString()}</span>
+                <span>{currencySymbol}{vPrice.toLocaleString()}</span>
                 {originalPrice > vPrice && (
                   <span className="text-xs font-normal line-through text-muted-foreground">
-                    ৳{originalPrice.toLocaleString()}
+                    {currencySymbol}{originalPrice.toLocaleString()}
                   </span>
                 )}
               </div>

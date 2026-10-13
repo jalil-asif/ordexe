@@ -31,6 +31,8 @@ import {
 import { toast } from "sonner";
 import { useUpdateProduct } from "@/hooks/use-products";
 import type { Product } from "@/types/product";
+import { useStore } from "@/hooks/use-stores";
+import { getCurrencySymbol } from "@/lib/utils";
 
 interface ProductsTableProps {
   storeId: string;
@@ -47,6 +49,8 @@ export function ProductsTable({
   onEdit,
   onDelete,
 }: ProductsTableProps) {
+  const { store } = useStore(storeId);
+  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
   const { mutate: updateProduct, isPending } = useUpdateProduct({
     onSuccess: (updated) => {
       toast.success(
@@ -172,7 +176,7 @@ export function ProductsTable({
 
                   {/* Price */}
                   <TableCell className="py-3.5 font-mono text-sm font-medium text-foreground">
-                    ৳{Number(product.price).toFixed(2)}
+                    {currencySymbol}{Number(product.price).toFixed(2)}
                   </TableCell>
 
                   {/* Inventory */}
@@ -338,7 +342,7 @@ export function ProductsTable({
                       Price
                     </span>
                     <span className="font-mono font-semibold text-foreground text-sm">
-                      ৳{Number(product.price).toFixed(2)}
+                      {currencySymbol}{Number(product.price).toFixed(2)}
                     </span>
                   </div>
                   <div>

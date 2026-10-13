@@ -220,6 +220,7 @@ export function DiscountFormView({
           errors={errors}
         />
         <DiscountRequirementsCard
+          storeId={storeId}
           register={register}
           setValue={setValue}
           watch={watch}

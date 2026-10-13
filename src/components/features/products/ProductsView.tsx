@@ -7,13 +7,18 @@ import { ProductsToolbar } from "./ProductsToolbar";
 import { ProductsTable } from "./ProductsTable";
 import { ProductsFooter } from "./ProductsFooter";
 import { ProductDeleteSheet } from "./ProductDeleteSheet";
+import { CsvImportDialog } from "../csv/CsvImportDialog";
 import { useProducts } from "@/hooks/use-products";
+import {
+  useExportProducts,
+  useImportProducts,
+  useDownloadProductTemplate,
+} from "@/hooks/use-csv";
 import {
   useProductFilterStore,
   parseProductFiltersFromURL,
   serializeProductFiltersToURL,
 } from "@/store/use-product-filter-store";
-import { toast } from "sonner";
 import type { ProductsQuery, Product } from "@/types/product";
 
 interface ProductsViewProps {
@@ -26,7 +31,8 @@ export function ProductsView({ storeId }: ProductsViewProps) {
   const searchParams = useSearchParams();
   const searchParamsString = searchParams.toString();
   const searchParamsRef = useRef(searchParams);
-  const isInitialMount = useRef(true);
+
+  const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
     searchParamsRef.current = searchParams;
@@ -53,6 +59,9 @@ export function ProductsView({ storeId }: ProductsViewProps) {
   const [deleteSheetOpen, setDeleteSheetOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
 
+  // CSV Import State
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
+
   // Sync URL query parameters -> Zustand store (handles initial load & browser Back/Forward navigation)
   useEffect(() => {
     const parsed = parseProductFiltersFromURL(searchParams);
@@ -72,12 +81,13 @@ export function ProductsView({ storeId }: ProductsViewProps) {
         (parsed.selectedTypes?.join(",") || "") &&
       current.selectedTags.join(",") === (parsed.selectedTags?.join(",") || "");
 
-    if (!isSame) {
-      queueMicrotask(() => {
+    queueMicrotask(() => {
+      if (!isSame) {
         setAllFilters(parsed);
         setDebouncedSearch(parsed.searchQuery || "");
-      });
-    }
+      }
+      setIsInitialized(true);
+    });
   }, [searchParamsString, searchParams, setAllFilters]);
 
   // Debounce search query changes
@@ -93,8 +103,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
 
   // Sync store changes back to URL query parameters
   useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
+    if (!isInitialized) {
       return;
     }
 
@@ -127,20 +136,19 @@ export function ProductsView({ storeId }: ProductsViewProps) {
     pageSize,
     pathname,
     router,
+    isInitialized,
   ]);
 
   // Construct backend query params
   const queryParams: ProductsQuery = useMemo(
     () => ({
       search: debouncedSearch || undefined,
-      categoryId:
-        selectedCategories.length
-          ? selectedCategories.join(",")
-          : undefined,
-      visibility:
-        selectedVisibility.length
-          ? selectedVisibility.join(",")
-          : undefined,
+      categoryId: selectedCategories.length
+        ? selectedCategories.join(",")
+        : undefined,
+      visibility: selectedVisibility.length
+        ? selectedVisibility.join(",")
+        : undefined,
       type: selectedTypes.length ? selectedTypes.join(",") : undefined,
       tags: selectedTags.length ? selectedTags.join(",") : undefined,
       sortBy,
@@ -166,6 +174,11 @@ export function ProductsView({ storeId }: ProductsViewProps) {
     queryParams,
   );
 
+  const { mutate: exportProducts } = useExportProducts(storeId);
+  const { mutateAsync: importProductsAsync, isPending: isImporting } =
+    useImportProducts(storeId);
+  const { mutate: downloadTemplate } = useDownloadProductTemplate(storeId);
+
   const handleAddProduct = () => {
     router.push(`/admin/stores/${storeId}/products/new`);
   };
@@ -180,15 +193,11 @@ export function ProductsView({ storeId }: ProductsViewProps) {
   };
 
   const handleImport = () => {
-    toast.info("Import Products", {
-      description: "CSV import modal will open here.",
-    });
+    setImportDialogOpen(true);
   };
 
   const handleExport = () => {
-    toast.success("Export Started", {
-      description: `Exporting ${meta.total} products to CSV.`,
-    });
+    exportProducts(queryParams);
   };
 
   return (
@@ -223,6 +232,18 @@ export function ProductsView({ storeId }: ProductsViewProps) {
         product={productToDelete}
         open={deleteSheetOpen}
         onOpenChange={setDeleteSheetOpen}
+      />
+
+      {/* CSV Import Dialog */}
+      <CsvImportDialog
+        open={importDialogOpen}
+        onOpenChange={setImportDialogOpen}
+        title="Import Products"
+        description="Upload a CSV file to import products and variants."
+        templateFileName="products-template.csv"
+        onDownloadTemplate={() => downloadTemplate()}
+        onImport={importProductsAsync}
+        isPending={isImporting}
       />
     </div>
   );

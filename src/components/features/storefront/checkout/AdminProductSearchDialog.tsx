@@ -14,6 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Loader2, SearchIcon, PlusIcon, ChevronLeftIcon } from "lucide-react";
 import Image from "next/image";
+import { useStore } from "@/hooks/use-stores";
+import { getCurrencySymbol } from "@/lib/utils";
 
 export interface SelectedProductItem {
   product: Product;
@@ -35,6 +37,8 @@ export function AdminProductSearchDialog({
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const { store } = useStore(storeId);
+  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
   const { products, isLoading } = useProducts(storeId, { search, limit: 20 });
 
@@ -125,7 +129,7 @@ export function AdminProductSearchDialog({
                       {variant.name}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      ৳{variant.price}
+                      {currencySymbol}{variant.price}
                     </p>
                   </div>
                   <Button
@@ -172,7 +176,7 @@ export function AdminProductSearchDialog({
                       <p className="text-xs text-muted-foreground">
                         {product.variants?.length
                           ? `${product.variants.length} variants`
-                          : `৳${product.price}`}
+                          : `${currencySymbol}${product.price}`}
                       </p>
                     </div>
                   </div>

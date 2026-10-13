@@ -2,10 +2,15 @@
 
 import { useOrderFilterStore } from "@/store/use-order-filter-store";
 import { ORDER_STATUS } from "@/types/order";
-import { Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
-export function OrdersToolbar() {
+interface OrdersToolbarProps {
+  onExportClick?: () => void;
+}
+
+export function OrdersToolbar({ onExportClick }: OrdersToolbarProps) {
   const { searchQuery, setSearchQuery, selectedStatus, setSelectedStatus } =
     useOrderFilterStore();
 
@@ -33,16 +38,12 @@ export function OrdersToolbar() {
             onChange={handleSearch}
           />
         </div>
-        {/* <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={onExportClick}>
             <Download className="mr-2 h-4 w-4" />
             Export
           </Button>
-          <Button variant="outline" size="sm">
-            <SlidersHorizontal className="mr-2 h-4 w-4" />
-            Summary
-          </Button>
-        </div> */}
+        </div>
       </div>
 
       <div className="flex items-center gap-2">

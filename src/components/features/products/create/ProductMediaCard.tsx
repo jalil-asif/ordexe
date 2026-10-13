@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import React, { useCallback } from "react";
+import { useCallback } from "react";
 import type { UseFormSetValue, UseFormWatch } from "react-hook-form";
 import { useDropzone } from "react-dropzone";
 import type { CreateProductFormValues } from "@/schemas/product.schema";

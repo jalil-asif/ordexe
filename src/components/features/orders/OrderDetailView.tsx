@@ -18,6 +18,8 @@ import {
   useUpdateOrderStatus,
   useUpdatePaymentStatus,
 } from "@/hooks/use-orders";
+import { useStore } from "@/hooks/use-stores";
+import { getCurrencySymbol } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,6 +36,8 @@ import {
 import {
   ORDER_STATUS,
   PAYMENT_STATUS,
+  ORDER_STATUS_COLORS,
+  PAYMENT_STATUS_COLORS,
   type OrderStatus,
   type PaymentStatus,
   type OrderItem,
@@ -51,6 +55,8 @@ interface OrderDetailViewProps {
 
 export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
   const router = useRouter();
+  const { store } = useStore(storeId);
+  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
   const { data: order, isLoading, isError } = useOrder(storeId, orderId);
   const updateOrderStatus = useUpdateOrderStatus(storeId, orderId);
   const updatePaymentStatus = useUpdatePaymentStatus(storeId, orderId);
@@ -72,7 +78,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
   }
 
   const handleCopyDetails = () => {
-    const details = `Order: ${order.orderNumber}\nCustomer: ${order.customerName}\nTotal: ৳${order.total}`;
+    const details = `Order: ${order.orderNumber}\nCustomer: ${order.customerName}\nTotal: ${currencySymbol}${order.total}`;
     navigator.clipboard.writeText(details);
   };
 
@@ -152,9 +158,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
-                      variant={
-                        order.status === ORDER_STATUS.CONFIRMED ? "warning" : "secondary"
-                      }
+                      variant={ORDER_STATUS_COLORS[order.status]}
                       size="sm"
                       className="capitalize"
                       disabled={updateOrderStatus.isPending}
@@ -205,12 +209,14 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                           {item.productName}
                         </p>
                         <p className="text-sm text-muted-foreground mt-1">
-                          ৳{Number(item.unitPrice).toFixed(2)} x {item.quantity}
+                          {currencySymbol}
+                          {Number(item.unitPrice).toFixed(2)} x {item.quantity}
                         </p>
                       </div>
                     </div>
                     <div className="font-medium sm:text-right shrink-0">
-                      ৳{Number(item.totalPrice).toFixed(2)}
+                      {currencySymbol}
+                      {Number(item.totalPrice).toFixed(2)}
                     </div>
                   </div>
                 ))}
@@ -221,15 +227,24 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                   <span className="text-muted-foreground">
                     Items total ({order.items?.length || 0})
                   </span>
-                  <span>৳{Number(order.subtotal).toFixed(2)}</span>
+                  <span>
+                    {currencySymbol}
+                    {Number(order.subtotal).toFixed(2)}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span>৳{Number(order.subtotal).toFixed(2)}</span>
+                  <span>
+                    {currencySymbol}
+                    {Number(order.subtotal).toFixed(2)}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between font-semibold pt-3 border-t border-border/50">
                   <span>Total</span>
-                  <span>৳{Number(order.total).toFixed(2)}</span>
+                  <span>
+                    {currencySymbol}
+                    {Number(order.total).toFixed(2)}
+                  </span>
                 </div>
               </div>
             </CardContent>
@@ -243,9 +258,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
-                      variant={
-                        order.paymentStatus === PAYMENT_STATUS.PAID ? "success" : "outline"
-                      }
+                      variant={PAYMENT_STATUS_COLORS[order.paymentStatus]}
                       size="sm"
                       className="capitalize"
                       disabled={updatePaymentStatus.isPending}
@@ -272,12 +285,15 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Order total</span>
-                  <span>৳{Number(order.total).toFixed(2)}</span>
+                  <span>
+                    {currencySymbol}
+                    {Number(order.total).toFixed(2)}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Amount paid</span>
                   <span>
-                    ৳
+                    {currencySymbol}
                     {order.paymentStatus === PAYMENT_STATUS.PAID
                       ? Number(order.total).toFixed(2)
                       : "0.00"}
@@ -286,7 +302,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                 <div className="flex items-center justify-between font-semibold pt-3 border-t border-border/50">
                   <span>Amount due</span>
                   <span>
-                    ৳
+                    {currencySymbol}
                     {order.paymentStatus === PAYMENT_STATUS.PAID
                       ? "0.00"
                       : Number(order.total).toFixed(2)}
@@ -343,16 +359,10 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                       : "-"}
                   </span>
                 </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-muted-foreground">Tags</span>
-                  <span className="text-muted-foreground text-xs border border-border px-2 py-1 rounded-md">
-                    Add tag
-                  </span>
-                </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Notes</span>
                   <span className="text-muted-foreground italic text-xs">
-                    Notes
+                    {order.note ?? "-"}
                   </span>
                 </div>
               </div>

@@ -11,19 +11,25 @@ import {
   DISCOUNT_MIN_REQUIREMENT,
   type DiscountMinRequirement,
 } from "@/types/discount";
+import { useStore } from "@/hooks/use-stores";
+import { getCurrencySymbol } from "@/lib/utils";
 
 interface DiscountRequirementsCardProps {
+  storeId: string;
   register: UseFormRegister<DiscountFormValues>;
   setValue: UseFormSetValue<DiscountFormValues>;
   watch: UseFormWatch<DiscountFormValues>;
 }
 
 export function DiscountRequirementsCard({
+  storeId,
   register,
   setValue,
   watch,
 }: DiscountRequirementsCardProps) {
   const watchMinRequirement = watch("minimumRequirement") as DiscountMinRequirement;
+  const { store } = useStore(storeId);
+  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
   return (
     <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-4">
@@ -62,7 +68,7 @@ export function DiscountRequirementsCard({
                 <div className="pl-7 pt-1">
                   <div className="relative max-w-xs">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-medium pointer-events-none">
-                      ৳
+                      {currencySymbol}
                     </span>
                     <Input
                       type="number"

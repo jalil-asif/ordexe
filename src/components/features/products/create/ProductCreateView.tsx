@@ -116,6 +116,7 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
             errors={errors}
           />
           <ProductPricingCard
+            storeId={storeId}
             register={register}
             setValue={setValue}
             watch={watch}
@@ -131,7 +132,7 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
             setValue={setValue}
             watch={watch}
           />
-          <ProductVariantsCard setValue={setValue} watch={watch} />
+          <ProductVariantsCard storeId={storeId} setValue={setValue} watch={watch} />
         </div>
 
         {/* Right Column: Availability, Inventory & Tags (Takes 1 column on desktop) */}

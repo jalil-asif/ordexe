@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
+import { useExportOrders } from "@/hooks/use-csv";
+
 interface OrdersViewProps {
   storeId: string;
 }
@@ -26,7 +28,7 @@ export function OrdersView({ storeId }: OrdersViewProps) {
   const searchParams = useSearchParams();
   const searchParamsString = searchParams.toString();
   const searchParamsRef = useRef(searchParams);
-  const isInitialMount = useRef(true);
+  const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
     searchParamsRef.current = searchParams;
@@ -57,12 +59,13 @@ export function OrdersView({ storeId }: OrdersViewProps) {
       current.selectedPaymentStatus.join(",") ===
         (parsed.selectedPaymentStatus?.join(",") || "");
 
-    if (!isSame) {
-      queueMicrotask(() => {
+    queueMicrotask(() => {
+      if (!isSame) {
         setAllFilters(parsed);
         setDebouncedSearch(parsed.searchQuery || "");
-      });
-    }
+      }
+      setIsInitialized(true);
+    });
   }, [searchParamsString, searchParams, setAllFilters]);
 
   useEffect(() => {
@@ -76,8 +79,7 @@ export function OrdersView({ storeId }: OrdersViewProps) {
   }, [searchQuery, debouncedSearch, setCurrentPage]);
 
   useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
+    if (!isInitialized) {
       return;
     }
 
@@ -101,19 +103,18 @@ export function OrdersView({ storeId }: OrdersViewProps) {
     pageSize,
     pathname,
     router,
+    isInitialized,
   ]);
 
   const queryParams: OrdersQuery = useMemo(
     () => ({
       search: debouncedSearch || undefined,
-      status:
-        selectedStatus.length
-          ? (selectedStatus[0] as OrderStatus)
-          : undefined,
-      paymentStatus:
-        selectedPaymentStatus.length
-          ? (selectedPaymentStatus[0] as PaymentStatus)
-          : undefined,
+      status: selectedStatus.length
+        ? (selectedStatus[0] as OrderStatus)
+        : undefined,
+      paymentStatus: selectedPaymentStatus.length
+        ? (selectedPaymentStatus[0] as PaymentStatus)
+        : undefined,
       page: currentPage,
       limit: pageSize,
     }),
@@ -127,6 +128,11 @@ export function OrdersView({ storeId }: OrdersViewProps) {
   );
 
   const { data, isLoading, isError } = useOrders(storeId, queryParams);
+  const { mutate: exportOrders } = useExportOrders(storeId);
+
+  const handleExport = () => {
+    exportOrders(queryParams);
+  };
 
   return (
     <div className="space-y-6">
@@ -143,7 +149,7 @@ export function OrdersView({ storeId }: OrdersViewProps) {
       </div>
 
       <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <OrdersToolbar />
+        <OrdersToolbar onExportClick={handleExport} />
 
         {isError ? (
           <div className="p-8 text-center bg-destructive/5 text-destructive font-medium text-sm">

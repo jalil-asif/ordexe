@@ -58,11 +58,6 @@ export function StorefrontMenuBar({
                         </NavigationMenuLink>
                       </li>
                     ))}
-                    {/* {categories.length === 0 && (
-                    <li className="p-3 text-sm text-muted-foreground text-center">
-                      No categories
-                    </li>
-                  )} */}
                   </ul>
                 </NavigationMenuContent>
               </NavigationMenuItem>

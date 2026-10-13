@@ -15,6 +15,8 @@ import {
   DISCOUNT_APPLIES_TO,
   type DiscountAppliesTo,
 } from "@/types/discount";
+import { useStore } from "@/hooks/use-stores";
+import { getCurrencySymbol } from "@/lib/utils";
 
 interface DiscountValueCardProps {
   storeId: string;
@@ -43,6 +45,8 @@ export function DiscountValueCard({
     limit: 100,
   });
   const { categories, isLoading: isLoadingCategories } = useCategories(storeId);
+  const { store } = useStore(storeId);
+  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
   const toggleProduct = (productId: string) => {
     if (watchProductIds.includes(productId)) {
@@ -115,7 +119,7 @@ export function DiscountValueCard({
             {/* Value Amount Input with Prefix */}
             <div className="relative flex-1">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-medium pointer-events-none">
-                {watchValueType === DISCOUNT_VALUE_TYPE.PERCENTAGE ? "%" : "৳"}
+                {watchValueType === DISCOUNT_VALUE_TYPE.PERCENTAGE ? "%" : currencySymbol}
               </span>
               <Input
                 type="number"
@@ -223,7 +227,7 @@ export function DiscountValueCard({
                         <span className="truncate text-foreground">{prod.name}</span>
                       </div>
                       <span className="font-semibold text-foreground ml-2 shrink-0">
-                        ৳{Number(prod.price).toFixed(2)}
+                        {currencySymbol}{Number(prod.price).toFixed(2)}
                       </span>
                     </div>
                   );

@@ -25,6 +25,25 @@ export const PAYMENT_STATUS = {
 export type PaymentStatus =
   (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS];
 
+export const ORDER_STATUS_COLORS: Record<OrderStatus, "default" | "secondary" | "destructive" | "warning" | "success" | "outline"> = {
+  [ORDER_STATUS.PENDING]: 'secondary',
+  [ORDER_STATUS.CONFIRMED]: 'default',
+  [ORDER_STATUS.PROCESSING]: 'warning',
+  [ORDER_STATUS.SHIPPED]: 'default',
+  [ORDER_STATUS.DELIVERED]: 'success',
+  [ORDER_STATUS.COMPLETED]: 'success',
+  [ORDER_STATUS.CANCELLED]: 'destructive',
+  [ORDER_STATUS.REFUNDED]: 'destructive',
+  [ORDER_STATUS.DRAFT]: 'outline',
+};
+
+export const PAYMENT_STATUS_COLORS: Record<PaymentStatus, "default" | "secondary" | "destructive" | "warning" | "success" | "outline"> = {
+  [PAYMENT_STATUS.UNPAID]: 'destructive',
+  [PAYMENT_STATUS.PAID]: 'success',
+  [PAYMENT_STATUS.PARTIALLY_PAID]: 'warning',
+  [PAYMENT_STATUS.REFUNDED]: 'secondary',
+};
+
 export interface OrderItem {
   id: string;
   orderId: string;
@@ -97,4 +116,43 @@ export interface AdminOrderPayload {
   paymentStatus?: PaymentStatus;
   customerCustomFields?: Record<string, unknown> | null;
   items: OrderPayloadItem[];
+}
+
+export interface OrderSummaryQuery {
+  dateFrom?: string;
+  dateTo?: string;
+  statuses?: OrderStatus[];
+  paymentStatuses?: PaymentStatus[];
+}
+
+export interface OrderSummaryItemQuantity {
+  productName: string;
+  variantName: string | null;
+  sku: string | null;
+  totalQuantity: number;
+}
+
+export interface OrderSummaryOrder {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  customerPhone: string | null;
+  deliveryOptionName: string | null;
+  total: number;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  createdAt: string;
+}
+
+export interface OrderSummaryTotals {
+  orderCount: number;
+  totalItems: number;
+  totalAmount: number;
+  totalDeliveryFee: number;
+}
+
+export interface OrderSummaryResponse {
+  itemQuantities: OrderSummaryItemQuantity[];
+  orders: OrderSummaryOrder[];
+  totals: OrderSummaryTotals;
 }
