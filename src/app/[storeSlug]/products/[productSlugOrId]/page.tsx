@@ -5,6 +5,7 @@ import {
   getCachedPublicLandingData,
   getCachedPublicProductDetail,
 } from "@/services/storefront.service";
+import { richTextToPlainText } from "@/lib/rich-text";
 
 interface PageProps {
   params: Promise<{
@@ -25,7 +26,7 @@ export async function generateMetadata({
     return {
       title: `${product.name}`,
       description:
-        product.description ||
+        richTextToPlainText(product.description, 160) ||
         `Buy ${product.name} at ${storeSlug.toUpperCase()}`,
     };
   } catch {

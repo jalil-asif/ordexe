@@ -27,8 +27,10 @@ export function ProductImageGallery({
             src={activeImageUrl}
             alt={productName}
             fill
+            sizes="(max-width: 768px) 100vw, 448px"
             className="object-cover transition-transform duration-500 hover:scale-105"
-            priority
+            loading="eager"
+            fetchPriority="high"
           />
         ) : (
           <span className="text-6xl">🛍️</span>
@@ -55,6 +57,7 @@ export function ProductImageGallery({
                   src={imgUrl}
                   alt={`${productName} thumbnail ${idx + 1}`}
                   fill
+                  sizes="64px"
                   className="object-cover"
                 />
               </button>

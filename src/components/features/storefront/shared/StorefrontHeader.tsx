@@ -47,6 +47,10 @@ export function StorefrontHeader({
   const categories = propCategories || fetchedCategories || [];
   const menus = propMenus || fetchedMenus || [];
 
+  // "Home" and "Category" are seeded as system menus by the API and are
+  // rendered explicitly below, so only merchant-added links go in the loop.
+  const customMenus = menus.filter((menu) => !menu.isSystem);
+
   useEffect(() => {
     if (typeof window === "undefined" || !store) return;
     const logoUrl = store.storeLogo || "/favicon.ico";
@@ -135,7 +139,7 @@ export function StorefrontHeader({
                         </Link>
                       </SheetClose>
 
-                      {categories.length && (
+                      {categories.length > 0 && (
                         <div className="pt-4 pb-2">
                           <h4 className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                             Categories
@@ -153,12 +157,12 @@ export function StorefrontHeader({
                         </div>
                       )}
 
-                      {menus.length && (
+                      {customMenus.length > 0 && (
                         <div className="pt-4 pb-2">
                           <h4 className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                             Quick Links
                           </h4>
-                          {menus.map((menu) => (
+                          {customMenus.map((menu) => (
                             <SheetClose asChild key={menu.id}>
                               <Link
                                 href={menu.link || "#"}
@@ -192,6 +196,7 @@ export function StorefrontHeader({
                     width={48}
                     height={48}
                     className="h-full w-full object-cover"
+                    loading="eager"
                   />
                 ) : store?.name ? (
                   store.name.substring(0, 2).toUpperCase()
@@ -252,7 +257,7 @@ export function StorefrontHeader({
         <StorefrontMenuBar
           storeSlug={storeSlug}
           categories={categories}
-          menus={menus}
+          menus={customMenus}
         />
       </header>
     </>

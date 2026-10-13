@@ -14,6 +14,8 @@ import {
   useUpdateProduct,
   useDeleteProduct,
 } from "@/hooks/use-products";
+import { formatApiErrorDetails } from "@/lib/https";
+import { cleanProductVariants } from "@/lib/product-payload";
 import { toast } from "sonner";
 import { ProductEditHeader } from "./ProductEditHeader";
 import { ProductBasicCard } from "../create/ProductBasicCard";
@@ -146,6 +148,7 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
           ? [values.categoryId]
           : [],
       sku: values.sku && values.sku.trim() !== "" ? values.sku : undefined,
+      variants: cleanProductVariants(values.variants),
     };
 
     updateProduct(
@@ -162,6 +165,7 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
         onError: (err) => {
           toast.error(
             err.message || "Failed to update product. Please check inputs.",
+            { description: formatApiErrorDetails(err) },
           );
         },
       },
@@ -242,7 +246,6 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
               errors={errors}
             />
             <ProductDescriptionCard
-              register={register}
               setValue={setValue}
               watch={watch}
             />

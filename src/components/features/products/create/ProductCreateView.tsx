@@ -9,6 +9,8 @@ import {
 } from "@/schemas/product.schema";
 import { PRODUCT_TYPE } from "@/types/product";
 import { useCreateProduct } from "@/hooks/use-products";
+import { formatApiErrorDetails } from "@/lib/https";
+import { cleanProductVariants } from "@/lib/product-payload";
 import { toast } from "sonner";
 import { ProductCreateHeader } from "./ProductCreateHeader";
 import { ProductBasicCard } from "./ProductBasicCard";
@@ -78,6 +80,7 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
           ? [values.categoryId]
           : undefined,
       sku: values.sku && values.sku.trim() !== "" ? values.sku : undefined,
+      variants: cleanProductVariants(values.variants),
     };
 
     createProduct(
@@ -93,6 +96,7 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
         onError: (err) => {
           toast.error(
             err.message || "Failed to create product. Please check inputs.",
+            { description: formatApiErrorDetails(err) },
           );
         },
       },
@@ -123,7 +127,6 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
             errors={errors}
           />
           <ProductDescriptionCard
-            register={register}
             setValue={setValue}
             watch={watch}
           />

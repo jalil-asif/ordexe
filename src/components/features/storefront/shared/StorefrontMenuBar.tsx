@@ -13,6 +13,7 @@ import type { StoreMenu } from "@/types/storefront";
 interface StorefrontMenuBarProps {
   storeSlug: string;
   categories: ProductCategory[];
+  /** Merchant-added links only. System menus (Home, Category) are rendered here explicitly. */
   menus?: StoreMenu[];
 }
 
@@ -36,7 +37,7 @@ export function StorefrontMenuBar({
             </NavigationMenuItem>
 
             {/* Categories Dropdown */}
-            {categories.length && (
+            {categories.length > 0 && (
               <NavigationMenuItem>
                 <NavigationMenuTrigger className="font-normal">
                   Categories

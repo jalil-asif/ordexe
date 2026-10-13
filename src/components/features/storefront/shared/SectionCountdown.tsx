@@ -57,6 +57,7 @@ export function SectionCountdown({
             src={imageUrl}
             alt="Countdown background"
             fill
+            sizes="(max-width: 896px) 100vw, 896px"
             className="object-cover"
           />
         </div>

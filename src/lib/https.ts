@@ -42,6 +42,18 @@ export class ApiError extends Error implements ApiErrorPayload {
   }
 }
 
+/**
+ * Field-level validation messages from the API, one per line, for toast
+ * descriptions. Returns undefined when the error carries no details.
+ */
+export function formatApiErrorDetails(error: unknown): string | undefined {
+  if (!(error instanceof ApiError) || !error.details?.length) return undefined;
+
+  return error.details
+    .map(({ field, message }) => (field ? `${field}: ${message}` : message))
+    .join("\n");
+}
+
 export type RequestOptions = AxiosRequestConfig;
 
 export const apiClient = axios.create({

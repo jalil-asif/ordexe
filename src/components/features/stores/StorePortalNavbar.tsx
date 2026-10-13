@@ -15,6 +15,7 @@ export function StorePortalNavbar() {
           width={40}
           height={40}
           alt="Ordexe logo"
+          loading="eager"
         />
         <span className="text-xl font-semibold tracking-tight text-foreground">
           Ordexe

@@ -4,6 +4,8 @@ import { useState, useMemo } from "react";
 import { CheckIcon, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { RichTextContent } from "@/components/ui/rich-text-content";
+import { richTextToPlainText } from "@/lib/rich-text";
 import {
   usePublicLanding,
   usePublicProductDetail,
@@ -168,7 +170,10 @@ export function ProductDetailsClient({
             </h1>
             <ProductShareButton
               title={product.name}
-              text={product.description || "Check out this product!"}
+              text={
+                richTextToPlainText(product.description, 200) ||
+                "Check out this product!"
+              }
             />
           </div>
 
@@ -188,18 +193,6 @@ export function ProductDetailsClient({
           </div>
 
           <hr className="border-border/60" />
-
-          {/* Description */}
-          {product.description && (
-            <div className="space-y-1.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Description
-              </h3>
-              <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">
-                {product.description}
-              </p>
-            </div>
-          )}
 
           <ProductVariantSelector
             variants={variants}
@@ -242,6 +235,18 @@ export function ProductDetailsClient({
           )}
         </div>
       </div>
+
+      {product.description && (
+        <section aria-labelledby="product-description-heading" className="space-y-3">
+          <h2
+            id="product-description-heading"
+            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+          >
+            Description
+          </h2>
+          <RichTextContent value={product.description} />
+        </section>
+      )}
 
       <RelatedProductsSection
         storeSlug={storeSlug}

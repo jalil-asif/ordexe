@@ -16,6 +16,7 @@ import Link from "next/link";
 import { getBrandColor, getCurrencySymbol } from "@/lib/utils";
 import { DEFAULT_BRAND_COLOR, SUCCESS_COLOR } from "@/lib/constants";
 import { usePublicLanding } from "@/hooks/use-storefront";
+import { richTextToPlainText } from "@/lib/rich-text";
 
 export type ProductVariant = StorefrontProductVariant;
 
@@ -104,6 +105,7 @@ export function ProductCard({
                 src={firstImage}
                 alt={product.name}
                 fill
+                sizes="(max-width: 640px) 100px, 120px"
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
               />
             ) : (
@@ -125,7 +127,7 @@ export function ProductCard({
             </h4>
             {product.description && (
               <p className="text-xs max-w-sm text-muted-foreground line-clamp-1 sm:line-clamp-2">
-                {product.description}
+                {richTextToPlainText(product.description)}
               </p>
             )}
 
@@ -179,6 +181,7 @@ export function ProductCard({
             src={firstImage}
             alt={product.name}
             fill
+            sizes="(max-width: 640px) 50vw, 300px"
             className="size-full object-cover"
           />
         ) : (

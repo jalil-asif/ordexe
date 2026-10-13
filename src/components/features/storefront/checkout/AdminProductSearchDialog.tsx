@@ -112,6 +112,7 @@ export function AdminProductSearchDialog({
                       src={selectedProduct.images[0].url}
                       alt={selectedProduct.name}
                       fill
+                      sizes="40px"
                       className="object-cover"
                     />
                   )}
@@ -165,6 +166,7 @@ export function AdminProductSearchDialog({
                           src={product.images[0].url}
                           alt={product.name}
                           fill
+                          sizes="48px"
                           className="object-cover"
                         />
                       )}
