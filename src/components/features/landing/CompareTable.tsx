@@ -16,86 +16,18 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+import {
+  SUBSCRIPTION_FEATURES,
+  SUBSCRIPTION_PLANS,
+} from "@/data/subscription-plans";
+import {
+  getComparisonValue,
+  groupFeaturesByCategory,
+} from "@/lib/subscription";
 
-const features = [
-  {
-    category: "Core Features",
-    items: [
-      {
-        name: "3D Storefronts",
-        tooltip: "Number of active virtual storefronts",
-        free: "1",
-        pro: "3",
-        enterprise: "Unlimited",
-      },
-      {
-        name: "Monitors",
-        tooltip: "Active spatial monitors",
-        free: "10",
-        pro: "20",
-        enterprise: "100",
-      },
-      {
-        name: "Team Seats",
-        free: "Up to 3",
-        pro: "Up to 6",
-        enterprise: "Unlimited",
-      },
-      { name: "Status Pages", free: "1", pro: "3", enterprise: "15" },
-    ],
-  },
-  {
-    category: "Analytics & Data",
-    items: [
-      {
-        name: "Automatic Data Enrichment",
-        free: true,
-        pro: true,
-        enterprise: true,
-      },
-      { name: "3-minute checks", free: true, pro: false, enterprise: false },
-      { name: "30-second checks", free: false, pro: true, enterprise: true },
-      {
-        name: "Spatial Heatmaps",
-        tooltip: "Track where users move in 3D",
-        free: false,
-        pro: true,
-        enterprise: true,
-      },
-      {
-        name: "Custom Event Tracking",
-        free: false,
-        pro: false,
-        enterprise: true,
-      },
-    ],
-  },
-  {
-    category: "Support & Integrations",
-    items: [
-      { name: "E-mail alerts", free: true, pro: true, enterprise: true },
-      {
-        name: "Unlimited phone calls",
-        free: false,
-        pro: true,
-        enterprise: true,
-      },
-      {
-        name: "Integrations",
-        tooltip: "Third-party connections via API",
-        free: "Basic",
-        pro: "50+",
-        enterprise: "200+",
-      },
-      {
-        name: "Dedicated Success Manager",
-        free: false,
-        pro: false,
-        enterprise: true,
-      },
-    ],
-  },
-];
+const FEATURE_GROUPS = groupFeaturesByCategory(SUBSCRIPTION_FEATURES);
+const COLUMN_COUNT = SUBSCRIPTION_PLANS.length + 1;
 
 export function CompareTable() {
   return (
@@ -114,48 +46,51 @@ export function CompareTable() {
         </div>
 
         <TooltipProvider>
-          <div className="rounded-2xl overflow-hidden">
+          <div className="rounded-2xl overflow-x-auto">
             <Table className="w-full min-w-150 border-0 shadow-none">
               <TableHeader>
                 <TableRow className="hover:bg-transparent border-b-border/60">
                   <TableHead className="text-foreground font-semibold text-base py-5">
                     Features
                   </TableHead>
-                  <TableHead className="text-center text-foreground font-semibold text-base py-5">
-                    Free
-                  </TableHead>
-                  <TableHead className="w-[20%] text-center text-primary font-semibold text-base py-5 bg-primary/5">
-                    Pro
-                  </TableHead>
-                  <TableHead className="w-[20%] text-center text-foreground font-semibold text-base py-5">
-                    Enterprise
-                  </TableHead>
+                  {SUBSCRIPTION_PLANS.map((plan) => (
+                    <TableHead
+                      key={plan.key}
+                      className={cn(
+                        "w-[20%] text-center font-semibold text-base py-5",
+                        plan.isPopular
+                          ? "text-primary bg-primary/5"
+                          : "text-foreground",
+                      )}
+                    >
+                      {plan.name}
+                    </TableHead>
+                  ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {features.map((category, idx) => (
-                  <React.Fragment key={idx}>
-                    {/* Category Header Row */}
+                {FEATURE_GROUPS.map(({ category, items }) => (
+                  <React.Fragment key={category}>
                     <TableRow className="hover:bg-transparent bg-muted/30 border-b-border/60">
                       <TableCell
-                        colSpan={4}
+                        colSpan={COLUMN_COUNT}
                         className="font-semibold text-sm py-3 text-foreground sticky left-0"
                       >
-                        {category.category}
+                        {category}
                       </TableCell>
                     </TableRow>
-                    {/* Feature Rows */}
-                    {category.items.map((item, i) => (
+
+                    {items.map((feature) => (
                       <TableRow
-                        key={i}
+                        key={feature.key}
                         className="hover:bg-muted/30 transition-colors border-b-border/50 last:border-b-0"
                       >
-                        <TableCell className="py-4 ">
+                        <TableCell className="py-4">
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-medium text-muted-foreground">
-                              {item.name}
+                              {feature.name}
                             </span>
-                            {item.tooltip && (
+                            {feature.description && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <Info className="h-4 w-4 text-muted-foreground/40 hover:text-foreground transition-colors cursor-help" />
@@ -164,57 +99,29 @@ export function CompareTable() {
                                   side="right"
                                   className="max-w-50 text-xs"
                                 >
-                                  <p>{item.tooltip}</p>
+                                  <p>{feature.description}</p>
                                 </TooltipContent>
                               </Tooltip>
                             )}
                           </div>
                         </TableCell>
 
-                        {/* Free Col */}
-                        <TableCell className="py-4 text-center align-middle">
-                          {typeof item.free === "boolean" ? (
-                            item.free ? (
-                              <Check className="h-5 w-5 mx-auto text-emerald-500" />
-                            ) : (
-                              <Minus className="h-5 w-5 mx-auto text-muted-foreground/30" />
-                            )
-                          ) : (
-                            <span className="text-sm font-medium text-foreground">
-                              {item.free}
-                            </span>
-                          )}
-                        </TableCell>
-
-                        {/* Pro Col */}
-                        <TableCell className="py-4 text-center align-middle bg-primary/5">
-                          {typeof item.pro === "boolean" ? (
-                            item.pro ? (
-                              <Check className="h-5 w-5 mx-auto text-emerald-500" />
-                            ) : (
-                              <Minus className="h-5 w-5 mx-auto text-muted-foreground/30" />
-                            )
-                          ) : (
-                            <span className="text-sm font-medium text-foreground">
-                              {item.pro}
-                            </span>
-                          )}
-                        </TableCell>
-
-                        {/* Enterprise Col */}
-                        <TableCell className="py-4 text-center align-middle">
-                          {typeof item.enterprise === "boolean" ? (
-                            item.enterprise ? (
-                              <Check className="h-5 w-5 mx-auto text-emerald-500" />
-                            ) : (
-                              <Minus className="h-5 w-5 mx-auto text-muted-foreground/30" />
-                            )
-                          ) : (
-                            <span className="text-sm font-medium text-foreground">
-                              {item.enterprise}
-                            </span>
-                          )}
-                        </TableCell>
+                        {SUBSCRIPTION_PLANS.map((plan) => (
+                          <TableCell
+                            key={plan.key}
+                            className={cn(
+                              "py-4 text-center align-middle",
+                              plan.isPopular && "bg-primary/5",
+                            )}
+                          >
+                            <ComparisonValue
+                              value={getComparisonValue(
+                                feature,
+                                plan.features[feature.key],
+                              )}
+                            />
+                          </TableCell>
+                        ))}
                       </TableRow>
                     ))}
                   </React.Fragment>
@@ -225,5 +132,20 @@ export function CompareTable() {
         </TooltipProvider>
       </div>
     </section>
+  );
+}
+
+function ComparisonValue({ value }: { value: string | boolean }) {
+  if (typeof value === "string") {
+    return <span className="text-sm font-medium text-foreground">{value}</span>;
+  }
+
+  return value ? (
+    <Check aria-label="Included" className="h-5 w-5 mx-auto text-emerald-500" />
+  ) : (
+    <Minus
+      aria-label="Not included"
+      className="h-5 w-5 mx-auto text-muted-foreground/30"
+    />
   );
 }

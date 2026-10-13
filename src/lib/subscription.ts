@@ -1,0 +1,157 @@
+import {
+  SUBSCRIPTION_CURRENCY,
+  SUBSCRIPTION_FEATURES,
+  UNLIMITED_LIMIT,
+} from "@/data/subscription-plans";
+import type {
+  BillingCycle,
+  CountSubscriptionFeature,
+  SubscriptionFeature,
+  SubscriptionFeatureConfig,
+  SubscriptionPlan,
+} from "@/types/subscription";
+
+const MONTHS_PER_YEAR = 12;
+
+const currencyFormatter = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 0,
+});
+
+export function formatCurrency(amount: number): string {
+  return `${SUBSCRIPTION_CURRENCY.symbol}${currencyFormatter.format(amount)}`;
+}
+
+export function isUnlimited(limit: number): boolean {
+  return limit === UNLIMITED_LIMIT;
+}
+
+export function isLimitConfig(
+  config: SubscriptionFeatureConfig,
+): config is { limit: number } {
+  return "limit" in config;
+}
+
+/** Returns the price for a billing cycle, falling back to monthly when the plan has no yearly price. */
+export function getPlanPrice(plan: SubscriptionPlan, cycle: BillingCycle) {
+  return (
+    plan.prices.find((price) => price.billingCycle === cycle) ??
+    plan.prices.find((price) => price.billingCycle === "monthly")
+  );
+}
+
+export function hasCustomPricing(plan: SubscriptionPlan): boolean {
+  return plan.prices.every((price) => price.unitPrice === null);
+}
+
+export function isFreePlan(plan: SubscriptionPlan): boolean {
+  return plan.prices.every((price) => price.unitPrice === 0);
+}
+
+/** The amount a customer effectively pays per month on the given cycle. */
+export function getMonthlyEquivalent(
+  plan: SubscriptionPlan,
+  cycle: BillingCycle,
+): number | null {
+  const price = getPlanPrice(plan, cycle);
+  if (!price || price.unitPrice === null) return null;
+
+  return price.billingCycle === "yearly"
+    ? Math.round(price.unitPrice / MONTHS_PER_YEAR)
+    : price.unitPrice;
+}
+
+/** Percentage saved by paying yearly instead of monthly, or null when not applicable. */
+export function getYearlySavingsPercent(plan: SubscriptionPlan): number | null {
+  const monthly = getPlanPrice(plan, "monthly")?.unitPrice;
+  const yearly = plan.prices.find((p) => p.billingCycle === "yearly")?.unitPrice;
+
+  if (!monthly || yearly === null || yearly === undefined) return null;
+
+  const fullYearAtMonthlyRate = monthly * MONTHS_PER_YEAR;
+  return Math.round(
+    ((fullYearAtMonthlyRate - yearly) / fullYearAtMonthlyRate) * 100,
+  );
+}
+
+/** The largest yearly saving across all plans, for the billing toggle badge. */
+export function getMaxYearlySavingsPercent(plans: SubscriptionPlan[]): number {
+  return plans.reduce((max, plan) => {
+    const savings = getYearlySavingsPercent(plan);
+    return savings !== null && savings > max ? savings : max;
+  }, 0);
+}
+
+function formatCountLimit(
+  feature: CountSubscriptionFeature,
+  limit: number,
+): string {
+  if (isUnlimited(limit)) return `Unlimited ${feature.unit.plural}`;
+
+  const unit = limit === 1 ? feature.unit.singular : feature.unit.plural;
+  return `${currencyFormatter.format(limit)} ${unit}`;
+}
+
+/**
+ * Human-readable bullet for a plan feature, or null when the plan does not include it.
+ * Used by the pricing cards, which list only what a plan offers.
+ */
+export function getIncludedFeatureLabel(
+  feature: SubscriptionFeature,
+  config: SubscriptionFeatureConfig,
+): string | null {
+  if (feature.type === "count") {
+    return isLimitConfig(config) ? formatCountLimit(feature, config.limit) : null;
+  }
+
+  return !isLimitConfig(config) && config.enabled ? feature.name : null;
+}
+
+/**
+ * Cell value for the comparison table: a string for count features,
+ * a boolean for toggle features.
+ */
+export function getComparisonValue(
+  feature: SubscriptionFeature,
+  config: SubscriptionFeatureConfig,
+): string | boolean {
+  if (isLimitConfig(config)) {
+    return isUnlimited(config.limit)
+      ? "Unlimited"
+      : currencyFormatter.format(config.limit);
+  }
+
+  return config.enabled;
+}
+
+/**
+ * Feature bullets for a pricing card. When a previous (lower) tier is given,
+ * only features that are new or upgraded compared to it are returned, so the
+ * card can read "Everything in <previous>, plus: ...".
+ */
+export function getPlanHighlights(
+  plan: SubscriptionPlan,
+  previousPlan?: SubscriptionPlan,
+): string[] {
+  return SUBSCRIPTION_FEATURES.flatMap((feature) => {
+    const label = getIncludedFeatureLabel(feature, plan.features[feature.key]);
+    if (label === null) return [];
+
+    const previousLabel = previousPlan
+      ? getIncludedFeatureLabel(feature, previousPlan.features[feature.key])
+      : null;
+
+    return label === previousLabel ? [] : [label];
+  });
+}
+
+export function groupFeaturesByCategory(features: SubscriptionFeature[]) {
+  const groups = new Map<string, SubscriptionFeature[]>();
+
+  for (const feature of features) {
+    const group = groups.get(feature.category) ?? [];
+    group.push(feature);
+    groups.set(feature.category, group);
+  }
+
+  return Array.from(groups, ([category, items]) => ({ category, items }));
+}

@@ -1,0 +1,75 @@
+/**
+ * Subscription plan types.
+ *
+ * These mirror the subscription module in `ordexe-api`
+ * (`src/modules/subscriptions/entities`). Keep them in sync when the API changes.
+ */
+
+export type BillingCycle = "monthly" | "yearly";
+
+export type SubscriptionPlanKey = "basic" | "business" | "enterprise";
+
+export type SubscriptionFeatureKey =
+  | "max-orders"
+  | "max-images"
+  | "local-payments"
+  | "card-payments"
+  | "custom-domain"
+  | "whatsapp-automation"
+  | "branding-removal"
+  | "multiple-stores"
+  | "max-staff-accounts"
+  | "dedicated-account-manager";
+
+export type SubscriptionFeatureCategory =
+  | "Store & Orders"
+  | "Payments"
+  | "Growth & Support";
+
+interface SubscriptionFeatureBase {
+  key: SubscriptionFeatureKey;
+  name: string;
+  category: SubscriptionFeatureCategory;
+  /** Short explanation shown as a tooltip in the comparison table. */
+  description?: string;
+}
+
+/** A numeric limit, e.g. "Max orders per month". */
+export interface CountSubscriptionFeature extends SubscriptionFeatureBase {
+  type: "count";
+  /** Labels used to render a limit, e.g. "1 staff account" / "5 staff accounts". */
+  unit: { singular: string; plural: string };
+}
+
+/** An on/off capability, e.g. "Custom domain". */
+export interface ToggleSubscriptionFeature extends SubscriptionFeatureBase {
+  type: "toggle";
+}
+
+export type SubscriptionFeature =
+  | CountSubscriptionFeature
+  | ToggleSubscriptionFeature;
+
+/** Per-plan feature value. Matches `SubscriptionPlanFeature.config` in the API. */
+export type SubscriptionFeatureConfig = { limit: number } | { enabled: boolean };
+
+export interface SubscriptionPrice {
+  billingCycle: BillingCycle;
+  /** Price in the default currency. `null` means custom pricing (Enterprise). */
+  unitPrice: number | null;
+}
+
+export interface SubscriptionPlan {
+  key: SubscriptionPlanKey;
+  name: string;
+  /** One-line audience description shown on the pricing card. */
+  description: string;
+  prices: SubscriptionPrice[];
+  features: Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>;
+  /** Highlights the plan as the recommended choice. */
+  isPopular?: boolean;
+  cta: {
+    label: string;
+    href: string;
+  };
+}
