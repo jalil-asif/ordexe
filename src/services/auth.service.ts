@@ -20,3 +20,8 @@ export const verifyGoogleCredential = (credential: string, nonce: string) => {
 export const logout = () => {
   return api.post("/auth/logout");
 };
+
+/** Ends every session of the current user, on all devices. */
+export const logoutAll = () => {
+  return api.post("/auth/logout-all");
+};
