@@ -16,7 +16,7 @@ import {
 } from "@/types/billing";
 import { PlatformPaymentsToolbar, type StatusFilter } from "./PlatformPaymentsToolbar";
 import { PlatformPaymentsTable } from "./PlatformPaymentsTable";
-import { PlatformPaymentsFooter } from "./PlatformPaymentsFooter";
+import { PlatformPaginationFooter } from "../PlatformPaginationFooter";
 import {
   ReviewPaymentRequestDialog,
   type ReviewAction,
@@ -94,7 +94,7 @@ export function PlatformPaymentsView() {
           />
         )}
 
-        <PlatformPaymentsFooter
+        <PlatformPaginationFooter
           total={data?.total ?? 0}
           page={page}
           limit={limit}

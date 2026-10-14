@@ -11,7 +11,7 @@ import {
 
 const PAGE_SIZES = [10, 25, 50, 100];
 
-interface PlatformPaymentsFooterProps {
+interface PlatformPaginationFooterProps {
   total: number;
   page: number;
   limit: number;
@@ -19,13 +19,13 @@ interface PlatformPaymentsFooterProps {
   onLimitChange: (limit: number) => void;
 }
 
-export function PlatformPaymentsFooter({
+export function PlatformPaginationFooter({
   total,
   page,
   limit,
   onPageChange,
   onLimitChange,
-}: PlatformPaymentsFooterProps) {
+}: PlatformPaginationFooterProps) {
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
