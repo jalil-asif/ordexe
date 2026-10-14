@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
-import { verifyGoogleCredential } from "@/services/auth.service";
+import { getAuthNonce, verifyGoogleCredential } from "@/services/auth.service";
 import { useAuthLogin } from "@/hooks/use-auth";
 import { ApiError } from "@/lib/https";
 import {
@@ -76,22 +77,22 @@ export default function GoogleSignInButton({
   const searchParams = useSearchParams();
   const { setAuthUser } = useAuthLogin();
   const buttonRef = useRef<HTMLDivElement>(null);
-  const nonceRef = useRef<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // One random value per component mount; Google echoes it back inside the
-  // ID token's `nonce` claim, and the backend rejects tokens that don't match.
-  const getNonce = useCallback(() => {
-    if (!nonceRef.current) {
-      const bytes = new Uint8Array(16);
-      crypto.getRandomValues(bytes);
-      nonceRef.current = Array.from(bytes, (b) =>
-        b.toString(16).padStart(2, "0"),
-      ).join("");
-    }
-    return nonceRef.current;
-  }, []);
+  // The API issues a single-use nonce; Google echoes it in the ID token and
+  // the API consumes it on verify, so captured tokens cannot be replayed.
+  const {
+    data: nonce,
+    isError: isNonceError,
+    refetch: refetchNonce,
+  } = useQuery({
+    queryKey: ["auth-nonce"],
+    queryFn: getAuthNonce,
+    staleTime: Infinity,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  });
 
   const handleCredentialResponse = useCallback(
     async (response: { credential: string }) => {
@@ -101,7 +102,7 @@ export default function GoogleSignInButton({
       try {
         const { user, isNew } = await verifyGoogleCredential(
           response.credential,
-          getNonce(),
+          nonce ?? "",
         );
 
         setAuthUser(user);
@@ -128,12 +129,16 @@ export default function GoogleSignInButton({
             : "Sign in failed. Please try again.",
         );
         setIsVerifying(false);
+        // A nonce is single-use; get a fresh one for the next attempt.
+        void refetchNonce();
       }
     },
-    [router, searchParams, setAuthUser, getNonce],
+    [router, searchParams, setAuthUser, nonce, refetchNonce],
   );
 
   useEffect(() => {
+    if (!nonce) return;
+
     const initializeGoogle = () => {
       if (!window.google?.accounts?.id || !buttonRef.current) return;
 
@@ -144,7 +149,7 @@ export default function GoogleSignInButton({
         cancel_on_tap_outside: false, // Prevent the prompt from closing instantly
         itp_support: true,
         use_fedcm_for_prompt: false,
-        nonce: getNonce(),
+        nonce,
       });
 
       // Render the standard explicit button
@@ -195,7 +200,7 @@ export default function GoogleSignInButton({
     return () => {
       script.removeEventListener("load", initializeGoogle);
     };
-  }, [handleCredentialResponse, getNonce, text]);
+  }, [handleCredentialResponse, nonce, text]);
 
   if (isVerifying) {
     return (
@@ -212,7 +217,11 @@ export default function GoogleSignInButton({
         ref={buttonRef}
         className="flex items-center justify-center min-h-11 google-auth-button"
       />
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {(error || isNonceError) && (
+        <p className="text-sm text-destructive">
+          {error ?? "Could not start sign-in. Please refresh the page."}
+        </p>
+      )}
     </div>
   );
 }
