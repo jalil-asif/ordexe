@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { useDeleteStore } from "@/hooks/use-stores";
+import { useStoreMemberRole } from "@/hooks/use-team";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import type { Store } from "@/types/store";
@@ -19,6 +20,8 @@ export function DangerZoneCard({ store }: DangerZoneCardProps) {
   const { control } = useFormContext();
   const [confirmText, setConfirmText] = useState("");
   const router = useRouter();
+  const { data: membership } = useStoreMemberRole(store.id);
+  const isOwner = membership?.isOwner ?? false;
 
   const { mutate: deleteStore, isPending } = useDeleteStore({
     onSuccess: () => {
@@ -96,58 +99,64 @@ export function DangerZoneCard({ store }: DangerZoneCardProps) {
           />
         </div>
 
-        {/* Delete Store Section */}
-        <div className="mt-6 pt-6 border-t border-border">
-          <div className="mb-4">
-            <h4 className="text-base font-medium text-foreground">
-              Delete store
-            </h4>
-            <Label
-              htmlFor="confirm-delete"
-              className="text-xs text-muted-foreground font-normal"
-            >
-              Enter{" "}
-              <span className="font-mono text-foreground font-semibold">
-                {store.slug}
-              </span>{" "}
-              to confirm deletion
-            </Label>
-          </div>
-          <div className="space-y-4">
-            <Input
-              id="confirm-delete"
-              value={confirmText}
-              onChange={(e) => setConfirmText(e.target.value)}
-              disabled={isPending}
-            />
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={handleDelete}
-              disabled={isPending || confirmText !== store.slug}
-              className="w-full"
-            >
-              {isPending ? (
-                <Loader2 className="animate-spin" />
-              ) : (
-                "Delete store"
-              )}
-            </Button>
+        {/* Delete Store Section (owner only; the API enforces the same) */}
+        {!isOwner ? (
+          <p className="mt-6 pt-6 border-t border-border text-sm text-muted-foreground">
+            Only the store owner can delete this store.
+          </p>
+        ) : (
+          <div className="mt-6 pt-6 border-t border-border">
+            <div className="mb-4">
+              <h4 className="text-base font-medium text-foreground">
+                Delete store
+              </h4>
+              <Label
+                htmlFor="confirm-delete"
+                className="text-xs text-muted-foreground font-normal"
+              >
+                Enter{" "}
+                <span className="font-mono text-foreground font-semibold">
+                  {store.slug}
+                </span>{" "}
+                to confirm deletion
+              </Label>
+            </div>
+            <div className="space-y-4">
+              <Input
+                id="confirm-delete"
+                value={confirmText}
+                onChange={(e) => setConfirmText(e.target.value)}
+                disabled={isPending}
+              />
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={handleDelete}
+                disabled={isPending || confirmText !== store.slug}
+                className="w-full"
+              >
+                {isPending ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  "Delete store"
+                )}
+              </Button>
 
-            <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-4 flex items-start gap-3">
-              <AlertTriangle className="size-5 shrink-0 text-destructive mt-0.5" />
-              <div className="space-y-1">
-                <h4 className="text-sm font-semibold text-destructive">
-                  Danger
-                </h4>
-                <p className="text-sm text-foreground">
-                  Orders, products, customers, and all other store-related
-                  settings will be permanently deleted.
-                </p>
+              <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-4 flex items-start gap-3">
+                <AlertTriangle className="size-5 shrink-0 text-destructive mt-0.5" />
+                <div className="space-y-1">
+                  <h4 className="text-sm font-semibold text-destructive">
+                    Danger
+                  </h4>
+                  <p className="text-sm text-foreground">
+                    Orders, products, customers, and all other store-related
+                    settings will be permanently deleted.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
       </CardContent>
     </Card>
   );

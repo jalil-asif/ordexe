@@ -22,6 +22,8 @@ export interface TeamMember {
   email: string;
   avatarUrl: string | null;
   role: StoreRole;
+  /** The store owner (creator); cannot be removed or changed here. */
+  isOwner: boolean;
   createdAt: string;
 }
 

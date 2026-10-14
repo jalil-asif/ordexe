@@ -3,6 +3,9 @@ import {
   getMyMembership,
   getTeamMembers,
   removeMember,
+  updateMemberRole,
+  leaveStore,
+  transferOwnership,
   getTeamInvites,
   inviteMember,
   revokeInvite,
@@ -15,7 +18,7 @@ import {
 import { authQueryKey } from "@/hooks/use-auth";
 import { storesQueryKey } from "@/hooks/use-stores";
 import type { ApiError } from "@/lib/https";
-import type { InviteMemberPayload } from "@/types/team";
+import type { InviteMemberPayload, StoreRole } from "@/types/team";
 
 export const teamKeys = {
   all: (storeId: string) => ["team", storeId] as const,
@@ -67,6 +70,41 @@ export function useRemoveMember(storeId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: teamKeys.members(storeId) });
       queryClient.invalidateQueries({ queryKey: teamKeys.me(storeId) });
+    },
+  });
+}
+
+export function useUpdateMemberRole(storeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<unknown, ApiError, { memberId: string; role: StoreRole }>({
+    mutationFn: ({ memberId, role }) => updateMemberRole(storeId, memberId, role),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: teamKeys.members(storeId) });
+    },
+  });
+}
+
+export function useTransferOwnership(storeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<unknown, ApiError, string>({
+    mutationFn: (userId) => transferOwnership(storeId, userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: teamKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: storesQueryKey });
+    },
+  });
+}
+
+export function useLeaveStore(storeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<unknown, ApiError, void>({
+    mutationFn: () => leaveStore(storeId),
+    onSuccess: async () => {
+      queryClient.removeQueries({ queryKey: teamKeys.all(storeId) });
+      await Promise.all([
+        queryClient.refetchQueries({ queryKey: authQueryKey }),
+        queryClient.invalidateQueries({ queryKey: storesQueryKey }),
+      ]);
     },
   });
 }

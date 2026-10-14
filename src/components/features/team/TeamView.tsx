@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { PlusIcon, RefreshCwIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { LogOutIcon, PlusIcon, RefreshCwIcon } from "lucide-react";
+import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   useTeamMembers,
   useTeamInvites,
   useStoreMemberRole,
+  useLeaveStore,
 } from "@/hooks/use-team";
+import { useAuth } from "@/hooks/use-auth";
 import { STORE_ROLE } from "@/types/team";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { TeamMembersTable } from "./TeamMembersTable";
@@ -19,6 +23,9 @@ interface TeamViewProps {
 }
 
 export function TeamView({ storeId }: TeamViewProps) {
+  const router = useRouter();
+  const { user } = useAuth();
+  const leaveStore = useLeaveStore(storeId);
   const {
     data: membersData,
     isLoading: isLoadingMembers,
@@ -43,8 +50,22 @@ export function TeamView({ storeId }: TeamViewProps) {
     myMembership != null &&
     (myMembership.isOwner || myMembership.role === STORE_ROLE.ADMIN);
 
+  const isOwner = myMembership?.isOwner ?? false;
   const members = membersData?.data ?? [];
   const invites = invitesData?.data ?? [];
+
+  const handleLeave = () => {
+    if (!confirm("Leave this store? You will lose access until you are invited again.")) {
+      return;
+    }
+    leaveStore.mutate(undefined, {
+      onSuccess: () => {
+        toast.success("You left the store");
+        router.replace("/admin/stores");
+      },
+      onError: (error) => toast.error(error.message || "Could not leave the store"),
+    });
+  };
 
   return (
     <>
@@ -63,6 +84,18 @@ export function TeamView({ storeId }: TeamViewProps) {
             />
             <span>Refresh</span>
           </Button>
+          {myMembership && !isOwner && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-2"
+              onClick={handleLeave}
+              disabled={leaveStore.isPending}
+            >
+              <LogOutIcon className="size-4" />
+              <span>Leave store</span>
+            </Button>
+          )}
           <RoleGuard storeId={storeId} requiredRoles={[STORE_ROLE.ADMIN]} fallback={null}>
             <Button size="sm" className="gap-2" asChild>
               <Link href={`/admin/stores/${storeId}/settings/team/new`}>
@@ -85,6 +118,8 @@ export function TeamView({ storeId }: TeamViewProps) {
             members={members}
             isLoading={isLoadingMembers}
             canManage={canManageMembers}
+            isOwner={isOwner}
+            currentUserId={user?.id}
           />
         )}
       </Card>
@@ -115,7 +150,7 @@ export function TeamView({ storeId }: TeamViewProps) {
             invites={invites}
             isLoading={isLoadingInvites}
             canManage={canManageMembers}
-            isOwner={myMembership?.isOwner ?? false}
+            isOwner={isOwner}
           />
         )}
       </Card>
