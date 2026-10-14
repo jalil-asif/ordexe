@@ -9,6 +9,7 @@ import { ProductsFooter } from "./ProductsFooter";
 import { ProductDeleteSheet } from "./ProductDeleteSheet";
 import { CsvImportDialog } from "../csv/CsvImportDialog";
 import { useProducts } from "@/hooks/use-products";
+import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import {
   useExportProducts,
   useImportProducts,
@@ -178,6 +179,17 @@ export function ProductsView({ storeId }: ProductsViewProps) {
   const { mutateAsync: importProductsAsync, isPending: isImporting } =
     useImportProducts(storeId);
   const { mutate: downloadTemplate } = useDownloadProductTemplate(storeId);
+  const handlePlanLimit = usePlanLimitHandler(storeId);
+
+  // The dialog shows the error inline; a plan limit also offers an upgrade.
+  const handleImportFile = async (file: File) => {
+    try {
+      return await importProductsAsync(file);
+    } catch (error) {
+      handlePlanLimit(error);
+      throw error;
+    }
+  };
 
   const handleAddProduct = () => {
     router.push(`/admin/stores/${storeId}/products/new`);
@@ -242,7 +254,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
         description="Upload a CSV file to import products and variants."
         templateFileName="products-template.csv"
         onDownloadTemplate={() => downloadTemplate()}
-        onImport={importProductsAsync}
+        onImport={handleImportFile}
         isPending={isImporting}
       />
     </div>
