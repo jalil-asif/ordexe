@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { verifyGoogleCredential } from "@/services/auth.service";
 import { useAuthLogin } from "@/hooks/use-auth";
+import { ApiError } from "@/lib/https";
 import {
   ROUTES,
   getSafeCallbackUrl,
@@ -119,7 +120,13 @@ export default function GoogleSignInButton({
         }
       } catch (err) {
         console.error("Google sign-in verification failed:", err);
-        setError("Sign in failed. Please try again.");
+        // The API explains rejected identities (disabled account, unverified
+        // or mismatched Google email); show that instead of a generic error.
+        setError(
+          err instanceof ApiError && err.status === 401 && err.message
+            ? err.message
+            : "Sign in failed. Please try again.",
+        );
         setIsVerifying(false);
       }
     },

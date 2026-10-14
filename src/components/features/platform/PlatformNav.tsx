@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 const PLATFORM_LINKS = [
   { href: "/admin/platform/payments", label: "Payment reviews" },
   { href: "/admin/platform/stores", label: "Stores" },
+  { href: "/admin/platform/users", label: "Users" },
 ] as const;
 
 /** Section tabs for the platform admin area. */
