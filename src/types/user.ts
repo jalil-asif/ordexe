@@ -1,3 +1,11 @@
+/** Platform-wide role, independent of per-store membership roles. */
+export const PLATFORM_ROLE = {
+  USER: "user",
+  ADMIN: "admin",
+} as const;
+
+export type PlatformRole = (typeof PLATFORM_ROLE)[keyof typeof PLATFORM_ROLE];
+
 export interface UserStore {
   id: string;
   name: string;
@@ -15,6 +23,7 @@ export interface User {
   avatarUrl: string | null;
   phone: string | null;
   status: string;
+  platformRole: PlatformRole;
   createdAt: string;
   stores: UserStore[];
 }

@@ -1,10 +1,13 @@
 import {
   SUBSCRIPTION_CURRENCY,
   SUBSCRIPTION_FEATURES,
+  SUBSCRIPTION_PLANS,
   UNLIMITED_LIMIT,
 } from "@/data/subscription-plans";
 import type {
+  ApiSubscriptionPlan,
   BillingCycle,
+  SubscriptionPlanKey,
   CountSubscriptionFeature,
   SubscriptionFeature,
   SubscriptionFeatureConfig,
@@ -154,4 +157,103 @@ export function groupFeaturesByCategory(features: SubscriptionFeature[]) {
   }
 
   return Array.from(groups, ([category, items]) => ({ category, items }));
+}
+
+/* -------------------------------------------------------------------------- */
+/*                         Catalog, checkout & plan intent                    */
+/* -------------------------------------------------------------------------- */
+
+const BILLING_CYCLE_LABELS: Record<BillingCycle, string> = {
+  monthly: "Monthly",
+  yearly: "Yearly",
+};
+
+export function formatBillingCycle(cycle: BillingCycle): string {
+  return BILLING_CYCLE_LABELS[cycle] ?? cycle;
+}
+
+/** Formats an API decimal string such as "1999.00". */
+export function formatAmount(amount: string | number | null): string {
+  if (amount === null) return "Custom";
+  return formatCurrency(Number(amount));
+}
+
+/**
+ * Overlays live API prices (with ids) and feature limits onto the static
+ * catalog, keeping presentation fields (description, CTA, popular flag).
+ * The API seeder is the source of truth; in development a warning flags drift
+ * so the static mirror used by the landing page can be updated.
+ */
+export function mergePlanCatalog(
+  apiPlans: ApiSubscriptionPlan[],
+): SubscriptionPlan[] {
+  return SUBSCRIPTION_PLANS.map((plan) => {
+    const apiPlan = apiPlans.find((candidate) => candidate.key === plan.key);
+    if (!apiPlan) return plan;
+
+    const prices = apiPlan.prices.map((price) => ({
+      id: price.id,
+      billingCycle: price.billingCycle,
+      unitPrice: price.unitPrice === null ? null : Number(price.unitPrice),
+    }));
+
+    if (process.env.NODE_ENV === "development") {
+      const drift = prices.some((price) => {
+        const local = plan.prices.find(
+          (candidate) => candidate.billingCycle === price.billingCycle,
+        );
+        return local?.unitPrice !== price.unitPrice;
+      });
+      if (drift) {
+        console.warn(
+          `[subscription] "${plan.key}" prices differ between the API and src/data/subscription-plans.ts`,
+        );
+      }
+    }
+
+    return {
+      ...plan,
+      prices,
+      features: { ...plan.features, ...apiPlan.features },
+    };
+  });
+}
+
+const PURCHASABLE_PLAN_KEYS: SubscriptionPlanKey[] = ["basic", "business"];
+const BILLING_CYCLES: BillingCycle[] = ["monthly", "yearly"];
+
+export interface PlanIntent {
+  planKey: SubscriptionPlanKey;
+  cycle: BillingCycle;
+}
+
+/** Pricing-page CTA that carries the chosen plan through sign-up. */
+export function getPlanCtaHref(
+  plan: SubscriptionPlan,
+  cycle: BillingCycle,
+): string {
+  if (hasCustomPricing(plan)) return plan.cta.href;
+  const params = new URLSearchParams({ plan: plan.key });
+  if (!isFreePlan(plan)) params.set("cycle", cycle);
+  return `${plan.cta.href}?${params.toString()}`;
+}
+
+/** Reads `?plan=&cycle=` safely; returns null for anything not self-serve. */
+export function parsePlanIntent(
+  searchParams: Pick<URLSearchParams, "get">,
+): PlanIntent | null {
+  const planKey = searchParams.get("plan") as SubscriptionPlanKey | null;
+  if (!planKey || !PURCHASABLE_PLAN_KEYS.includes(planKey)) return null;
+
+  const cycle = searchParams.get("cycle") as BillingCycle | null;
+  return {
+    planKey,
+    cycle: cycle && BILLING_CYCLES.includes(cycle) ? cycle : "yearly",
+  };
+}
+
+/** Query string for forwarding a plan intent to another route. */
+export function planIntentQuery(intent: PlanIntent | null): string {
+  if (!intent) return "";
+  return `?${new URLSearchParams({ plan: intent.planKey, cycle: intent.cycle })}`;
 }
