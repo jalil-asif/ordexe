@@ -13,11 +13,13 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { BillingCycleToggle } from "./BillingCycleToggle";
 import { SUBSCRIPTION_PLANS } from "@/data/subscription-plans";
 import {
   formatCurrency,
   getMaxYearlySavingsPercent,
   getMonthlyEquivalent,
+  getPlanCtaHref,
   getPlanHighlights,
   getPlanPrice,
   hasCustomPricing,
@@ -45,7 +47,12 @@ export function PricingSection() {
             to {MAX_YEARLY_SAVINGS}%.
           </p>
 
-          <BillingCycleToggle value={billingCycle} onChange={setBillingCycle} />
+          <BillingCycleToggle
+            value={billingCycle}
+            onChange={setBillingCycle}
+            yearlySavingsPercent={MAX_YEARLY_SAVINGS}
+            className="mt-6"
+          />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start max-w-5xl mx-auto">
@@ -60,52 +67,6 @@ export function PricingSection() {
         </div>
       </div>
     </>
-  );
-}
-
-interface BillingCycleToggleProps {
-  value: BillingCycle;
-  onChange: (cycle: BillingCycle) => void;
-}
-
-function BillingCycleToggle({ value, onChange }: BillingCycleToggleProps) {
-  const options: { cycle: BillingCycle; label: string }[] = [
-    { cycle: "monthly", label: "Monthly" },
-    { cycle: "yearly", label: "Yearly" },
-  ];
-
-  return (
-    <div
-      role="radiogroup"
-      aria-label="Billing cycle"
-      className="h-11 mt-6 flex items-center p-1 bg-muted rounded-full border border-border/50"
-    >
-      {options.map(({ cycle, label }) => {
-        const isActive = value === cycle;
-        return (
-          <button
-            key={cycle}
-            type="button"
-            role="radio"
-            aria-checked={isActive}
-            onClick={() => onChange(cycle)}
-            className={cn(
-              "flex items-center gap-2 px-5 py-1.5 rounded-full text-sm font-medium transition-all duration-300",
-              isActive
-                ? "bg-background text-foreground shadow"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {label}
-            {cycle === "yearly" && MAX_YEARLY_SAVINGS > 0 && (
-              <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-semibold">
-                Save {MAX_YEARLY_SAVINGS}%
-              </span>
-            )}
-          </button>
-        );
-      })}
-    </div>
   );
 }
 
@@ -197,7 +158,7 @@ function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
             isEnterprise && "bg-zinc-50 text-zinc-950 hover:bg-zinc-200",
           )}
         >
-          <Link href={plan.cta.href}>{plan.cta.label}</Link>
+          <Link href={getPlanCtaHref(plan, billingCycle)}>{plan.cta.label}</Link>
         </Button>
       </CardFooter>
     </Card>

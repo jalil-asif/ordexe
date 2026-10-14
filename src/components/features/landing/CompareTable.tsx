@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, Minus, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -17,6 +17,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { ComparisonValue } from "./ComparisonValue";
 import {
   SUBSCRIPTION_FEATURES,
   SUBSCRIPTION_PLANS,
@@ -132,20 +133,5 @@ export function CompareTable() {
         </TooltipProvider>
       </div>
     </section>
-  );
-}
-
-function ComparisonValue({ value }: { value: string | boolean }) {
-  if (typeof value === "string") {
-    return <span className="text-sm font-medium text-foreground">{value}</span>;
-  }
-
-  return value ? (
-    <Check aria-label="Included" className="h-5 w-5 mx-auto text-emerald-500" />
-  ) : (
-    <Minus
-      aria-label="Not included"
-      className="h-5 w-5 mx-auto text-muted-foreground/30"
-    />
   );
 }
