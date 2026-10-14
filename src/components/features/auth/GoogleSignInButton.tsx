@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { verifyGoogleCredential } from "@/services/auth.service";
 import { useAuthLogin } from "@/hooks/use-auth";
+import { parsePlanIntent, planIntentQuery } from "@/lib/subscription";
 import { Loader2 } from "lucide-react";
 
 interface PromptMomentNotification {
@@ -103,7 +104,9 @@ export default function GoogleSignInButton({
         const callbackUrl = searchParams.get("callbackUrl");
 
         if (hasNoStores) {
-          router.replace("/onboarding");
+          // Carry a plan chosen on the pricing page into onboarding.
+          const planIntent = parsePlanIntent(searchParams);
+          router.replace(`/onboarding${planIntentQuery(planIntent)}`);
         } else if (callbackUrl) {
           router.replace(decodeURIComponent(callbackUrl));
         } else {

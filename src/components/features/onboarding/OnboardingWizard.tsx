@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronsUpDown, Check, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -14,6 +15,7 @@ import { OnboardingNavbar } from "./OnboardingNavbar";
 import { OnboardingShowcase } from "./OnboardingShowcase";
 import { OnboardingFooter } from "./OnboardingFooter";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
+import { parsePlanIntent } from "@/lib/subscription";
 import { CityCombobox } from "./CityCombobox";
 import { type LocationResult } from "@/services/location.service";
 import { Label } from "@/components/ui/label";
@@ -33,7 +35,15 @@ const INDUSTRIES = [
 
 export function OnboardingWizard() {
   const router = useRouter();
-  const { category, setCategory, location, setLocation } = useOnboardingStore();
+  const searchParams = useSearchParams();
+  const { category, setCategory, location, setLocation, setPlanIntent } =
+    useOnboardingStore();
+
+  // Keep a plan chosen on the pricing page for the final onboarding step.
+  useEffect(() => {
+    const planIntent = parsePlanIntent(searchParams);
+    if (planIntent) setPlanIntent(planIntent);
+  }, [searchParams, setPlanIntent]);
 
   return (
     <div className="flex flex-col h-screen">

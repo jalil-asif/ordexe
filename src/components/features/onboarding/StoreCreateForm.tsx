@@ -9,6 +9,7 @@ import { useFormContext } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useCreateStore, useUpdateStore } from "@/hooks/use-stores";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
+import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { BRAND_COLORS, DEFAULT_BRAND_COLOR } from "@/lib/constants";
 import type { StoreFormValues } from "@/schemas/onboarding.schema";
 import { useDropzone } from "react-dropzone";
@@ -20,7 +21,7 @@ import Image from "next/image";
 
 export function StoreCreateForm() {
   const router = useRouter();
-  const { category, location, logoPreview, setLogoPreview } =
+  const { category, location, logoPreview, setLogoPreview, setCreatedStoreId } =
     useOnboardingStore();
   const { mutateAsync: updateStore } = useUpdateStore();
 
@@ -44,11 +45,14 @@ export function StoreCreateForm() {
 
   const brandColor = watch("brandColor");
 
+  const handlePlanLimit = usePlanLimitHandler();
   const { mutate: createStore, isPending: isCreatingStore } = useCreateStore({
     onSuccess: (data: StoreType) => {
       setCreatedStore(data);
+      setCreatedStoreId(data.id);
     },
     onError: (error: ApiError) => {
+      if (handlePlanLimit(error)) return;
       toast.error("Failed to create store", {
         description: error.message || "Please try again later.",
       });
