@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
-import { ROUTES, isAuthRoute } from "@/lib/auth/routes";
+import { getSafeCallbackUrl, isAuthRoute } from "@/lib/auth/routes";
 import { FullPageLoader } from "./FullPageLoader";
 
 /**
@@ -26,12 +26,7 @@ export function GuestGuard({ children }: { children: React.ReactNode }) {
     // If we've finished loading, the user IS authenticated, and they are on an auth page (signin/signup)
     if (isAuth && !isLoading && isAuthenticated) {
       // If there was a callbackUrl in the query params, redirect there instead
-      const callbackUrl = searchParams.get("callbackUrl");
-      const redirectUrl = callbackUrl
-        ? decodeURIComponent(callbackUrl)
-        : ROUTES.DEFAULT_AUTHENTICATED;
-
-      router.replace(redirectUrl);
+      router.replace(getSafeCallbackUrl(searchParams.get("callbackUrl")));
     }
   }, [isAuth, isLoading, isAuthenticated, searchParams, router]);
 

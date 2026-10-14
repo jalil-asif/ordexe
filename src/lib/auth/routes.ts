@@ -49,3 +49,35 @@ export function isProtectedRoute(pathname: string): boolean {
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 }
+
+/**
+ * Returns `callbackUrl` only when it is a same-origin, in-app path, so a
+ * crafted link (`?callbackUrl=https://evil.com` or `//evil.com`) can never
+ * send a freshly signed-in user to another site. Falls back otherwise.
+ */
+export function getSafeCallbackUrl(
+  callbackUrl: string | null | undefined,
+  fallback: string = ROUTES.DEFAULT_AUTHENTICATED,
+): string {
+  if (!callbackUrl) return fallback;
+
+  // Must be a root-relative path; reject protocol-relative and backslash
+  // variants that browsers normalize into another origin.
+  if (
+    !callbackUrl.startsWith('/') ||
+    callbackUrl.startsWith('//') ||
+    callbackUrl.includes('\\')
+  ) {
+    return fallback;
+  }
+
+  try {
+    const base = 'http://localhost';
+    const url = new URL(callbackUrl, base);
+    if (url.origin !== base) return fallback;
+    if (isAuthRoute(url.pathname)) return fallback;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return fallback;
+  }
+}
