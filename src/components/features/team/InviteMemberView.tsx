@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useInviteMember } from "@/hooks/use-team";
+import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { STORE_ROLE, type StoreRole } from "@/types/team";
 
 interface InviteMemberViewProps {
@@ -47,6 +48,7 @@ const ROLE_OPTIONS: {
 export function InviteMemberView({ storeId }: InviteMemberViewProps) {
   const router = useRouter();
   const { mutateAsync: inviteMember, isPending } = useInviteMember(storeId);
+  const handlePlanLimit = usePlanLimitHandler(storeId);
 
   const {
     register,
@@ -63,6 +65,7 @@ export function InviteMemberView({ storeId }: InviteMemberViewProps) {
       toast.success("Invitation sent successfully");
       router.push(`/admin/stores/${storeId}/settings/team`);
     } catch (err) {
+      if (handlePlanLimit(err)) return;
       toast.error(
         err instanceof Error ? err.message : "Failed to send invitation",
       );

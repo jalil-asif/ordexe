@@ -36,6 +36,7 @@ import {
   type SelectedProductItem,
 } from "./AdminProductSearchDialog";
 import type { DeliveryOption } from "@/types/storefront";
+import { isPlanLimitError } from "@/lib/plan-limit";
 
 interface CheckoutClientProps {
   storeSlug: string;
@@ -191,6 +192,14 @@ export function CheckoutClient({
       router.push(`/${storeSlug}/orders/${data.order?.id}/send`);
     },
     onError: (err) => {
+      // The store hit its plan's monthly order cap; the API message is
+      // written for merchants, so shoppers get a neutral one.
+      if (isPlanLimitError(err)) {
+        toast.error("This store can't accept new orders right now", {
+          description: "Please contact the store directly to place your order.",
+        });
+        return;
+      }
       toast.error(err.message || "Failed to place checkout order");
     },
   });

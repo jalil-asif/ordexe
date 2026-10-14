@@ -14,6 +14,7 @@ import {
   useUpdateProduct,
   useDeleteProduct,
 } from "@/hooks/use-products";
+import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { formatApiErrorDetails } from "@/lib/https";
 import { cleanProductVariants } from "@/lib/product-payload";
 import { toast } from "sonner";
@@ -135,6 +136,8 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
     }
   }, [product, reset]);
 
+  const handlePlanLimit = usePlanLimitHandler(storeId);
+
   const onSubmit = (values: CreateProductFormValues) => {
     const cleanedValues = {
       ...values,
@@ -163,6 +166,7 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
           router.push(`/admin/stores/${storeId}/products`);
         },
         onError: (err) => {
+          if (handlePlanLimit(err)) return;
           toast.error(
             err.message || "Failed to update product. Please check inputs.",
             { description: formatApiErrorDetails(err) },

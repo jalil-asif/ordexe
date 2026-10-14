@@ -9,6 +9,7 @@ import {
 } from "@/schemas/product.schema";
 import { PRODUCT_TYPE } from "@/types/product";
 import { useCreateProduct } from "@/hooks/use-products";
+import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { formatApiErrorDetails } from "@/lib/https";
 import { cleanProductVariants } from "@/lib/product-payload";
 import { toast } from "sonner";
@@ -29,6 +30,7 @@ interface ProductCreateViewProps {
 export function ProductCreateView({ storeId }: ProductCreateViewProps) {
   const router = useRouter();
   const { mutate: createProduct, isPending } = useCreateProduct();
+  const handlePlanLimit = usePlanLimitHandler(storeId);
 
   const {
     register,
@@ -94,6 +96,7 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
           router.push(`/admin/stores/${storeId}/products`);
         },
         onError: (err) => {
+          if (handlePlanLimit(err)) return;
           toast.error(
             err.message || "Failed to create product. Please check inputs.",
             { description: formatApiErrorDetails(err) },
