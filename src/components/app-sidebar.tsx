@@ -20,27 +20,6 @@ import {
   UsersIcon,
 } from "lucide-react";
 
-// Base sample data.
-const data = {
-  navMainRest: [
-    {
-      title: "Settings",
-      url: "#",
-      icon: <Settings2Icon />,
-      items: [
-        {
-          title: "Billing",
-          url: "#",
-        },
-        {
-          title: "Limits",
-          url: "#",
-        },
-      ],
-    },
-  ],
-};
-
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const params = useParams();
   const storeId = params?.storeId as string | undefined;
@@ -128,11 +107,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         },
         {
           title: "Billing",
-          url: "#",
+          url: storeId
+            ? `/admin/stores/${storeId}/settings/billing`
+            : "/admin/stores",
         },
       ],
     },
-    ...data.navMainRest.filter((item) => item.title !== "Settings"),
   ];
 
   const salesChannelsNav = storeId
