@@ -16,7 +16,17 @@ export const AUTH_ROUTES: readonly string[] = ['/signin', '/signup'];
 export const PROTECTED_ROUTE_PREFIXES: readonly string[] = [
   '/admin',
   '/onboarding',
+  '/invitations',
   '/signout',
+];
+
+/**
+ * Protected prefixes a signed-in user without any store may still visit
+ * (everything else sends them to onboarding).
+ */
+export const STORELESS_ROUTE_PREFIXES: readonly string[] = [
+  '/onboarding',
+  '/invitations',
 ];
 
 /**
@@ -38,6 +48,13 @@ export const ROUTES = {
 export function isAuthRoute(pathname: string): boolean {
   return AUTH_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
+}
+
+/** Whether a user who has no store yet may stay on this path. */
+export function isStorelessRoute(pathname: string): boolean {
+  return STORELESS_ROUTE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 }
 

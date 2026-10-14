@@ -115,6 +115,7 @@ export function TeamView({ storeId }: TeamViewProps) {
             invites={invites}
             isLoading={isLoadingInvites}
             canManage={canManageMembers}
+            isOwner={myMembership?.isOwner ?? false}
           />
         )}
       </Card>

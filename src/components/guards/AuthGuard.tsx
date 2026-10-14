@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
-import { ROUTES } from "@/lib/auth/routes";
+import { ROUTES, isStorelessRoute } from "@/lib/auth/routes";
 import { FullPageLoader } from "./FullPageLoader";
 
 /**
@@ -39,10 +39,10 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
       router.replace(redirectUrl);
     } else if (!isLoading && isAuthenticated && user) {
-      // If the user is authenticated but has no stores, force them to onboarding
+      // A user with no stores must onboard, unless they are opening an invitation
       const hasNoStores = !user.stores || user.stores.length === 0;
 
-      if (hasNoStores && !pathname.startsWith("/onboarding")) {
+      if (hasNoStores && !isStorelessRoute(pathname)) {
         router.replace("/onboarding");
       }
     }
@@ -55,7 +55,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   // Prevent flash of protected content while redirecting to onboarding
   const hasNoStores = !user?.stores || user.stores.length === 0;
-  if (hasNoStores && !pathname.startsWith("/onboarding")) {
+  if (hasNoStores && !isStorelessRoute(pathname)) {
     return <FullPageLoader />;
   }
 

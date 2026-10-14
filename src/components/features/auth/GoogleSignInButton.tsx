@@ -4,7 +4,11 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { verifyGoogleCredential } from "@/services/auth.service";
 import { useAuthLogin } from "@/hooks/use-auth";
-import { getSafeCallbackUrl } from "@/lib/auth/routes";
+import {
+  ROUTES,
+  getSafeCallbackUrl,
+  isStorelessRoute,
+} from "@/lib/auth/routes";
 import { parsePlanIntent, planIntentQuery } from "@/lib/subscription";
 import { Loader2 } from "lucide-react";
 
@@ -104,12 +108,14 @@ export default function GoogleSignInButton({
         const hasNoStores = isNew || !user.stores || user.stores.length === 0;
         const callbackUrl = searchParams.get("callbackUrl");
 
-        if (hasNoStores) {
+        const destination = getSafeCallbackUrl(callbackUrl, "");
+
+        if (hasNoStores && !isStorelessRoute(destination.split("?")[0])) {
           // Carry a plan chosen on the pricing page into onboarding.
           const planIntent = parsePlanIntent(searchParams);
           router.replace(`/onboarding${planIntentQuery(planIntent)}`);
         } else {
-          router.replace(getSafeCallbackUrl(callbackUrl));
+          router.replace(destination || ROUTES.DEFAULT_AUTHENTICATED);
         }
       } catch (err) {
         console.error("Google sign-in verification failed:", err);

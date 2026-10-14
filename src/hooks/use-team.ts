@@ -6,8 +6,15 @@ import {
   getTeamInvites,
   inviteMember,
   revokeInvite,
-  resendInvite,
+  renewInvite,
+  getMyInvitations,
+  getInvitation,
+  acceptInvitation,
+  declineInvitation,
 } from "@/services/team.service";
+import { authQueryKey } from "@/hooks/use-auth";
+import { storesQueryKey } from "@/hooks/use-stores";
+import type { ApiError } from "@/lib/https";
 import type { InviteMemberPayload } from "@/types/team";
 
 export const teamKeys = {
@@ -15,6 +22,11 @@ export const teamKeys = {
   me: (storeId: string) => ["team", storeId, "me"] as const,
   members: (storeId: string) => ["team", storeId, "members"] as const,
   invites: (storeId: string) => ["team", storeId, "invites"] as const,
+};
+
+export const receivedInvitationKeys = {
+  all: ["invitations"] as const,
+  detail: (inviteId: string) => ["invitations", inviteId] as const,
 };
 
 /**
@@ -79,12 +91,61 @@ export function useRevokeInvite(storeId: string) {
   });
 }
 
-export function useResendInvite(storeId: string) {
+export function useRenewInvite(storeId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (inviteId: string) => resendInvite(storeId, inviteId),
+    mutationFn: (inviteId: string) => renewInvite(storeId, inviteId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: teamKeys.invites(storeId) });
+    },
+  });
+}
+
+/** Builds the link an invitee opens to accept (shared manually for now). */
+export function getInvitationUrl(inviteId: string): string {
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  return `${origin}/invitations/${inviteId}`;
+}
+
+/* Invitations received by the signed-in user */
+
+export function useMyInvitations() {
+  return useQuery({
+    queryKey: receivedInvitationKeys.all,
+    queryFn: getMyInvitations,
+    staleTime: 60 * 1000,
+  });
+}
+
+export function useInvitation(inviteId: string) {
+  return useQuery<Awaited<ReturnType<typeof getInvitation>>, ApiError>({
+    queryKey: receivedInvitationKeys.detail(inviteId),
+    queryFn: () => getInvitation(inviteId),
+    retry: false,
+  });
+}
+
+export function useAcceptInvitation() {
+  const queryClient = useQueryClient();
+  return useMutation<unknown, ApiError, string>({
+    mutationFn: acceptInvitation,
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: receivedInvitationKeys.all });
+      // Wait for the new store to appear so guards don't bounce to onboarding.
+      await Promise.all([
+        queryClient.refetchQueries({ queryKey: authQueryKey }),
+        queryClient.invalidateQueries({ queryKey: storesQueryKey }),
+      ]);
+    },
+  });
+}
+
+export function useDeclineInvitation() {
+  const queryClient = useQueryClient();
+  return useMutation<unknown, ApiError, string>({
+    mutationFn: declineInvitation,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: receivedInvitationKeys.all });
     },
   });
 }
