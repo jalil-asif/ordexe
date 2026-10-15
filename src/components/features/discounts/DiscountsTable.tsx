@@ -39,7 +39,8 @@ interface DiscountsTableProps {
   discounts: Discount[];
   isLoading: boolean;
   onEdit: (discount: Discount) => void;
-  onDelete: (discount: Discount) => void;
+  /** Omit to hide the delete action (e.g. roles that cannot delete). */
+  onDelete?: (discount: Discount) => void;
 }
 
 export function DiscountsTable({
@@ -245,13 +246,15 @@ export function DiscountsTable({
                             <Edit className="size-4 text-muted-foreground" />
                             <span>Edit discount</span>
                           </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => onDelete(discount)}
-                            className="cursor-pointer gap-2 text-destructive focus:text-destructive"
-                          >
-                            <Trash2 className="size-4" />
-                            <span>Delete discount</span>
-                          </DropdownMenuItem>
+                          {onDelete && (
+                            <DropdownMenuItem
+                              onClick={() => onDelete(discount)}
+                              className="cursor-pointer gap-2 text-destructive focus:text-destructive"
+                            >
+                              <Trash2 className="size-4" />
+                              <span>Delete discount</span>
+                            </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
@@ -304,13 +307,15 @@ export function DiscountsTable({
                         <Edit className="size-4" />
                         <span>Edit</span>
                       </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => onDelete(discount)}
-                        className="cursor-pointer gap-2 text-destructive focus:text-destructive"
-                      >
-                        <Trash2 className="size-4" />
-                        <span>Delete</span>
-                      </DropdownMenuItem>
+                      {onDelete && (
+                        <DropdownMenuItem
+                          onClick={() => onDelete(discount)}
+                          className="cursor-pointer gap-2 text-destructive focus:text-destructive"
+                        >
+                          <Trash2 className="size-4" />
+                          <span>Delete</span>
+                        </DropdownMenuItem>
+                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>

@@ -1,0 +1,37 @@
+import { useStoreMemberRole } from "@/hooks/use-team";
+import { STORE_ROLE } from "@/types/team";
+
+export interface StoreAccess {
+  /** False until the membership has loaded. */
+  isReady: boolean;
+  isOwner: boolean;
+  /** Owner or admin. */
+  isAdmin: boolean;
+  /** Permanently delete products, categories, orders, customers, discounts, delivery options. */
+  canDelete: boolean;
+  /** Customer records and their personal data. */
+  canViewCustomers: boolean;
+  /** Team members and invitations. */
+  canViewTeam: boolean;
+}
+
+/**
+ * What the current user may do in a store, for showing or hiding UI.
+ * Mirrors `ordexe-api/src/common/rbac/role-permissions.ts`; the API is the
+ * real enforcer, so keep the two in sync.
+ */
+export function useStoreAccess(storeId: string | undefined): StoreAccess {
+  const { data } = useStoreMemberRole(storeId ?? "");
+  const isOwner = data?.isOwner ?? false;
+  const isAdmin = isOwner || data?.role === STORE_ROLE.ADMIN;
+  const isStaff = data?.role === STORE_ROLE.STAFF;
+
+  return {
+    isReady: Boolean(data),
+    isOwner,
+    isAdmin,
+    canDelete: isAdmin,
+    canViewCustomers: isAdmin || isStaff,
+    canViewTeam: isAdmin || isStaff,
+  };
+}

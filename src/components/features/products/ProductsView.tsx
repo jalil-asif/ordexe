@@ -9,6 +9,7 @@ import { ProductsFooter } from "./ProductsFooter";
 import { ProductDeleteSheet } from "./ProductDeleteSheet";
 import { CsvImportDialog } from "../csv/CsvImportDialog";
 import { useProducts } from "@/hooks/use-products";
+import { useStoreAccess } from "@/hooks/use-store-access";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import {
   useExportProducts,
@@ -180,6 +181,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
     useImportProducts(storeId);
   const { mutate: downloadTemplate } = useDownloadProductTemplate(storeId);
   const handlePlanLimit = usePlanLimitHandler(storeId);
+  const { canDelete } = useStoreAccess(storeId);
 
   // The dialog shows the error inline; a plan limit also offers an upgrade.
   const handleImportFile = async (file: File) => {
@@ -231,7 +233,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
             products={products}
             isLoading={isLoading}
             onEdit={handleEditProduct}
-            onDelete={handleDeleteProduct}
+            onDelete={canDelete ? handleDeleteProduct : undefined}
           />
         )}
 

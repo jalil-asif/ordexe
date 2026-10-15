@@ -1,0 +1,20 @@
+import type { ReactNode } from "react";
+import { RoleGuard } from "@/components/guards/RoleGuard";
+import { STORE_ROLE } from "@/types/team";
+
+/** The team list is hidden from viewers; the API enforces the same rule. */
+export default async function TeamLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ storeId: string }>;
+}) {
+  const { storeId } = await params;
+
+  return (
+    <RoleGuard storeId={storeId} requiredRoles={[STORE_ROLE.ADMIN, STORE_ROLE.STAFF]}>
+      {children}
+    </RoleGuard>
+  );
+}

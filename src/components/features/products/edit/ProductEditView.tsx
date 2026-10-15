@@ -15,6 +15,7 @@ import {
   useDeleteProduct,
 } from "@/hooks/use-products";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
+import { useStoreAccess } from "@/hooks/use-store-access";
 import { formatApiErrorDetails } from "@/lib/https";
 import { cleanProductVariants } from "@/lib/product-payload";
 import { toast } from "sonner";
@@ -137,6 +138,7 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
   }, [product, reset]);
 
   const handlePlanLimit = usePlanLimitHandler(storeId);
+  const { canDelete } = useStoreAccess(storeId);
 
   const onSubmit = (values: CreateProductFormValues) => {
     const cleanedValues = {
@@ -228,7 +230,7 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
           storeId={storeId}
           isSubmitting={isUpdating}
           isDeleting={isDeleting}
-          onDelete={() => setShowDeleteConfirm(true)}
+          onDelete={canDelete ? () => setShowDeleteConfirm(true) : undefined}
         />
 
         {/* Main Form Grid */}

@@ -7,6 +7,7 @@ import { CategoriesToolbar, CATEGORY_TAB, type CategoryTab } from "./CategoriesT
 import { CategoriesTable } from "./CategoriesTable";
 import { CategoriesFooter } from "./CategoriesFooter";
 import { CategoryDeleteSheet } from "./CategoryDeleteSheet";
+import { useStoreAccess } from "@/hooks/use-store-access";
 import { useCategories } from "@/hooks/use-categories";
 import type { ProductCategory } from "@/types/product";
 
@@ -17,6 +18,7 @@ interface CategoriesViewProps {
 export function CategoriesView({ storeId }: CategoriesViewProps) {
   const router = useRouter();
   const { categories, isLoading, isError } = useCategories(storeId);
+  const { canDelete } = useStoreAccess(storeId);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<CategoryTab>(CATEGORY_TAB.ALL);
   const [pageSize, setPageSize] = useState(50);
@@ -118,7 +120,7 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
             categories={paginatedCategories}
             isLoading={isLoading}
             onEdit={handleEditCategory}
-            onDelete={handleDeleteCategory}
+            onDelete={canDelete ? handleDeleteCategory : undefined}
           />
         )}
 

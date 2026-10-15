@@ -24,7 +24,8 @@ interface ProductEditHeaderProps {
   storeId: string;
   isSubmitting?: boolean;
   isDeleting?: boolean;
-  onDelete: () => void;
+  /** Omit to hide the delete action (e.g. roles that cannot delete). */
+  onDelete?: () => void;
 }
 
 export function ProductEditHeader({
@@ -80,19 +81,23 @@ export function ProductEditHeader({
               <Share2 className="size-3.5" />
               <span>Copy preview link</span>
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onSelect={onDelete}
-              disabled={isDeleting}
-              className="cursor-pointer gap-2 text-destructive focus:text-destructive focus:bg-destructive/10"
-            >
-              {isDeleting ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <Trash2 className="size-3.5" />
-              )}
-              <span>{isDeleting ? "Deleting..." : "Delete product"}</span>
-            </DropdownMenuItem>
+            {onDelete && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={onDelete}
+                  disabled={isDeleting}
+                  className="cursor-pointer gap-2 text-destructive focus:text-destructive focus:bg-destructive/10"
+                >
+                  {isDeleting ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <Trash2 className="size-3.5" />
+                  )}
+                  <span>{isDeleting ? "Deleting..." : "Delete product"}</span>
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
 
