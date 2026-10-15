@@ -100,6 +100,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             ? `/admin/stores/${storeId}/settings/general`
             : "/admin/stores",
         },
+        ...(isAdmin
+          ? [
+              {
+                title: "Domain",
+                url: storeId
+                  ? `/admin/stores/${storeId}/settings/domain`
+                  : "/admin/stores",
+              },
+            ]
+          : []),
         {
           title: "Delivery",
           url: storeId
