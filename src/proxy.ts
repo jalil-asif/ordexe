@@ -52,7 +52,7 @@ export async function proxy(request: NextRequest) {
     return redirectToHost(canonicalHost, pathname, search, request.method);
   }
 
-  const url = request.nextUrl.clone();
+  const url = internalUrl(request);
   url.pathname = pathname === '/' ? `/${slug}` : `/${slug}${pathname}`;
   return NextResponse.rewrite(url, {
     request: {
@@ -116,6 +116,19 @@ async function handleAppHost(request: NextRequest, host: string) {
   });
 }
 
+/**
+ * Rewrite target on the server's own origin. Next treats a rewrite as
+ * internal only if its origin matches the server's (built from HOSTNAME and
+ * PORT); otherwise it proxies it as an external request.
+ *
+ * Run the server with HOSTNAME=0.0.0.0 (as the Dockerfile does) or unset.
+ * Don't bind to 127.0.0.1: Next rewrites that to "localhost" in request
+ * URLs but not in its own origin check, so store hosts would loop.
+ */
+function internalUrl(request: NextRequest) {
+  return new URL(request.url);
+}
+
 /** Copies request headers, dropping any client-supplied storefront headers. */
 function storefrontHeaders(request: NextRequest, values: Record<string, string>) {
   const headers = new Headers(request.headers);
@@ -142,7 +155,7 @@ function redirectToHost(
 }
 
 function rewriteNotConnected(request: NextRequest, host: string) {
-  const url = request.nextUrl.clone();
+  const url = internalUrl(request);
   url.pathname = '/domain-not-connected';
   url.search = '';
   return NextResponse.rewrite(url, {
