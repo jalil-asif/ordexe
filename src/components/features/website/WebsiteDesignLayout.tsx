@@ -8,6 +8,7 @@ import { ExternalLinkIcon } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
 import { WebsitePhonePreview } from "@/components/features/website/WebsitePhonePreview";
 import { StoreDesignProvider } from "./store-design-context";
+import { getStorefrontUrl } from "@/lib/storefront-url";
 
 const DESIGN_TABS = [
   { label: "Storefront", segment: "storefront" },
@@ -28,8 +29,7 @@ export function WebsiteDesignLayout({
 
   const { store } = useStore(storeId);
 
-  const storeSlug = store?.slug;
-  const liveStoreUrl = storeSlug ? `/${storeSlug}` : "";
+  const liveStoreUrl = store ? getStorefrontUrl(store) : "";
 
   return (
     <StoreDesignProvider storeId={storeId}>

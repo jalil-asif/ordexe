@@ -33,6 +33,7 @@ import { useStoreBilling } from "@/hooks/use-billing";
 import { useIsPlatformAdmin } from "@/hooks/use-platform-payments";
 import { useStoreMemberRole } from "@/hooks/use-team";
 import { STORE_ROLE } from "@/types/team";
+import { getStorefrontUrl } from "@/lib/storefront-url";
 
 export function SidebarBrand({ storeId }: { storeId: string }) {
   const { isMobile } = useSidebar();
@@ -110,14 +111,15 @@ export function SidebarBrand({ storeId }: { storeId: string }) {
             )}
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
-                <Link
-                  href={`/${store?.slug}`}
+                <a
+                  href={store ? getStorefrontUrl(store) : "#"}
                   className="w-full cursor-pointer"
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
                   <ExternalLink />
                   View Storefront
-                </Link>
+                </a>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link href="/admin/stores" className="w-full cursor-pointer">

@@ -23,6 +23,10 @@ export interface Store {
   createdAt: string;
   updatedAt: string;
   meta?: StoreMeta;
+  /** Active custom domain, if any (from the API). */
+  primaryDomain?: string | null;
+  /** Canonical public storefront URL, no trailing slash (from the API). */
+  storefrontUrl?: string;
 }
 
 export interface CreateStorePayload {

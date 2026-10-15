@@ -72,3 +72,20 @@ export function classifyHost(host: string): HostKind {
   }
   return { kind: "custom" };
 }
+
+/**
+ * How a store address is written around the slug, for inputs and previews:
+ * subdomain mode -> { prefix: "", suffix: ".ordexe.app" };
+ * path mode      -> { prefix: "ordexe.app/", suffix: "" }.
+ */
+export function storeAddressParts(): { prefix: string; suffix: string } {
+  if (HOST_MODE_ENABLED) return { prefix: "", suffix: `.${ROOT_DOMAIN}` };
+  const appHost = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+  return { prefix: `${appHost || "ordexe.app"}/`, suffix: "" };
+}
+
+/** e.g. "myshop.ordexe.app" (subdomain mode) or "ordexe.app/myshop". */
+export function formatStoreAddress(slug: string): string {
+  const { prefix, suffix } = storeAddressParts();
+  return `${prefix}${slug}${suffix}`;
+}

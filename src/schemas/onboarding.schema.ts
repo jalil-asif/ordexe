@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { storeSlugSchema } from "@/schemas/store-slug.schema";
 
 export const storeFormSchema = z.object({
   name: z.string().min(2, "Store name must be at least 2 characters"),
@@ -9,14 +10,7 @@ export const storeFormSchema = z.object({
       /^[0-9\s-]+$/,
       "Phone number can only contain digits, spaces, or hyphens",
     ),
-  slug: z
-    .string()
-    .min(3, "Store link must be at least 3 characters")
-    .max(30, "Store link cannot exceed 30 characters")
-    .regex(
-      /^[a-z0-9-]+$/,
-      "Store link can only contain lowercase letters, numbers, or hyphens",
-    ),
+  slug: storeSlugSchema,
   brandColor: z.string().min(1, "Brand color is required"),
   city: z.string().min(1, "City is required"),
   countryCode: z.string().length(2, "Country is required"),

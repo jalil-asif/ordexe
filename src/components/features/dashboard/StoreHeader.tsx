@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getBrandColor } from "@/lib/utils";
-import { APP_URL } from "@/lib/constants";
+import { getStorefrontDisplayAddress, getStorefrontUrl } from "@/lib/storefront-url";
 
 interface StoreHeaderProps {
   storeId: string;
@@ -70,15 +70,15 @@ export function StoreHeader({ storeId }: StoreHeaderProps) {
           </div>
           <p className="text-sm text-muted-foreground mt-0.5 flex items-center gap-2">
             {store?.slug && (
-              <Link
-                href={`/${store.slug}`}
+              <a
+                href={getStorefrontUrl(store)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-primary transition-colors inline-flex items-center gap-1 text-xs"
               >
-                <span>{APP_URL ? `${APP_URL}/${store.slug}` : `/${store.slug}`}</span>
+                <span>{getStorefrontDisplayAddress(store)}</span>
                 <ExternalLink className="size-3" />
-              </Link>
+              </a>
             )}
           </p>
         </div>
