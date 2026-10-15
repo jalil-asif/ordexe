@@ -79,7 +79,11 @@ export function StoreCreateForm() {
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: { "image/*": [] },
+    accept: {
+      "image/jpeg": [".jpeg", ".jpg"],
+      "image/png": [".png"],
+      "image/webp": [".webp"],
+    },
     maxFiles: 1,
     disabled: isUploading,
   });

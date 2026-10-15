@@ -53,7 +53,6 @@ export function CategoryImageDropzone({
         "image/png": [".png"],
         "image/webp": [".webp"],
         "image/gif": [".gif"],
-        "image/svg+xml": [".svg"],
       },
       maxFiles: 1,
       maxSize: 5 * 1024 * 1024, // 5MB
