@@ -1,3 +1,5 @@
+"use client";
+
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
@@ -5,6 +7,7 @@ import Link from "next/link";
 import { ShoppingBagIcon } from "lucide-react";
 import { DISCOUNT_TYPE } from "@/types/discount";
 import type { AppliedDiscount } from "./DiscountCodeCard";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface SummaryItem {
   productId: string;
@@ -17,7 +20,6 @@ interface SummaryItem {
 }
 
 interface OrderSummaryCardProps {
-  storeSlug: string;
   items: SummaryItem[];
   subtotal: number;
   deliveryFee: number;
@@ -29,7 +31,6 @@ interface OrderSummaryCardProps {
 }
 
 export function OrderSummaryCard({
-  storeSlug,
   items,
   subtotal,
   deliveryFee,
@@ -39,6 +40,7 @@ export function OrderSummaryCard({
   currency,
   brandColor,
 }: OrderSummaryCardProps) {
+  const sp = useStorefrontPath();
   const itemsCount = items.reduce((acc, i) => acc + i.quantity, 0);
 
   return (
@@ -49,7 +51,7 @@ export function OrderSummaryCard({
           <span>Summary ({itemsCount} items)</span>
         </h5>
         <Link
-          href={`/${storeSlug}/cart`}
+          href={sp(`/cart`)}
           className="text-xs font-semibold underline"
           style={{ color: brandColor }}
         >

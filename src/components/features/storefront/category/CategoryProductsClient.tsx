@@ -11,6 +11,7 @@ import {
 import { ProductCard } from "../shared/ProductCard";
 import { getStoreBackgroundStyle } from "../shared/store-background";
 import { StorefrontEmptyState } from "../shared/StorefrontEmptyState";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface CategoryProductsClientProps {
   storeSlug: string;
@@ -30,6 +31,7 @@ export function CategoryProductsClient({
   initialLanding,
   initialProducts,
 }: CategoryProductsClientProps) {
+  const sp = useStorefrontPath();
   const {
     store,
     categories,
@@ -80,7 +82,7 @@ export function CategoryProductsClient({
         icon="📁"
         title="Category Not Found"
         description="We couldn't load the products for this category."
-        backHref={`/${storeSlug}`}
+        backHref={sp()}
       />
     );
   }

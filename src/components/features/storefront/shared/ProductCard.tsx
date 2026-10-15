@@ -17,6 +17,7 @@ import { getBrandColor, getCurrencySymbol } from "@/lib/utils";
 import { DEFAULT_BRAND_COLOR, SUCCESS_COLOR } from "@/lib/constants";
 import { usePublicLanding } from "@/hooks/use-storefront";
 import { richTextToPlainText } from "@/lib/rich-text";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 export type ProductVariant = StorefrontProductVariant;
 
@@ -35,6 +36,7 @@ export function ProductCard({
   brandColor = DEFAULT_BRAND_COLOR,
   currency = "BDT",
 }: ProductCardProps) {
+  const sp = useStorefrontPath();
   const addItem = useCartStore((state) => state.addItem);
   const items = useStoreCartItems(storeSlug);
   const [addedEffect, setAddedEffect] = useState(false);
@@ -94,7 +96,7 @@ export function ProductCard({
   if (layout === STOREFRONT_SECTION_LAYOUT.LIST) {
     return (
       <Link
-        href={`/${storeSlug}/products/${product.slug || product.id}`}
+        href={sp(`/products/${product.slug || product.id}`)}
         className="flex items-center justify-between gap-3 border-b border-border pb-4 mb-4 last:border-0"
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -171,7 +173,7 @@ export function ProductCard({
   // GRID View
   return (
     <Link
-      href={`/${storeSlug}/products/${product.slug || product.id}`}
+      href={sp(`/products/${product.slug || product.id}`)}
       className="rounded-2xl overflow-hidden h-full block"
     >
       {/* Image Header */}

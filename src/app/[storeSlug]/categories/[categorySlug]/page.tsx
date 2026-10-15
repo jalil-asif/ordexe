@@ -5,6 +5,8 @@ import {
   getCachedPublicCategoryProducts,
   getCachedPublicLandingData,
 } from "@/services/storefront.service";
+import { getStorefrontBase } from "@/lib/storefront-base.server";
+import { storefrontPath } from "@/lib/storefront-path";
 
 interface PageProps {
   params: Promise<{
@@ -32,9 +34,13 @@ export async function generateMetadata({
     // Fall back to slug-derived names
   }
 
+  const base = await getStorefrontBase(storeSlug);
   return {
     title: `${categoryName}`,
     description: `Browse all products in ${categoryName} at ${storeName}.`,
+    alternates: {
+      canonical: storefrontPath(base, `/categories/${categorySlug}`),
+    },
   };
 }
 

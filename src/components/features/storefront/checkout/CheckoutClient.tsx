@@ -37,6 +37,7 @@ import {
 } from "./AdminProductSearchDialog";
 import type { DeliveryOption } from "@/types/storefront";
 import { isPlanLimitError } from "@/lib/plan-limit";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface CheckoutClientProps {
   storeSlug: string;
@@ -64,6 +65,7 @@ export function CheckoutClient({
   adminStoreId,
   initialOrder,
 }: CheckoutClientProps) {
+  const sp = useStorefrontPath();
   const router = useRouter();
   const [isSuccessRedirecting, setIsSuccessRedirecting] = useState(false);
 
@@ -189,7 +191,7 @@ export function CheckoutClient({
         sessionStorage.setItem(`waUrl_${data.order?.id}`, data.whatsappUrl);
       }
 
-      router.push(`/${storeSlug}/orders/${data.order?.id}/send`);
+      router.push(sp(`/orders/${data.order?.id}/send`));
     },
     onError: (err) => {
       // The store hit its plan's monthly order cap; the API message is
@@ -342,14 +344,14 @@ export function CheckoutClient({
         </div>
         <div className="flex items-center gap-3 pt-2">
           <Button asChild variant="outline" className="rounded-full h-11 px-5">
-            <Link href={`/${storeSlug}/cart`}>View Bag</Link>
+            <Link href={sp(`/cart`)}>View Bag</Link>
           </Button>
           <Button
             asChild
             className="rounded-full h-11 px-6 font-bold"
             style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
           >
-            <Link href={`/${storeSlug}`}>Return to Store</Link>
+            <Link href={sp()}>Return to Store</Link>
           </Button>
         </div>
       </div>
@@ -374,7 +376,7 @@ export function CheckoutClient({
             asChild
             style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
           >
-            <Link href={`/${storeSlug}`}>Return to Store</Link>
+            <Link href={sp()}>Return to Store</Link>
           </Button>
         </div>
       </div>
@@ -453,7 +455,6 @@ export function CheckoutClient({
             />
 
             <OrderSummaryCard
-              storeSlug={storeSlug}
               items={displayItems}
               subtotal={displaySubtotal}
               deliveryFee={deliveryFee}

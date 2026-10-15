@@ -19,6 +19,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Image from "next/image";
 import { StoreAppearance, StoreMenu } from "@/types/storefront";
 import { getBrandColor } from "@/lib/utils";
+import {
+  useStorefrontBase,
+  useStorefrontPath,
+} from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { resolveStoreLink } from "@/lib/storefront-path";
 
 interface StorefrontHeaderProps {
   storeSlug: string;
@@ -35,6 +40,8 @@ export function StorefrontHeader({
   menus: propMenus,
   onOpenCart,
 }: StorefrontHeaderProps) {
+  const sp = useStorefrontPath();
+  const base = useStorefrontBase();
   const totalItems = useStoreCartTotalItems(storeSlug);
 
   const {
@@ -132,7 +139,7 @@ export function StorefrontHeader({
                     <div className="flex flex-col space-y-1 px-3">
                       <SheetClose asChild>
                         <Link
-                          href={`/${storeSlug}`}
+                          href={sp()}
                           className="px-3 py-2 text-sm font-medium rounded-md hover:bg-muted transition-colors text-foreground"
                         >
                           Home
@@ -147,7 +154,7 @@ export function StorefrontHeader({
                           {categories.map((category) => (
                             <SheetClose asChild key={category.id}>
                               <Link
-                                href={`/${storeSlug}/categories/${category.slug || category.id}`}
+                                href={sp(`/categories/${category.slug || category.id}`)}
                                 className="flex items-center px-3 py-2 text-sm font-medium rounded-md hover:bg-muted transition-colors text-foreground"
                               >
                                 {category.name}
@@ -165,7 +172,7 @@ export function StorefrontHeader({
                           {customMenus.map((menu) => (
                             <SheetClose asChild key={menu.id}>
                               <Link
-                                href={menu.link || "#"}
+                                href={resolveStoreLink(base, menu.link)}
                                 className="flex items-center px-3 py-2 text-sm font-medium rounded-md hover:bg-muted transition-colors text-foreground"
                               >
                                 {menu.name || menu.label}
@@ -182,7 +189,7 @@ export function StorefrontHeader({
 
             {/* Brand & Logo */}
             <Link
-              href={`/${storeSlug}`}
+              href={sp()}
               className="flex items-center gap-2 sm:gap-3 min-w-0"
             >
               <div
@@ -239,7 +246,7 @@ export function StorefrontHeader({
                 className="gap-1.5"
                 style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
               >
-                <Link href={`/${storeSlug}/cart`} onClick={onOpenCart}>
+                <Link href={sp(`/cart`)} onClick={onOpenCart}>
                   <ShoppingCart className="size-4" />
                   <span>Bag</span>
                   {totalItems > 0 && (
@@ -255,7 +262,6 @@ export function StorefrontHeader({
 
         {/* Navigation Menus Bar */}
         <StorefrontMenuBar
-          storeSlug={storeSlug}
           categories={categories}
           menus={customMenus}
         />

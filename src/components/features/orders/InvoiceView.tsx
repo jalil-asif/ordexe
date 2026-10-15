@@ -19,12 +19,14 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent } from "@/components/ui/card";
 import { getCurrencySymbol } from "@/lib/utils";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface InvoiceViewProps {
   order: Order;
 }
 
 export function InvoiceView({ order }: InvoiceViewProps) {
+  const sp = useStorefrontPath();
   const router = useRouter();
   const store = order.store;
   const storeLogo = store?.storeLogo;
@@ -82,7 +84,7 @@ export function InvoiceView({ order }: InvoiceViewProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => router.push(`/${store.slug}`)}
+                onClick={() => router.push(sp())}
                 title="Go to Store"
               >
                 <StoreIcon className="size-4" />

@@ -1,4 +1,5 @@
 import { api } from "@/lib/https";
+import { PUBLIC_REQUEST } from "@/services/storefront.service";
 import type { Order, OrdersQuery, PaginatedOrdersResponse, OrderStatus, PaymentStatus, AdminOrderPayload } from "@/types/order";
 
 export const getOrders = async (storeId: string, query: OrdersQuery) => {
@@ -28,7 +29,7 @@ export const getOrderById = async (storeId: string, orderId: string) => {
 };
 
 export const getPublicOrderById = async (storeSlug: string, orderId: string) => {
-  return api.get<Order>(`/s/${storeSlug}/orders/${orderId}`);
+  return api.get<Order>(`/s/${storeSlug}/orders/${orderId}`, PUBLIC_REQUEST);
 };
 
 export const updateAdminOrder = async (storeId: string, orderId: string, data: AdminOrderPayload) => {

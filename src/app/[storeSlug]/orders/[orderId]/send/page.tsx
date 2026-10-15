@@ -10,13 +10,15 @@ import {
   FileText,
   ArrowRight,
 } from "lucide-react";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 export default function OrderSendPage({
   params,
 }: {
   params: Promise<{ storeSlug: string; orderId: string }>;
 }) {
-  const { storeSlug, orderId } = use(params);
+  const sp = useStorefrontPath();
+  const { orderId } = use(params);
   const router = useRouter();
 
   return (
@@ -57,7 +59,7 @@ export default function OrderSendPage({
               variant="outline"
               size="lg"
               className="w-full"
-              onClick={() => router.push(`/${storeSlug}/orders/${orderId}`)}
+              onClick={() => router.push(sp(`/orders/${orderId}`))}
             >
               <FileText className="w-4 h-4" />
               View Invoice
@@ -67,7 +69,7 @@ export default function OrderSendPage({
               variant="ghost"
               size="lg"
               className="w-full gap-2"
-              onClick={() => router.push(`/${storeSlug}`)}
+              onClick={() => router.push(sp())}
             >
               Return to Store
               <ArrowRight className="w-4 h-4" />

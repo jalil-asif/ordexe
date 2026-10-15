@@ -13,6 +13,7 @@ import {
 } from "@/store/use-cart-store";
 import Image from "next/image";
 import type { PublicLandingData } from "@/types/storefront";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface CartClientProps {
   storeSlug: string;
@@ -20,6 +21,7 @@ interface CartClientProps {
 }
 
 export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
+  const sp = useStorefrontPath();
   const router = useRouter();
   const items = useStoreCartItems(storeSlug);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
@@ -64,7 +66,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
               className="mt-2"
               style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
             >
-              <Link href={`/${storeSlug}`}>Browse products</Link>
+              <Link href={sp()}>Browse products</Link>
             </Button>
           </div>
         ) : (
@@ -177,7 +179,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
             <Button
               type="button"
               size="lg"
-              onClick={() => router.push(`/${storeSlug}/checkout`)}
+              onClick={() => router.push(sp(`/checkout`))}
               className="w-full gap-2"
               style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
               disabled={isCheckoutDisabled}

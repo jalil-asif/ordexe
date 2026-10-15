@@ -107,8 +107,12 @@ export const reorderStoreMenus = (storeId: string, orderedIds: string[]) =>
   });
 
 // ── Public Customer Storefront APIs ──
+// Called from store hosts (subdomains, custom domains), which the API allows
+// without credentials; no cookies are needed for public endpoints.
+export const PUBLIC_REQUEST = { withCredentials: false } as const;
+
 export const getPublicLandingData = (storeSlug: string) =>
-  api.get<PublicLandingData>(`/s/${storeSlug}`);
+  api.get<PublicLandingData>(`/s/${storeSlug}`, PUBLIC_REQUEST);
 
 export const getCachedPublicLandingData = cache((storeSlug: string) =>
   getPublicLandingData(storeSlug)
@@ -119,11 +123,15 @@ export const getPublicProducts = (
   query: { categoryId?: string; search?: string; page?: number; limit?: number } = {}
 ) =>
   api.get<{ data: StorefrontProduct[]; total: number; page: number; limit: number }>(`/s/${storeSlug}/products`, {
+    ...PUBLIC_REQUEST,
     params: query,
   });
 
 export const getPublicProductDetail = (storeSlug: string, productSlugOrId: string) =>
-  api.get<StorefrontProduct>(`/s/${storeSlug}/products/${productSlugOrId}`);
+  api.get<StorefrontProduct>(
+    `/s/${storeSlug}/products/${productSlugOrId}`,
+    PUBLIC_REQUEST,
+  );
 
 // Per-request deduped server fetchers so generateMetadata, layout, and page
 // share one API call, and pages can hydrate client queries via initialData.
@@ -139,12 +147,17 @@ export const getCachedPublicCheckoutConfig = cache((storeSlug: string) =>
 );
 
 export const getPublicCheckoutConfig = (storeSlug: string) =>
-  api.get<CheckoutField[]>(`/s/${storeSlug}/checkout-config`);
+  api.get<CheckoutField[]>(`/s/${storeSlug}/checkout-config`, PUBLIC_REQUEST);
 
 export const validateDiscountCode = (
   storeSlug: string,
   payload: { code: string; subtotal: number; itemsCount: number }
-) => api.post<ValidateDiscountResponse>(`/s/${storeSlug}/validate-discount`, payload);
+) =>
+  api.post<ValidateDiscountResponse>(
+    `/s/${storeSlug}/validate-discount`,
+    payload,
+    PUBLIC_REQUEST,
+  );
 
 export const placeCheckoutOrder = (
   storeSlug: string,
@@ -158,7 +171,12 @@ export const placeCheckoutOrder = (
     note?: string;
     items: { productId: string; variantId?: string; quantity: number }[];
   }
-) => api.post<CheckoutOrderResponse>(`/s/${storeSlug}/checkout`, payload);
+) =>
+  api.post<CheckoutOrderResponse>(
+    `/s/${storeSlug}/checkout`,
+    payload,
+    PUBLIC_REQUEST,
+  );
 
 export const getPublicDeliveryOptions = (storeSlug: string) =>
-  api.get<DeliveryOption[]>(`/s/${storeSlug}/delivery-options`);
+  api.get<DeliveryOption[]>(`/s/${storeSlug}/delivery-options`, PUBLIC_REQUEST);

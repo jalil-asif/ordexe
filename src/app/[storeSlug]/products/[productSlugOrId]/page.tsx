@@ -6,6 +6,8 @@ import {
   getCachedPublicProductDetail,
 } from "@/services/storefront.service";
 import { richTextToPlainText } from "@/lib/rich-text";
+import { getStorefrontBase } from "@/lib/storefront-base.server";
+import { storefrontPath } from "@/lib/storefront-path";
 
 interface PageProps {
   params: Promise<{
@@ -18,13 +20,20 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { storeSlug, productSlugOrId } = await params;
+  const base = await getStorefrontBase(storeSlug);
   try {
     const product = await getCachedPublicProductDetail(
       storeSlug,
       productSlugOrId,
     );
+    const canonical = storefrontPath(
+      base,
+      `/products/${product.slug ?? productSlugOrId}`,
+    );
     return {
       title: `${product.name}`,
+      alternates: { canonical },
+      openGraph: { url: canonical },
       description:
         richTextToPlainText(product.description, 160) ||
         `Buy ${product.name} at ${storeSlug.toUpperCase()}`,

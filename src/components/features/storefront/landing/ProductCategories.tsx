@@ -1,14 +1,16 @@
+"use client";
+
 import { ProductCategory } from "@/types/product";
 import Image from "next/image";
 import Link from "next/link";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 const ProductCategories = ({
   categories,
-  storeSlug,
 }: {
   categories: ProductCategory[];
-  storeSlug: string;
 }) => {
+  const sp = useStorefrontPath();
   return (
     <div className="px-4 mt-8">
       <h1 className="text-xl font-semibold text-center">Season Collection</h1>
@@ -17,7 +19,7 @@ const ProductCategories = ({
           {categories?.map((category) => (
             <div key={category.id} className="flex flex-col items-center">
               <Link
-                href={`/${storeSlug}/categories/${category.slug || category.id}`}
+                href={sp(`/categories/${category.slug || category.id}`)}
                 className="h-15 sm:h-25 w-15 sm:w-25 rounded-2xl overflow-hidden shadow block"
               >
                 <Image

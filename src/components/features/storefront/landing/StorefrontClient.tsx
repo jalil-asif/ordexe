@@ -86,7 +86,7 @@ export function StorefrontClient({
         </div>
       )}
       {store.showCategories && categories.length && (
-        <ProductCategories categories={categories} storeSlug={storeSlug} />
+        <ProductCategories categories={categories} />
       )}
 
       {/* Main Content Layout Sections */}

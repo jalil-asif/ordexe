@@ -25,6 +25,7 @@ import { ProductVariantSelector } from "./ProductVariantSelector";
 import { QuantityStepper } from "./QuantityStepper";
 import { ProductShareButton } from "./ProductShareButton";
 import { RelatedProductsSection } from "./RelatedProductsSection";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface ProductDetailsClientProps {
   storeSlug: string;
@@ -39,6 +40,7 @@ export function ProductDetailsClient({
   initialLanding,
   initialProduct,
 }: ProductDetailsClientProps) {
+  const sp = useStorefrontPath();
   const {
     store,
     brandColor,
@@ -141,7 +143,7 @@ export function ProductDetailsClient({
         icon="🛍️"
         title="Product Not Found"
         description="This product might be unavailable or the link has expired."
-        backHref={`/${storeSlug}`}
+        backHref={sp()}
       />
     );
   }
