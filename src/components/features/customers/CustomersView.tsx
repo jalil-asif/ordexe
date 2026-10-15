@@ -21,6 +21,7 @@ import type { CustomersQuery } from "@/types/customer";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
+import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 
 interface CustomersViewProps {
   storeId: string;
@@ -111,6 +112,17 @@ export function CustomersView({ storeId }: CustomersViewProps) {
   
   const { mutate: exportCustomers } = useExportCustomers(storeId);
   const { mutateAsync: importCustomersAsync, isPending: isImporting } = useImportCustomers(storeId);
+  const handlePlanLimit = usePlanLimitHandler(storeId);
+
+  // The dialog shows the error inline; a plan restriction also offers an upgrade.
+  const handleImportFile = async (file: File) => {
+    try {
+      return await importCustomersAsync(file);
+    } catch (error) {
+      handlePlanLimit(error);
+      throw error;
+    }
+  };
   const { mutate: downloadTemplate } = useDownloadCustomerTemplate(storeId);
 
   const handleExport = () => {
@@ -136,7 +148,7 @@ export function CustomersView({ storeId }: CustomersViewProps) {
       </div>
 
       <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-        <CustomersToolbar onExportClick={handleExport} onImportClick={handleImport} />
+        <CustomersToolbar storeId={storeId} onExportClick={handleExport} onImportClick={handleImport} />
 
         {isError ? (
           <div className="p-8 text-center bg-destructive/5 text-destructive font-medium text-sm">
@@ -161,7 +173,7 @@ export function CustomersView({ storeId }: CustomersViewProps) {
         description="Upload a CSV file to import customers."
         templateFileName="customers-template.csv"
         onDownloadTemplate={() => downloadTemplate()}
-        onImport={importCustomersAsync}
+        onImport={handleImportFile}
         isPending={isImporting}
       />
     </div>

@@ -215,7 +215,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <ProductsHeader onAddProduct={handleAddProduct} onImport={handleImport} />
+      <ProductsHeader storeId={storeId} onAddProduct={handleAddProduct} onImport={handleImport} />
 
       {/* Main Table Card Container */}
       <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">

@@ -149,7 +149,7 @@ export function OrdersView({ storeId }: OrdersViewProps) {
       </div>
 
       <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <OrdersToolbar onExportClick={handleExport} />
+        <OrdersToolbar storeId={storeId} onExportClick={handleExport} />
 
         {isError ? (
           <div className="p-8 text-center bg-destructive/5 text-destructive font-medium text-sm">

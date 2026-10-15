@@ -4,11 +4,17 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
-import { formatPlanLimitMessage, getPlanLimitDetails } from "@/lib/plan-limit";
+import {
+  formatFeatureUnavailableMessage,
+  formatPlanLimitMessage,
+  getPlanLimitDetails,
+  getUnavailableFeature,
+} from "@/lib/plan-limit";
 
 /**
  * Returns a handler for mutation errors. When the API reports
- * PLAN_LIMIT_REACHED it shows an "Upgrade" toast and returns true; otherwise
+ * PLAN_LIMIT_REACHED or FEATURE_NOT_AVAILABLE it shows an "Upgrade" toast and
+ * returns true; otherwise
  * it returns false so the caller falls through to its usual error toast.
  *
  * A toast (not a dialog) is used because these errors surface mid-form and a
@@ -25,10 +31,13 @@ export function usePlanLimitHandler(storeId?: string) {
   return useCallback(
     (error: unknown): boolean => {
       const details = getPlanLimitDetails(error);
-      if (!details) return false;
+      const unavailableFeature = details ? null : getUnavailableFeature(error);
+      if (!details && !unavailableFeature) return false;
 
-      toast.error("Plan limit reached", {
-        description: formatPlanLimitMessage(details),
+      toast.error(details ? "Plan limit reached" : "Upgrade to use this", {
+        description: details
+          ? formatPlanLimitMessage(details)
+          : formatFeatureUnavailableMessage(unavailableFeature!),
         duration: 8000,
         action: targetStoreId
           ? {

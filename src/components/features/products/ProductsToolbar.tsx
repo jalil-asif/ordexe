@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import { Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
 import { ProductsSearch } from "./ProductsSearch";
 import { ProductsFilter } from "./ProductsFilter";
 import { ProductsSort } from "./ProductsSort";
@@ -26,16 +25,7 @@ export function ProductsToolbar({
         <ProductsFilter storeId={storeId} />
         <ProductsSort />
 
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onExportClick}
-          className="gap-1.5"
-        >
-          <Download className="size-3.5" />
-          <span>Export</span>
-        </Button>
+        <CsvActionButton storeId={storeId} action="export" onClick={onExportClick} />
       </div>
     </div>
   );

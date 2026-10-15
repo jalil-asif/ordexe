@@ -9,12 +9,14 @@ import {
   createPaymentRequest,
   getPaymentChannels,
   getStoreBilling,
+  getStoreEntitlements,
   getStorePaymentRequests,
   getSubscriptionPlans,
 } from "@/services/billing.service";
 import { SUBSCRIPTION_PLANS } from "@/data/subscription-plans";
 import { mergePlanCatalog } from "@/lib/subscription";
 import type { ApiError } from "@/lib/https";
+import type { SubscriptionFeatureKey } from "@/types/subscription";
 import type {
   CreatePaymentRequestPayload,
   PaymentRequest,
@@ -29,6 +31,8 @@ export const billingKeys = {
   store: (storeId: string) => ["billing", "store", storeId] as const,
   overview: (storeId: string) =>
     ["billing", "store", storeId, "overview"] as const,
+  entitlements: (storeId: string) =>
+    ["billing", "store", storeId, "entitlements"] as const,
   requests: (storeId: string, query: PaymentRequestsQuery = {}) =>
     ["billing", "store", storeId, "requests", query] as const,
 };
@@ -69,6 +73,30 @@ export function useStoreBilling(storeId: string | undefined) {
     staleTime: 60 * 1000,
     retry: 1,
   });
+}
+
+/** Plan features of a store; readable by every member, unlike billing. */
+export function useStoreEntitlements(storeId: string | undefined) {
+  return useQuery({
+    queryKey: billingKeys.entitlements(storeId ?? ""),
+    queryFn: () => getStoreEntitlements(storeId as string),
+    enabled: Boolean(storeId),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+/**
+ * Whether the store's plan includes a toggle feature. `undefined` while
+ * loading, so callers can avoid flashing a locked state.
+ */
+export function useFeatureEnabled(
+  storeId: string | undefined,
+  feature: SubscriptionFeatureKey,
+): boolean | undefined {
+  const { data } = useStoreEntitlements(storeId);
+  if (!data) return undefined;
+  const config = data.features[feature];
+  return Boolean(config && "enabled" in config && config.enabled);
 }
 
 export function useStorePaymentRequests(

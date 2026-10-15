@@ -19,7 +19,8 @@ export type SubscriptionFeatureKey =
   | "branding-removal"
   | "multiple-stores"
   | "max-staff-accounts"
-  | "dedicated-account-manager";
+  | "dedicated-account-manager"
+  | "csv-import-export";
 
 export type SubscriptionFeatureCategory =
   | "Store & Orders"

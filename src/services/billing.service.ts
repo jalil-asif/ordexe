@@ -7,6 +7,7 @@ import type {
   PaymentRequest,
   PaymentRequestsQuery,
   StoreBilling,
+  StoreEntitlements,
 } from "@/types/billing";
 
 export const getSubscriptionPlans = async () =>
@@ -17,6 +18,9 @@ export const getPaymentChannels = async () =>
 
 export const getStoreBilling = (storeId: string) =>
   api.get<StoreBilling>(`/stores/${storeId}/billing/subscription`);
+
+export const getStoreEntitlements = (storeId: string) =>
+  api.get<StoreEntitlements>(`/stores/${storeId}/billing/entitlements`);
 
 export const getStorePaymentRequests = (
   storeId: string,

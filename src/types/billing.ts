@@ -205,6 +205,12 @@ export interface StoreBilling {
 /* -------------------------------------------------------------------------- */
 
 export const PLAN_LIMIT_REACHED = "PLAN_LIMIT_REACHED";
+export const FEATURE_NOT_AVAILABLE = "FEATURE_NOT_AVAILABLE";
+
+/** `GET /stores/:storeId/billing/entitlements`, readable by every member. */
+export interface StoreEntitlements {
+  features: Partial<Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>>;
+}
 
 export interface PlanLimitErrorDetails {
   feature: SubscriptionFeatureKey;

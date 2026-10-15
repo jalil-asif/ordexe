@@ -1,16 +1,21 @@
 "use client";
 
 import { useCustomerFilterStore } from "@/store/use-customer-filter-store";
-import { Download, Upload, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
 
 interface CustomersToolbarProps {
+  storeId: string;
   onExportClick?: () => void;
   onImportClick?: () => void;
 }
 
-export function CustomersToolbar({ onExportClick, onImportClick }: CustomersToolbarProps) {
+export function CustomersToolbar({
+  storeId,
+  onExportClick,
+  onImportClick,
+}: CustomersToolbarProps) {
   const { searchQuery, setSearchQuery, isWholesale, setIsWholesale } =
     useCustomerFilterStore();
 
@@ -37,14 +42,8 @@ export function CustomersToolbar({ onExportClick, onImportClick }: CustomersTool
           />
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={onImportClick}>
-            <Upload className="mr-2 h-4 w-4" />
-            Import
-          </Button>
-          <Button variant="outline" size="sm" onClick={onExportClick}>
-            <Download className="mr-2 h-4 w-4" />
-            Export
-          </Button>
+          <CsvActionButton storeId={storeId} action="import" onClick={onImportClick} />
+          <CsvActionButton storeId={storeId} action="export" onClick={onExportClick} />
         </div>
       </div>
 

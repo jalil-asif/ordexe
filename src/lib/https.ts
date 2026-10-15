@@ -66,12 +66,29 @@ export const apiClient = axios.create({
 });
 
 /**
+ * File downloads use `responseType: "blob"`, so their JSON error bodies
+ * arrive as a Blob and must be parsed to keep the message and code.
+ */
+async function readErrorPayload(
+  data: ApiErrorPayload | Blob | undefined,
+): Promise<ApiErrorPayload | undefined> {
+  if (typeof Blob !== "undefined" && data instanceof Blob) {
+    try {
+      return JSON.parse(await data.text()) as ApiErrorPayload;
+    } catch {
+      return undefined;
+    }
+  }
+  return data as ApiErrorPayload | undefined;
+}
+
+/**
  * Response Interceptor
  * Normalize every error into ApiError.
  */
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
-  (error: AxiosError<ApiErrorPayload>) => {
+  async (error: AxiosError<ApiErrorPayload | Blob>) => {
     if (!error.response) {
       return Promise.reject(
         new ApiError({ message: "Network Error", status: 0 }, 0),
@@ -80,7 +97,9 @@ apiClient.interceptors.response.use(
 
     return Promise.reject(
       new ApiError(
-        error.response.data ?? { message: error.message },
+        (await readErrorPayload(error.response.data)) ?? {
+          message: error.message,
+        },
         error.response.status,
       ),
     );
