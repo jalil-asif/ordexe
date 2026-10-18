@@ -48,14 +48,13 @@ export interface DeliveryOption {
   createdAt: string;
 }
 
+/** Public variant view: no SKU or stock count (see the API's public mapper). */
 export interface StorefrontProductVariant {
   id: string;
-  productId?: string;
   name: string;
   price?: number | string;
-  sku?: string;
+  originalPrice?: number | string | null;
   isActive?: boolean;
-  stock?: number;
 }
 
 export interface StorefrontProductImage {
@@ -63,10 +62,10 @@ export interface StorefrontProductImage {
   alt?: string;
 }
 
+/** Public product view: no cost price, stock, SKU or order limits. */
 export interface StorefrontProduct {
   id: string;
-  storeId?: string;
-  categoryId?: string;
+  categoryId?: string | null;
   name: string;
   slug?: string;
   description?: string;
@@ -74,14 +73,12 @@ export interface StorefrontProduct {
   originalPrice?: number | string;
   images?: StorefrontProductImage[] | string[];
   variants?: StorefrontProductVariant[];
-  isActive?: boolean;
-  isVisible?: boolean;
   isSoldOut?: boolean;
   category?: {
     id: string;
     name: string;
     slug: string;
-  };
+  } | null;
 }
 
 export const STOREFRONT_SECTION_TYPE = {
