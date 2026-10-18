@@ -1,13 +1,12 @@
 "use client";
 
 import { format } from "date-fns";
-import { ORDER_STATUS, PAYMENT_STATUS, type Order, type OrderItem } from "@/types/order";
+import { ORDER_STATUS, PAYMENT_STATUS, type PublicOrder } from "@/types/order";
 import Image from "next/image";
 
 import { useRouter } from "next/navigation";
 
 import {
-  Edit,
   Printer,
   Download,
   Store as StoreIcon,
@@ -22,7 +21,7 @@ import { getCurrencySymbol } from "@/lib/utils";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface InvoiceViewProps {
-  order: Order;
+  order: PublicOrder;
 }
 
 export function InvoiceView({ order }: InvoiceViewProps) {
@@ -30,7 +29,7 @@ export function InvoiceView({ order }: InvoiceViewProps) {
   const router = useRouter();
   const store = order.store;
   const storeLogo = store?.storeLogo;
-  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
+  const currencySymbol = getCurrencySymbol(store.currency ?? undefined);
 
   return (
     <Card className="max-w-xl mx-auto">
@@ -52,18 +51,6 @@ export function InvoiceView({ order }: InvoiceViewProps) {
 
           {/* Action Icons */}
           <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() =>
-                router.push(
-                  `/admin/stores/${order.storeId}/orders/${order.id}/edit`,
-                )
-              }
-              title="Edit Order"
-            >
-              <Edit className="size-4" />
-            </Button>
             <Button
               variant="ghost"
               size="icon"
@@ -140,7 +127,7 @@ export function InvoiceView({ order }: InvoiceViewProps) {
         {/* Items */}
         <h3 className="font-semibold text-foreground text-base mb-4">Items</h3>
         <div className="space-y-4 mb-6">
-          {order.items?.map((item: OrderItem) => (
+          {order.items.map((item) => (
             <div
               key={item.id}
               className="flex justify-between items-start gap-4 text-sm"

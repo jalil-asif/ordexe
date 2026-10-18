@@ -84,6 +84,40 @@ export interface Order {
   updatedAt: string;
 }
 
+/** An order as the storefront sees it (GET /s/:slug/orders/:id and checkout). */
+export interface PublicOrder {
+  id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  customerName: string;
+  customerPhone: string | null;
+  items: Pick<
+    OrderItem,
+    | "id"
+    | "productName"
+    | "variantName"
+    | "productImage"
+    | "unitPrice"
+    | "quantity"
+    | "totalPrice"
+  >[];
+  subtotal: number;
+  discountAmount: number;
+  discountCode: string | null;
+  deliveryFee: number;
+  deliveryOptionName: string | null;
+  total: number;
+  createdAt: string;
+  store: {
+    name: string;
+    slug: string;
+    storeLogo: string | null;
+    phone: string | null;
+    currency: string | null;
+  };
+}
+
 export interface OrdersQuery {
   search?: string;
   status?: OrderStatus;

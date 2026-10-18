@@ -1,4 +1,5 @@
 import type { DiscountValueType } from "./discount";
+import type { PublicOrder } from "./order";
 import { ProductCategory } from "./product";
 import { StoreMeta } from "./store";
 
@@ -225,13 +226,6 @@ export interface ValidateDiscountResponse {
 }
 
 export interface CheckoutOrderResponse {
-  order: {
-    id: string;
-    orderNumber?: string;
-    totalAmount?: number | string;
-    status?: string;
-    createdAt?: string;
-    [key: string]: unknown;
-  };
+  order: PublicOrder;
   whatsappUrl: string;
 }
