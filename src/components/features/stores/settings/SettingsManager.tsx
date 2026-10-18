@@ -23,7 +23,6 @@ import {
 export function SettingsManager({ storeId }: { storeId: string }) {
   const { store, isLoading, error } = useStore(storeId);
   const updateStore = useUpdateStore();
-  console.log(store);
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsSchema),
     defaultValues: {

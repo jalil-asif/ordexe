@@ -10,7 +10,7 @@ import {
   useUpdateStorefrontSection,
   useDeleteStorefrontSection,
 } from "@/hooks/use-website-design";
-import type { StorefrontSection } from "@/types/storefront";
+import type { StorefrontSection, MapConfig } from "@/types/storefront";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import {
@@ -48,7 +48,7 @@ export const MapSectionCard = memo(function MapSectionCard({
   });
 
   const currentTitle = section.title || "";
-  const config = (section.config || {}) as Record<string, any>;
+  const config = (section.config || {}) as Partial<MapConfig>;
   const currentAddress = config.address || "";
   const currentLat = config.latitude ?? 23.8103;
   const currentLng = config.longitude ?? 90.4125;

@@ -13,18 +13,6 @@ const nextConfig: NextConfig = {
         port: "",
         pathname: "**",
       },
-      {
-        protocol: "https",
-        hostname: "img.magnific.com",
-        port: "",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "placehold.net",
-        port: "",
-        pathname: "**",
-      },
     ],
   },
 };

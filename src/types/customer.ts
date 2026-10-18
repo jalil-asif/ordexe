@@ -1,3 +1,5 @@
+import type { Order } from "./order";
+
 export interface Customer {
   id: string;
   storeId: string;
@@ -14,7 +16,7 @@ export interface Customer {
   notes?: string | null;
   createdAt: string;
   updatedAt: string;
-  orders?: any[];
+  orders?: Order[];
 }
 
 export interface CustomersQuery {

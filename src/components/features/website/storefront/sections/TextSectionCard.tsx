@@ -11,7 +11,7 @@ import {
   useUpdateStorefrontSection,
   useDeleteStorefrontSection,
 } from "@/hooks/use-website-design";
-import type { StorefrontSection } from "@/types/storefront";
+import type { StorefrontSection, TextConfig } from "@/types/storefront";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import {
@@ -49,7 +49,8 @@ export const TextSectionCard = memo(function TextSectionCard({
   });
 
   const currentTitle = section.title || "";
-  const currentDescription = (section.config as any)?.description || "";
+  const currentDescription =
+    (section.config as Partial<TextConfig> | null)?.description || "";
 
   return (
     <DesignCard>

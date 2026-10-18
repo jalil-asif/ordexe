@@ -10,7 +10,7 @@ import {
   useUpdateStorefrontSection,
   useDeleteStorefrontSection,
 } from "@/hooks/use-website-design";
-import type { StorefrontSection } from "@/types/storefront";
+import type { StorefrontSection, ImageConfig } from "@/types/storefront";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import {
@@ -49,8 +49,9 @@ export const ImageSectionCard = memo(function ImageSectionCard({
   });
 
   const currentTitle = section.title || "";
-  const currentImageUrl = (section.config as any)?.imageUrl || "";
-  const currentLink = (section.config as any)?.link || "";
+  const config = (section.config || {}) as Partial<ImageConfig>;
+  const currentImageUrl = config.imageUrl || "";
+  const currentLink = config.link || "";
 
   return (
     <DesignCard>
