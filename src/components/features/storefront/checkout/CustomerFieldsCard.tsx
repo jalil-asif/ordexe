@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ResolvedCheckoutFields } from "./checkout-fields";
 import type { CheckoutFormValues } from "./CheckoutClient";
+import { INVALID_PHONE_MESSAGE, isValidPhone } from "@/lib/phone";
 
 interface CustomerFieldsCardProps {
   fields: ResolvedCheckoutFields;
@@ -65,7 +66,12 @@ export function CustomerFieldsCard({ fields }: CustomerFieldsCardProps) {
                   required: fields.phone.required
                     ? `${fields.phone.label} is required`
                     : false,
+                  validate: (value) =>
+                    !value?.trim() ||
+                    isValidPhone(value) ||
+                    INVALID_PHONE_MESSAGE,
                 })}
+                inputMode="tel"
                 placeholder="+8801700000000"
               />
               {errors.customerPhone && (
