@@ -4,118 +4,116 @@ import { Footer } from "@/components/layouts/Footer";
 import { LegalBanner } from "@/components/common/LegalBanner";
 
 export const metadata: Metadata = {
-  title: "Security & Compliance - Ordexe",
-  description: "Security and Compliance information for Ordexe Business Suite.",
+  title: "Security - Ordexe",
+  description: "How Ordexe protects your store, your customers and your account.",
 };
 
+// Every statement here must stay true of the running system; do not add
+// certifications or audits until they exist.
 export default function SecurityPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
       <main className="flex-1">
-        <LegalBanner title="Security & Compliance" date="August 10, 2026" />
+        <LegalBanner title="Security" date="October 18, 2026" />
         <div className="py-16 mx-auto max-w-3xl px-4 md:px-8">
           <div className="space-y-8 text-foreground/80">
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                1. Security Architecture
+                1. Encrypted connections
               </h2>
-              <p className="leading-relaxed mb-4">
-                At Ordexe, we take security seriously. Our platform is built on
-                modern, secure infrastructure designed to protect your data and
-                ensure high availability. We employ industry-standard
-                encryption, continuous monitoring, and automated threat
-                detection to safeguard your business operations.
+              <p className="leading-relaxed">
+                Every page and API request, including storefronts on your own
+                domain, is served over HTTPS. Traffic is encrypted between your
+                visitors and Cloudflare and again between Cloudflare and our
+                servers.
               </p>
             </section>
 
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                2. Data Protection
+                2. Your account
               </h2>
-              <p className="leading-relaxed mb-4">
-                We implement robust data protection measures across all layers
-                of our service:
-              </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
-                  <strong>Encryption in Transit:</strong> All data transmitted
-                  between your clients and our servers is encrypted using TLS
-                  1.3 or higher.
+                  You sign in with Google, so Ordexe never stores a password
+                  for you. Google&apos;s own protections, such as two-step
+                  verification, apply to your Ordexe sign-in.
                 </li>
                 <li>
-                  <strong>Encryption at Rest:</strong> All customer data is
-                  encrypted at rest using AES-256 encryption.
+                  Sessions are kept in secure, HTTP-only cookies that scripts on
+                  a page cannot read.
                 </li>
                 <li>
-                  <strong>Access Controls:</strong> We use principle of least
-                  privilege (PoLP) and robust multi-factor authentication (MFA)
-                  for internal access to production systems.
-                </li>
-                <li>
-                  <strong>Data Backups:</strong> Automated daily backups with
-                  cross-region replication for disaster recovery.
+                  You can sign out of every device at once from your account
+                  settings.
                 </li>
               </ul>
             </section>
 
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                3. Compliance Certifications
+                3. Your store&apos;s data
               </h2>
-              <p className="leading-relaxed mb-4">
-                We are committed to meeting and exceeding industry compliance
-                standards. Our compliance program includes:
-              </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
-                  <strong>SOC 2 Type II:</strong> We undergo annual audits to
-                  verify our security, availability, and confidentiality
-                  controls.
+                  Each store&apos;s products, orders and customers are kept
+                  separate; every request is checked against the store it
+                  belongs to.
                 </li>
                 <li>
-                  <strong>GDPR Compliance:</strong> We adhere to the General
-                  Data Protection Regulation for our European customers.
+                  Team members get a role (admin, staff or viewer) that limits
+                  what they can see and change.
                 </li>
                 <li>
-                  <strong>CCPA Compliance:</strong> We comply with the
-                  California Consumer Privacy Act requirements for data privacy.
+                  Your storefront shows shoppers only what they need: prices,
+                  photos and descriptions. Cost prices, stock counts and
+                  customer details stay in your dashboard.
+                </li>
+                <li>
+                  Product images are stored on Cloudflare R2. The database is
+                  backed up regularly.
                 </li>
               </ul>
             </section>
 
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                4. Vulnerability Management
+                4. Payments
               </h2>
-              <p className="leading-relaxed mb-4">
-                We maintain a proactive approach to vulnerability management:
+              <p className="leading-relaxed">
+                Ordexe does not handle card or wallet credentials. Subscription
+                payments are made directly through bKash or Nagad, and you send
+                us only the transaction ID to confirm them.
               </p>
-              <ul className="list-disc pl-5 space-y-2">
-                <li>
-                  Regular automated vulnerability scanning of our infrastructure
-                  and applications.
-                </li>
-                <li>
-                  Annual penetration testing conducted by independent
-                  third-party security firms.
-                </li>
-                <li>
-                  A responsible disclosure program encouraging security
-                  researchers to report vulnerabilities safely.
-                </li>
-              </ul>
             </section>
 
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                5. Report a Security Issue
+                5. Abuse protection
+              </h2>
+              <p className="leading-relaxed">
+                Sign-in, checkout and other sensitive actions are rate limited,
+                and the service sits behind Cloudflare&apos;s network
+                protection.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-xl font-semibold text-foreground mb-3">
+                6. Report a security issue
               </h2>
               <p className="leading-relaxed">
                 If you believe you have found a security vulnerability in
-                Ordexe, please report it to us immediately at info@ordexe.com.
-                We request that you do not publicly disclose the issue until we
-                have had a chance to address it.
+                Ordexe, please email us at{" "}
+                <a
+                  href="mailto:support@ordexe.app"
+                  className="underline font-medium text-foreground"
+                >
+                  support@ordexe.app
+                </a>
+                . Please do not disclose it publicly until we have had a chance
+                to fix it.
               </p>
             </section>
           </div>

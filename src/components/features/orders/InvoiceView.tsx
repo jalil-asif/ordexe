@@ -99,9 +99,6 @@ export function InvoiceView({ order }: InvoiceViewProps) {
             <h2 className="text-xl font-semibold text-foreground">
               {store?.name || "Store"}
             </h2>
-            <p className="text-sm text-muted-foreground">
-              take.app/{store?.slug || "store"}
-            </p>
             {(store?.phone || order.customerPhone) && (
               <p className="text-sm text-muted-foreground">
                 {store?.phone || order.customerPhone}

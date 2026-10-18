@@ -76,10 +76,10 @@ export default function Home() {
       </div>
       <div className="border-t border-border lg:w-[calc(100%-12.5rem)] mt-25 mx-auto px-6 h-25 flex max-sm:flex-col items-center justify-center sm:justify-between text-sm text-foreground/70 text-center">
         <a
-          href="mailto:info@ordexe.app"
+          href="mailto:support@ordexe.app"
           className="text-foreground/70 hover:text-foreground"
         >
-          info@ordexe.app
+          support@ordexe.app
         </a>
         <p>&copy; 2026 Ordexe. All rights reserved.</p>
       </div>

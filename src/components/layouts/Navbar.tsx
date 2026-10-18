@@ -107,12 +107,6 @@ export function Navbar() {
             </NavigationMenu> */}
 
             <Link
-              href="/about"
-              className="rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-            >
-              Demos
-            </Link>
-            <Link
               href="/pricing"
               className="rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
             >
@@ -170,12 +164,6 @@ export function Navbar() {
                     className="rounded-md px-3 py-2 text-base font-medium text-foreground hover:bg-muted"
                   >
                     Get started
-                  </Link>
-                  <Link
-                    href="/demos"
-                    className="rounded-md px-3 py-2 text-base font-medium text-foreground hover:bg-muted"
-                  >
-                    Demos
                   </Link>
                   <Link
                     href="/pricing"

@@ -4,34 +4,30 @@ import Link from "next/link";
 
 const features = [
   {
-    title: "Manage 3D Storefronts.",
+    title: "Orders straight to WhatsApp.",
     description:
-      "Easily manage and deploy immersive 3D catalogs across all platforms. Synchronize your inventory without switching accounts or leaving the dashboard.",
-    link: "/features/storefronts",
+      "Shoppers check out on your store and the order arrives in your WhatsApp with the items, total and customer details, ready to confirm. Every order is also saved in your dashboard.",
   },
   {
-    title: "Unified Spatial Inbox.",
+    title: "Your catalog, organized.",
     description:
-      "Read and reply to messages and comments across web, mobile, and VR in a single place. Engage with customers and avatars in real-time.",
-    link: "/features/inbox",
+      "Add products with photos, variants, prices and stock, group them into categories, and import or export your catalog as CSV.",
   },
   {
-    title: "Launch Targeted Campaigns.",
+    title: "Discounts and delivery your way.",
     description:
-      "Get more people to see and engage with your business by boosting marketing campaigns tailored to drive virtual foot traffic and conversions.",
-    link: "/features/campaigns",
+      "Create coupon codes, automatic order value discounts and free delivery offers, and set delivery options with their own fees.",
   },
   {
-    title: "Spatial Analytics & Heatmaps.",
+    title: "Your store, your domain.",
     description:
-      "See how your spaces are performing, track key trends, and learn more about your audience's dwell times and interactive engagement.",
-    link: "/features/analytics",
+      "Every store gets its own address at yourstore.ordexe.app. On Business plans, connect a domain you own and customize the banner, sections and menu.",
   },
 ];
 
 export default function KeyFeatures() {
   return (
-    <section className="py-16">
+    <section id="features" className="py-16 scroll-mt-20">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         <div className="flex flex-col items-center mb-14">
           <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground mb-6">
@@ -60,11 +56,11 @@ export default function KeyFeatures() {
 
               <div className="mt-10">
                 <Link
-                  href={feature.link}
+                  href="/signup"
                   className="inline-flex items-center gap-2 text-primary hover:opacity-80 transition-opacity font-medium"
                 >
                   <ArrowRightCircle className="h-6 w-6 stroke-[1.5]" />
-                  Learn more
+                  Get started
                 </Link>
               </div>
             </Card>

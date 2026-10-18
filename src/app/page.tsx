@@ -13,9 +13,9 @@ import HowItWorks from "@/components/features/landing/HowItWorks";
 import Cta from "@/components/features/landing/Cta";
 
 export const metadata: Metadata = {
-  title: "Ordexe Business Suite - All-in-One Metaverse Business Management",
+  title: "Ordexe - Your online store, with orders on WhatsApp",
   description:
-    "Manage all of your immersive 3D storefronts, custom branded avatars, and real-time spatial analytics from one unified platform with Ordexe Business Suite.",
+    "Launch a mobile-friendly online store in minutes, manage your catalog, and receive customer orders directly in your WhatsApp inbox, with no commissions or transaction fees.",
 };
 
 export default function Home() {
@@ -31,7 +31,7 @@ export default function Home() {
         <section className="w-full py-12 sm:py-16 overflow-hidden relative">
           <PricingSection />
           <div className="text-center mt-12">
-            <Button variant="link">
+            <Button variant="link" asChild>
               <Link
                 href="/pricing#compare-plans"
                 className="flex items-center gap-2"

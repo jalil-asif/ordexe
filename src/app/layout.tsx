@@ -20,9 +20,9 @@ const fontMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Online Store for Meta Oriented Businesses . Ordexe",
+  title: "Ordexe - Your online store, with orders on WhatsApp",
   description:
-    "Ordexe is an online store for meta oriented businesses. We provide a wide range of products and services to help businesses succeed in the metaverse. Our mission is to empower businesses to thrive in the digital world by providing them with the tools and resources they need to succeed.",
+    "Launch a mobile-friendly online store in minutes, manage your catalog, and receive customer orders directly in your WhatsApp inbox, with no commissions or transaction fees.",
   icons: {
     icon: "/favicon.ico",
   },
