@@ -149,9 +149,15 @@ export const getCachedPublicCheckoutConfig = cache((storeSlug: string) =>
 export const getPublicCheckoutConfig = (storeSlug: string) =>
   api.get<CheckoutField[]>(`/s/${storeSlug}/checkout-config`, PUBLIC_REQUEST);
 
+export interface DiscountQuotePayload {
+  code?: string;
+  items: { productId: string; variantId?: string; quantity: number }[];
+}
+
+/** Prices the cart on the server; without a code, returns the automatic discount. */
 export const validateDiscountCode = (
   storeSlug: string,
-  payload: { code: string; subtotal: number; itemsCount: number }
+  payload: DiscountQuotePayload
 ) =>
   api.post<ValidateDiscountResponse>(
     `/s/${storeSlug}/validate-discount`,

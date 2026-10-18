@@ -8,28 +8,35 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useValidateDiscountCode } from "@/hooks/use-storefront";
+import type { DiscountQuotePayload } from "@/services/storefront.service";
 
+/** The discount the order will get, as quoted by the server. */
 export interface AppliedDiscount {
-  code: string;
+  /** Null for an automatic discount. */
+  code: string | null;
+  title?: string;
   discountAmount: number;
+  isFreeDelivery: boolean;
+  automatic: boolean;
 }
 
 interface DiscountCodeCardProps {
   storeSlug: string;
   currency: string;
-  subtotal: number;
-  itemsCount: number;
+  items: DiscountQuotePayload["items"];
   appliedDiscount: AppliedDiscount | null;
-  onApply: (discount: AppliedDiscount) => void;
+  /** Why the applied code no longer applies (e.g. the cart changed). */
+  notice?: string;
+  onApply: (code: string) => void;
   onRemove: () => void;
 }
 
 export function DiscountCodeCard({
   storeSlug,
   currency,
-  subtotal,
-  itemsCount,
+  items,
   appliedDiscount,
+  notice,
   onApply,
   onRemove,
 }: DiscountCodeCardProps) {
@@ -37,16 +44,20 @@ export function DiscountCodeCard({
 
   const validateMutation = useValidateDiscountCode(storeSlug, {
     onSuccess: (data) => {
-      onApply({
-        code: discountCode.trim().toUpperCase(),
-        discountAmount: data.discountAmount || 0,
-      });
+      if (!data.valid || !data.code) {
+        toast.error(data.message || "This discount code can't be used");
+        return;
+      }
+      onApply(data.code);
+      setDiscountCode("");
       toast.success("Discount code applied!");
     },
     onError: (err) => {
-      toast.error(err.message || "Invalid or expired discount code");
+      toast.error(err.message || "Could not check the discount code");
     },
   });
+
+  const codeApplied = appliedDiscount && !appliedDiscount.automatic;
 
   return (
     <Card>
@@ -55,13 +66,15 @@ export function DiscountCodeCard({
           <TagIcon className="size-4 text-primary" />
           Have a Discount Coupon?
         </Label>
-        {appliedDiscount ? (
+        {codeApplied ? (
           <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <CheckCircleIcon className="size-5 shrink-0" />
               <span>
-                {appliedDiscount.code} applied! (-
-                {appliedDiscount.discountAmount.toLocaleString()} {currency})
+                {appliedDiscount.code} applied!
+                {appliedDiscount.isFreeDelivery
+                  ? " (Free delivery)"
+                  : ` (-${appliedDiscount.discountAmount.toLocaleString()} ${currency})`}
               </span>
             </div>
             <Button
@@ -86,18 +99,21 @@ export function DiscountCodeCard({
             <Button
               type="button"
               onClick={() =>
-                validateMutation.mutate({
-                  code: discountCode.trim(),
-                  subtotal,
-                  itemsCount,
-                })
+                validateMutation.mutate({ code: discountCode.trim(), items })
               }
-              disabled={!discountCode.trim() || validateMutation.isPending}
+              disabled={
+                !discountCode.trim() ||
+                items.length === 0 ||
+                validateMutation.isPending
+              }
               variant="secondary"
             >
               Apply
             </Button>
           </div>
+        )}
+        {notice && (
+          <p className="mt-2 text-xs font-medium text-destructive">{notice}</p>
         )}
       </CardContent>
     </Card>

@@ -1,11 +1,9 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-"use client";
 
 import Link from "next/link";
 import { ShoppingBagIcon } from "lucide-react";
-import { DISCOUNT_TYPE } from "@/types/discount";
 import type { AppliedDiscount } from "./DiscountCodeCard";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
@@ -59,7 +57,7 @@ export function OrderSummaryCard({
         </Link>
       </div>
 
-      {showItems && items.length && (
+      {showItems && items.length > 0 && (
         <div className="divide-y divide-border border-b border-border pb-3 max-h-64 overflow-y-auto space-y-3 pt-1">
           {items.map((item) => (
             <div
@@ -114,22 +112,16 @@ export function OrderSummaryCard({
         <div className="flex justify-between text-muted-foreground">
           <span>Delivery Fee:</span>
           <span className="font-medium text-foreground">
-            {appliedDiscount?.code === DISCOUNT_TYPE.FREE_DELIVERY ? (
-              <span className="line-through opacity-50 mr-2">
-                {deliveryFee === 0
-                  ? ""
-                  : `${deliveryFee.toLocaleString()} ${currency}`}
-              </span>
-            ) : null}
-            {appliedDiscount?.code === DISCOUNT_TYPE.FREE_DELIVERY ||
-            deliveryFee === 0
+            {deliveryFee === 0
               ? "Free"
               : `${deliveryFee.toLocaleString()} ${currency}`}
           </span>
         </div>
-        {appliedDiscount && (
+        {appliedDiscount && appliedDiscount.discountAmount > 0 && (
           <div className="flex justify-between text-emerald-600 font-medium">
-            <span>Discount ({appliedDiscount.code}):</span>
+            <span>
+              Discount ({appliedDiscount.code ?? appliedDiscount.title ?? "automatic"}):
+            </span>
             <span>
               -{appliedDiscount.discountAmount.toLocaleString()} {currency}
             </span>

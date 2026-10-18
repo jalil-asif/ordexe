@@ -15,17 +15,16 @@ import {
   type CartItem,
 } from "@/store/use-cart-store";
 import {
+  discountQuoteQueryKey,
+  useDiscountQuote,
   usePublicLanding,
   usePublicCheckoutConfig,
   usePlaceCheckoutOrder,
 } from "@/hooks/use-storefront";
+import { useQueryClient } from "@tanstack/react-query";
 import { useCreateAdminOrder, useUpdateAdminOrder } from "@/hooks/use-orders";
 import type { CheckoutField, PublicLandingData } from "@/types/storefront";
 import { ORDER_STATUS, PAYMENT_STATUS, type Order } from "@/types/order";
-import {
-  DISCOUNT_TYPE,
-  DISCOUNT_VALUE_TYPE,
-} from "@/types/discount";
 import { MOCK_PREVIEW_ITEMS, resolveCheckoutFields } from "./checkout-fields";
 import { CustomerFieldsCard } from "./CustomerFieldsCard";
 import { DiscountCodeCard, type AppliedDiscount } from "./DiscountCodeCard";
@@ -67,6 +66,7 @@ export function CheckoutClient({
 }: CheckoutClientProps) {
   const sp = useStorefrontPath();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isSuccessRedirecting, setIsSuccessRedirecting] = useState(false);
 
   // Public Cart State
@@ -127,20 +127,10 @@ export function CheckoutClient({
     });
   };
 
-  const [appliedDiscount, setAppliedDiscount] =
-    useState<AppliedDiscount | null>(() => {
-      if (initialOrder?.discountCode && initialOrder?.discountAmount) {
-        return {
-          valid: true,
-          code: initialOrder.discountCode,
-          title: "Applied Discount",
-          discountAmount: Number(initialOrder.discountAmount),
-          valueType: DISCOUNT_VALUE_TYPE.FIXED_AMOUNT, // fallback
-          value: initialOrder.discountAmount.toString(),
-        };
-      }
-      return null;
-    });
+  // The code the shopper applied; the amount always comes from a server quote.
+  const [appliedCode, setAppliedCode] = useState<string | null>(
+    initialOrder?.discountCode ?? null,
+  );
 
   const [selectedDelivery, setSelectedDelivery] =
     useState<DeliveryOption | null>(() => {
@@ -203,6 +193,10 @@ export function CheckoutClient({
         return;
       }
       toast.error(err.message || "Failed to place checkout order");
+      // A discount may have changed (used up, expired): re-quote it.
+      queryClient.invalidateQueries({
+        queryKey: discountQuoteQueryKey(storeSlug),
+      });
     },
   });
 
@@ -231,11 +225,62 @@ export function CheckoutClient({
     [items.length, subtotal, isPreviewIframe, displayItems],
   );
 
+  const quoteItems = useMemo(
+    () =>
+      items.map((i) => ({
+        productId: i.productId,
+        variantId: i.variantId || undefined,
+        quantity: i.quantity,
+      })),
+    [items],
+  );
+
+  // An edited order keeps the discount it was placed with (the server keeps
+  // it even if it has ended since), so show that until the code is changed.
+  const keepsOrderDiscount =
+    Boolean(initialOrder) && appliedCode === (initialOrder?.discountCode ?? null);
+  const { data: quote } = useDiscountQuote(
+    storeSlug,
+    { code: appliedCode ?? undefined, items: quoteItems },
+    { enabled: !keepsOrderDiscount },
+  );
+
+  const appliedDiscount = useMemo<AppliedDiscount | null>(() => {
+    if (keepsOrderDiscount) {
+      return initialOrder && Number(initialOrder.discountAmount) > 0
+        ? {
+            code: initialOrder.discountCode ?? null,
+            discountAmount: Number(initialOrder.discountAmount),
+            isFreeDelivery: false,
+            automatic: !initialOrder.discountCode,
+          }
+        : null;
+    }
+    if (!quote?.valid) return null;
+    return {
+      code: quote.code,
+      title: quote.title,
+      discountAmount: quote.discountAmount,
+      isFreeDelivery: quote.isFreeDelivery,
+      automatic: quote.automatic,
+    };
+  }, [keepsOrderDiscount, initialOrder, quote]);
+
+  // The applied code stopped applying (e.g. items were removed).
+  const discountNotice =
+    appliedCode && !keepsOrderDiscount && quote && !quote.valid
+      ? quote.message
+      : undefined;
+  // Only send a code the server currently accepts; an automatic discount
+  // is applied by the server without one.
+  const discountCodeToSend =
+    appliedCode && (keepsOrderDiscount || quote?.valid) ? appliedCode : undefined;
+
   const deliveryFee = useMemo(() => {
     if (!selectedDelivery) return 0;
-    if (appliedDiscount?.code === DISCOUNT_TYPE.FREE_DELIVERY) return 0;
+    if (appliedDiscount?.isFreeDelivery) return 0;
     return Number(selectedDelivery.price) || 0;
-  }, [selectedDelivery, appliedDiscount?.code]);
+  }, [selectedDelivery, appliedDiscount?.isFreeDelivery]);
 
   const finalTotal = useMemo(
     () =>
@@ -267,7 +312,7 @@ export function CheckoutClient({
         customerPhone: values.customerPhone.trim(),
         customerEmail: values.customerEmail?.trim() || undefined,
         deliveryOptionId: selectedDelivery?.id,
-        discountCode: appliedDiscount?.code,
+        discountCode: discountCodeToSend,
         note: values.note?.trim() || undefined,
         status: initialOrder?.status || ORDER_STATUS.PENDING,
         paymentStatus: initialOrder?.paymentStatus || PAYMENT_STATUS.UNPAID,
@@ -308,7 +353,7 @@ export function CheckoutClient({
         customerPhone: values.customerPhone.trim(),
         customerEmail: values.customerEmail?.trim() || undefined,
         deliveryOptionId: selectedDelivery?.id,
-        discountCode: appliedDiscount?.code,
+        discountCode: discountCodeToSend,
         note: values.note?.trim() || undefined,
         items: displayItems.map((i) => ({
           productId: i.productId,
@@ -447,11 +492,11 @@ export function CheckoutClient({
             <DiscountCodeCard
               storeSlug={storeSlug}
               currency={currency}
-              subtotal={displaySubtotal}
-              itemsCount={displayItems.reduce((acc, i) => acc + i.quantity, 0)}
+              items={quoteItems}
               appliedDiscount={appliedDiscount}
-              onApply={setAppliedDiscount}
-              onRemove={() => setAppliedDiscount(null)}
+              notice={discountNotice}
+              onApply={setAppliedCode}
+              onRemove={() => setAppliedCode(null)}
             />
 
             <OrderSummaryCard

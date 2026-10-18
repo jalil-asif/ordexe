@@ -1,4 +1,3 @@
-import type { DiscountValueType } from "./discount";
 import type { PublicOrder } from "./order";
 import { ProductCategory } from "./product";
 import { StoreMeta } from "./store";
@@ -212,14 +211,19 @@ export interface PublicLandingData {
   categories: ProductCategory[];
 }
 
+/**
+ * Server quote for the cart: the given code, or (without one) the best
+ * automatic discount. `message` explains why a code does not apply.
+ */
 export interface ValidateDiscountResponse {
   valid: boolean;
-  message?: string;
-  code?: string;
+  automatic: boolean;
+  code: string | null;
   title?: string;
-  discountAmount?: number;
-  valueType?: DiscountValueType | null;
-  value?: number | string;
+  discountAmount: number;
+  isFreeDelivery: boolean;
+  subtotal: number;
+  message?: string;
 }
 
 export interface CheckoutOrderResponse {

@@ -13,6 +13,7 @@ import {
   validateDiscountCode,
   placeCheckoutOrder,
   getPublicDeliveryOptions,
+  type DiscountQuotePayload,
 } from "@/services/storefront.service";
 import type {
   ValidateDiscountResponse,
@@ -112,11 +113,28 @@ export function usePublicCheckoutConfig(
   };
 }
 
-export type ValidateDiscountCodePayload = {
-  code: string;
-  subtotal: number;
-  itemsCount: number;
-};
+export type ValidateDiscountCodePayload = DiscountQuotePayload;
+
+export const discountQuoteQueryKey = (storeSlug: string) =>
+  ["discount-quote", storeSlug] as const;
+
+/**
+ * Live discount for the cart, re-quoted when the cart or code changes: the
+ * applied code, or the store's automatic discount when there is none.
+ */
+export function useDiscountQuote(
+  storeSlug: string,
+  payload: DiscountQuotePayload,
+  options: { enabled: boolean },
+) {
+  return useQuery({
+    queryKey: [...discountQuoteQueryKey(storeSlug), payload],
+    queryFn: () => validateDiscountCode(storeSlug, payload),
+    enabled: options.enabled && payload.items.length > 0,
+    staleTime: 30_000,
+    placeholderData: (previous) => previous,
+  });
+}
 
 export function useValidateDiscountCode(
   storeSlug: string,
