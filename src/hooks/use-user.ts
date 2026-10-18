@@ -12,6 +12,7 @@ import {
 } from "@/services/user.service";
 import type { User, UpdateUserPayload } from "@/types/user";
 import type { ApiError } from "@/lib/https";
+import { authQueryKey } from "@/hooks/use-auth";
 
 export const userQueryKey = ["user", "me"] as const;
 
@@ -48,7 +49,7 @@ export function useUpdateUser(
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: userQueryKey });
       // Also invalidate auth cache so nav-user reflects changes
-      queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
+      queryClient.invalidateQueries({ queryKey: authQueryKey });
       options?.onSuccess?.(...args);
     },
   });

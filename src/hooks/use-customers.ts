@@ -8,6 +8,7 @@ import {
   bulkDeleteCustomers,
 } from '@/services/customer.service';
 import type { CustomersQuery } from '@/types/customer';
+import { toastMutationError } from "@/lib/mutation-errors";
 
 export const customersKeys = {
   all: (storeId: string) => ['customers', storeId] as const,
@@ -68,6 +69,7 @@ export function useDeleteCustomer(storeId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
     },
+    onError: toastMutationError,
   });
 }
 
@@ -78,5 +80,6 @@ export function useBulkDeleteCustomers(storeId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
     },
+    onError: toastMutationError,
   });
 }

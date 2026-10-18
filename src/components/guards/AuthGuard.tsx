@@ -5,6 +5,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { ROUTES, isStorelessRoute } from "@/lib/auth/routes";
 import { FullPageLoader } from "./FullPageLoader";
+import { ErrorState } from "@/components/common/ErrorState";
 
 /**
  * Client-side guard for protected routes.
@@ -15,14 +16,16 @@ import { FullPageLoader } from "./FullPageLoader";
  * - Renders children only when auth is confirmed
  */
 export function AuthGuard({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading, user } = useAuth();
+  const { isAuthenticated, isLoading, isUnavailable, retry, user } =
+    useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    // If we've finished loading and the user is not authenticated
-    if (!isLoading && !isAuthenticated) {
+    // If we've finished loading and the user is signed out (not merely
+    // unable to reach the API)
+    if (!isLoading && !isAuthenticated && !isUnavailable) {
       // Preserve the intended destination in callbackUrl
       let callbackUrl = pathname;
       const params = searchParams.toString();
@@ -46,7 +49,27 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         router.replace("/onboarding");
       }
     }
-  }, [isLoading, isAuthenticated, user, pathname, searchParams, router]);
+  }, [
+    isLoading,
+    isAuthenticated,
+    isUnavailable,
+    user,
+    pathname,
+    searchParams,
+    router,
+  ]);
+
+  if (!isLoading && isUnavailable) {
+    return (
+      <ErrorState
+        title="Can't reach Ordexe"
+        description="We couldn't connect to our servers. Check your internet connection and try again; you are still signed in."
+        onRetry={() => void retry()}
+        backHref="/"
+        backLabel="Return to Home"
+      />
+    );
+  }
 
   // Show loader while checking auth, or while waiting for the router redirect to complete
   if (isLoading || !isAuthenticated) {

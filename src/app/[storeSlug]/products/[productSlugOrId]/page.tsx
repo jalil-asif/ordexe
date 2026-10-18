@@ -8,6 +8,7 @@ import {
 import { richTextToPlainText } from "@/lib/rich-text";
 import { getStorefrontBase } from "@/lib/storefront-base.server";
 import { storefrontPath } from "@/lib/storefront-path";
+import { orNotFound } from "@/lib/storefront-fetch";
 
 interface PageProps {
   params: Promise<{
@@ -56,7 +57,7 @@ export default async function StorefrontProductsDetailPage({
   // the landing data with the storefront layout. Hydrating the client queries
   // means the page renders with content immediately instead of skeletons.
   const [initialProduct, initialLanding] = await Promise.all([
-    getCachedPublicProductDetail(storeSlug, productSlugOrId).catch(() => null),
+    orNotFound(getCachedPublicProductDetail(storeSlug, productSlugOrId)),
     getCachedPublicLandingData(storeSlug).catch(() => null),
   ]);
 
