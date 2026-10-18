@@ -3,6 +3,7 @@ import axios, {
   type AxiosRequestConfig,
   type AxiosResponse,
 } from "axios";
+import { internalApiHeaders } from "@/lib/internal-api";
 
 export interface ApiErrorDetail {
   field: string;
@@ -63,6 +64,13 @@ export const apiClient = axios.create({
   headers: {
     Accept: "application/json",
   },
+});
+
+apiClient.interceptors.request.use((config) => {
+  for (const [name, value] of Object.entries(internalApiHeaders())) {
+    config.headers.set(name, value);
+  }
+  return config;
 });
 
 /**

@@ -1,3 +1,4 @@
+import { internalApiHeaders } from "@/lib/internal-api";
 /**
  * Host → store lookup for the proxy, with a small in-process cache. The
  * proxy runs in the Node.js runtime, so module state lives for the process.
@@ -30,7 +31,11 @@ async function fetchResolve(host: string): Promise<ResolveResult> {
   try {
     const response = await fetch(
       `${RESOLVE_BASE_URL}/storefront-hosts/resolve?host=${encodeURIComponent(host)}`,
-      { signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" },
+      {
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+        cache: "no-store",
+        headers: internalApiHeaders(),
+      },
     );
     if (response.status === 404) return null;
     if (!response.ok) return "error";
