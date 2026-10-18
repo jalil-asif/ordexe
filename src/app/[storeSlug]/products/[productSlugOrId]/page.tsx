@@ -31,10 +31,18 @@ export async function generateMetadata({
       base,
       `/products/${product.slug ?? productSlugOrId}`,
     );
+    // Link previews (WhatsApp, Facebook) show the product's first photo.
+    const firstImage = product.images?.[0];
+    const imageUrl =
+      typeof firstImage === "string" ? firstImage : firstImage?.url;
     return {
       title: `${product.name}`,
       alternates: { canonical },
-      openGraph: { url: canonical },
+      openGraph: {
+        url: canonical,
+        title: product.name,
+        images: imageUrl ? [imageUrl] : undefined,
+      },
       description:
         richTextToPlainText(product.description, 160) ||
         `Buy ${product.name} at ${storeSlug.toUpperCase()}`,

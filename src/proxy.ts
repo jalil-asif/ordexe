@@ -69,6 +69,11 @@ export async function proxy(request: NextRequest) {
 async function handleAppHost(request: NextRequest, host: string) {
   const { pathname, search, searchParams } = request.nextUrl;
 
+  // One address for the app: www.ordexe.app would otherwise be a duplicate.
+  if (HOST_MODE_ENABLED && host === `www.${ROOT_DOMAIN}`) {
+    return redirectToHost(ROOT_DOMAIN, pathname, search, request.method);
+  }
+
   // Legacy storefront links (ordexe.app/<slug>/...) move to the store host.
   const first = pathname.split('/')[1] ?? '';
   if (
@@ -79,10 +84,14 @@ async function handleAppHost(request: NextRequest, host: string) {
   ) {
     const resolved = await resolveHostCached(`${first}.${ROOT_DOMAIN}`);
     if (resolved !== null) {
-      const target =
-        resolved === 'error' ? `${first}.${ROOT_DOMAIN}` : resolved.canonicalHost;
       const rest = pathname.slice(first.length + 1) || '/';
-      return redirectToHost(target, rest, search, request.method);
+      // When the API is down the target is a guess: redirect temporarily so
+      // browsers do not cache it.
+      return resolved === 'error'
+        ? redirectToHost(`${first}.${ROOT_DOMAIN}`, rest, search, request.method, {
+            permanent: false,
+          })
+        : redirectToHost(resolved.canonicalHost, rest, search, request.method);
     }
     // Unknown slug: fall through; the storefront route renders its 404.
   }
@@ -142,6 +151,7 @@ function redirectToHost(
   pathname: string,
   search: string,
   method: string,
+  { permanent = true }: { permanent?: boolean } = {},
 ) {
   // Production is always HTTPS; in development keep the app's port.
   const app = new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000');
@@ -149,9 +159,17 @@ function redirectToHost(
   const origin = isProduction
     ? `https://${host}`
     : `${app.protocol}//${host}${app.port ? `:${app.port}` : ''}`;
-  // 308 keeps the method and body for non-GET requests.
-  const status = method === 'GET' || method === 'HEAD' ? 301 : 308;
-  return NextResponse.redirect(`${origin}${pathname}${search}`, status);
+  const isRead = method === 'GET' || method === 'HEAD';
+  // 308/307 keep the method and body for non-GET requests.
+  const status = permanent ? (isRead ? 301 : 308) : 307;
+  const response = NextResponse.redirect(`${origin}${pathname}${search}`, status);
+  // Browsers may cache a 301 indefinitely; bound it so a store that changes
+  // or removes its custom domain is not stranded on the old address.
+  response.headers.set(
+    'Cache-Control',
+    permanent ? 'public, max-age=3600' : 'no-store',
+  );
+  return response;
 }
 
 function rewriteNotConnected(request: NextRequest, host: string) {
