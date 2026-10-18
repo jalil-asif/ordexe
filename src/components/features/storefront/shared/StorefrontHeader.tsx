@@ -24,6 +24,7 @@ import {
   useStorefrontPath,
 } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 import { resolveStoreLink } from "@/lib/storefront-path";
+import { safeHref } from "@/lib/safe-url";
 
 interface StorefrontHeaderProps {
   storeSlug: string;
@@ -105,7 +106,7 @@ export function StorefrontHeader({
         >
           <span>{store.bannerText}</span>
           {store.bannerLink && (
-            <Link href={store.bannerLink} className="underline font-bold ml-1">
+            <Link href={safeHref(store.bannerLink)} className="underline font-bold ml-1">
               Learn more
             </Link>
           )}

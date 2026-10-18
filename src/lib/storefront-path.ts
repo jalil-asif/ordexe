@@ -1,4 +1,5 @@
 import { APP_URL } from "@/lib/constants";
+import { safeHref } from "@/lib/safe-url";
 
 /**
  * How the current storefront request is addressed:
@@ -55,7 +56,7 @@ export function resolveStoreLink(
 ): string {
   const value = (link ?? "").trim();
   if (!value) return "#";
-  if (/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value)) return value;
+  if (/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value)) return safeHref(value);
 
   const path = value.startsWith("/") ? value : `/${value}`;
   const prefix = `/${base.slug}`;

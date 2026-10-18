@@ -14,6 +14,7 @@ import { getStoreBackgroundStyle } from "../shared/store-background";
 import { SectionCountdown } from "../shared/SectionCountdown";
 import ProductCategories from "./ProductCategories";
 import { Card, CardContent } from "@/components/ui/card";
+import { safeHref, safeMediaUrl } from "@/lib/safe-url";
 
 interface StorefrontClientProps {
   storeSlug: string;
@@ -109,7 +110,7 @@ export function StorefrontClient({
               return (
                 <section key={section.id} className="py-2">
                   <a
-                    href={config.url}
+                    href={safeHref(config.url)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="block w-full rounded-2xl bg-primary/10 hover:bg-primary/15 border border-primary/20 p-5 text-center transition-all duration-200 group shadow-xs"
@@ -167,7 +168,7 @@ export function StorefrontClient({
                 <section key={section.id} className="py-1">
                   {config.link ? (
                     <a
-                      href={config.link}
+                      href={safeHref(config.link)}
                       className="block transition-transform hover:scale-[1.005]"
                     >
                       {imgContent}
@@ -180,8 +181,9 @@ export function StorefrontClient({
             }
 
             if (section.type === STOREFRONT_SECTION_TYPE.VIDEO) {
-              if (!config.videoUrl) return null;
-              let embedUrl = config.videoUrl;
+              const videoUrl = safeMediaUrl(config.videoUrl);
+              if (!videoUrl) return null;
+              let embedUrl = videoUrl;
               if (embedUrl.includes("youtube.com/watch?v=")) {
                 embedUrl = embedUrl.replace(
                   "youtube.com/watch?v=",
