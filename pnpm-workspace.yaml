@@ -2,3 +2,8 @@ allowBuilds:
   msw: false
   sharp: false
   unrs-resolver: false
+
+# Security patches for transitive dependencies; drop once upstream ships them.
+overrides:
+  "@babel/core": ^7.29.6 # via next > styled-jsx; sourceMappingURL file read
+  source-map-js: ^1.2.2 # via isomorphic-dompurify > jsdom; source map DoS
