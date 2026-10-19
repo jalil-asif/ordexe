@@ -4,6 +4,7 @@
 
 import Link from "next/link";
 import { ShoppingBagIcon } from "lucide-react";
+import { formatMoney } from "@/lib/utils";
 import type { AppliedDiscount } from "./DiscountCodeCard";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
@@ -86,8 +87,7 @@ export function OrderSummaryCard({
                     </p>
                   )}
                   <p className="text-xs text-muted-foreground font-mono">
-                    Qty: {item.quantity} × {item.price.toLocaleString()}{" "}
-                    {currency}
+                    Qty: {item.quantity} × {formatMoney(item.price, currency)}
                   </p>
                 </div>
               </div>
@@ -95,7 +95,7 @@ export function OrderSummaryCard({
                 className="font-semibold text-xs sm:text-sm shrink-0 pt-0.5"
                 style={{ color: brandColor }}
               >
-                {(item.price * item.quantity).toLocaleString()} {currency}
+                {formatMoney(item.price * item.quantity, currency)}
               </div>
             </div>
           ))}
@@ -106,7 +106,7 @@ export function OrderSummaryCard({
         <div className="flex justify-between text-muted-foreground">
           <span>Subtotal:</span>
           <span className="font-medium text-foreground">
-            {subtotal.toLocaleString()} {currency}
+            {formatMoney(subtotal, currency)}
           </span>
         </div>
         <div className="flex justify-between text-muted-foreground">
@@ -114,7 +114,7 @@ export function OrderSummaryCard({
           <span className="font-medium text-foreground">
             {deliveryFee === 0
               ? "Free"
-              : `${deliveryFee.toLocaleString()} ${currency}`}
+              : formatMoney(deliveryFee, currency)}
           </span>
         </div>
         {appliedDiscount && appliedDiscount.discountAmount > 0 && (
@@ -123,14 +123,14 @@ export function OrderSummaryCard({
               Discount ({appliedDiscount.code ?? appliedDiscount.title ?? "automatic"}):
             </span>
             <span>
-              -{appliedDiscount.discountAmount.toLocaleString()} {currency}
+              -{formatMoney(appliedDiscount.discountAmount, currency)}
             </span>
           </div>
         )}
         <div className="flex justify-between font-semibold text-base sm:text-lg pt-3 border-t border-border text-foreground">
           <span>Total Payable:</span>
           <span style={{ color: brandColor }}>
-            {total.toLocaleString()} {currency}
+            {formatMoney(total, currency)}
           </span>
         </div>
       </div>

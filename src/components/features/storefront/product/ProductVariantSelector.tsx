@@ -1,6 +1,7 @@
 "use client";
 
 import type { StorefrontProductVariant } from "@/types/storefront";
+import { formatMoney } from "@/lib/utils";
 
 interface ProductVariantSelectorProps {
   variants: StorefrontProductVariant[];
@@ -9,7 +10,7 @@ interface ProductVariantSelectorProps {
   fallbackPrice: number;
   originalPrice: number;
   brandColor: string;
-  currencySymbol: string;
+  currency: string;
 }
 
 export function ProductVariantSelector({
@@ -19,7 +20,7 @@ export function ProductVariantSelector({
   fallbackPrice,
   originalPrice,
   brandColor,
-  currencySymbol,
+  currency,
 }: ProductVariantSelectorProps) {
   if (variants.length === 0) return null;
 
@@ -36,6 +37,8 @@ export function ProductVariantSelector({
             typeof variant.price === "number"
               ? variant.price
               : Number(variant.price) || fallbackPrice;
+          // The variant's own compare-at price, else the product's.
+          const vOriginal = Number(variant.originalPrice) || originalPrice;
 
           return (
             <div
@@ -77,10 +80,10 @@ export function ProductVariantSelector({
               </div>
 
               <div className="flex items-center gap-2 font-mono text-sm font-semibold">
-                <span>{currencySymbol}{vPrice.toLocaleString()}</span>
-                {originalPrice > vPrice && (
+                <span>{formatMoney(vPrice, currency)}</span>
+                {vOriginal > vPrice && (
                   <span className="text-xs font-normal line-through text-muted-foreground">
-                    {currencySymbol}{originalPrice.toLocaleString()}
+                    {formatMoney(vOriginal, currency)}
                   </span>
                 )}
               </div>

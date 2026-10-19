@@ -13,7 +13,7 @@ import {
 } from "@/types/storefront";
 import Image from "next/image";
 import Link from "next/link";
-import { getBrandColor, getCurrencySymbol } from "@/lib/utils";
+import { formatMoney, getBrandColor } from "@/lib/utils";
 import { DEFAULT_BRAND_COLOR, SUCCESS_COLOR } from "@/lib/constants";
 import { usePublicLanding } from "@/hooks/use-storefront";
 import { richTextToPlainText } from "@/lib/rich-text";
@@ -43,7 +43,6 @@ export function ProductCard({
   const { store } = usePublicLanding(storeSlug);
 
   const safeBrandColor = getBrandColor(brandColor);
-  const currencySymbol = getCurrencySymbol(currency);
 
   const rawPrice = product.price ?? product.originalPrice ?? 0;
   const priceNum =
@@ -137,7 +136,7 @@ export function ProductCard({
               className="font-semibold text-sm sm:text-base"
               style={{ color: safeBrandColor }}
             >
-              {currencySymbol}{priceNum.toLocaleString()}
+              {formatMoney(priceNum, currency)}
             </p>
           </div>
         </div>
@@ -212,10 +211,10 @@ export function ProductCard({
           className="font-semibold text-sm sm:text-base truncate flex items-center justify-between"
           style={{ color: safeBrandColor }}
         >
-          <span>{currencySymbol}{priceNum}</span>
+          <span>{formatMoney(priceNum, currency)}</span>
           {priceNum < originalPriceNum && (
             <span className="text-sm font-normal line-through text-muted-foreground ms-3">
-              {currencySymbol}{originalPriceNum}
+              {formatMoney(originalPriceNum, currency)}
             </span>
           )}
         </p>

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatMoney } from "@/lib/utils";
 import { useValidateDiscountCode } from "@/hooks/use-storefront";
 import type { DiscountQuotePayload } from "@/services/storefront.service";
 
@@ -74,7 +75,7 @@ export function DiscountCodeCard({
                 {appliedDiscount.code} applied!
                 {appliedDiscount.isFreeDelivery
                   ? " (Free delivery)"
-                  : ` (-${appliedDiscount.discountAmount.toLocaleString()} ${currency})`}
+                  : ` (-${formatMoney(appliedDiscount.discountAmount, currency)})`}
               </span>
             </div>
             <Button

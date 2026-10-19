@@ -12,6 +12,7 @@ import {
   useStoreCartTotalPrice,
 } from "@/store/use-cart-store";
 import Image from "next/image";
+import { formatMoney } from "@/lib/utils";
 import type { PublicLandingData } from "@/types/storefront";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
@@ -103,7 +104,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
                       className="font-semibold text-xs sm:text-sm pt-0.5"
                       style={{ color: brandColor }}
                     >
-                      {(item.price * item.quantity).toLocaleString()} {currency}
+                      {formatMoney(item.price * item.quantity, currency)}
                     </p>
                   </div>
                 </div>
@@ -172,7 +173,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
             <div className="flex items-center justify-between w-full font-semibold text-base sm:text-lg">
               <span className="text-muted-foreground">Subtotal:</span>
               <span style={{ color: brandColor }}>
-                {totalPrice.toLocaleString()} {currency}
+                {formatMoney(totalPrice, currency)}
               </span>
             </div>
 

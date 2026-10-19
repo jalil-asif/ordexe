@@ -4,6 +4,7 @@ import React, { useMemo, useEffect } from "react";
 import { TruckIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { formatMoney } from "@/lib/utils";
 import { usePublicDeliveryOptions } from "@/hooks/use-storefront";
 import type { DeliveryOption } from "@/types/storefront";
 
@@ -113,7 +114,7 @@ export function DeliveryOptionsCard({
                 <div className="text-sm font-semibold shrink-0 text-foreground">
                   {price === 0
                     ? "Free"
-                    : `${price.toLocaleString()} ${currency}`}
+                    : formatMoney(price, currency)}
                 </div>
               </div>
             </label>

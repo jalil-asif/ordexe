@@ -11,7 +11,7 @@ import {
   usePublicProductDetail,
 } from "@/hooks/use-storefront";
 import { useCartStore } from "@/store/use-cart-store";
-import { getBrandColor, getCurrencySymbol } from "@/lib/utils";
+import { formatMoney, getBrandColor } from "@/lib/utils";
 import { SUCCESS_COLOR } from "@/lib/constants";
 import type {
   PublicLandingData,
@@ -65,7 +65,6 @@ export function ProductDetailsClient({
 
   const addItem = useCartStore((state) => state.addItem);
   const safeBrandColor = getBrandColor(brandColor);
-  const currencySymbol = getCurrencySymbol(currency);
 
   const imagesList = useMemo(() => {
     if (!product?.images || !Array.isArray(product.images)) return [];
@@ -188,11 +187,11 @@ export function ProductDetailsClient({
               className="text-2xl sm:text-3xl font-bold font-mono"
               style={{ color: safeBrandColor }}
             >
-              {currencySymbol}{priceNum.toLocaleString()}
+              {formatMoney(priceNum, currency)}
             </span>
             {priceNum < originalPriceNum && (
               <span className="text-base font-medium line-through text-muted-foreground font-mono">
-                {currencySymbol}{originalPriceNum.toLocaleString()}
+                {formatMoney(originalPriceNum, currency)}
               </span>
             )}
           </div>
@@ -206,7 +205,7 @@ export function ProductDetailsClient({
             fallbackPrice={priceNum}
             originalPrice={originalPriceNum}
             brandColor={safeBrandColor}
-            currencySymbol={currencySymbol}
+            currency={currency}
           />
 
           <QuantityStepper quantity={quantity} onChange={setQuantity} />
@@ -242,7 +241,7 @@ export function ProductDetailsClient({
                 ) : (
                   <>
                     <ShoppingCart className="size-5" />
-                    <span>Add {currencySymbol}{totalPrice.toLocaleString()}</span>
+                    <span>Add {formatMoney(totalPrice, currency)}</span>
                   </>
                 )}
               </Button>
