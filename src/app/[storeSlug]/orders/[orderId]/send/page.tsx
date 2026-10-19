@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 import { usePublicOrder } from "@/hooks/use-orders";
+import { formatMoney } from "@/lib/utils";
 
 /** The link saved at checkout, if this tab still has it. */
 function savedWhatsAppUrl(orderId: string): string | null {
@@ -44,13 +45,47 @@ export default function OrderSendPage({
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <CardTitle className="text-2xl font-bold text-foreground">
-            Order Placed Successfully!
+            Order placed
           </CardTitle>
           <p className="text-muted-foreground mt-2">
-            Your order has been securely saved.
+            {order
+              ? `Order #${order.orderNumber.replace("ORD-", "")} · ${formatMoney(order.total, order.store.currency ?? undefined)}`
+              : "Your order has been saved."}
           </p>
         </CardHeader>
         <CardContent className="space-y-6 pt-4">
+          {hasWhatsApp && (
+            <p className="text-sm text-center text-muted-foreground">
+              Send it to the store on WhatsApp so they can confirm it with
+              you.
+            </p>
+          )}
+
+          {(order?.customerAddress || order?.store.paymentInstructions) && (
+            <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3 text-sm">
+              {order.customerAddress && (
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Delivering to
+                  </p>
+                  <p className="text-foreground whitespace-pre-line">
+                    {order.customerAddress}
+                  </p>
+                </div>
+              )}
+              {order.store.paymentInstructions && (
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    How to pay
+                  </p>
+                  <p className="text-foreground whitespace-pre-line">
+                    {order.store.paymentInstructions}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="space-y-3">
             {hasWhatsApp ? (
               <Button
@@ -71,7 +106,7 @@ export default function OrderSendPage({
                 }}
               >
                 <MessageCircle className="w-5 h-5 fill-current" />
-                Send Order via WhatsApp
+                Send order on WhatsApp
               </Button>
             ) : (
               <p className="text-sm text-center text-muted-foreground">
@@ -86,7 +121,7 @@ export default function OrderSendPage({
               onClick={() => router.push(sp(`/orders/${orderId}`))}
             >
               <FileText className="w-4 h-4" />
-              View Invoice
+              View invoice
             </Button>
 
             <Button
@@ -95,7 +130,7 @@ export default function OrderSendPage({
               className="w-full gap-2"
               onClick={() => router.push(sp())}
             >
-              Return to Store
+              Back to the store
               <ArrowRight className="w-4 h-4" />
             </Button>
           </div>
