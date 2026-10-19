@@ -126,6 +126,11 @@ export function getComparisonValue(
   return config.enabled;
 }
 
+export interface PlanHighlight {
+  label: string;
+  comingSoon: boolean;
+}
+
 /**
  * Feature bullets for a pricing card. When a previous (lower) tier is given,
  * only features that are new or upgraded compared to it are returned, so the
@@ -134,7 +139,7 @@ export function getComparisonValue(
 export function getPlanHighlights(
   plan: SubscriptionPlan,
   previousPlan?: SubscriptionPlan,
-): string[] {
+): PlanHighlight[] {
   return SUBSCRIPTION_FEATURES.flatMap((feature) => {
     const label = getIncludedFeatureLabel(feature, plan.features[feature.key]);
     if (label === null) return [];
@@ -143,7 +148,9 @@ export function getPlanHighlights(
       ? getIncludedFeatureLabel(feature, previousPlan.features[feature.key])
       : null;
 
-    return label === previousLabel ? [] : [label];
+    return label === previousLabel
+      ? []
+      : [{ label, comingSoon: feature.comingSoon === true }];
   });
 }
 

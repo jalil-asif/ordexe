@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { ComparisonValue } from "./ComparisonValue";
+import { ComingSoonBadge } from "@/components/common/coming-soon-badge";
 import {
   SUBSCRIPTION_FEATURES,
   SUBSCRIPTION_PLANS,
@@ -90,11 +91,18 @@ export function CompareTable() {
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-medium text-muted-foreground">
                               {feature.name}
+                              {feature.comingSoon && <ComingSoonBadge />}
                             </span>
                             {feature.description && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <Info className="h-4 w-4 text-muted-foreground/40 hover:text-foreground transition-colors cursor-help" />
+                                  <button
+                                    type="button"
+                                    aria-label={`About ${feature.name}`}
+                                    className="rounded-full text-muted-foreground/40 hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-help"
+                                  >
+                                    <Info className="h-4 w-4" />
+                                  </button>
                                 </TooltipTrigger>
                                 <TooltipContent
                                   side="right"

@@ -14,6 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { BillingCycleToggle } from "./BillingCycleToggle";
+import { ComingSoonBadge } from "@/components/common/coming-soon-badge";
 import { SUBSCRIPTION_PLANS } from "@/data/subscription-plans";
 import {
   formatCurrency,
@@ -122,7 +123,7 @@ function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
         )}
 
         <ul className="space-y-3.5">
-          {highlights.map((label) => (
+          {highlights.map(({ label, comingSoon }) => (
             <li
               key={label}
               className={cn(
@@ -143,7 +144,10 @@ function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
                   )}
                 />
               </div>
-              <span>{label}</span>
+              <span>
+                {label}
+                {comingSoon && <ComingSoonBadge />}
+              </span>
             </li>
           ))}
         </ul>

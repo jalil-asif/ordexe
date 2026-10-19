@@ -13,6 +13,7 @@ import {
   getPlanPrice,
   getYearlySavingsPercent,
 } from "@/lib/subscription";
+import { ComingSoonBadge } from "@/components/common/coming-soon-badge";
 import type {
   BillingCycle,
   SubscriptionPlan,
@@ -86,13 +87,16 @@ export function PlanCycleStep({
                 </p>
               )}
               <ul className="space-y-2">
-                {highlights.map((label) => (
+                {highlights.map(({ label, comingSoon }) => (
                   <li
                     key={label}
                     className="flex items-start gap-2 text-sm text-muted-foreground"
                   >
                     <Check className="size-4 shrink-0 text-emerald-600 mt-0.5" />
-                    <span>{label}</span>
+                    <span>
+                      {label}
+                      {comingSoon && <ComingSoonBadge />}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -122,13 +126,16 @@ export function PlanCycleStep({
                 </p>
               </div>
               <ul className="space-y-2 flex-1">
-                {getPlanHighlights(basic).map((label) => (
+                {getPlanHighlights(basic).map(({ label, comingSoon }) => (
                   <li
                     key={label}
                     className="flex items-start gap-2 text-sm text-muted-foreground"
                   >
                     <Check className="size-4 shrink-0 text-emerald-600 mt-0.5" />
-                    <span>{label}</span>
+                    <span>
+                      {label}
+                      {comingSoon && <ComingSoonBadge />}
+                    </span>
                   </li>
                 ))}
               </ul>

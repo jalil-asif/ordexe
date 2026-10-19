@@ -33,6 +33,8 @@ interface SubscriptionFeatureBase {
   category: SubscriptionFeatureCategory;
   /** Short explanation shown as a tooltip in the comparison table. */
   description?: string;
+  /** Listed in the plans but not built yet; shown with a "Soon" badge. */
+  comingSoon?: boolean;
 }
 
 /** A numeric limit, e.g. "Max orders per month". */

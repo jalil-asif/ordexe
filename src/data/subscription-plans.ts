@@ -71,7 +71,8 @@ export const SUBSCRIPTION_FEATURES: SubscriptionFeature[] = [
     name: "Local payment methods",
     category: "Payments",
     type: "toggle",
-    description: "Accept bKash, Nagad, cash on delivery and other local methods.",
+    description:
+      "Customers pay you directly by bKash, Nagad or cash on delivery; you mark orders paid.",
   },
   {
     key: "card-payments",
@@ -79,6 +80,7 @@ export const SUBSCRIPTION_FEATURES: SubscriptionFeature[] = [
     category: "Payments",
     type: "toggle",
     description: "Accept Visa, Mastercard and other card payments online.",
+    comingSoon: true,
   },
   {
     key: "csv-import-export",
@@ -93,6 +95,7 @@ export const SUBSCRIPTION_FEATURES: SubscriptionFeature[] = [
     category: "Growth & Support",
     type: "toggle",
     description: "Send automated order updates to customers on WhatsApp.",
+    comingSoon: true,
   },
   {
     key: "dedicated-account-manager",
