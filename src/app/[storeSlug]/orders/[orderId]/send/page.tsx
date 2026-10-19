@@ -2,6 +2,7 @@
 
 import { use } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -11,6 +12,16 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { usePublicOrder } from "@/hooks/use-orders";
+
+/** The link saved at checkout, if this tab still has it. */
+function savedWhatsAppUrl(orderId: string): string | null {
+  try {
+    return sessionStorage.getItem(`waUrl_${orderId}`);
+  } catch {
+    return null;
+  }
+}
 
 export default function OrderSendPage({
   params,
@@ -18,8 +29,12 @@ export default function OrderSendPage({
   params: Promise<{ storeSlug: string; orderId: string }>;
 }) {
   const sp = useStorefrontPath();
-  const { orderId } = use(params);
+  const { storeSlug, orderId } = use(params);
   const router = useRouter();
+  // Opened in a new tab or after the session was lost, the saved link is gone;
+  // the order itself carries the same link.
+  const { data: order, isLoading, isError } = usePublicOrder(storeSlug, orderId);
+  const hasWhatsApp = isLoading || isError || Boolean(order?.whatsappUrl);
 
   return (
     <div className="py-12 px-4 flex items-center justify-center">
@@ -37,23 +52,32 @@ export default function OrderSendPage({
         </CardHeader>
         <CardContent className="space-y-6 pt-4">
           <div className="space-y-3">
-            <Button
-              size="lg"
-              className="w-full"
-              style={{ backgroundColor: "#25D366", color: "#FFFFFF" }}
-              onClick={() => {
-                const url = sessionStorage.getItem(`waUrl_${orderId}`);
-                if (url) {
-                  window.location.href = url;
-                } else {
-                  // Fallback in case they opened this page directly
-                  window.location.href = `https://wa.me/?text=${encodeURIComponent(`Hello, I have placed an order with ID: ${orderId}. Please check it.`)}`;
-                }
-              }}
-            >
-              <MessageCircle className="w-5 h-5 fill-current" />
-              Send Order via WhatsApp
-            </Button>
+            {hasWhatsApp ? (
+              <Button
+                size="lg"
+                className="w-full"
+                style={{ backgroundColor: "#25D366", color: "#FFFFFF" }}
+                onClick={() => {
+                  const url = savedWhatsAppUrl(orderId) || order?.whatsappUrl;
+                  if (url) {
+                    window.location.href = url;
+                  } else {
+                    toast.error(
+                      isLoading
+                        ? "One moment, getting your order ready..."
+                        : "Couldn't open WhatsApp. Please view your invoice and share it with the store.",
+                    );
+                  }
+                }}
+              >
+                <MessageCircle className="w-5 h-5 fill-current" />
+                Send Order via WhatsApp
+              </Button>
+            ) : (
+              <p className="text-sm text-center text-muted-foreground">
+                The store has your order and will be in touch.
+              </p>
+            )}
 
             <Button
               variant="outline"

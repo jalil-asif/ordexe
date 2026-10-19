@@ -116,6 +116,8 @@ export interface PublicOrder {
     phone: string | null;
     currency: string | null;
   };
+  /** GET only: sends the order to the store on WhatsApp; '' without a phone. */
+  whatsappUrl?: string;
 }
 
 export interface OrdersQuery {
