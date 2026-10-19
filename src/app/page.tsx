@@ -27,7 +27,6 @@ export default function Home() {
         <Overview />
         <KeyFeatures />
         <HowItWorks />
-        <Faq />
         <section className="w-full py-12 sm:py-16 overflow-hidden relative">
           <PricingSection />
           <div className="text-center mt-12">
@@ -42,6 +41,7 @@ export default function Home() {
             </Button>
           </div>
         </section>
+        <Faq />
         <Cta />
       </main>
       <Footer />

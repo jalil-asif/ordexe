@@ -21,6 +21,11 @@ const faqItems = [
       "They open your store link, add products to their bag and check out with their name and phone number. No app or account is needed. The order is saved in your dashboard and sent to your WhatsApp.",
   },
   {
+    question: "Do my customers need WhatsApp?",
+    answer:
+      "It helps, but it isn't required. Every order is saved in your dashboard the moment the customer checks out. Customers with WhatsApp then tap once to send you the order details, and you can reply to confirm.",
+  },
+  {
     question: "Do you take a commission on my sales?",
     answer:
       "No. Ordexe charges no commission or transaction fees. Your customers pay you directly, for example cash on delivery or bKash, and you mark orders as paid in your dashboard.",
@@ -29,6 +34,16 @@ const faqItems = [
     question: "Can I use my own domain?",
     answer:
       "Every store gets a free address at yourstore.ordexe.app. On Business and Enterprise plans you can also connect a domain you own, such as www.yourshop.com.",
+  },
+  {
+    question: "What happens when I reach 50 orders on Basic?",
+    answer:
+      "Your store stops taking new orders until the next calendar month starts, or until you upgrade to Business for unlimited orders. Orders you add yourself in the dashboard are never blocked.",
+  },
+  {
+    question: "Can my team help manage the store?",
+    answer:
+      "Yes. Invite team members from your store settings. Basic includes one team member besides you, Business includes five, and Enterprise has no limit.",
   },
 ];
 
