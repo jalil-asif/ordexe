@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
@@ -43,6 +43,12 @@ import {
 } from "./AdminProductSearchDialog";
 import { DELIVERY_OPTION_TYPE, type DeliveryOption } from "@/types/storefront";
 import { isPlanLimitError } from "@/lib/plan-limit";
+import {
+  forgetRememberedCustomer,
+  loadRememberedCustomer,
+  saveRememberedCustomer,
+  useRememberedCustomer,
+} from "@/lib/remembered-customer";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface CheckoutClientProps {
@@ -223,6 +229,36 @@ export function CheckoutClient({
   const isPreviewIframe =
     typeof window !== "undefined" && window.self !== window.top;
 
+  // A returning shopper on this device: fill in what they typed last time.
+  // Read after mount so the server render and the first client render match.
+  const remembers = !isAdminMode && !initialOrder && !isPreviewIframe;
+  const remembered = useRememberedCustomer(storeSlug, remembers);
+  useEffect(() => {
+    if (!remembered) return;
+    const current = form.getValues();
+    form.reset({
+      ...current,
+      customerName: current.customerName || remembered.customerName,
+      customerPhone: current.customerPhone || remembered.customerPhone,
+      customerEmail: current.customerEmail || remembered.customerEmail || "",
+      customerAddress:
+        current.customerAddress || remembered.customerAddress || "",
+    });
+    // Fill once per remembered shopper, not on every keystroke's render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remembered?.customerName, remembered?.customerPhone, form]);
+
+  const forgetCustomer = () => {
+    forgetRememberedCustomer(storeSlug);
+    form.reset({
+      ...form.getValues(),
+      customerName: "",
+      customerPhone: "",
+      customerEmail: "",
+      customerAddress: "",
+    });
+  };
+
   const displayItems = useMemo(
     () =>
       items.length ? items : isPreviewIframe ? MOCK_PREVIEW_ITEMS : [],
@@ -370,7 +406,16 @@ export function CheckoutClient({
         });
       }
     } else {
-      placeOrderMutation.mutate({
+      const customer = {
+        customerName: values.customerName.trim(),
+        customerPhone: values.customerPhone.trim(),
+        customerEmail: values.customerEmail?.trim() || undefined,
+        customerAddress: showAddress
+          ? values.customerAddress?.trim() || undefined
+          : undefined,
+      };
+      placeOrderMutation.mutate(
+        {
         customerName: values.customerName.trim(),
         customerPhone: values.customerPhone.trim(),
         customerEmail: values.customerEmail?.trim() || undefined,
@@ -386,7 +431,18 @@ export function CheckoutClient({
           variantId: i.variantId || undefined,
           quantity: i.quantity,
         })),
-      });
+        },
+        {
+          // Keep the last address when this order was a pickup.
+          onSuccess: () =>
+            saveRememberedCustomer(storeSlug, {
+              ...customer,
+              customerAddress:
+                customer.customerAddress ??
+                loadRememberedCustomer(storeSlug)?.customerAddress,
+            }),
+        },
+      );
     }
   };
 
@@ -505,7 +561,12 @@ export function CheckoutClient({
                 </AdminProductSearchDialog>
               </div>
             )}
-            <CustomerFieldsCard fields={fields} showAddress={showAddress} />
+            <CustomerFieldsCard
+              fields={fields}
+              showAddress={showAddress}
+              rememberedName={remembered?.customerName}
+              onForget={forgetCustomer}
+            />
 
             <DeliveryOptionsCard
               storeSlug={storeSlug}

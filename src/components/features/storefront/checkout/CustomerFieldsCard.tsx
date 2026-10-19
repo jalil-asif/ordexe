@@ -13,11 +13,16 @@ interface CustomerFieldsCardProps {
   fields: ResolvedCheckoutFields;
   /** False when the shopper picks up, so no address is asked for. */
   showAddress: boolean;
+  /** Set when the details were filled in from this device's last order. */
+  rememberedName?: string | null;
+  onForget?: () => void;
 }
 
 export function CustomerFieldsCard({
   fields,
   showAddress,
+  rememberedName,
+  onForget,
 }: CustomerFieldsCardProps) {
   const {
     register,
@@ -27,8 +32,21 @@ export function CustomerFieldsCard({
   return (
     <Card>
       <CardContent>
-        <div className="border-b border-border pb-2 mb-3">
+        <div className="border-b border-border pb-2 mb-3 space-y-0.5">
           <h4 className="font-semibold text-base">Your details</h4>
+          {rememberedName && (
+            <p className="text-xs text-muted-foreground">
+              Welcome back, {rememberedName}. We filled in your details from
+              your last order.{" "}
+              <button
+                type="button"
+                onClick={onForget}
+                className="font-medium text-foreground underline underline-offset-2"
+              >
+                Not you?
+              </button>
+            </p>
+          )}
         </div>
 
         <div className="space-y-4 pt-1">
