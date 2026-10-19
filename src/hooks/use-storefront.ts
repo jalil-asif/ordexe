@@ -2,6 +2,7 @@
 
 import {
   useQuery,
+  useInfiniteQuery,
   useMutation,
   type UseMutationOptions,
 } from "@tanstack/react-query";
@@ -76,6 +77,31 @@ export function usePublicProducts(
     enabled: Boolean(storeSlug),
     staleTime: 60 * 1000,
     initialData: options?.initialData ?? undefined,
+  });
+}
+
+/**
+ * A category's products a page at a time, for "Load more". `initialPage` is
+ * the first page as rendered on the server.
+ */
+export function usePublicProductPages(
+  storeSlug: string,
+  categoryId: string,
+  options?: { initialPage?: PublicProductsResponse | null },
+) {
+  const initialPage = options?.initialPage;
+  return useInfiniteQuery({
+    queryKey: ["public-product-pages", storeSlug, categoryId] as const,
+    queryFn: ({ pageParam }) =>
+      getPublicProducts(storeSlug, { categoryId, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (last) =>
+      last.page * last.limit < last.total ? last.page + 1 : undefined,
+    enabled: Boolean(storeSlug),
+    staleTime: 60 * 1000,
+    initialData: initialPage
+      ? { pages: [initialPage], pageParams: [1] }
+      : undefined,
   });
 }
 
