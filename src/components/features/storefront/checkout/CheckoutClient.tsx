@@ -58,6 +58,11 @@ interface CheckoutClientProps {
   isAdminMode?: boolean;
   adminStoreId?: string;
   initialOrder?: Order;
+  /** Admin: start a new order with a known customer's details. */
+  prefillCustomer?: Pick<
+    CheckoutFormValues,
+    "customerName" | "customerPhone" | "customerEmail" | "customerAddress"
+  >;
 }
 
 export interface CheckoutFormValues {
@@ -77,6 +82,7 @@ export function CheckoutClient({
   isAdminMode,
   adminStoreId,
   initialOrder,
+  prefillCustomer,
 }: CheckoutClientProps) {
   const sp = useStorefrontPath();
   const router = useRouter();
@@ -178,10 +184,16 @@ export function CheckoutClient({
 
   const form = useForm<CheckoutFormValues>({
     defaultValues: {
-      customerName: initialOrder?.customerName || "",
-      customerPhone: initialOrder?.customerPhone || "",
-      customerEmail: initialOrder?.customerEmail || "",
-      customerAddress: initialOrder?.customerAddress || "",
+      customerName:
+        initialOrder?.customerName || prefillCustomer?.customerName || "",
+      customerPhone:
+        initialOrder?.customerPhone || prefillCustomer?.customerPhone || "",
+      customerEmail:
+        initialOrder?.customerEmail || prefillCustomer?.customerEmail || "",
+      customerAddress:
+        initialOrder?.customerAddress ||
+        prefillCustomer?.customerAddress ||
+        "",
       note: initialOrder?.note || "",
       deliveryOptionId: initialOrder?.deliveryOptionId || undefined,
       customFields:

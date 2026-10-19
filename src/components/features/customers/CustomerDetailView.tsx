@@ -1,36 +1,65 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
+import { toast } from "sonner";
 import {
   ArrowLeft,
-  Copy,
-  MessageCircle,
   ChevronDown,
+  Copy,
+  Mail,
+  MessageCircle,
   MoreHorizontal,
+  Pencil,
+  Phone,
   Plus,
   Trash2,
-  Edit,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useCustomer } from "@/hooks/use-customers";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
   DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardHeader, CardTitle, CardAction, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { ORDER_STATUS, PAYMENT_STATUS, type Order } from "@/types/order";
+import { useCustomer, useDeleteCustomer } from "@/hooks/use-customers";
 import { useStore } from "@/hooks/use-stores";
-import { getCurrencySymbol } from "@/lib/utils";
+import { formatMoney } from "@/lib/utils";
+import {
+  ORDER_STATUS_COLORS,
+  PAYMENT_STATUS_COLORS,
+  type Order,
+} from "@/types/order";
+import { lastDeliveryAddress, sortOrdersNewestFirst } from "./customer-orders";
 
 interface CustomerDetailViewProps {
   storeId: string;
   customerId: string;
+}
+
+/** "partially-paid" -> "Partially paid". */
+const statusLabel = (status: string) => {
+  const text = status.replace(/[-_]/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+async function copyText(text: string, what: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast.success(`${what} copied`);
+  } catch {
+    toast.error(`Couldn't copy the ${what.toLowerCase()}`);
+  }
 }
 
 export function CustomerDetailView({
@@ -39,12 +68,13 @@ export function CustomerDetailView({
 }: CustomerDetailViewProps) {
   const router = useRouter();
   const { store } = useStore(storeId);
-  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
+  const currency = store?.meta?.currency;
   const {
     data: customer,
     isLoading,
     isError,
   } = useCustomer(storeId, customerId);
+  const deleteCustomer = useDeleteCustomer(storeId);
 
   if (isLoading) {
     return (
@@ -62,34 +92,64 @@ export function CustomerDetailView({
     );
   }
 
-  const handleCopyDetails = () => {
-    const details = `Name: ${customer.name}\nPhone: ${customer.phone || "N/A"}\nEmail: ${customer.email || "N/A"}\nReferral: ${customer.referralCode}`;
-    navigator.clipboard.writeText(details);
-  };
-
-  const handleOpenWhatsApp = () => {
-    if (customer.phone) {
-      const cleanPhone = customer.phone.replace(/[^0-9]/g, "");
-      window.open(`https://wa.me/${cleanPhone}`, "_blank");
-    }
-  };
-
+  const base = `/admin/stores/${storeId}`;
+  const orders = sortOrdersNewestFirst(customer.orders);
+  const address = lastDeliveryAddress(customer.orders);
+  const cleanPhone = customer.phone?.replace(/[^0-9]/g, "") ?? "";
   const averageOrderValue =
     customer.totalOrders > 0
       ? Number(customer.totalSpent) / customer.totalOrders
       : 0;
+
+  const copyDetails = () =>
+    copyText(
+      [
+        `Name: ${customer.name}`,
+        customer.phone ? `Phone: ${customer.phone}` : null,
+        customer.email ? `Email: ${customer.email}` : null,
+        address ? `Address: ${address}` : null,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      "Details",
+    );
+
+  const handleDelete = () => {
+    if (
+      !confirm(
+        `Delete ${customer.name}? Their orders are kept, but the customer record and its notes are removed.`,
+      )
+    ) {
+      return;
+    }
+    deleteCustomer.mutate(customerId, {
+      onSuccess: () => {
+        toast.success("Customer deleted");
+        router.push(`${base}/customers`);
+      },
+    });
+  };
+
+  const createOrderHref = `${base}/orders/new?customerId=${customerId}`;
+  const editHref = `${base}/customers/${customerId}/edit`;
 
   return (
     <div>
       <div className="flex gap-4 justify-between mb-6">
         <div>
           <div className="flex items-center gap-3">
-            <Button onClick={() => router.back()} variant="ghost" size="icon">
+            <Button
+              onClick={() => router.back()}
+              variant="ghost"
+              size="icon"
+              aria-label="Back"
+            >
               <ArrowLeft />
             </Button>
             <h1 className="text-xl font-semibold tracking-tight truncate">
               {customer.name || "Anonymous Customer"}
             </h1>
+            {customer.isWholesale && <Badge variant="secondary">Wholesale</Badge>}
           </div>
           <p className="text-sm text-muted-foreground mt-1 ml-10">
             {customer.lastOrderDate
@@ -100,63 +160,111 @@ export function CustomerDetailView({
 
         <div className="flex items-center gap-2 pl-10 md:pl-0">
           <div className="hidden lg:flex items-center gap-2">
-            <Button variant="outline" size="sm">
-              Create order
+            <Button variant="outline" size="sm" asChild>
+              <Link href={createOrderHref}>
+                <Plus className="size-4" />
+                Create order
+              </Link>
             </Button>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
-                  Message <ChevronDown className="ml-2 w-4 h-4" />
+                  Contact <ChevronDown className="ml-2 size-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onClick={handleOpenWhatsApp}
-                  disabled={!customer.phone}
-                >
-                  <MessageCircle className="w-4 h-4 mr-2" />
-                  Open WhatsApp
+                <DropdownMenuItem asChild disabled={!cleanPhone}>
+                  <a href={`https://wa.me/${cleanPhone}`} target="_blank" rel="noreferrer">
+                    <MessageCircle className="size-4 mr-2" />
+                    Message on WhatsApp
+                  </a>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleCopyDetails}>
-                  <Copy className="w-4 h-4 mr-2" />
+                <DropdownMenuItem asChild disabled={!customer.phone}>
+                  <a href={`tel:${customer.phone ?? ""}`}>
+                    <Phone className="size-4 mr-2" />
+                    Call
+                  </a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild disabled={!customer.email}>
+                  <a href={`mailto:${customer.email ?? ""}`}>
+                    <Mail className="size-4 mr-2" />
+                    Email
+                  </a>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={copyDetails}>
+                  <Copy className="size-4 mr-2" />
                   Copy details
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button variant="destructive" size="sm">
-              Delete
+            <Button variant="outline" size="sm" asChild>
+              <Link href={editHref}>
+                <Pencil className="size-4" />
+                Edit
+              </Link>
+            </Button>
+
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleDelete}
+              disabled={deleteCustomer.isPending}
+            >
+              {deleteCustomer.isPending ? "Deleting..." : "Delete"}
             </Button>
           </div>
 
-          {/* Mobile Actions */}
+          {/* Phone actions */}
           <div className="lg:hidden">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" className="rounded-lg">
-                  <MoreHorizontal className="w-4 h-4" />
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="rounded-lg"
+                  aria-label="More actions"
+                >
+                  <MoreHorizontal className="size-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Create order
+                <DropdownMenuItem asChild>
+                  <Link href={createOrderHref}>
+                    <Plus className="size-4 mr-2" />
+                    Create order
+                  </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={handleOpenWhatsApp}
-                  disabled={!customer.phone}
-                >
-                  <MessageCircle className="w-4 h-4 mr-2" />
-                  Open WhatsApp
+                <DropdownMenuItem asChild>
+                  <Link href={editHref}>
+                    <Pencil className="size-4 mr-2" />
+                    Edit
+                  </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleCopyDetails}>
-                  <Copy className="w-4 h-4 mr-2" />
+                <DropdownMenuItem asChild disabled={!cleanPhone}>
+                  <a href={`https://wa.me/${cleanPhone}`} target="_blank" rel="noreferrer">
+                    <MessageCircle className="size-4 mr-2" />
+                    Message on WhatsApp
+                  </a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild disabled={!customer.phone}>
+                  <a href={`tel:${customer.phone ?? ""}`}>
+                    <Phone className="size-4 mr-2" />
+                    Call
+                  </a>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={copyDetails}>
+                  <Copy className="size-4 mr-2" />
                   Copy details
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive">
-                  <Trash2 className="w-4 h-4 mr-2" />
+                <DropdownMenuItem
+                  onClick={handleDelete}
+                  className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                >
+                  <Trash2 className="size-4 mr-2" />
                   Delete
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -165,225 +273,232 @@ export function CustomerDetailView({
         </div>
       </div>
 
-      {/* Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        {/* Left Column */}
         <div className="space-y-6 lg:col-span-3">
-          {/* Analytics Card */}
           <Card>
             <CardContent>
-              <div className="grid grid-cols-2 gap-4 sm:gap-6 mb-6">
+              <dl className="grid grid-cols-2 gap-4 sm:gap-6">
                 <div>
-                  <p className="text-sm text-muted-foreground mb-1">Orders</p>
-                  <p className="text-lg font-semibold">
-                    {customer.totalOrders}
-                  </p>
+                  <dt className="text-sm text-muted-foreground mb-1">Orders</dt>
+                  <dd className="text-lg font-semibold">{customer.totalOrders}</dd>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground mb-1">
-                    Gross Orders
-                  </p>
-                  <p className="text-lg font-semibold">
-                    {currencySymbol}{Number(customer.totalSpent).toFixed(2)}
-                  </p>
+                  <dt className="text-sm text-muted-foreground mb-1">Total spent</dt>
+                  <dd className="text-lg font-semibold">
+                    {formatMoney(customer.totalSpent, currency)}
+                  </dd>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground mb-1">Sales</p>
-                  <p className="text-lg font-semibold">
-                    {currencySymbol}{Number(customer.totalSpent).toFixed(2)}
-                  </p>
+                  <dt className="text-sm text-muted-foreground mb-1">
+                    Average order
+                  </dt>
+                  <dd className="text-lg font-semibold">
+                    {formatMoney(averageOrderValue, currency)}
+                  </dd>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground mb-1">
-                    Average order value
-                  </p>
-                  <p className="text-lg font-semibold">
-                    {currencySymbol}{averageOrderValue.toFixed(2)}
-                  </p>
+                  <dt className="text-sm text-muted-foreground mb-1">
+                    Customer since
+                  </dt>
+                  <dd className="text-lg font-semibold">
+                    {format(new Date(customer.createdAt), "dd MMM yyyy")}
+                  </dd>
                 </div>
-                <div className="col-span-2">
-                  <p className="text-sm text-muted-foreground mb-1">
-                    Last order
-                  </p>
-                  <p className="text-lg font-semibold">
-                    {customer.lastOrderDate
-                      ? format(new Date(customer.lastOrderDate), "dd MMM yyyy")
-                      : "-"}
-                  </p>
-                </div>
-              </div>
-              <Button variant="link" className="px-0">
-                View analytics
-              </Button>
+              </dl>
             </CardContent>
           </Card>
 
-          {/* Recent Orders */}
           <Card>
             <CardHeader>
-              <CardTitle>Recent orders</CardTitle>
+              <CardTitle>Orders</CardTitle>
+              {customer.phone && orders.length > 0 && (
+                <CardAction>
+                  <Button variant="link" size="sm" className="px-0" asChild>
+                    <Link
+                      href={`${base}/orders?search=${encodeURIComponent(customer.phone)}`}
+                    >
+                      View in orders
+                    </Link>
+                  </Button>
+                </CardAction>
+              )}
             </CardHeader>
             <CardContent className="p-0">
-              {customer.orders && customer.orders.length ? (
+              {orders.length ? (
                 <div className="divide-y divide-border">
-                  {customer.orders.slice(0, 5).map((order: Order) => (
-                    <div
+                  {orders.map((order: Order) => (
+                    <Link
                       key={order.id}
-                      className="p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-muted/30 cursor-pointer"
-                      onClick={() =>
-                        router.push(
-                          `/admin/stores/${storeId}/orders/${order.id}`,
-                        )
-                      }
+                      href={`${base}/orders/${order.id}`}
+                      className="p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-muted/30"
                     >
                       <div>
                         <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <span className="font-medium text-blue-500">
+                          <span className="font-medium text-primary">
                             #{order.orderNumber.replace("ORD-", "")}
                           </span>
                           <Badge
-                            variant={
-                              order.status === ORDER_STATUS.CONFIRMED
-                                ? "warning"
-                                : "secondary"
-                            }
-                            className="text-[10px] capitalize"
+                            variant={ORDER_STATUS_COLORS[order.status] ?? "secondary"}
+                            className="text-[10px]"
                           >
-                            {order.status.toLowerCase().replace("_", " ")}
+                            {statusLabel(order.status)}
                           </Badge>
                           <Badge
                             variant={
-                              order.paymentStatus === PAYMENT_STATUS.PAID
-                                ? "success"
-                                : "outline"
+                              PAYMENT_STATUS_COLORS[order.paymentStatus] ?? "outline"
                             }
-                            className="text-[10px] capitalize"
+                            className="text-[10px]"
                           >
-                            {order.paymentStatus
-                              .toLowerCase()
-                              .replace("_", " ")}
-                          </Badge>
-                          <Badge
-                            variant="secondary"
-                            className="text-[10px] capitalize"
-                          >
-                            Out for delivery
+                            {statusLabel(order.paymentStatus)}
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          {format(
-                            new Date(order.createdAt),
-                            "dd MMM yyyy HH:mm",
-                          )}
+                          {format(new Date(order.createdAt), "dd MMM yyyy HH:mm")}
                         </p>
                       </div>
                       <div className="font-medium self-start sm:self-auto">
-                        {currencySymbol}{Number(order.total).toFixed(2)}
+                        {formatMoney(order.total, currency)}
                       </div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               ) : (
-                <CardContent className="pt-6">
+                <div className="px-6 pb-6 pt-2 space-y-3">
                   <p className="text-sm text-muted-foreground">
-                    No orders found.
+                    No orders yet.
                   </p>
-                </CardContent>
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href={createOrderHref}>
+                      <Plus className="size-4" />
+                      Create their first order
+                    </Link>
+                  </Button>
+                </div>
               )}
-            </CardContent>
-          </Card>
-
-          {/* Activity */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Activity</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">No activity yet</p>
             </CardContent>
           </Card>
         </div>
 
-        {/* Right Column */}
         <div className="space-y-6 lg:col-span-2">
-          {/* Customer Info */}
           <Card>
-            <CardHeader className="flex items-center justify-between">
-              <CardTitle>Customer info</CardTitle>
+            <CardHeader>
+              <CardTitle>Contact</CardTitle>
               <CardAction>
-                <Button variant="outline" size="icon" className="rounded-lg">
-                  <Edit />
+                <Button variant="outline" size="icon" className="rounded-lg" asChild>
+                  <Link href={editHref} aria-label="Edit customer">
+                    <Pencil />
+                  </Link>
                 </Button>
               </CardAction>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+              <dl className="space-y-4">
                 <div>
-                  <p className="text-sm font-medium mb-1">Phone</p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-blue-500 hover:underline cursor-pointer">
-                      {customer.phone || "-"}
-                    </span>
-                    {customer.phone && (
-                      <button
-                        onClick={() =>
-                          navigator.clipboard.writeText(customer.phone!)
-                        }
-                        className="text-muted-foreground hover:text-foreground transition-colors p-1"
-                      >
-                        <Copy className="w-4 h-4" />
-                      </button>
+                  <dt className="text-sm font-medium mb-1">Phone</dt>
+                  <dd className="flex items-center justify-between gap-2">
+                    {customer.phone ? (
+                      <>
+                        <a
+                          href={`tel:${customer.phone}`}
+                          className="text-sm text-primary hover:underline"
+                        >
+                          {customer.phone}
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => copyText(customer.phone!, "Phone")}
+                          aria-label="Copy phone"
+                          className="text-muted-foreground hover:text-foreground transition-colors p-1"
+                        >
+                          <Copy className="size-4" />
+                        </button>
+                      </>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">-</span>
                     )}
-                  </div>
+                  </dd>
                 </div>
 
                 <div>
-                  <p className="text-sm font-medium mb-1">Referral code</p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-blue-500 hover:underline cursor-pointer">
-                      {customer.referralCode}
-                    </span>
-                    <button
-                      onClick={() =>
-                        navigator.clipboard.writeText(customer.referralCode)
-                      }
-                      className="text-muted-foreground hover:text-foreground transition-colors p-1"
-                    >
-                      <Copy className="w-4 h-4" />
-                    </button>
-                  </div>
+                  <dt className="text-sm font-medium mb-1">Email</dt>
+                  <dd className="flex items-center justify-between gap-2">
+                    {customer.email ? (
+                      <>
+                        <a
+                          href={`mailto:${customer.email}`}
+                          className="text-sm text-primary hover:underline truncate"
+                        >
+                          {customer.email}
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => copyText(customer.email!, "Email")}
+                          aria-label="Copy email"
+                          className="text-muted-foreground hover:text-foreground transition-colors p-1"
+                        >
+                          <Copy className="size-4" />
+                        </button>
+                      </>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">-</span>
+                    )}
+                  </dd>
                 </div>
 
                 <div>
-                  <p className="text-sm font-medium mb-2">Tags</p>
-                  <Input />
+                  <dt className="text-sm font-medium mb-1">Delivery address</dt>
+                  <dd className="flex items-start justify-between gap-2">
+                    {address ? (
+                      <>
+                        <span className="text-sm whitespace-pre-line">{address}</span>
+                        <button
+                          type="button"
+                          onClick={() => copyText(address, "Address")}
+                          aria-label="Copy address"
+                          className="text-muted-foreground hover:text-foreground transition-colors p-1 shrink-0"
+                        >
+                          <Copy className="size-4" />
+                        </button>
+                      </>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">
+                        None on their orders yet
+                      </span>
+                    )}
+                  </dd>
+                  {address && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      From their most recent order
+                    </p>
+                  )}
                 </div>
-              </div>
+
+                <div>
+                  <dt className="text-sm font-medium mb-2">Tags</dt>
+                  <dd className="flex flex-wrap gap-1.5">
+                    {customer.tags?.length ? (
+                      customer.tags.map((tag) => (
+                        <Badge key={tag} variant="secondary">
+                          {tag}
+                        </Badge>
+                      ))
+                    ) : (
+                      <span className="text-sm text-muted-foreground">No tags</span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
             </CardContent>
           </Card>
 
-          {/* Store Credit */}
           <Card>
-            <CardHeader className="flex items-center justify-between">
-              <CardTitle>Store credit</CardTitle>
-              <CardAction>
-                <Button variant="outline" size="icon" className="rounded-lg">
-                  <Edit />
-                </Button>
-              </CardAction>
+            <CardHeader>
+              <CardTitle>Notes</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-col gap-2">
-                <span className="text-xl font-bold">
-                  {currencySymbol}{Number(customer.storeCredit || 0).toFixed(2)}
-                </span>
-                <Button
-                  variant="link"
-                  className="p-0 h-auto self-start text-blue-500"
-                >
-                  View details
-                </Button>
-              </div>
+              <p className="text-sm whitespace-pre-line text-muted-foreground">
+                {customer.notes?.trim() || "No notes. Only your team sees these."}
+              </p>
             </CardContent>
           </Card>
         </div>

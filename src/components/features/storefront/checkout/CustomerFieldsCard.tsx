@@ -108,6 +108,32 @@ export function CustomerFieldsCard({
             </div>
           )}
 
+          {fields.email.enabled && (
+            <div className="space-y-1.5">
+              <Label htmlFor="customerEmail">
+                {fields.email.label}{" "}
+                {fields.email.required && (
+                  <span className="text-destructive">*</span>
+                )}
+              </Label>
+              <Input
+                id="customerEmail"
+                type="email"
+                {...register("customerEmail", {
+                  required: fields.email.required
+                    ? `${fields.email.label} is required`
+                    : false,
+                })}
+                placeholder={fields.email.placeholder ?? "you@example.com"}
+              />
+              {errors.customerEmail && (
+                <p className="text-xs text-destructive font-medium">
+                  {errors.customerEmail.message}
+                </p>
+              )}
+            </div>
+          )}
+
           {showAddress && (
             <div className="space-y-1.5">
               <Label htmlFor="customerAddress">
@@ -141,32 +167,6 @@ export function CustomerFieldsCard({
             </div>
           )}
 
-          {fields.email.enabled && (
-            <div className="space-y-1.5">
-              <Label htmlFor="customerEmail">
-                {fields.email.label}{" "}
-                {fields.email.required && (
-                  <span className="text-destructive">*</span>
-                )}
-              </Label>
-              <Input
-                id="customerEmail"
-                type="email"
-                {...register("customerEmail", {
-                  required: fields.email.required
-                    ? `${fields.email.label} is required`
-                    : false,
-                })}
-                placeholder={fields.email.placeholder ?? "you@example.com"}
-              />
-              {errors.customerEmail && (
-                <p className="text-xs text-destructive font-medium">
-                  {errors.customerEmail.message}
-                </p>
-              )}
-            </div>
-          )}
-
           {fields.note.enabled && (
             <div className="space-y-1.5">
               <Label
@@ -186,8 +186,7 @@ export function CustomerFieldsCard({
                     : false,
                 })}
                 placeholder={
-                  fields.note.placeholder ??
-                  "e.g. Please call before arriving"
+                  fields.note.placeholder ?? "e.g. Please call before arriving"
                 }
                 className="min-h-20"
               />

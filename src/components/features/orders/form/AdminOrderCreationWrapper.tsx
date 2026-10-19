@@ -1,17 +1,29 @@
 "use client";
 
 import { useStore } from "@/hooks/use-stores";
+import { useCustomer } from "@/hooks/use-customers";
 import { CheckoutClient } from "@/components/features/storefront/checkout/CheckoutClient";
 import { Skeleton } from "@/components/ui/skeleton";
+import { lastDeliveryAddress } from "@/components/features/customers/customer-orders";
 
 interface AdminOrderCreationWrapperProps {
   storeId: string;
+  /** Start the form with this customer's details filled in. */
+  customerId?: string;
 }
 
-export function AdminOrderCreationWrapper({ storeId }: AdminOrderCreationWrapperProps) {
+export function AdminOrderCreationWrapper({
+  storeId,
+  customerId,
+}: AdminOrderCreationWrapperProps) {
   const { store, isLoading, isError } = useStore(storeId);
+  const { data: customer, isLoading: isCustomerLoading } = useCustomer(
+    storeId,
+    customerId ?? "",
+  );
 
-  if (isLoading) {
+  // The form reads its starting values once, so wait for the customer too.
+  if (isLoading || (customerId && isCustomerLoading)) {
     return (
       <div className="space-y-6">
         <Skeleton className="h-16 w-full rounded-2xl" />
@@ -33,6 +45,16 @@ export function AdminOrderCreationWrapper({ storeId }: AdminOrderCreationWrapper
       storeSlug={store.slug}
       isAdminMode={true}
       adminStoreId={storeId}
+      prefillCustomer={
+        customer
+          ? {
+              customerName: customer.name,
+              customerPhone: customer.phone ?? "",
+              customerEmail: customer.email ?? "",
+              customerAddress: lastDeliveryAddress(customer.orders) ?? "",
+            }
+          : undefined
+      }
     />
   );
 }
