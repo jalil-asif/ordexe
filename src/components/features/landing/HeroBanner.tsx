@@ -1,9 +1,8 @@
-"use client";
-
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PhoneMockup } from "@/components/common/phone-mockup";
 import { ArrowRight } from "lucide-react";
+import { StorePreview, WhatsAppOrderBubble } from "./StorePreview";
 
 export function HeroBanner() {
   return (
@@ -44,16 +43,18 @@ export function HeroBanner() {
         </div>
       </div>
       <div className="max-w-6xl mx-auto px-4 md:px-8 flex justify-center lg:justify-end lg:-mt-140 max-lg:py-12">
-        <PhoneMockup>
-          <video
-            src="/videos/1.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover z-10 relative"
-          />
-        </PhoneMockup>
+        <figure className="relative">
+          <PhoneMockup aria-hidden="true">
+            <StorePreview />
+          </PhoneMockup>
+          <div aria-hidden="true" className="absolute bottom-24 -left-4 sm:-left-20 z-20">
+            <WhatsAppOrderBubble />
+          </div>
+          <figcaption className="sr-only">
+            A sample Ordexe store on a phone, and the order it sends to the
+            store&apos;s WhatsApp.
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
