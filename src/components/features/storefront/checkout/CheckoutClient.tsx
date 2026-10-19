@@ -24,13 +24,19 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useCreateAdminOrder, useUpdateAdminOrder } from "@/hooks/use-orders";
 import type { CheckoutField, PublicLandingData } from "@/types/storefront";
-import { ORDER_STATUS, PAYMENT_STATUS, type Order } from "@/types/order";
+import {
+  DEFAULT_PAYMENT_METHOD,
+  ORDER_STATUS,
+  PAYMENT_STATUS,
+  type Order,
+  type PaymentMethod,
+} from "@/types/order";
 import { MOCK_PREVIEW_ITEMS, resolveCheckoutFields } from "./checkout-fields";
 import { CustomerFieldsCard } from "./CustomerFieldsCard";
 import { DiscountCodeCard, type AppliedDiscount } from "./DiscountCodeCard";
 import { OrderSummaryCard } from "./OrderSummaryCard";
 import { DeliveryOptionsCard } from "./DeliveryOptionsCard";
-import { PaymentInstructionsCard } from "./PaymentInstructionsCard";
+import { PaymentMethodCard } from "./PaymentMethodCard";
 import {
   AdminProductSearchDialog,
   type SelectedProductItem,
@@ -132,6 +138,10 @@ export function CheckoutClient({
   // The code the shopper applied; the amount always comes from a server quote.
   const [appliedCode, setAppliedCode] = useState<string | null>(
     initialOrder?.discountCode ?? null,
+  );
+
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
+    initialOrder?.paymentMethod ?? DEFAULT_PAYMENT_METHOD,
   );
 
   const [selectedDelivery, setSelectedDelivery] =
@@ -325,6 +335,7 @@ export function CheckoutClient({
         deliveryOptionId: selectedDelivery?.id,
         discountCode: discountCodeToSend,
         note: values.note?.trim() || undefined,
+        paymentMethod,
         status: initialOrder?.status || ORDER_STATUS.PENDING,
         paymentStatus: initialOrder?.paymentStatus || PAYMENT_STATUS.UNPAID,
         customerCustomFields: values.customFields,
@@ -369,6 +380,7 @@ export function CheckoutClient({
         deliveryOptionId: selectedDelivery?.id,
         discountCode: discountCodeToSend,
         note: values.note?.trim() || undefined,
+        paymentMethod,
         items: displayItems.map((i) => ({
           productId: i.productId,
           variantId: i.variantId || undefined,
@@ -525,12 +537,12 @@ export function CheckoutClient({
               brandColor={brandColor}
             />
 
-            {!isAdminMode && store?.paymentInstructions && (
-              <PaymentInstructionsCard
-                text={store.paymentInstructions}
-                brandColor={brandColor}
-              />
-            )}
+            <PaymentMethodCard
+              value={paymentMethod}
+              onChange={setPaymentMethod}
+              instructions={isAdminMode ? null : store?.paymentInstructions}
+              brandColor={brandColor}
+            />
 
             <div className="max-w-2xl mx-auto">
               <Button

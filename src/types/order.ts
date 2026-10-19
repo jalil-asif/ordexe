@@ -22,6 +22,14 @@ export const PAYMENT_STATUS = {
   REFUNDED: 'refunded',
 } as const;
 
+/** How the shopper pays; cash on delivery is the only method for now. */
+export const PAYMENT_METHODS = ["cash-on-delivery"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+export const DEFAULT_PAYMENT_METHOD: PaymentMethod = "cash-on-delivery";
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  "cash-on-delivery": "Cash on delivery",
+};
+
 export type PaymentStatus =
   (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS];
 
@@ -80,6 +88,7 @@ export interface Order {
   total: number;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
+  paymentMethod?: PaymentMethod;
   note?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -91,6 +100,7 @@ export interface PublicOrder {
   orderNumber: string;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
+  paymentMethod: PaymentMethod;
   customerName: string;
   customerPhone: string | null;
   customerAddress: string | null;
@@ -154,6 +164,7 @@ export interface AdminOrderPayload {
   note?: string;
   status?: OrderStatus;
   paymentStatus?: PaymentStatus;
+  paymentMethod?: PaymentMethod;
   customerCustomFields?: Record<string, unknown> | null;
   items: OrderPayloadItem[];
 }

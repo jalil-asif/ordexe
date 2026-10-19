@@ -3,6 +3,7 @@
 import { format } from "date-fns";
 import {
   ORDER_STATUS_COLORS,
+  PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS,
   PAYMENT_STATUS_COLORS,
   type PublicOrder,
@@ -213,13 +214,14 @@ export function InvoiceView({ order }: InvoiceViewProps) {
               </div>
             </>
           )}
+          <div className="text-muted-foreground mt-4 mb-1">Payment</div>
+          <div className="font-medium text-foreground">
+            {PAYMENT_METHOD_LABELS[order.paymentMethod] ?? "Cash on delivery"}
+          </div>
           {order.store.paymentInstructions && (
-            <>
-              <div className="text-muted-foreground mt-4 mb-1">How to pay</div>
-              <div className="text-foreground whitespace-pre-line">
-                {order.store.paymentInstructions}
-              </div>
-            </>
+            <div className="text-muted-foreground whitespace-pre-line mt-1">
+              {order.store.paymentInstructions}
+            </div>
           )}
         </div>
       </CardContent>

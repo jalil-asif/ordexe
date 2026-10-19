@@ -38,6 +38,8 @@ import {
   PAYMENT_STATUS,
   ORDER_STATUS_COLORS,
   PAYMENT_STATUS_COLORS,
+  DEFAULT_PAYMENT_METHOD,
+  PAYMENT_METHOD_LABELS,
   type OrderStatus,
   type PaymentStatus,
   type OrderItem,
@@ -290,6 +292,14 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Method</span>
+                  <span>
+                    {PAYMENT_METHOD_LABELS[
+                      order.paymentMethod ?? DEFAULT_PAYMENT_METHOD
+                    ] ?? order.paymentMethod}
+                  </span>
+                </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Order total</span>
                   <span>

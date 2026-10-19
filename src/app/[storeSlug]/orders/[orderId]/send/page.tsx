@@ -14,6 +14,7 @@ import {
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 import { usePublicOrder } from "@/hooks/use-orders";
 import { formatMoney } from "@/lib/utils";
+import { PAYMENT_METHOD_LABELS } from "@/types/order";
 
 /** The link saved at checkout, if this tab still has it. */
 function savedWhatsAppUrl(orderId: string): string | null {
@@ -61,7 +62,7 @@ export default function OrderSendPage({
             </p>
           )}
 
-          {(order?.customerAddress || order?.store.paymentInstructions) && (
+          {order && (
             <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3 text-sm">
               {order.customerAddress && (
                 <div>
@@ -73,16 +74,20 @@ export default function OrderSendPage({
                   </p>
                 </div>
               )}
-              {order.store.paymentInstructions && (
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">
-                    How to pay
-                  </p>
-                  <p className="text-foreground whitespace-pre-line">
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">
+                  Payment
+                </p>
+                <p className="text-foreground">
+                  {PAYMENT_METHOD_LABELS[order.paymentMethod] ??
+                    "Cash on delivery"}
+                </p>
+                {order.store.paymentInstructions && (
+                  <p className="text-muted-foreground whitespace-pre-line">
                     {order.store.paymentInstructions}
                   </p>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           )}
 

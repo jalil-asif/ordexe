@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { api } from "@/lib/https";
+import type { PaymentMethod } from "@/types/order";
 import type {
   StorefrontSection,
   StorefrontSectionType,
@@ -172,6 +173,7 @@ export const placeCheckoutOrder = (
     customerPhone?: string;
     customerEmail?: string;
     customerAddress?: string;
+    paymentMethod?: PaymentMethod;
     customerCustomFields?: Record<string, unknown>;
     deliveryOptionId?: string;
     discountCode?: string;
