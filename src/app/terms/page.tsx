@@ -5,7 +5,7 @@ import { LegalBanner } from "@/components/common/LegalBanner";
 
 export const metadata: Metadata = {
   title: "Terms of Service - Ordexe",
-  description: "Terms of Service for Ordexe Business Suite.",
+  description: "Terms of Service for Ordexe.",
 };
 
 export default function TermsPage() {

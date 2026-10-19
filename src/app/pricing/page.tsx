@@ -5,8 +5,9 @@ import { CompareTable } from "@/components/features/landing/CompareTable";
 import { Footer } from "@/components/layouts/Footer";
 
 export const metadata: Metadata = {
-  title: "Pricing - Ordexe Business Suite",
-  description: "Simple, transparent pricing for teams of all sizes.",
+  title: "Pricing - Ordexe",
+  description:
+    "Start free with 50 orders a month. Upgrade for unlimited orders, your own domain and a bigger team.",
 };
 
 export default function PricingPage() {

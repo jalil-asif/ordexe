@@ -1,11 +1,6 @@
-"use client";
-
-import { useState } from "react";
-import { ChevronDown, CornerDownRight } from "lucide-react";
+import { CornerDownRight } from "lucide-react";
 
 export default function Overview() {
-  const [isExpanded, setIsExpanded] = useState(false);
-
   return (
     <section className="py-16">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
@@ -19,37 +14,18 @@ export default function Overview() {
               Get the most out of your business with zero fees.
             </h2>
           </div>
-          <div className="flex flex-col items-start">
-            <p className="text-muted-foreground mb-2">
-              Ordexe Business Suite is the complete platform to manage your
-              WhatsApp-based e-commerce business. Create a beautiful product
-              catalog in minutes, share your unique store link, and start
-              receiving neatly formatted orders directly in your WhatsApp inbox.
+          <div className="space-y-3 text-muted-foreground">
+            <p>
+              Ordexe is the complete platform to run your WhatsApp-based
+              e-commerce business. Create a beautiful product catalog in
+              minutes, share your unique store link, and start receiving
+              neatly formatted orders directly in your WhatsApp inbox.
             </p>
-
-            <div
-              className={`grid transition-[grid-template-rows] duration-300 ease-in-out w-full ${
-                isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-              }`}
-            >
-              <div className="overflow-hidden">
-                <p className="text-muted-foreground pb-2">
-                  There are absolutely no commissions or transaction fees,
-                  allowing you to keep 100% of your profits while providing a
-                  seamless shopping experience for your customers.
-                </p>
-              </div>
-            </div>
-
-            <button
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="text-primary text-xs hover:underline flex items-center gap-1.5"
-            >
-              {isExpanded ? "Show less" : "Show more"}
-              <ChevronDown
-                className={`size-3 transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`}
-              />
-            </button>
+            <p>
+              There are no commissions or transaction fees, so you keep 100%
+              of your profits while giving your customers a seamless shopping
+              experience.
+            </p>
           </div>
         </div>
       </div>

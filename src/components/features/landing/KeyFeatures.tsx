@@ -1,27 +1,36 @@
 import { Card } from "@/components/ui/card";
-import { CornerDownRight, ArrowRightCircle } from "lucide-react";
-import Link from "next/link";
+import {
+  CornerDownRight,
+  Globe,
+  MessageCircle,
+  Package,
+  TicketPercent,
+} from "lucide-react";
 
 const features = [
   {
+    icon: MessageCircle,
     title: "Orders straight to WhatsApp.",
     description:
       "Shoppers check out on your store and the order arrives in your WhatsApp with the items, total and customer details, ready to confirm. Every order is also saved in your dashboard.",
   },
   {
+    icon: Package,
     title: "Your catalog, organized.",
     description:
       "Add products with photos, variants, prices and stock, group them into categories, and import or export your catalog as CSV.",
   },
   {
+    icon: TicketPercent,
     title: "Discounts and delivery your way.",
     description:
       "Create coupon codes, automatic order value discounts and free delivery offers, and set delivery options with their own fees.",
   },
   {
+    icon: Globe,
     title: "Your store, your domain.",
     description:
-      "Every store gets its own address at yourstore.ordexe.app. On Business plans, connect a domain you own and customize the banner, sections and menu.",
+      "Every store gets its own address at yourstore.ordexe.app. Customize the banner, sections and menu on any plan, and connect a domain you own on Business.",
   },
 ];
 
@@ -35,17 +44,18 @@ export default function KeyFeatures() {
             <span>Key Features</span>
           </div>
           <h2 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-foreground text-center">
-            Discover how Ordexe <br /> helps businesses
+            Everything you need <br /> to sell online
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {features.map((feature, index) => (
             <Card
-              key={index}
+              key={feature.title}
               className={`rounded-[2rem] p-8 sm:p-10 ${(Math.floor(index / 2) + index) % 2 === 0 ? "bg-subtle ring-0!" : "bg-card"}`}
             >
               <div>
+                <feature.icon className="size-8 stroke-[1.5] text-primary mb-6" />
                 <h3 className="text-2xl font-medium text-foreground mb-4 leading-tight tracking-tight">
                   {feature.title}
                 </h3>
@@ -54,15 +64,6 @@ export default function KeyFeatures() {
                 </p>
               </div>
 
-              <div className="mt-10">
-                <Link
-                  href="/signup"
-                  className="inline-flex items-center gap-2 text-primary hover:opacity-80 transition-opacity font-medium"
-                >
-                  <ArrowRightCircle className="h-6 w-6 stroke-[1.5]" />
-                  Get started
-                </Link>
-              </div>
             </Card>
           ))}
         </div>

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Separator } from "@/components/ui/separator";
-import { NewsletterForm } from "@/components/layouts/NewsletterForm";
 
 interface FooterLink {
   label: string;
@@ -17,19 +16,23 @@ const FOOTER_LINK_GROUPS: FooterLinkGroup[] = [
   {
     title: "Product",
     links: [
+      { label: "Features", href: "/#features" },
       { label: "Pricing", href: "/pricing" },
       { label: "Compare plans", href: "/pricing#compare-plans" },
-      { label: "Sign in", href: "/signin" },
-      { label: "Create your store", href: "/signup" },
     ],
   },
   {
-    title: "Company",
+    title: "Account",
+    links: [
+      { label: "Create your store", href: "/signup" },
+      { label: "Sign in", href: "/signin" },
+    ],
+  },
+  {
+    title: "Support",
     links: [
       { label: "Contact us", href: "/contact" },
-      { label: "Privacy Policy", href: "/privacy" },
-      { label: "Terms of Service", href: "/terms" },
-      { label: "Security", href: "/security" },
+      { label: "support@ordexe.app", href: "mailto:support@ordexe.app" },
     ],
   },
 ];
@@ -46,9 +49,9 @@ export function Footer() {
   return (
     <footer className="w-full bg-[#18232c] text-slate-300 pt-14 pb-10 border-t border-slate-800">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+        <div className="grid grid-cols-2 gap-10 md:grid-cols-3 lg:grid-cols-12 lg:gap-8">
           {/* Brand */}
-          <div className="lg:col-span-4 space-y-4">
+          <div className="col-span-2 md:col-span-3 lg:col-span-6 space-y-4">
             <Link href="/" className="inline-flex items-center space-x-2.5">
               <Image
                 src="/images/logo/logo.svg"
@@ -63,8 +66,8 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-sm leading-relaxed text-slate-400 max-w-xs">
-              Launch your online store, accept local and card payments, and
-              manage every order from one place.
+              Launch your online store, take orders on WhatsApp, and manage
+              every order from one place.
             </p>
           </div>
 
@@ -93,16 +96,6 @@ export function Footer() {
             </nav>
           ))}
 
-          {/* Newsletter */}
-          <div className="md:col-span-2 lg:col-span-4 space-y-4">
-            <h4 className="text-sm font-medium text-white tracking-wide">
-              Stay in the loop
-            </h4>
-            <p className="text-sm text-slate-400">
-              Get product updates and new feature announcements in your inbox.
-            </p>
-            <NewsletterForm />
-          </div>
         </div>
 
         <Separator className="bg-slate-700/60 my-10" />
