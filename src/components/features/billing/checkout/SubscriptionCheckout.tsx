@@ -3,7 +3,7 @@
 import { useReducer, useState, type ReactNode } from "react";
 import { usePaymentChannels, useSubscriptionPlans } from "@/hooks/use-billing";
 import { getPlanPrice } from "@/lib/subscription";
-import type { PaymentRequest } from "@/types/billing";
+import type { PaymentRequest, StoreSubscriptionSummary } from "@/types/billing";
 import type { BillingCycle, SubscriptionPlanKey } from "@/types/subscription";
 import { checkoutReducer, type CheckoutState } from "./checkout-state";
 import { CheckoutStepper } from "./CheckoutStepper";
@@ -13,6 +13,7 @@ import { PaymentChannelStep } from "./PaymentChannelStep";
 import { PaymentInstructionsCard } from "./PaymentInstructionsCard";
 import { PaymentRequestForm } from "./PaymentRequestForm";
 import { PaymentUnderReviewCard } from "./PaymentUnderReviewCard";
+import { PlanChangeNotice } from "./PlanChangeNotice";
 
 interface SubscriptionCheckoutProps {
   storeId: string;
@@ -26,6 +27,8 @@ interface SubscriptionCheckoutProps {
   pendingRequest?: PaymentRequest | null;
   /** Rendered under the "under review" card, e.g. a link to the dashboard. */
   submittedFooter?: ReactNode;
+  /** The store's current plan, to say what paying does to its cycle. */
+  currentSubscription?: StoreSubscriptionSummary | null;
 }
 
 /**
@@ -40,6 +43,7 @@ export function SubscriptionCheckout({
   onSubmitted,
   pendingRequest,
   submittedFooter,
+  currentSubscription,
 }: SubscriptionCheckoutProps) {
   const { plans } = useSubscriptionPlans();
   const channelsQuery = usePaymentChannels();
@@ -91,6 +95,14 @@ export function SubscriptionCheckout({
           cycle={price?.billingCycle ?? state.cycle}
           amount={amount}
           onChange={backToPlan}
+        />
+      )}
+
+      {state.step !== "plan" && plan && (
+        <PlanChangeNotice
+          current={currentSubscription}
+          planKey={plan.key}
+          planName={plan.name}
         />
       )}
 

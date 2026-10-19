@@ -56,6 +56,7 @@ function BillingCheckoutContent({ storeId }: { storeId: string }) {
           initialPlanKey={intent?.planKey}
           initialCycle={intent?.cycle ?? currentCycle}
           pendingRequest={billing?.pendingPaymentRequest}
+          currentSubscription={billing?.subscription}
           onSubmitted={() => router.push(billingHref)}
           submittedFooter={
             <Button variant="outline" className="w-full" asChild>
