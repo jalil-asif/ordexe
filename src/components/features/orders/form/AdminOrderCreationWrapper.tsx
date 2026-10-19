@@ -3,6 +3,7 @@
 import { useStore } from "@/hooks/use-stores";
 import { useCustomer } from "@/hooks/use-customers";
 import { CheckoutClient } from "@/components/features/storefront/checkout/CheckoutClient";
+import { StorefrontBaseProvider } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { lastDeliveryAddress } from "@/components/features/customers/customer-orders";
 
@@ -40,21 +41,27 @@ export function AdminOrderCreationWrapper({
     );
   }
 
+  // The form shares the storefront's components, which build store links;
+  // on the dashboard those point at the store's path on the app host.
   return (
-    <CheckoutClient
-      storeSlug={store.slug}
-      isAdminMode={true}
-      adminStoreId={storeId}
-      prefillCustomer={
-        customer
-          ? {
-              customerName: customer.name,
-              customerPhone: customer.phone ?? "",
-              customerEmail: customer.email ?? "",
-              customerAddress: lastDeliveryAddress(customer.orders) ?? "",
-            }
-          : undefined
-      }
-    />
+    <StorefrontBaseProvider
+      value={{ mode: "path", slug: store.slug, host: null, canonicalHost: null }}
+    >
+      <CheckoutClient
+        storeSlug={store.slug}
+        isAdminMode={true}
+        adminStoreId={storeId}
+        prefillCustomer={
+          customer
+            ? {
+                customerName: customer.name,
+                customerPhone: customer.phone ?? "",
+                customerEmail: customer.email ?? "",
+                customerAddress: lastDeliveryAddress(customer.orders) ?? "",
+              }
+            : undefined
+        }
+      />
+    </StorefrontBaseProvider>
   );
 }

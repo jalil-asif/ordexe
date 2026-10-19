@@ -164,7 +164,8 @@ export function CheckoutClient({
           id: initialOrder.deliveryOptionId,
           name: initialOrder.deliveryOptionName || "",
           price: initialOrder.deliveryFee.toString(),
-          type: initialOrder.deliveryOptionType ?? DELIVERY_OPTION_TYPE.DELIVERY,
+          type:
+            initialOrder.deliveryOptionType ?? DELIVERY_OPTION_TYPE.DELIVERY,
         } as DeliveryOption;
       }
       return null;
@@ -191,9 +192,7 @@ export function CheckoutClient({
       customerEmail:
         initialOrder?.customerEmail || prefillCustomer?.customerEmail || "",
       customerAddress:
-        initialOrder?.customerAddress ||
-        prefillCustomer?.customerAddress ||
-        "",
+        initialOrder?.customerAddress || prefillCustomer?.customerAddress || "",
       note: initialOrder?.note || "",
       deliveryOptionId: initialOrder?.deliveryOptionId || undefined,
       customFields:
@@ -272,8 +271,7 @@ export function CheckoutClient({
   };
 
   const displayItems = useMemo(
-    () =>
-      items.length ? items : isPreviewIframe ? MOCK_PREVIEW_ITEMS : [],
+    () => (items.length ? items : isPreviewIframe ? MOCK_PREVIEW_ITEMS : []),
     [items, isPreviewIframe],
   );
 
@@ -300,7 +298,8 @@ export function CheckoutClient({
   // An edited order keeps the discount it was placed with (the server keeps
   // it even if it has ended since), so show that until the code is changed.
   const keepsOrderDiscount =
-    Boolean(initialOrder) && appliedCode === (initialOrder?.discountCode ?? null);
+    Boolean(initialOrder) &&
+    appliedCode === (initialOrder?.discountCode ?? null);
   const { data: quote } = useDiscountQuote(
     storeSlug,
     { code: appliedCode ?? undefined, items: quoteItems },
@@ -336,7 +335,9 @@ export function CheckoutClient({
   // Only send a code the server currently accepts; an automatic discount
   // is applied by the server without one.
   const discountCodeToSend =
-    appliedCode && (keepsOrderDiscount || quote?.valid) ? appliedCode : undefined;
+    appliedCode && (keepsOrderDiscount || quote?.valid)
+      ? appliedCode
+      : undefined;
 
   const deliveryFee = useMemo(() => {
     if (!selectedDelivery) return 0;
@@ -428,21 +429,21 @@ export function CheckoutClient({
       };
       placeOrderMutation.mutate(
         {
-        customerName: values.customerName.trim(),
-        customerPhone: values.customerPhone.trim(),
-        customerEmail: values.customerEmail?.trim() || undefined,
-        customerAddress: showAddress
-          ? values.customerAddress?.trim() || undefined
-          : undefined,
-        deliveryOptionId: selectedDelivery?.id,
-        discountCode: discountCodeToSend,
-        note: values.note?.trim() || undefined,
-        paymentMethod,
-        items: displayItems.map((i) => ({
-          productId: i.productId,
-          variantId: i.variantId || undefined,
-          quantity: i.quantity,
-        })),
+          customerName: values.customerName.trim(),
+          customerPhone: values.customerPhone.trim(),
+          customerEmail: values.customerEmail?.trim() || undefined,
+          customerAddress: showAddress
+            ? values.customerAddress?.trim() || undefined
+            : undefined,
+          deliveryOptionId: selectedDelivery?.id,
+          discountCode: discountCodeToSend,
+          note: values.note?.trim() || undefined,
+          paymentMethod,
+          items: displayItems.map((i) => ({
+            productId: i.productId,
+            variantId: i.variantId || undefined,
+            quantity: i.quantity,
+          })),
         },
         {
           // Keep the last address when this order was a pickup.
@@ -524,80 +525,84 @@ export function CheckoutClient({
 
   return (
     <div className={`flex flex-col`}>
-      {isAdminMode && displayItems.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
-          <p className="mb-4">No items added to the order yet.</p>
-          <AdminProductSearchDialog
-            storeId={adminStoreId!}
-            onSelect={handleAdminAddItem}
-          >
-            <Button variant="secondary">Browse Products</Button>
-          </AdminProductSearchDialog>
-        </div>
-      ) : (
-        <FormProvider {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className={`max-w-2xl mx-auto py-6 w-full flex-1 space-y-6 ${isAdminMode ? "px-0" : "px-4"}`}
-          >
-            {isAdminMode && (
-              <div className="flex items-center justify-between gap-4 pb-2">
-                <div className="flex items-center gap-3">
-                  <Button
-                    onClick={() => router.back()}
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Back to discounts"
-                    className="size-9 cursor-pointer -ml-2"
-                  >
-                    <ArrowLeft className="size-5" />
-                  </Button>
-                  <h1 className="text-xl truncate font-heading font-bold tracking-tight text-foreground">
-                    {initialOrder ? "Update order" : "Create order"}
-                  </h1>
-                </div>
-
-                <AdminProductSearchDialog
-                  storeId={adminStoreId!}
-                  onSelect={handleAdminAddItem}
+      {/* The admin form shows from the start, so a customer's prefilled
+          details are visible before any product is added. */}
+      <FormProvider {...form}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className={`max-w-2xl mx-auto py-6 w-full flex-1 space-y-6 ${isAdminMode ? "px-0" : "px-4"}`}
+        >
+          {isAdminMode && (
+            <div className="flex items-center justify-between gap-4 pb-2">
+              <div className="flex items-center gap-3">
+                <Button
+                  onClick={() => router.back()}
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Back"
+                  className="size-9 cursor-pointer -ml-2"
                 >
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="cursor-pointer shadow-sm px-5 font-medium"
-                  >
-                    <Plus />
-                    Add Products
-                  </Button>
-                </AdminProductSearchDialog>
+                  <ArrowLeft className="size-5" />
+                </Button>
+                <h1 className="text-xl truncate font-heading font-bold tracking-tight text-foreground">
+                  {initialOrder ? "Update order" : "Create order"}
+                </h1>
               </div>
-            )}
-            <CustomerFieldsCard
-              fields={fields}
-              showAddress={showAddress}
-              rememberedName={remembered?.customerName}
-              onForget={forgetCustomer}
-            />
 
-            <DeliveryOptionsCard
-              storeSlug={storeSlug}
-              brandColor={brandColor}
-              currency={currency}
-              selectedOptionId={selectedDelivery?.id}
-              onSelectOption={setSelectedDelivery}
-            />
+              <AdminProductSearchDialog
+                storeId={adminStoreId!}
+                onSelect={handleAdminAddItem}
+              >
+                <Button
+                  type="button"
+                  size="sm"
+                  className="cursor-pointer shadow-sm px-5 font-medium"
+                >
+                  <Plus />
+                  Add Products
+                </Button>
+              </AdminProductSearchDialog>
+            </div>
+          )}
+          <CustomerFieldsCard
+            fields={fields}
+            showAddress={showAddress}
+            rememberedName={remembered?.customerName}
+            onForget={forgetCustomer}
+          />
 
-            <DiscountCodeCard
-              storeSlug={storeSlug}
-              currency={currency}
-              items={quoteItems}
-              appliedDiscount={appliedDiscount}
-              notice={discountNotice}
-              onApply={setAppliedCode}
-              onRemove={() => setAppliedCode(null)}
-            />
+          <DeliveryOptionsCard
+            storeSlug={storeSlug}
+            brandColor={brandColor}
+            currency={currency}
+            selectedOptionId={selectedDelivery?.id}
+            onSelectOption={setSelectedDelivery}
+          />
 
+          <DiscountCodeCard
+            storeSlug={storeSlug}
+            currency={currency}
+            items={quoteItems}
+            appliedDiscount={appliedDiscount}
+            notice={discountNotice}
+            onApply={setAppliedCode}
+            onRemove={() => setAppliedCode(null)}
+          />
+
+          {isAdminMode && displayItems.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
+              <p className="mb-4">No items added to the order yet.</p>
+              <AdminProductSearchDialog
+                storeId={adminStoreId!}
+                onSelect={handleAdminAddItem}
+              >
+                <Button type="button" variant="secondary">
+                  Browse Products
+                </Button>
+              </AdminProductSearchDialog>
+            </div>
+          ) : (
             <OrderSummaryCard
               items={displayItems}
               subtotal={displaySubtotal}
@@ -609,54 +614,54 @@ export function CheckoutClient({
               currency={currency}
               brandColor={brandColor}
             />
+          )}
 
-            <PaymentMethodCard
-              value={paymentMethod}
-              onChange={setPaymentMethod}
-              instructions={isAdminMode ? null : store?.paymentInstructions}
-              brandColor={brandColor}
-            />
+          <PaymentMethodCard
+            value={paymentMethod}
+            onChange={setPaymentMethod}
+            instructions={isAdminMode ? null : store?.paymentInstructions}
+            brandColor={brandColor}
+          />
 
-            <div className="max-w-2xl mx-auto">
-              <Button
-                type="submit"
-                size="lg"
-                disabled={
-                  placeOrderMutation.isPending ||
-                  createAdminOrderMutation.isPending ||
-                  updateAdminOrderMutation.isPending ||
-                  displayItems.length === 0
-                }
-                className="w-full gap-2 transition-transform active:scale-[0.99]"
-                style={
-                  isAdminMode
-                    ? {}
-                    : { backgroundColor: brandColor, color: "#FFFFFF" }
-                }
-              >
-                {isAdminMode ? (
-                  <Check />
-                ) : (
-                  <ShoppingBag className="size-5 shrink-0" />
-                )}
-                <span>
-                  {isAdminMode
-                    ? initialOrder
-                      ? updateAdminOrderMutation.isPending
-                        ? "Updating..."
-                        : "Update Order"
-                      : createAdminOrderMutation.isPending
-                        ? "Creating..."
-                        : "Create Order"
-                    : placeOrderMutation.isPending
-                      ? "Placing Order..."
-                      : "Place Order"}
-                </span>
-              </Button>
-            </div>
-          </form>
-        </FormProvider>
-      )}
+          <div className="max-w-2xl mx-auto">
+            <Button
+              type="submit"
+              size="lg"
+              disabled={
+                placeOrderMutation.isPending ||
+                createAdminOrderMutation.isPending ||
+                updateAdminOrderMutation.isPending ||
+                displayItems.length === 0
+              }
+              className="w-full gap-2 transition-transform active:scale-[0.99]"
+              style={
+                isAdminMode
+                  ? {}
+                  : { backgroundColor: brandColor, color: "#FFFFFF" }
+              }
+            >
+              {isAdminMode ? (
+                <Check />
+              ) : (
+                <ShoppingBag className="size-5 shrink-0" />
+              )}
+              <span>
+                {isAdminMode
+                  ? initialOrder
+                    ? updateAdminOrderMutation.isPending
+                      ? "Updating..."
+                      : "Update Order"
+                    : createAdminOrderMutation.isPending
+                      ? "Creating..."
+                      : "Create Order"
+                  : placeOrderMutation.isPending
+                    ? "Placing Order..."
+                    : "Place Order"}
+              </span>
+            </Button>
+          </div>
+        </form>
+      </FormProvider>
     </div>
   );
 }
