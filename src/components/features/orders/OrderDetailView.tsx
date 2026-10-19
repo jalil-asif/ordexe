@@ -45,6 +45,8 @@ import {
   type OrderItem,
 } from "@/types/order";
 import Image from "next/image";
+import { toast } from "sonner";
+import { whatsAppLink } from "@/lib/whatsapp";
 
 const ORDER_STATUSES: OrderStatus[] = Object.values(ORDER_STATUS);
 
@@ -79,8 +81,10 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
     );
   }
 
-  const handleCopyDetails = () => {
-    const details = [
+  // The same text the storefront sends to the store when the order is placed.
+  const orderMessage =
+    order.whatsappMessage ||
+    [
       `Order: ${order.orderNumber}`,
       `Customer: ${order.customerName}`,
       order.customerAddress ? `Address: ${order.customerAddress}` : null,
@@ -88,14 +92,23 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
     ]
       .filter(Boolean)
       .join("\n");
-    navigator.clipboard.writeText(details);
+
+  const handleCopyDetails = async () => {
+    try {
+      await navigator.clipboard.writeText(orderMessage);
+      toast.success("Order details copied");
+    } catch {
+      toast.error("Couldn't copy the order details");
+    }
   };
 
+  // Opens a chat with the customer, the order details ready to send.
   const handleOpenWhatsApp = () => {
-    if (order.customerPhone) {
-      const cleanPhone = order.customerPhone.replace(/[^0-9]/g, "");
-      window.open(`https://wa.me/${cleanPhone}`, "_blank");
-    }
+    window.open(
+      whatsAppLink(order.customerPhone, orderMessage),
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   return (
@@ -142,10 +155,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                   Invoice
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem
-                onClick={handleOpenWhatsApp}
-                disabled={!order.customerPhone}
-              >
+              <DropdownMenuItem onClick={handleOpenWhatsApp}>
                 <MessageCircle className="w-4 h-4 mr-2" />
                 Open WhatsApp
               </DropdownMenuItem>

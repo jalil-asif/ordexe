@@ -41,6 +41,7 @@ import {
   type Order,
 } from "@/types/order";
 import { lastDeliveryAddress, sortOrdersNewestFirst } from "./customer-orders";
+import { whatsAppLink } from "@/lib/whatsapp";
 
 interface CustomerDetailViewProps {
   storeId: string;
@@ -175,7 +176,7 @@ export function CustomerDetailView({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem asChild disabled={!cleanPhone}>
-                  <a href={`https://wa.me/${cleanPhone}`} target="_blank" rel="noreferrer">
+                  <a href={whatsAppLink(cleanPhone)} target="_blank" rel="noreferrer">
                     <MessageCircle className="size-4 mr-2" />
                     Message on WhatsApp
                   </a>
@@ -244,7 +245,7 @@ export function CustomerDetailView({
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild disabled={!cleanPhone}>
-                  <a href={`https://wa.me/${cleanPhone}`} target="_blank" rel="noreferrer">
+                  <a href={whatsAppLink(cleanPhone)} target="_blank" rel="noreferrer">
                     <MessageCircle className="size-4 mr-2" />
                     Message on WhatsApp
                   </a>

@@ -92,6 +92,8 @@ export interface Order {
   note?: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Dashboard only: the text the storefront sends on WhatsApp. */
+  whatsappMessage?: string;
 }
 
 /** An order as the storefront sees it (GET /s/:slug/orders/:id and checkout). */
