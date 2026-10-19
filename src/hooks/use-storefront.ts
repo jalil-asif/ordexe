@@ -87,17 +87,23 @@ export function usePublicProducts(
 export function usePublicProductPages(
   storeSlug: string,
   categoryId: string,
-  options?: { initialPage?: PublicProductsResponse | null },
+  options?: {
+    initialPage?: PublicProductsResponse | null;
+    /** Product name search; the query is off while it is blank. */
+    search?: string;
+  },
 ) {
   const initialPage = options?.initialPage;
+  const search = options?.search?.trim() || undefined;
+  const isSearch = options?.search !== undefined;
   return useInfiniteQuery({
-    queryKey: ["public-product-pages", storeSlug, categoryId] as const,
+    queryKey: ["public-product-pages", storeSlug, categoryId, search] as const,
     queryFn: ({ pageParam }) =>
-      getPublicProducts(storeSlug, { categoryId, page: pageParam }),
+      getPublicProducts(storeSlug, { categoryId, search, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (last) =>
       last.page * last.limit < last.total ? last.page + 1 : undefined,
-    enabled: Boolean(storeSlug),
+    enabled: Boolean(storeSlug) && (!isSearch || Boolean(search)),
     staleTime: 60 * 1000,
     initialData: initialPage
       ? { pages: [initialPage], pageParams: [1] }
