@@ -60,6 +60,8 @@ export function ProductCard({
         : product.images[0].url
       : null;
 
+  const isSoldOut = Boolean(product.isSoldOut);
+
   // Check how many of this product are already in cart
   const cartQty = items
     .filter((i) => i.productId === product.id)
@@ -69,9 +71,7 @@ export function ProductCard({
     e.preventDefault();
     e.stopPropagation();
     const defaultVariant =
-      product.variants && product.variants.length
-        ? product.variants[0]
-        : undefined;
+      product.variants?.find((v) => !v.isSoldOut) ?? product.variants?.[0];
 
     const rawVariantPrice = defaultVariant?.price ?? rawPrice;
     const itemPrice =
@@ -143,7 +143,8 @@ export function ProductCard({
         </div>
 
         {/* Action Button */}
-        {!store?.meta?.disableCheckout && (
+        {!store?.meta?.disableCheckout && isSoldOut && <SoldOutLabel />}
+        {!store?.meta?.disableCheckout && !isSoldOut && (
           <Button
             onClick={handleAddToCart}
             size="sm"
@@ -218,7 +219,8 @@ export function ProductCard({
             </span>
           )}
         </p>
-        {!store?.meta?.disableCheckout && (
+        {!store?.meta?.disableCheckout && isSoldOut && <SoldOutLabel />}
+        {!store?.meta?.disableCheckout && !isSoldOut && (
           <Button
             onClick={handleAddToCart}
             size="sm"
@@ -240,5 +242,17 @@ export function ProductCard({
         )}
       </div>
     </Link>
+  );
+}
+
+/**
+ * Stands in for the add button. Not a disabled button: the card is a link,
+ * and tapping the label should still open the product.
+ */
+function SoldOutLabel() {
+  return (
+    <span className="inline-flex h-8 shrink-0 items-center justify-center rounded-md bg-muted px-3 text-sm font-medium text-muted-foreground">
+      Sold out
+    </span>
   );
 }

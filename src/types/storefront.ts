@@ -47,13 +47,16 @@ export interface DeliveryOption {
   createdAt: string;
 }
 
-/** Public variant view: no SKU or stock count (see the API's public mapper). */
+/**
+ * Public variant view: no SKU or stock count (see the API's public mapper).
+ * Only active variants are sent.
+ */
 export interface StorefrontProductVariant {
   id: string;
   name: string;
   price?: number | string;
   originalPrice?: number | string | null;
-  isActive?: boolean;
+  isSoldOut?: boolean;
 }
 
 export interface StorefrontProductImage {
@@ -72,6 +75,7 @@ export interface StorefrontProduct {
   originalPrice?: number | string;
   images?: StorefrontProductImage[] | string[];
   variants?: StorefrontProductVariant[];
+  /** True when the merchant marked it, or every variant is out of stock. */
   isSoldOut?: boolean;
   category?: {
     id: string;

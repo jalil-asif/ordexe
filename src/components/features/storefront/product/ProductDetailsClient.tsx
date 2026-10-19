@@ -82,11 +82,14 @@ export function ProductDetailsClient({
 
   const activeVariant: StorefrontProductVariant | undefined = useMemo(() => {
     if (variants.length === 0) return undefined;
+    const firstInStock = variants.find((v) => !v.isSoldOut) ?? variants[0];
     if (selectedVariantId) {
-      return variants.find((v) => v.id === selectedVariantId) || variants[0];
+      return variants.find((v) => v.id === selectedVariantId) || firstInStock;
     }
-    return variants[0];
+    return firstInStock;
   }, [variants, selectedVariantId]);
+
+  const isSoldOut = Boolean(product?.isSoldOut || activeVariant?.isSoldOut);
 
   const rawPrice =
     activeVariant?.price ?? product?.price ?? product?.originalPrice ?? 0;
@@ -102,7 +105,7 @@ export function ProductDetailsClient({
   const totalPrice = priceNum * quantity;
 
   const handleAddToCart = () => {
-    if (!product) return;
+    if (!product || isSoldOut) return;
     addItem(
       {
         productId: product.id,
@@ -214,14 +217,24 @@ export function ProductDetailsClient({
               <Button
                 type="button"
                 onClick={handleAddToCart}
+                disabled={isSoldOut}
                 size="lg"
                 className="w-full"
-                style={{
-                  backgroundColor: addedEffect ? SUCCESS_COLOR : safeBrandColor,
-                  color: "#fff",
-                }}
+                style={
+                  isSoldOut
+                    ? undefined
+                    : {
+                        backgroundColor: addedEffect
+                          ? SUCCESS_COLOR
+                          : safeBrandColor,
+                        color: "#fff",
+                      }
+                }
+                variant={isSoldOut ? "secondary" : "default"}
               >
-                {addedEffect ? (
+                {isSoldOut ? (
+                  <span>Sold out</span>
+                ) : addedEffect ? (
                   <>
                     <CheckIcon className="size-5 animate-in zoom-in" />
                     <span>Added to bag</span>
