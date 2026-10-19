@@ -29,7 +29,14 @@ export const getCustomerById = async (storeId: string, customerId: string) => {
 export const updateCustomer = async (
   storeId: string,
   customerId: string,
-  payload: { tags?: string[]; isWholesale?: boolean; storeCredit?: number; notes?: string }
+  payload: {
+    name?: string;
+    phone?: string;
+    email?: string;
+    tags?: string[];
+    isWholesale?: boolean;
+    notes?: string;
+  }
 ) => {
   return api.patch<Customer>(`/stores/${storeId}/customers/${customerId}`, payload);
 };
@@ -42,7 +49,6 @@ export const createCustomer = async (
     email?: string;
     tags?: string[];
     isWholesale?: boolean;
-    storeCredit?: number;
     notes?: string;
   }
 ) => {

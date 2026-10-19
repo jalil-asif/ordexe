@@ -10,7 +10,6 @@ export const customerFormSchema = z.object({
   email: z.string().email("Invalid email address").optional().or(z.literal("")),
   tags: z.array(z.string()).optional(),
   isWholesale: z.boolean().optional(),
-  storeCredit: z.coerce.number().min(0, "Store credit cannot be negative").optional(),
   notes: z.string().optional(),
 });
 
