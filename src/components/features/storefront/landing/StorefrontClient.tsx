@@ -31,6 +31,16 @@ interface StoreSection {
   latitude?: number;
   longitude?: number;
   address?: string;
+  zoom?: number;
+}
+
+/** "https://www.example.com/a" -> "example.com", for untitled link sections. */
+function linkHost(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 }
 
 export function StorefrontClient({
@@ -75,18 +85,20 @@ export function StorefrontClient({
       {/* Hero Banner Section */}
       {store.bannerImage && (
         <div className="max-w-4xl mx-auto px-4 pt-4 w-full">
-          <div className="aspect-auto rounded-xl sm:rounded-3xl overflow-hidden  relative">
+          {/* A banner, not a poster: wide and capped in height on desktop. */}
+          <div className="relative aspect-[16/9] sm:aspect-[21/9] max-h-105 rounded-xl sm:rounded-3xl overflow-hidden">
             <Image
               src={store.bannerImage}
               alt={store.name}
-              width={1000}
-              height={1000}
-              className="w-full h-full object-cover"
+              fill
+              priority
+              sizes="(max-width: 896px) 100vw, 896px"
+              className="object-cover"
             />
           </div>
         </div>
       )}
-      {store.showCategories && categories.length && (
+      {store.showCategories && categories.length > 0 && (
         <ProductCategories categories={categories} />
       )}
 
@@ -116,7 +128,7 @@ export function StorefrontClient({
                     className="block w-full rounded-2xl bg-primary/10 hover:bg-primary/15 border border-primary/20 p-5 text-center transition-all duration-200 group shadow-xs"
                   >
                     <span className="font-semibold text-base text-primary group-hover:underline flex items-center justify-center gap-2">
-                      <span>{section.title || "Click Here"}</span>
+                      <span>{section.title || linkHost(config.url)}</span>
                       <span className="text-sm">↗</span>
                     </span>
                   </a>
@@ -150,7 +162,7 @@ export function StorefrontClient({
                 <div className="rounded-2xl overflow-hidden border border-border/80 relative group shadow-sm bg-muted/20">
                   <Image
                     src={config.imageUrl}
-                    alt={section.title || "Promo Image"}
+                    alt={section.title || store.name}
                     width={1200}
                     height={600}
                     className="w-full h-auto object-cover max-h-120"
@@ -236,7 +248,8 @@ export function StorefrontClient({
             if (section.type === STOREFRONT_SECTION_TYPE.MAP) {
               const lat = config.latitude ?? 23.8103;
               const lng = config.longitude ?? 90.4125;
-              const mapUrl = `https://www.google.com/maps?q=${lat},${lng}&hl=es;z=14&output=embed`;
+              const zoom = config.zoom ?? 15;
+              const mapUrl = `https://www.google.com/maps?q=${lat},${lng}&z=${zoom}&output=embed`;
               return (
                 <section key={section.id} className="space-y-3">
                   {section.title && (

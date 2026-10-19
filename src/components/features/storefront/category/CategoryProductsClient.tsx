@@ -105,9 +105,11 @@ export function CategoryProductsClient({
           <h1 className="text-lg sm:text-xl font-bold text-foreground capitalize">
             {categoryName}
           </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Browsing items in this category
-          </p>
+          {currentCategory?.description && (
+            <p className="text-sm text-muted-foreground mt-1">
+              {currentCategory.description}
+            </p>
+          )}
         </div>
         <span
           className="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-subtle text-foreground border border-border/80"

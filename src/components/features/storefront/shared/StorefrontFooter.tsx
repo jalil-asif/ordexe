@@ -16,9 +16,7 @@ export function StorefrontFooter({
   store: propStore,
 }: StorefrontFooterProps) {
   const pathname = usePathname();
-  const isCartPage = Boolean(
-    pathname?.endsWith("/cart") || pathname?.includes("/cart"),
-  );
+  const isCartPage = Boolean(pathname?.endsWith("/cart"));
 
   const { store: fetchedStore, isLoading } = usePublicLanding(storeSlug, {
     enabled: !propStore && !isCartPage,
