@@ -7,7 +7,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Ban, Check, PhoneIcon, Plus } from "lucide-react";
+import { ArrowLeft, Ban, Check, Plus, ShoppingBag } from "lucide-react";
 import {
   useCartStore,
   useStoreCartItems,
@@ -30,11 +30,12 @@ import { CustomerFieldsCard } from "./CustomerFieldsCard";
 import { DiscountCodeCard, type AppliedDiscount } from "./DiscountCodeCard";
 import { OrderSummaryCard } from "./OrderSummaryCard";
 import { DeliveryOptionsCard } from "./DeliveryOptionsCard";
+import { PaymentInstructionsCard } from "./PaymentInstructionsCard";
 import {
   AdminProductSearchDialog,
   type SelectedProductItem,
 } from "./AdminProductSearchDialog";
-import type { DeliveryOption } from "@/types/storefront";
+import { DELIVERY_OPTION_TYPE, type DeliveryOption } from "@/types/storefront";
 import { isPlanLimitError } from "@/lib/plan-limit";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
@@ -51,6 +52,7 @@ export interface CheckoutFormValues {
   customerName: string;
   customerPhone: string;
   customerEmail?: string;
+  customerAddress?: string;
   note?: string;
   customFields?: Record<string, string>;
   deliveryOptionId?: string;
@@ -140,6 +142,7 @@ export function CheckoutClient({
           id: initialOrder.deliveryOptionId,
           name: initialOrder.deliveryOptionName || "",
           price: initialOrder.deliveryFee.toString(),
+          type: initialOrder.deliveryOptionType ?? DELIVERY_OPTION_TYPE.DELIVERY,
         } as DeliveryOption;
       }
       return null;
@@ -162,6 +165,7 @@ export function CheckoutClient({
       customerName: initialOrder?.customerName || "",
       customerPhone: initialOrder?.customerPhone || "",
       customerEmail: initialOrder?.customerEmail || "",
+      customerAddress: initialOrder?.customerAddress || "",
       note: initialOrder?.note || "",
       deliveryOptionId: initialOrder?.deliveryOptionId || undefined,
       customFields:
@@ -293,6 +297,10 @@ export function CheckoutClient({
     () => resolveCheckoutFields(fieldsConfig),
     [fieldsConfig],
   );
+  // A pickup needs no address.
+  const showAddress =
+    fields.address.enabled &&
+    selectedDelivery?.type !== DELIVERY_OPTION_TYPE.PICKUP;
 
   const onSubmit = (values: CheckoutFormValues) => {
     if (displayItems.length === 0) {
@@ -311,6 +319,9 @@ export function CheckoutClient({
         customerName: values.customerName.trim(),
         customerPhone: values.customerPhone.trim(),
         customerEmail: values.customerEmail?.trim() || undefined,
+        customerAddress: showAddress
+          ? values.customerAddress?.trim() || undefined
+          : undefined,
         deliveryOptionId: selectedDelivery?.id,
         discountCode: discountCodeToSend,
         note: values.note?.trim() || undefined,
@@ -352,6 +363,9 @@ export function CheckoutClient({
         customerName: values.customerName.trim(),
         customerPhone: values.customerPhone.trim(),
         customerEmail: values.customerEmail?.trim() || undefined,
+        customerAddress: showAddress
+          ? values.customerAddress?.trim() || undefined
+          : undefined,
         deliveryOptionId: selectedDelivery?.id,
         discountCode: discountCodeToSend,
         note: values.note?.trim() || undefined,
@@ -479,7 +493,7 @@ export function CheckoutClient({
                 </AdminProductSearchDialog>
               </div>
             )}
-            <CustomerFieldsCard fields={fields} />
+            <CustomerFieldsCard fields={fields} showAddress={showAddress} />
 
             <DeliveryOptionsCard
               storeSlug={storeSlug}
@@ -503,12 +517,20 @@ export function CheckoutClient({
               items={displayItems}
               subtotal={displaySubtotal}
               deliveryFee={deliveryFee}
+              hasDelivery={Boolean(selectedDelivery)}
               total={finalTotal}
               appliedDiscount={appliedDiscount}
               showItems={!!(fields.showCartItems || isAdminMode)}
               currency={currency}
               brandColor={brandColor}
             />
+
+            {!isAdminMode && store?.paymentInstructions && (
+              <PaymentInstructionsCard
+                text={store.paymentInstructions}
+                brandColor={brandColor}
+              />
+            )}
 
             <div className="max-w-2xl mx-auto">
               <Button
@@ -530,7 +552,7 @@ export function CheckoutClient({
                 {isAdminMode ? (
                   <Check />
                 ) : (
-                  <PhoneIcon className="size-5 fill-current shrink-0" />
+                  <ShoppingBag className="size-5 shrink-0" />
                 )}
                 <span>
                   {isAdminMode

@@ -78,7 +78,14 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
   }
 
   const handleCopyDetails = () => {
-    const details = `Order: ${order.orderNumber}\nCustomer: ${order.customerName}\nTotal: ${currencySymbol}${order.total}`;
+    const details = [
+      `Order: ${order.orderNumber}`,
+      `Customer: ${order.customerName}`,
+      order.customerAddress ? `Address: ${order.customerAddress}` : null,
+      `Total: ${currencySymbol}${order.total}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
     navigator.clipboard.writeText(details);
   };
 
@@ -347,6 +354,12 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Email</span>
                   <span>{order.customerEmail || "-"}</span>
+                </div>
+                <div className="flex justify-between gap-6 text-sm">
+                  <span className="text-muted-foreground shrink-0">Address</span>
+                  <span className="text-right whitespace-pre-line">
+                    {order.customerAddress || "-"}
+                  </span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Since</span>

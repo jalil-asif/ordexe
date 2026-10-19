@@ -171,6 +171,7 @@ export const placeCheckoutOrder = (
     customerName: string;
     customerPhone?: string;
     customerEmail?: string;
+    customerAddress?: string;
     customerCustomFields?: Record<string, unknown>;
     deliveryOptionId?: string;
     discountCode?: string;

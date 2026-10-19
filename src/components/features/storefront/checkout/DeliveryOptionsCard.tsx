@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { formatMoney } from "@/lib/utils";
 import { usePublicDeliveryOptions } from "@/hooks/use-storefront";
-import type { DeliveryOption } from "@/types/storefront";
+import { DELIVERY_OPTION_TYPE, type DeliveryOption } from "@/types/storefront";
 
 interface DeliveryOptionsCardProps {
   storeSlug: string;
@@ -27,7 +27,7 @@ export function DeliveryOptionsCard({
 
   const visibleOptions = useMemo(() => {
     return options
-      .filter((opt) => opt.isActive && opt.isActive)
+      .filter((opt) => opt.isActive)
       .sort((a, b) => a.sortOrder - b.sortOrder);
   }, [options]);
 
@@ -104,6 +104,11 @@ export function DeliveryOptionsCard({
                     style={{ color: isSelected ? brandColor : undefined }}
                   >
                     {opt.name}
+                    {opt.type === DELIVERY_OPTION_TYPE.PICKUP && (
+                      <span className="ms-2 rounded-full border border-border px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-muted-foreground align-middle">
+                        Pickup
+                      </span>
+                    )}
                   </div>
                   {opt.instructions && (
                     <p className="text-xs text-muted-foreground leading-snug">

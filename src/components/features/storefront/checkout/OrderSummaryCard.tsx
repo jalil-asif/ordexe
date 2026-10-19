@@ -22,6 +22,8 @@ interface OrderSummaryCardProps {
   items: SummaryItem[];
   subtotal: number;
   deliveryFee: number;
+  /** Whether a delivery option is chosen; no option means no fee line. */
+  hasDelivery: boolean;
   total: number;
   appliedDiscount: AppliedDiscount | null;
   showItems: boolean;
@@ -33,6 +35,7 @@ export function OrderSummaryCard({
   items,
   subtotal,
   deliveryFee,
+  hasDelivery,
   total,
   appliedDiscount,
   showItems,
@@ -109,14 +112,14 @@ export function OrderSummaryCard({
             {formatMoney(subtotal, currency)}
           </span>
         </div>
-        <div className="flex justify-between text-muted-foreground">
-          <span>Delivery Fee:</span>
-          <span className="font-medium text-foreground">
-            {deliveryFee === 0
-              ? "Free"
-              : formatMoney(deliveryFee, currency)}
-          </span>
-        </div>
+        {hasDelivery && (
+          <div className="flex justify-between text-muted-foreground">
+            <span>Delivery Fee:</span>
+            <span className="font-medium text-foreground">
+              {deliveryFee === 0 ? "Free" : formatMoney(deliveryFee, currency)}
+            </span>
+          </div>
+        )}
         {appliedDiscount && appliedDiscount.discountAmount > 0 && (
           <div className="flex justify-between text-emerald-600 font-medium">
             <span>

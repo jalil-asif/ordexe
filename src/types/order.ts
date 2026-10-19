@@ -67,6 +67,7 @@ export interface Order {
   customerName: string;
   customerPhone?: string | null;
   customerEmail?: string | null;
+  customerAddress?: string | null;
   customerCustomFields?: Record<string, unknown> | null;
   items: OrderItem[];
   subtotal: number;
@@ -92,6 +93,7 @@ export interface PublicOrder {
   paymentStatus: PaymentStatus;
   customerName: string;
   customerPhone: string | null;
+  customerAddress: string | null;
   items: Pick<
     OrderItem,
     | "id"
@@ -115,6 +117,7 @@ export interface PublicOrder {
     storeLogo: string | null;
     phone: string | null;
     currency: string | null;
+    paymentInstructions: string | null;
   };
   /** GET only: sends the order to the store on WhatsApp; '' without a phone. */
   whatsappUrl?: string;
@@ -145,6 +148,7 @@ export interface AdminOrderPayload {
   customerName: string;
   customerPhone: string;
   customerEmail?: string;
+  customerAddress?: string;
   deliveryOptionId?: string;
   discountCode?: string;
   note?: string;
