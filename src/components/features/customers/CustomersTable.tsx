@@ -161,16 +161,6 @@ export function CustomersTable({
                   {currencySymbol}{Number(customer.totalSpent).toFixed(2)}
                 </span>
               </div>
-              {customer.referralCode && (
-                <div className="mt-1">
-                  <span className="text-muted-foreground text-xs mr-2">
-                    Code:
-                  </span>
-                  <code className="text-xs bg-muted px-1.5 py-0.5 rounded border">
-                    {customer.referralCode}
-                  </code>
-                </div>
-              )}
             </div>
           </div>
         ))}
@@ -224,7 +214,6 @@ export function CustomersTable({
                 )}
               </TableHead>
               <TableHead>Phone / Email</TableHead>
-              <TableHead>Referral Code</TableHead>
               <TableHead>Type</TableHead>
               <TableHead>Orders</TableHead>
               <TableHead>Total Spent</TableHead>
@@ -264,11 +253,6 @@ export function CustomersTable({
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   {customer.phone || customer.email || "-"}
-                </TableCell>
-                <TableCell>
-                  <code className="text-xs bg-muted px-1.5 py-0.5 rounded border border-border">
-                    {customer.referralCode}
-                  </code>
                 </TableCell>
                 <TableCell>
                   <Badge

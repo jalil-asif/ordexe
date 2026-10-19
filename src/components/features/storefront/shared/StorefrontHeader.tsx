@@ -1,8 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { MenuIcon, MapPinIcon, PhoneIcon, ShoppingCart } from "lucide-react";
+import {
+  MapPinIcon,
+  MenuIcon,
+  MessageCircle,
+  SearchIcon,
+  ShoppingCart,
+  XIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -19,13 +27,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Image from "next/image";
 import { StoreAppearance, StoreMenu } from "@/types/storefront";
 import { getBrandColor } from "@/lib/utils";
+import {
+  useStorefrontBase,
+  useStorefrontPath,
+} from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { resolveStoreLink } from "@/lib/storefront-path";
+import { safeHref } from "@/lib/safe-url";
 
 interface StorefrontHeaderProps {
   storeSlug: string;
   store?: StoreAppearance;
   menus?: StoreMenu[];
   categories?: import("@/types/product").ProductCategory[];
-  onOpenCart?: () => void;
 }
 
 export function StorefrontHeader({
@@ -33,8 +46,19 @@ export function StorefrontHeader({
   store: propStore,
   categories: propCategories,
   menus: propMenus,
-  onOpenCart,
 }: StorefrontHeaderProps) {
+  const sp = useStorefrontPath();
+  const router = useRouter();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const q = query.trim();
+    if (!q) return;
+    setSearchOpen(false);
+    router.push(sp(`/search?q=${encodeURIComponent(q)}`));
+  };
+  const base = useStorefrontBase();
   const totalItems = useStoreCartTotalItems(storeSlug);
 
   const {
@@ -46,6 +70,10 @@ export function StorefrontHeader({
   const store = propStore || fetchedStore;
   const categories = propCategories || fetchedCategories || [];
   const menus = propMenus || fetchedMenus || [];
+
+  // "Home" and "Category" are seeded as system menus by the API and are
+  // rendered explicitly below, so only merchant-added links go in the loop.
+  const customMenus = menus.filter((menu) => !menu.isSystem);
 
   useEffect(() => {
     if (typeof window === "undefined" || !store) return;
@@ -94,7 +122,7 @@ export function StorefrontHeader({
         >
           <span>{store.bannerText}</span>
           {store.bannerLink && (
-            <Link href={store.bannerLink} className="underline font-bold ml-1">
+            <Link href={safeHref(store.bannerLink)} className="underline font-bold ml-1">
               Learn more
             </Link>
           )}
@@ -128,14 +156,14 @@ export function StorefrontHeader({
                     <div className="flex flex-col space-y-1 px-3">
                       <SheetClose asChild>
                         <Link
-                          href={`/${storeSlug}`}
+                          href={sp()}
                           className="px-3 py-2 text-sm font-medium rounded-md hover:bg-muted transition-colors text-foreground"
                         >
                           Home
                         </Link>
                       </SheetClose>
 
-                      {categories.length && (
+                      {categories.length > 0 && (
                         <div className="pt-4 pb-2">
                           <h4 className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                             Categories
@@ -143,7 +171,7 @@ export function StorefrontHeader({
                           {categories.map((category) => (
                             <SheetClose asChild key={category.id}>
                               <Link
-                                href={`/${storeSlug}/categories/${category.slug || category.id}`}
+                                href={sp(`/categories/${category.slug || category.id}`)}
                                 className="flex items-center px-3 py-2 text-sm font-medium rounded-md hover:bg-muted transition-colors text-foreground"
                               >
                                 {category.name}
@@ -153,15 +181,15 @@ export function StorefrontHeader({
                         </div>
                       )}
 
-                      {menus.length && (
+                      {customMenus.length > 0 && (
                         <div className="pt-4 pb-2">
                           <h4 className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                             Quick Links
                           </h4>
-                          {menus.map((menu) => (
+                          {customMenus.map((menu) => (
                             <SheetClose asChild key={menu.id}>
                               <Link
-                                href={menu.link || "#"}
+                                href={resolveStoreLink(base, menu.link)}
                                 className="flex items-center px-3 py-2 text-sm font-medium rounded-md hover:bg-muted transition-colors text-foreground"
                               >
                                 {menu.name || menu.label}
@@ -178,7 +206,7 @@ export function StorefrontHeader({
 
             {/* Brand & Logo */}
             <Link
-              href={`/${storeSlug}`}
+              href={sp()}
               className="flex items-center gap-2 sm:gap-3 min-w-0"
             >
               <div
@@ -192,6 +220,7 @@ export function StorefrontHeader({
                     width={48}
                     height={48}
                     className="h-full w-full object-cover"
+                    loading="eager"
                   />
                 ) : store?.name ? (
                   store.name.substring(0, 2).toUpperCase()
@@ -213,17 +242,31 @@ export function StorefrontHeader({
             </Link>
           </div>
 
-          {/* Action Buttons: Phone & Cart Bag */}
+          {/* Action Buttons: Search, WhatsApp & Cart Bag */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen((open) => !open)}
+              aria-label={searchOpen ? "Close search" : "Search products"}
+              aria-expanded={searchOpen}
+              className="flex items-center p-2 rounded-md border border-border bg-card hover:bg-subtle transition-colors"
+            >
+              {searchOpen ? (
+                <XIcon className="size-4" />
+              ) : (
+                <SearchIcon className="size-4" />
+              )}
+            </button>
             {store.phone && (
               <a
                 href={`https://wa.me/${store.phone.replace(/[^0-9]/g, "")}`}
                 target="_blank"
                 rel="noreferrer"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md border border-border bg-card hover:bg-subtle transition-colors"
+                aria-label={`Message ${store.name || "the store"} on WhatsApp`}
+                className="flex items-center gap-1.5 text-xs font-medium p-2 sm:px-3 sm:py-1.5 rounded-md border border-border bg-card hover:bg-subtle transition-colors"
               >
-                <PhoneIcon className="size-3.5 text-emerald-600" />
-                <span>WhatsApp</span>
+                <MessageCircle className="size-4 sm:size-3.5 text-emerald-600" />
+                <span className="hidden sm:inline">WhatsApp</span>
               </a>
             )}
 
@@ -234,9 +277,14 @@ export function StorefrontHeader({
                 className="gap-1.5"
                 style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
               >
-                <Link href={`/${storeSlug}/cart`} onClick={onOpenCart}>
+                <Link
+                  href={sp(`/cart`)}
+                  aria-label={
+                    totalItems > 0 ? `Bag, ${totalItems} items` : "Bag"
+                  }
+                >
                   <ShoppingCart className="size-4" />
-                  <span>Bag</span>
+                  <span className="hidden sm:inline">Bag</span>
                   {totalItems > 0 && (
                     <span className="size-5 flex items-center justify-center rounded-full bg-black/20 text-[10px] font-semibold">
                       {totalItems}
@@ -248,11 +296,38 @@ export function StorefrontHeader({
           </div>
         </div>
 
+        {searchOpen && (
+          <form
+            role="search"
+            onSubmit={submitSearch}
+            className="max-w-4xl mx-auto px-4 pb-3 flex gap-2"
+          >
+            <input
+              type="search"
+              name="q"
+              autoFocus
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search products"
+              aria-label="Search products"
+              maxLength={100}
+              className="flex-1 h-10 rounded-full border border-border bg-card px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            <Button
+              type="submit"
+              size="sm"
+              className="h-10 rounded-full px-5"
+              style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
+            >
+              Search
+            </Button>
+          </form>
+        )}
+
         {/* Navigation Menus Bar */}
         <StorefrontMenuBar
-          storeSlug={storeSlug}
           categories={categories}
-          menus={menus}
+          menus={customMenus}
         />
       </header>
     </>

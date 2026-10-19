@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StoreListHeader } from "./StoreListHeader";
 import { StoreCard } from "./StoreCard";
+import { ReceivedInvitationsList } from "@/components/features/invitations/ReceivedInvitationsList";
 
 export function StoreList() {
   const { stores, isLoading, isError } = useStores();
@@ -16,6 +17,7 @@ export function StoreList() {
     <div className="flex flex-col font-sans">
       {/* Main Workspace Container */}
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl flex-1 py-8 space-y-8">
+        <ReceivedInvitationsList className="max-w-2xl mx-auto w-full" />
         {isLoading ? (
           <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

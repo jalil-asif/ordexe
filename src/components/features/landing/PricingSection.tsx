@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,9 +13,26 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { BillingCycleToggle } from "./BillingCycleToggle";
+import { ComingSoonBadge } from "@/components/common/coming-soon-badge";
+import { SUBSCRIPTION_PLANS } from "@/data/subscription-plans";
+import {
+  formatCurrency,
+  getMaxYearlySavingsPercent,
+  getMonthlyEquivalent,
+  getPlanCtaHref,
+  getPlanHighlights,
+  getPlanPrice,
+  hasCustomPricing,
+  isFreePlan,
+} from "@/lib/subscription";
+import type { BillingCycle, SubscriptionPlan } from "@/types/subscription";
+
+const MAX_YEARLY_SAVINGS = getMaxYearlySavingsPercent(SUBSCRIPTION_PLANS);
 
 export function PricingSection() {
-  const [isAnnual, setIsAnnual] = React.useState(true);
+  const [billingCycle, setBillingCycle] =
+    React.useState<BillingCycle>("yearly");
 
   return (
     <>
@@ -26,182 +44,183 @@ export function PricingSection() {
             Plans and Pricing
           </h2>
           <p className="text-base sm:text-lg text-muted-foreground max-w-2xl">
-            Receive unlimited credits when you pay yearly, and save on your
-            plan.
+            Start free and upgrade as your store grows. Pay yearly and save up
+            to {MAX_YEARLY_SAVINGS}%.
           </p>
 
-          {/* Toggle */}
-          <div className="h-11 mt-6 flex items-center p-1 bg-muted rounded-full border border-border/50">
-            <button
-              onClick={() => setIsAnnual(false)}
-              className={cn(
-                "px-5 py-1.5 rounded-full text-sm font-medium transition-all duration-300",
-                !isAnnual
-                  ? "bg-background text-foreground shadow"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setIsAnnual(true)}
-              className={cn(
-                "flex items-center gap-2 px-5 py-1.5 rounded-full text-sm font-medium transition-all duration-300",
-                isAnnual
-                  ? "bg-background text-foreground shadow"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              Annual
-              <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-semibold">
-                Save 35%
-              </span>
-            </button>
-          </div>
+          <BillingCycleToggle
+            value={billingCycle}
+            onChange={setBillingCycle}
+            yearlySavingsPercent={MAX_YEARLY_SAVINGS}
+            className="mt-6"
+          />
         </div>
 
-        {/* Pricing Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start max-w-5xl mx-auto">
-          {/* Free Plan */}
-          <Card className="flex flex-col h-full">
-            <CardHeader>
-              <CardTitle className="text-xl font-medium">Free</CardTitle>
-              <div className="mt-4 flex items-baseline text-5xl font-semibold tracking-tight">
-                ৳0
-              </div>
-              <p className="text-xs text-muted-foreground mt-2">
-                Per user/month, billed {isAnnual ? "annually" : "monthly"}
-              </p>
-            </CardHeader>
-            <CardContent className="flex-1">
-              <p className="text-sm font-semibold text-foreground mb-5">
-                For your hobby projects
-              </p>
-              <ul className="space-y-3.5">
-                {[
-                  "Free e-mail alerts",
-                  "3-minute checks",
-                  "Automatic data enrichment",
-                  "10 monitors",
-                  "Up to 3 seats",
-                ].map((feature, i) => (
-                  <li
-                    key={i}
-                    className="flex items-start gap-3 text-sm text-muted-foreground"
-                  >
-                    <div className="h-4 w-4 rounded-full bg-green-500 flex items-center justify-center shrink-0 mt-0.5">
-                      <Check className="h-2.5 w-2.5 text-white stroke-3" />
-                    </div>
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-            <CardFooter className="mt-6">
-              <Button variant="outline" className="w-full h-11">
-                Get started for free
-              </Button>
-            </CardFooter>
-          </Card>
-
-          {/* Pro Plan */}
-          <Card className="flex flex-col h-full">
-            <CardHeader>
-              <div className="flex items-center gap-3">
-                <CardTitle className="text-xl font-medium">Business</CardTitle>
-                <Badge
-                  variant="secondary"
-                  className="bg-orange-500/15 text-orange-600 hover:bg-orange-500/20 border-orange-500/20 shadow-none px-2.5 py-0.5 text-xs font-semibold"
-                >
-                  🔥 Popular
-                </Badge>
-              </div>
-              <div className="mt-4 flex items-baseline text-5xl font-semibold tracking-tight">
-                ৳{isAnnual ? "500" : "750"}
-              </div>
-              <p className="text-xs text-muted-foreground mt-2">
-                Per user/month, billed {isAnnual ? "annually" : "monthly"}
-              </p>
-            </CardHeader>
-            <CardContent className="flex-1">
-              <p className="text-sm font-semibold text-foreground mb-5">
-                Great for small businesses
-              </p>
-              <ul className="space-y-3.5">
-                {[
-                  "Unlimited phone calls",
-                  "30 second checks",
-                  "Single-user account",
-                  "20 monitors",
-                  "Up to 6 seats",
-                ].map((feature, i) => (
-                  <li
-                    key={i}
-                    className="flex items-start gap-3 text-sm text-muted-foreground"
-                  >
-                    <div className="h-4 w-4 rounded-full bg-green-500 flex items-center justify-center shrink-0 mt-0.5">
-                      <Check className="h-2.5 w-2.5 text-white stroke-3" />
-                    </div>
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-            <CardFooter className="">
-              <Button variant="outline" className="w-full h-11">
-                Get started with Pro
-              </Button>
-            </CardFooter>
-          </Card>
-
-          {/* Enterprise Plan */}
-          <Card className="flex flex-col h-full bg-zinc-950/80 text-zinc-50 border-zinc-800/60">
-            {/* Faint grid background on dark card */}
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-size-[40px_40px] mask-[radial-gradient(ellipse_at_center,black_30%,transparent_80%)] pointer-events-none" />
-
-            <CardHeader>
-              <CardTitle className="text-xl font-medium text-zinc-50">
-                Enterprise
-              </CardTitle>
-              <div className="mt-4 flex items-baseline text-5xl font-semibold tracking-tight text-zinc-50">
-                Custom
-              </div>
-              <p className="text-xs text-zinc-400 mt-2">
-                Per user/month, billed {isAnnual ? "annually" : "monthly"}
-              </p>
-            </CardHeader>
-            <CardContent className="flex-1 relative z-10">
-              <p className="text-sm font-semibold text-zinc-50 mb-5">
-                For multiple teams
-              </p>
-              <ul className="space-y-3.5">
-                {[
-                  "Everything in Pro",
-                  "Up to 5 team members",
-                  "100 monitors",
-                  "15 status pages",
-                  "200+ integrations",
-                ].map((feature, i) => (
-                  <li
-                    key={i}
-                    className="flex items-start gap-3 text-sm text-zinc-300"
-                  >
-                    <div className="h-4 w-4 rounded-full bg-zinc-50 flex items-center justify-center shrink-0 mt-0.5">
-                      <Check className="h-2.5 w-2.5 text-zinc-950 stroke-3" />
-                    </div>
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-            <CardFooter className="mt-6">
-              <Button className="w-full h-11 bg-zinc-50 text-zinc-950 hover:bg-zinc-200">
-                Get started with Enterprise
-              </Button>
-            </CardFooter>
-          </Card>
+          {SUBSCRIPTION_PLANS.map((plan, index) => (
+            <PricingCard
+              key={plan.key}
+              plan={plan}
+              previousPlan={SUBSCRIPTION_PLANS[index - 1]}
+              billingCycle={billingCycle}
+            />
+          ))}
         </div>
       </div>
+    </>
+  );
+}
+
+interface PricingCardProps {
+  plan: SubscriptionPlan;
+  previousPlan?: SubscriptionPlan;
+  billingCycle: BillingCycle;
+}
+
+function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
+  const isEnterprise = hasCustomPricing(plan);
+  const highlights = getPlanHighlights(plan, previousPlan);
+
+  return (
+    <Card
+      className={cn(
+        "flex flex-col h-full",
+        isEnterprise && "bg-zinc-950/80 text-zinc-50 border-zinc-800/60",
+      )}
+    >
+      {isEnterprise && (
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-size-[40px_40px] mask-[radial-gradient(ellipse_at_center,black_30%,transparent_80%)] pointer-events-none" />
+      )}
+
+      <CardHeader className="relative z-10">
+        <div className="flex items-center gap-3">
+          <CardTitle className="text-xl font-medium">{plan.name}</CardTitle>
+          {plan.isPopular && (
+            <Badge
+              variant="secondary"
+              className="bg-orange-500/15 text-orange-600 hover:bg-orange-500/20 border-orange-500/20 shadow-none px-2.5 py-0.5 text-xs font-semibold"
+            >
+              🔥 Popular
+            </Badge>
+          )}
+        </div>
+
+        <PlanPrice plan={plan} billingCycle={billingCycle} />
+      </CardHeader>
+
+      <CardContent className="flex-1 relative z-10">
+        <p className="text-sm font-semibold mb-5">{plan.description}</p>
+
+        {previousPlan && (
+          <p
+            className={cn(
+              "text-sm font-medium mb-3",
+              isEnterprise ? "text-zinc-300" : "text-foreground",
+            )}
+          >
+            Everything in {previousPlan.name}, plus:
+          </p>
+        )}
+
+        <ul className="space-y-3.5">
+          {highlights.map(({ label, comingSoon }) => (
+            <li
+              key={label}
+              className={cn(
+                "flex items-start gap-3 text-sm",
+                isEnterprise ? "text-zinc-300" : "text-muted-foreground",
+              )}
+            >
+              <div
+                className={cn(
+                  "h-4 w-4 rounded-full flex items-center justify-center shrink-0 mt-0.5",
+                  isEnterprise ? "bg-zinc-50" : "bg-green-500",
+                )}
+              >
+                <Check
+                  className={cn(
+                    "h-2.5 w-2.5 stroke-3",
+                    isEnterprise ? "text-zinc-950" : "text-white",
+                  )}
+                />
+              </div>
+              <span>
+                {label}
+                {comingSoon && <ComingSoonBadge />}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+
+      <CardFooter className="mt-6 relative z-10">
+        <Button
+          asChild
+          variant={isEnterprise ? "default" : "outline"}
+          className={cn(
+            "w-full h-11",
+            isEnterprise && "bg-zinc-50 text-zinc-950 hover:bg-zinc-200",
+          )}
+        >
+          <Link href={getPlanCtaHref(plan, billingCycle)}>{plan.cta.label}</Link>
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
+
+interface PlanPriceProps {
+  plan: SubscriptionPlan;
+  billingCycle: BillingCycle;
+}
+
+function PlanPrice({ plan, billingCycle }: PlanPriceProps) {
+  const isEnterprise = hasCustomPricing(plan);
+  const captionClass = cn(
+    "text-xs mt-2",
+    isEnterprise ? "text-zinc-400" : "text-muted-foreground",
+  );
+
+  if (isEnterprise) {
+    return (
+      <>
+        <div className="mt-4 flex items-baseline text-5xl font-semibold tracking-tight">
+          Custom
+        </div>
+        <p className={captionClass}>Tailored pricing for your business</p>
+      </>
+    );
+  }
+
+  if (isFreePlan(plan)) {
+    return (
+      <>
+        <div className="mt-4 flex items-baseline text-5xl font-semibold tracking-tight">
+          {formatCurrency(0)}
+        </div>
+        <p className={captionClass}>Free forever, no card required</p>
+      </>
+    );
+  }
+
+  const price = getPlanPrice(plan, billingCycle);
+  const monthlyEquivalent = getMonthlyEquivalent(plan, billingCycle);
+  const yearlyTotal =
+    price?.billingCycle === "yearly" ? price.unitPrice : null;
+
+  return (
+    <>
+      <div className="mt-4 flex items-baseline gap-1 text-5xl font-semibold tracking-tight">
+        {monthlyEquivalent !== null && formatCurrency(monthlyEquivalent)}
+        <span className="text-base font-normal text-muted-foreground">
+          /month
+        </span>
+      </div>
+      <p className={captionClass}>
+        {yearlyTotal !== null
+          ? `Billed yearly at ${formatCurrency(yearlyTotal)}`
+          : "Billed monthly"}
+      </p>
     </>
   );
 }

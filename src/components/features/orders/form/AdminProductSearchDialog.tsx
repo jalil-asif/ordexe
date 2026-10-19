@@ -88,6 +88,7 @@ export function AdminProductSearchDialog({
                           src={product.images[0].url}
                           alt={product.name}
                           fill
+                          sizes="48px"
                           className="object-cover"
                         />
                       ) : null}

@@ -49,14 +49,18 @@ export function SectionCountdown({
     return () => clearInterval(interval);
   }, [targetDate]);
 
+  // An offer that has ended is hidden rather than left at 00:00:00:00.
+  if (timeLeft.expired) return null;
+
   return (
     <div className="relative rounded-2xl overflow-hidden border border-border/80 bg-card shadow-sm">
       {imageUrl && (
         <div className="absolute inset-0 z-0 opacity-20">
           <Image
             src={imageUrl}
-            alt="Countdown background"
+            alt=""
             fill
+            sizes="(max-width: 896px) 100vw, 896px"
             className="object-cover"
           />
         </div>
@@ -65,7 +69,7 @@ export function SectionCountdown({
         <div className="space-y-2 max-w-md">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">
             <TimerIcon className="size-3.5" />
-            <span>Limited Time Offer</span>
+            <span>Ends in</span>
           </div>
           {title && <h3 className="font-bold text-xl sm:text-2xl text-foreground">{title}</h3>}
           {description && (

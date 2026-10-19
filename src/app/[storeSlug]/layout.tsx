@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { StorefrontHeader } from "@/components/features/storefront/shared/StorefrontHeader";
 import { StorefrontFooter } from "@/components/features/storefront/shared/StorefrontFooter";
 import { getCachedPublicLandingData } from "@/services/storefront.service";
+import { StorefrontBaseProvider } from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { getStorefrontBase } from "@/lib/storefront-base.server";
+import { storefrontOrigin, storefrontPath } from "@/lib/storefront-path";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -26,8 +29,12 @@ export async function generateMetadata({
     }
 
     const brandLogo = store.storeLogo || "/favicon.ico";
+    const base = await getStorefrontBase(storeSlug);
 
     return {
+      // Canonical host: the custom domain when active, else the subdomain.
+      metadataBase: new URL(storefrontOrigin(base)),
+      alternates: { canonical: storefrontPath(base, "/") },
       title: {
         default: `${store.name || "Storefront"} - Ordexe`,
         template: `%s | ${store.name || "Storefront"}`,
@@ -48,6 +55,8 @@ export async function generateMetadata({
             }
           : { icon: "/favicon.ico" },
       openGraph: {
+        url: storefrontPath(base, "/"),
+        siteName: store.name || "Storefront",
         title: store.name || "Storefront",
         description:
           store.description ||
@@ -67,6 +76,7 @@ export default async function StorefrontLayout({
   params,
 }: LayoutProps) {
   const { storeSlug } = await params;
+  const base = await getStorefrontBase(storeSlug);
 
   let landingData = null;
   try {
@@ -79,30 +89,34 @@ export default async function StorefrontLayout({
 
   if (store?.meta?.disableStore) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 text-center">
-        <h1 className="text-3xl font-bold mb-2">Store Unavailable</h1>
-        <p className="text-muted-foreground">
-          This store is currently unavailable. Please check back later.
-        </p>
-      </div>
+      <StorefrontBaseProvider value={base}>
+        <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 text-center">
+          <h1 className="text-3xl font-bold mb-2">Store Unavailable</h1>
+          <p className="text-muted-foreground">
+            This store is currently unavailable. Please check back later.
+          </p>
+        </div>
+      </StorefrontBaseProvider>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      {store?.meta?.disableCheckout && (
-        <div className="bg-destructive text-white text-center py-2 px-4 text-sm font-medium">
-          Temporarily closed
-        </div>
-      )}
-      <StorefrontHeader
-        storeSlug={storeSlug}
-        store={store}
-        menus={landingData?.menus}
-        categories={landingData?.categories}
-      />
-      <div className="flex-1 flex flex-col">{children}</div>
-      <StorefrontFooter storeSlug={storeSlug} store={store} />
-    </div>
+    <StorefrontBaseProvider value={base}>
+      <div className="min-h-screen bg-background text-foreground flex flex-col">
+        {store?.meta?.disableCheckout && (
+          <div className="bg-destructive text-white text-center py-2 px-4 text-sm font-medium">
+            Temporarily closed
+          </div>
+        )}
+        <StorefrontHeader
+          storeSlug={storeSlug}
+          store={store}
+          menus={landingData?.menus}
+          categories={landingData?.categories}
+        />
+        <div className="flex-1 flex flex-col">{children}</div>
+        <StorefrontFooter storeSlug={storeSlug} store={store} />
+      </div>
+    </StorefrontBaseProvider>
   );
 }

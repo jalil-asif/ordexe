@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -28,6 +29,13 @@ import {
 } from "lucide-react";
 
 export function NavUser() {
+  const params = useParams();
+  const storeId = params?.storeId as string | undefined;
+  const billingHref = storeId
+    ? `/admin/stores/${storeId}/settings/billing`
+    : "/admin/stores";
+  const upgradeHref = storeId ? `${billingHref}/upgrade` : "/pricing";
+
   const { isMobile } = useSidebar();
   const { user } = useAuth();
   if (!user) return null;
@@ -77,9 +85,11 @@ export function NavUser() {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <SparklesIcon />
-                Upgrade to Pro
+              <DropdownMenuItem asChild>
+                <Link href={upgradeHref} className="w-full cursor-pointer">
+                  <SparklesIcon />
+                  Upgrade plan
+                </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
@@ -90,9 +100,11 @@ export function NavUser() {
                   Account
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <CreditCardIcon />
-                Billing
+              <DropdownMenuItem asChild>
+                <Link href={billingHref} className="w-full cursor-pointer">
+                  <CreditCardIcon />
+                  Billing
+                </Link>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <BellIcon />

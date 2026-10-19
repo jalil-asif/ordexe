@@ -1,16 +1,19 @@
 "use client";
 
 import React from "react";
-import { Plus, Upload } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
 
 interface ProductsHeaderProps {
+  storeId: string;
   onAddProduct?: () => void;
   onImport?: () => void;
   onBulkEdit?: () => void;
 }
 
 export function ProductsHeader({
+  storeId,
   onAddProduct,
   onImport,
 }: ProductsHeaderProps) {
@@ -21,16 +24,12 @@ export function ProductsHeader({
       </h1>
 
       <div className="flex items-center gap-2.5 flex-wrap">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
+        <CsvActionButton
+          storeId={storeId}
+          action="import"
           onClick={onImport}
           className="flex-1 sm:flex-none"
-        >
-          <Upload className="size-3.5 mr-1.5" />
-          <span>Import</span>
-        </Button>
+        />
 
         <Button
           type="button"

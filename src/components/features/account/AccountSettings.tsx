@@ -14,6 +14,7 @@ import { useUser, useUpdateUser } from "@/hooks/use-user";
 import type { UpdateUserPayload } from "@/types/user";
 import { Card, CardContent } from "@/components/ui/card";
 import { useRouter } from "next/navigation";
+import { SessionsCard } from "./SessionsCard";
 
 interface AccountFormValues {
   name: string;
@@ -177,6 +178,8 @@ export function AccountSettings() {
           </div>
         </form>
       </FormProvider>
+
+      <SessionsCard />
     </div>
   );
 }

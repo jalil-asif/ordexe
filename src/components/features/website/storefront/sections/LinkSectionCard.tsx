@@ -10,7 +10,7 @@ import {
   useUpdateStorefrontSection,
   useDeleteStorefrontSection,
 } from "@/hooks/use-website-design";
-import type { StorefrontSection } from "@/types/storefront";
+import type { StorefrontSection, LinkConfig } from "@/types/storefront";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import {
@@ -48,7 +48,7 @@ export const LinkSectionCard = memo(function LinkSectionCard({
   });
 
   const currentTitle = section.title || "";
-  const currentUrl = (section.config as any)?.url || "";
+  const currentUrl = (section.config as Partial<LinkConfig> | null)?.url || "";
 
   return (
     <DesignCard>

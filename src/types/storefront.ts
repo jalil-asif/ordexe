@@ -1,4 +1,4 @@
-import type { DiscountValueType } from "./discount";
+import type { PublicOrder } from "./order";
 import { ProductCategory } from "./product";
 import { StoreMeta } from "./store";
 
@@ -47,14 +47,16 @@ export interface DeliveryOption {
   createdAt: string;
 }
 
+/**
+ * Public variant view: no SKU or stock count (see the API's public mapper).
+ * Only active variants are sent.
+ */
 export interface StorefrontProductVariant {
   id: string;
-  productId?: string;
   name: string;
   price?: number | string;
-  sku?: string;
-  isActive?: boolean;
-  stock?: number;
+  originalPrice?: number | string | null;
+  isSoldOut?: boolean;
 }
 
 export interface StorefrontProductImage {
@@ -62,10 +64,10 @@ export interface StorefrontProductImage {
   alt?: string;
 }
 
+/** Public product view: no cost price, stock, SKU or order limits. */
 export interface StorefrontProduct {
   id: string;
-  storeId?: string;
-  categoryId?: string;
+  categoryId?: string | null;
   name: string;
   slug?: string;
   description?: string;
@@ -73,14 +75,13 @@ export interface StorefrontProduct {
   originalPrice?: number | string;
   images?: StorefrontProductImage[] | string[];
   variants?: StorefrontProductVariant[];
-  isActive?: boolean;
-  isVisible?: boolean;
+  /** True when the merchant marked it, or every variant is out of stock. */
   isSoldOut?: boolean;
   category?: {
     id: string;
     name: string;
     slug: string;
-  };
+  } | null;
 }
 
 export const STOREFRONT_SECTION_TYPE = {
@@ -194,6 +195,9 @@ export interface StoreAppearance {
   phone?: string;
   currency?: string;
   showCategories?: boolean;
+  /** False when the store's plan removes the "Powered by Ordexe" line. */
+  showPoweredBy?: boolean;
+  paymentInstructions?: string | null;
   meta?: Partial<StoreMeta>; // Add settings to type (using any or partial StoreMeta since it's injected)
 }
 
@@ -214,24 +218,22 @@ export interface PublicLandingData {
   categories: ProductCategory[];
 }
 
+/**
+ * Server quote for the cart: the given code, or (without one) the best
+ * automatic discount. `message` explains why a code does not apply.
+ */
 export interface ValidateDiscountResponse {
   valid: boolean;
-  message?: string;
-  code?: string;
+  automatic: boolean;
+  code: string | null;
   title?: string;
-  discountAmount?: number;
-  valueType?: DiscountValueType | null;
-  value?: number | string;
+  discountAmount: number;
+  isFreeDelivery: boolean;
+  subtotal: number;
+  message?: string;
 }
 
 export interface CheckoutOrderResponse {
-  order: {
-    id: string;
-    orderNumber?: string;
-    totalAmount?: number | string;
-    status?: string;
-    createdAt?: string;
-    [key: string]: unknown;
-  };
+  order: PublicOrder;
   whatsappUrl: string;
 }

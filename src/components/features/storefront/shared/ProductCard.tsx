@@ -13,9 +13,11 @@ import {
 } from "@/types/storefront";
 import Image from "next/image";
 import Link from "next/link";
-import { getBrandColor, getCurrencySymbol } from "@/lib/utils";
+import { formatMoney, getBrandColor } from "@/lib/utils";
 import { DEFAULT_BRAND_COLOR, SUCCESS_COLOR } from "@/lib/constants";
 import { usePublicLanding } from "@/hooks/use-storefront";
+import { richTextToPlainText } from "@/lib/rich-text";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 export type ProductVariant = StorefrontProductVariant;
 
@@ -34,13 +36,13 @@ export function ProductCard({
   brandColor = DEFAULT_BRAND_COLOR,
   currency = "BDT",
 }: ProductCardProps) {
+  const sp = useStorefrontPath();
   const addItem = useCartStore((state) => state.addItem);
   const items = useStoreCartItems(storeSlug);
   const [addedEffect, setAddedEffect] = useState(false);
   const { store } = usePublicLanding(storeSlug);
 
   const safeBrandColor = getBrandColor(brandColor);
-  const currencySymbol = getCurrencySymbol(currency);
 
   const rawPrice = product.price ?? product.originalPrice ?? 0;
   const priceNum =
@@ -57,6 +59,8 @@ export function ProductCard({
         : product.images[0].url
       : null;
 
+  const isSoldOut = Boolean(product.isSoldOut);
+
   // Check how many of this product are already in cart
   const cartQty = items
     .filter((i) => i.productId === product.id)
@@ -66,9 +70,7 @@ export function ProductCard({
     e.preventDefault();
     e.stopPropagation();
     const defaultVariant =
-      product.variants && product.variants.length
-        ? product.variants[0]
-        : undefined;
+      product.variants?.find((v) => !v.isSoldOut) ?? product.variants?.[0];
 
     const rawVariantPrice = defaultVariant?.price ?? rawPrice;
     const itemPrice =
@@ -93,7 +95,7 @@ export function ProductCard({
   if (layout === STOREFRONT_SECTION_LAYOUT.LIST) {
     return (
       <Link
-        href={`/${storeSlug}/products/${product.slug || product.id}`}
+        href={sp(`/products/${product.slug || product.id}`)}
         className="flex items-center justify-between gap-3 border-b border-border pb-4 mb-4 last:border-0"
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -104,6 +106,7 @@ export function ProductCard({
                 src={firstImage}
                 alt={product.name}
                 fill
+                sizes="(max-width: 640px) 100px, 120px"
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
               />
             ) : (
@@ -125,7 +128,7 @@ export function ProductCard({
             </h4>
             {product.description && (
               <p className="text-xs max-w-sm text-muted-foreground line-clamp-1 sm:line-clamp-2">
-                {product.description}
+                {richTextToPlainText(product.description)}
               </p>
             )}
 
@@ -133,13 +136,14 @@ export function ProductCard({
               className="font-semibold text-sm sm:text-base"
               style={{ color: safeBrandColor }}
             >
-              {currencySymbol}{priceNum.toLocaleString()}
+              {formatMoney(priceNum, currency)}
             </p>
           </div>
         </div>
 
         {/* Action Button */}
-        {!store?.meta?.disableCheckout && (
+        {!store?.meta?.disableCheckout && isSoldOut && <SoldOutLabel />}
+        {!store?.meta?.disableCheckout && !isSoldOut && (
           <Button
             onClick={handleAddToCart}
             size="sm"
@@ -169,7 +173,7 @@ export function ProductCard({
   // GRID View
   return (
     <Link
-      href={`/${storeSlug}/products/${product.slug || product.id}`}
+      href={sp(`/products/${product.slug || product.id}`)}
       className="rounded-2xl overflow-hidden h-full block"
     >
       {/* Image Header */}
@@ -179,6 +183,7 @@ export function ProductCard({
             src={firstImage}
             alt={product.name}
             fill
+            sizes="(max-width: 640px) 50vw, 300px"
             className="size-full object-cover"
           />
         ) : (
@@ -206,14 +211,15 @@ export function ProductCard({
           className="font-semibold text-sm sm:text-base truncate flex items-center justify-between"
           style={{ color: safeBrandColor }}
         >
-          <span>{currencySymbol}{priceNum}</span>
+          <span>{formatMoney(priceNum, currency)}</span>
           {priceNum < originalPriceNum && (
             <span className="text-sm font-normal line-through text-muted-foreground ms-3">
-              {currencySymbol}{originalPriceNum}
+              {formatMoney(originalPriceNum, currency)}
             </span>
           )}
         </p>
-        {!store?.meta?.disableCheckout && (
+        {!store?.meta?.disableCheckout && isSoldOut && <SoldOutLabel />}
+        {!store?.meta?.disableCheckout && !isSoldOut && (
           <Button
             onClick={handleAddToCart}
             size="sm"
@@ -235,5 +241,17 @@ export function ProductCard({
         )}
       </div>
     </Link>
+  );
+}
+
+/**
+ * Stands in for the add button. Not a disabled button: the card is a link,
+ * and tapping the label should still open the product.
+ */
+function SoldOutLabel() {
+  return (
+    <span className="inline-flex h-8 shrink-0 items-center justify-center rounded-md bg-muted px-3 text-sm font-medium text-muted-foreground">
+      Sold out
+    </span>
   );
 }

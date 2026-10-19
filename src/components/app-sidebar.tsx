@@ -5,6 +5,7 @@ import * as React from "react";
 import { useParams } from "next/navigation";
 import { NavMain } from "@/components/nav-main";
 import { SidebarBrand } from "@/components/sidebar-brand";
+import { useStoreAccess } from "@/hooks/use-store-access";
 import {
   Sidebar,
   SidebarContent,
@@ -20,30 +21,11 @@ import {
   UsersIcon,
 } from "lucide-react";
 
-// Base sample data.
-const data = {
-  navMainRest: [
-    {
-      title: "Settings",
-      url: "#",
-      icon: <Settings2Icon />,
-      items: [
-        {
-          title: "Billing",
-          url: "#",
-        },
-        {
-          title: "Limits",
-          url: "#",
-        },
-      ],
-    },
-  ],
-};
-
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const params = useParams();
   const storeId = params?.storeId as string | undefined;
+  // Hide sections the API would refuse for this role (display only).
+  const { canViewCustomers, canViewTeam, isAdmin } = useStoreAccess(storeId);
 
   const dynamicNavMain = [
     ...(storeId
@@ -97,12 +79,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         },
       ],
     },
-    {
-      title: "Customers",
-      url: storeId ? `/admin/stores/${storeId}/customers` : "/admin/stores",
-      icon: <UsersIcon />,
-      directLink: true,
-    },
+    ...(canViewCustomers
+      ? [
+          {
+            title: "Customers",
+            url: storeId ? `/admin/stores/${storeId}/customers` : "/admin/stores",
+            icon: <UsersIcon />,
+            directLink: true,
+          },
+        ]
+      : []),
     {
       title: "Settings",
       url: "#",
@@ -114,25 +100,44 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             ? `/admin/stores/${storeId}/settings/general`
             : "/admin/stores",
         },
+        ...(isAdmin
+          ? [
+              {
+                title: "Domain",
+                url: storeId
+                  ? `/admin/stores/${storeId}/settings/domain`
+                  : "/admin/stores",
+              },
+            ]
+          : []),
         {
           title: "Delivery",
           url: storeId
             ? `/admin/stores/${storeId}/delivery-options`
             : "/admin/stores",
         },
-        {
-          title: "Team",
-          url: storeId
-            ? `/admin/stores/${storeId}/settings/team`
-            : "/admin/stores",
-        },
-        {
-          title: "Billing",
-          url: "#",
-        },
+        ...(canViewTeam
+          ? [
+              {
+                title: "Team",
+                url: storeId
+                  ? `/admin/stores/${storeId}/settings/team`
+                  : "/admin/stores",
+              },
+            ]
+          : []),
+        ...(isAdmin
+          ? [
+              {
+                title: "Billing",
+                url: storeId
+                  ? `/admin/stores/${storeId}/settings/billing`
+                  : "/admin/stores",
+              },
+            ]
+          : []),
       ],
     },
-    ...data.navMainRest.filter((item) => item.title !== "Settings"),
   ];
 
   const salesChannelsNav = storeId

@@ -6,7 +6,7 @@ import { ChevronRight, ExternalLink } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Store } from "@/types/store";
 import { getBrandColor } from "@/lib/utils";
-import { APP_URL } from "@/lib/constants";
+import { getStorefrontDisplayAddress, getStorefrontUrl } from "@/lib/storefront-url";
 
 interface StoreCardProps {
   store: Store;
@@ -19,7 +19,7 @@ export function StoreCard({ store }: StoreCardProps) {
   const handleOpenStorefront = (e: MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
-    window.open(`/${store.slug}`, "_blank", "noopener,noreferrer");
+    window.open(getStorefrontUrl(store), "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -53,7 +53,7 @@ export function StoreCard({ store }: StoreCardProps) {
               className="group/link flex items-center gap-1.5 mt-0.5 cursor-pointer text-left min-w-0"
             >
                 <span className="text-xs font-mono text-muted-foreground truncate">
-                  {APP_URL ? `${APP_URL}/${store.slug}` : `/${store.slug}`}
+                  {getStorefrontDisplayAddress(store)}
                 </span>
               <ExternalLink className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/link:opacity-100" />
             </button>

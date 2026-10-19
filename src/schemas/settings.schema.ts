@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { storeSlugSchema } from "@/schemas/store-slug.schema";
 
 export type Currency = string;
 
@@ -6,13 +7,7 @@ export const settingsSchema = z.object({
   name: z.string().min(1, "Store name is required"),
   email: z.string().email("Invalid email address").optional().or(z.literal("")),
   phone: z.string().optional().or(z.literal("")),
-  slug: z
-    .string()
-    .min(1, "Store link (slug) is required")
-    .regex(
-      /^[a-z0-9-]+$/,
-      "Slug can only contain lowercase letters, numbers, and hyphens",
-    ),
+  slug: storeSlugSchema,
   category: z.string().optional(),
   currency: z.string().optional(),
   timezone: z.string().optional(),

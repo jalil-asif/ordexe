@@ -55,7 +55,6 @@ export function AppearanceImageDropzone({
       "image/png": [".png"],
       "image/webp": [".webp"],
       "image/gif": [".gif"],
-      "image/svg+xml": [".svg"],
     },
     multiple: false,
     disabled: isUploading,

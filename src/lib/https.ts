@@ -3,6 +3,7 @@ import axios, {
   type AxiosRequestConfig,
   type AxiosResponse,
 } from "axios";
+import { internalApiHeaders } from "@/lib/internal-api";
 
 export interface ApiErrorDetail {
   field: string;
@@ -42,6 +43,18 @@ export class ApiError extends Error implements ApiErrorPayload {
   }
 }
 
+/**
+ * Field-level validation messages from the API, one per line, for toast
+ * descriptions. Returns undefined when the error carries no details.
+ */
+export function formatApiErrorDetails(error: unknown): string | undefined {
+  if (!(error instanceof ApiError) || !error.details?.length) return undefined;
+
+  return error.details
+    .map(({ field, message }) => (field ? `${field}: ${message}` : message))
+    .join("\n");
+}
+
 export type RequestOptions = AxiosRequestConfig;
 
 export const apiClient = axios.create({
@@ -53,13 +66,37 @@ export const apiClient = axios.create({
   },
 });
 
+apiClient.interceptors.request.use((config) => {
+  for (const [name, value] of Object.entries(internalApiHeaders())) {
+    config.headers.set(name, value);
+  }
+  return config;
+});
+
+/**
+ * File downloads use `responseType: "blob"`, so their JSON error bodies
+ * arrive as a Blob and must be parsed to keep the message and code.
+ */
+async function readErrorPayload(
+  data: ApiErrorPayload | Blob | undefined,
+): Promise<ApiErrorPayload | undefined> {
+  if (typeof Blob !== "undefined" && data instanceof Blob) {
+    try {
+      return JSON.parse(await data.text()) as ApiErrorPayload;
+    } catch {
+      return undefined;
+    }
+  }
+  return data as ApiErrorPayload | undefined;
+}
+
 /**
  * Response Interceptor
  * Normalize every error into ApiError.
  */
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
-  (error: AxiosError<ApiErrorPayload>) => {
+  async (error: AxiosError<ApiErrorPayload | Blob>) => {
     if (!error.response) {
       return Promise.reject(
         new ApiError({ message: "Network Error", status: 0 }, 0),
@@ -68,7 +105,9 @@ apiClient.interceptors.response.use(
 
     return Promise.reject(
       new ApiError(
-        error.response.data ?? { message: error.message },
+        (await readErrorPayload(error.response.data)) ?? {
+          message: error.message,
+        },
         error.response.status,
       ),
     );

@@ -6,7 +6,16 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { ExternalLink, ListCheck, Plus, SparklesIcon, LogOutIcon, BadgeCheckIcon } from "lucide-react";
+import {
+  ExternalLink,
+  ListCheck,
+  Plus,
+  SparklesIcon,
+  LogOutIcon,
+  BadgeCheckIcon,
+  CreditCardIcon,
+  ShieldCheckIcon,
+} from "lucide-react";
 import Link from "next/link";
 import {
   DropdownMenu,
@@ -20,10 +29,26 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ChevronsUpDownIcon } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
 import { getBrandColor } from "@/lib/utils";
+import { useStoreBilling } from "@/hooks/use-billing";
+import { useIsPlatformAdmin } from "@/hooks/use-platform-payments";
+import { useStoreMemberRole } from "@/hooks/use-team";
+import { STORE_ROLE } from "@/types/team";
+import { getStorefrontUrl } from "@/lib/storefront-url";
 
 export function SidebarBrand({ storeId }: { storeId: string }) {
   const { isMobile } = useSidebar();
   const { store } = useStore(storeId);
+  const { data: membership } = useStoreMemberRole(storeId);
+  // Billing is admin-only; don't request it for staff or viewers.
+  const canManageBilling = Boolean(
+    membership && (membership.isOwner || membership.role === STORE_ROLE.ADMIN),
+  );
+  const { data: billing } = useStoreBilling(
+    canManageBilling ? storeId : undefined,
+  );
+  const isPlatformAdmin = useIsPlatformAdmin();
+  const billingHref = `/admin/stores/${storeId}/settings/billing`;
+  const isOnFreePlan = billing?.subscription.isFree ?? true;
 
   const brandLogo = store?.storeLogo || store?.logo;
   const safeBrandColor = getBrandColor(store?.brandColor);
@@ -59,23 +84,42 @@ export function SidebarBrand({ storeId }: { storeId: string }) {
             align="end"
             sideOffset={4}
           >
-            <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <SparklesIcon />
-                Upgrade to Pro
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
+            {canManageBilling && (
+              <>
+                <DropdownMenuGroup>
+                  {isOnFreePlan ? (
+                    <DropdownMenuItem asChild>
+                      <Link
+                        href={`${billingHref}/upgrade`}
+                        className="w-full cursor-pointer"
+                      >
+                        <SparklesIcon />
+                        Upgrade plan
+                      </Link>
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem asChild>
+                      <Link href={billingHref} className="w-full cursor-pointer">
+                        <CreditCardIcon />
+                        {billing?.subscription.planName} plan
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+              </>
+            )}
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
-                <Link
-                  href={`/${store?.slug}`}
+                <a
+                  href={store ? getStorefrontUrl(store) : "#"}
                   className="w-full cursor-pointer"
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
                   <ExternalLink />
                   View Storefront
-                </Link>
+                </a>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link href="/admin/stores" className="w-full cursor-pointer">
@@ -91,6 +135,22 @@ export function SidebarBrand({ storeId }: { storeId: string }) {
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            {isPlatformAdmin && (
+              <>
+                <DropdownMenuGroup>
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href="/admin/platform/payments"
+                      className="w-full cursor-pointer"
+                    >
+                      <ShieldCheckIcon />
+                      Payment reviews
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+              </>
+            )}
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
                 <Link href="/admin/account" className="w-full cursor-pointer">

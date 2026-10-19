@@ -15,6 +15,7 @@ import { useDesignStoreId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";
 import { CheckoutFieldRow } from "./CheckoutFieldRow";
 import { CartItemsToggleCard } from "./CartItemsToggleCard";
+import { PaymentInstructionsCard } from "./PaymentInstructionsCard";
 import { WhatsAppRoutingNotice } from "./WhatsAppRoutingNotice";
 import { DeliveryOptionsDesignCard } from "./DeliveryOptionsDesignCard";
 
@@ -30,7 +31,7 @@ const CUSTOMER_FIELD_KEYS = [
 ];
 
 function isCustomerField(field: CheckoutField): boolean {
-  if (field.fieldKey === "address" || field.fieldKey === "showCartItems") {
+  if (field.fieldKey === "showCartItems") {
     return false;
   }
   return (
@@ -82,7 +83,7 @@ export function CheckoutManager() {
               onClick={() => seedMutation.mutate()}
               disabled={seedMutation.isPending}
               className="gap-1.5 shrink-0"
-              title="Reset or restore default fields (Name, Phone, Email, Note)"
+              title="Reset or restore default fields (Name, Phone, Address, Email, Note)"
             >
               <RotateCcwIcon className="size-3.5" />
               <span>Restore defaults</span>
@@ -121,6 +122,8 @@ export function CheckoutManager() {
       </DesignCard>
 
       <CartItemsToggleCard field={showCartItemsField} isLoading={isLoading} />
+
+      <PaymentInstructionsCard />
 
       <DeliveryOptionsDesignCard storeId={storeId} />
 

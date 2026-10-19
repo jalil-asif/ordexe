@@ -2,6 +2,7 @@
 
 import {
   useQuery,
+  useInfiniteQuery,
   useMutation,
   type UseMutationOptions,
 } from "@tanstack/react-query";
@@ -13,6 +14,7 @@ import {
   validateDiscountCode,
   placeCheckoutOrder,
   getPublicDeliveryOptions,
+  type DiscountQuotePayload,
 } from "@/services/storefront.service";
 import type {
   ValidateDiscountResponse,
@@ -78,6 +80,37 @@ export function usePublicProducts(
   });
 }
 
+/**
+ * A category's products a page at a time, for "Load more". `initialPage` is
+ * the first page as rendered on the server.
+ */
+export function usePublicProductPages(
+  storeSlug: string,
+  categoryId: string,
+  options?: {
+    initialPage?: PublicProductsResponse | null;
+    /** Product name search; the query is off while it is blank. */
+    search?: string;
+  },
+) {
+  const initialPage = options?.initialPage;
+  const search = options?.search?.trim() || undefined;
+  const isSearch = options?.search !== undefined;
+  return useInfiniteQuery({
+    queryKey: ["public-product-pages", storeSlug, categoryId, search] as const,
+    queryFn: ({ pageParam }) =>
+      getPublicProducts(storeSlug, { categoryId, search, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (last) =>
+      last.page * last.limit < last.total ? last.page + 1 : undefined,
+    enabled: Boolean(storeSlug) && (!isSearch || Boolean(search)),
+    staleTime: 60 * 1000,
+    initialData: initialPage
+      ? { pages: [initialPage], pageParams: [1] }
+      : undefined,
+  });
+}
+
 export function usePublicProductDetail(
   storeSlug: string,
   productSlugOrId: string,
@@ -112,11 +145,28 @@ export function usePublicCheckoutConfig(
   };
 }
 
-export type ValidateDiscountCodePayload = {
-  code: string;
-  subtotal: number;
-  itemsCount: number;
-};
+export type ValidateDiscountCodePayload = DiscountQuotePayload;
+
+export const discountQuoteQueryKey = (storeSlug: string) =>
+  ["discount-quote", storeSlug] as const;
+
+/**
+ * Live discount for the cart, re-quoted when the cart or code changes: the
+ * applied code, or the store's automatic discount when there is none.
+ */
+export function useDiscountQuote(
+  storeSlug: string,
+  payload: DiscountQuotePayload,
+  options: { enabled: boolean },
+) {
+  return useQuery({
+    queryKey: [...discountQuoteQueryKey(storeSlug), payload],
+    queryFn: () => validateDiscountCode(storeSlug, payload),
+    enabled: options.enabled && payload.items.length > 0,
+    staleTime: 30_000,
+    placeholderData: (previous) => previous,
+  });
+}
 
 export function useValidateDiscountCode(
   storeSlug: string,

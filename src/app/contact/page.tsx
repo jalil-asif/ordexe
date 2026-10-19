@@ -4,7 +4,7 @@ import { Footer } from "@/components/layouts/Footer";
 import ContactSection from "@/components/features/landing/ContactSection";
 
 export const metadata: Metadata = {
-  title: "Contact Us - Ordexe Business Suite",
+  title: "Contact Us - Ordexe",
   description:
     "Have any questions about our services or just want to talk with us? Please reach out to the Ordexe team.",
 };

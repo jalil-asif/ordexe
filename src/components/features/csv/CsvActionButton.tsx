@@ -1,0 +1,93 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { Download, Lock, Upload } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useFeatureEnabled } from "@/hooks/use-billing";
+import { useStoreMemberRole } from "@/hooks/use-team";
+import { cn } from "@/lib/utils";
+import { STORE_ROLE } from "@/types/team";
+
+type CsvAction = "import" | "export";
+
+interface CsvActionButtonProps {
+  storeId: string;
+  action: CsvAction;
+  onClick?: () => void;
+  className?: string;
+}
+
+const LABELS: Record<CsvAction, { label: string; icon: ReactNode }> = {
+  import: { label: "Import", icon: <Upload className="size-3.5" /> },
+  export: { label: "Export", icon: <Download className="size-3.5" /> },
+};
+
+/**
+ * Import/Export button gated like the API: exports are admin-only, imports
+ * admin or staff, and both need a plan with CSV import & export. Hidden for
+ * roles without access; locked with an upgrade path on plans without it.
+ */
+export function CsvActionButton({
+  storeId,
+  action,
+  onClick,
+  className,
+}: CsvActionButtonProps) {
+  const router = useRouter();
+  const { data: membership } = useStoreMemberRole(storeId);
+  const csvEnabled = useFeatureEnabled(storeId, "csv-import-export");
+
+  if (!membership) return null;
+  const isAdmin = membership.isOwner || membership.role === STORE_ROLE.ADMIN;
+  const allowedByRole =
+    action === "export" ? isAdmin : isAdmin || membership.role === STORE_ROLE.STAFF;
+  if (!allowedByRole) return null;
+
+  const { label, icon } = LABELS[action];
+
+  // Enabled while entitlements load; the API enforces the plan either way.
+  if (csvEnabled !== false) {
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={onClick}
+        className={cn("gap-1.5", className)}
+      >
+        {icon}
+        <span>{label}</span>
+      </Button>
+    );
+  }
+
+  // Only admins can upgrade (billing is admin-only).
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className={cn("inline-flex", className)} tabIndex={isAdmin ? undefined : 0}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="gap-1.5 w-full text-muted-foreground"
+            disabled={!isAdmin}
+            onClick={() =>
+              router.push(`/admin/stores/${storeId}/settings/billing/upgrade`)
+            }
+          >
+            <Lock className="size-3.5" />
+            <span>{label}</span>
+          </Button>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>
+        {isAdmin
+          ? "CSV import & export is on the Business plan. Click to upgrade."
+          : "CSV import & export is on the Business plan. Ask a store admin to upgrade."}
+      </TooltipContent>
+    </Tooltip>
+  );
+}

@@ -5,27 +5,27 @@ import { CornerDownRight } from "lucide-react";
 const steps = [
   {
     step: 1,
-    title: "Create Your Store",
+    title: "Create your store",
     description:
       "Set up your online storefront in minutes — pick a name, upload a logo, choose your brand color, and get a shareable link.",
   },
   {
     step: 2,
-    title: "Add Products",
+    title: "Add products",
     description:
       "Add your products with photos, pricing, variants, and categories. Your catalog goes live instantly on your store link.",
   },
   {
     step: 3,
-    title: "Orders via WhatsApp",
+    title: "Get orders on WhatsApp",
     description:
       "Customers browse your store, add to cart, and place orders. The complete order lands directly in your WhatsApp inbox.",
   },
   {
     step: 4,
-    title: "Manage with CRM",
+    title: "Manage your customers",
     description:
-      "Track every customer and order in your built-in CRM. View purchase history, contact customers on WhatsApp, and grow repeat business.",
+      "Every customer who orders is saved with their order count and total spent. Message them on WhatsApp in one tap and grow repeat business.",
   },
 ];
 

@@ -8,13 +8,7 @@ import { ArrowRight } from "lucide-react";
 export function HeroBanner() {
   return (
     <section className="relative">
-      <div
-        className="relative w-full overflow-hidden py-16 md:py-24 lg:py-34 bg-no-repeat bg-cover bg-center"
-        style={{
-          backgroundImage:
-            "url('http://static.xx.fbcdn.net/mci_ab/public/cms/?ab_b=e&ab_page=CMS&ab_entry=1439059026804439&version=1782846489&transcode_extension=webp')",
-        }}
-      >
+      <div className="relative w-full overflow-hidden py-16 md:py-24 lg:py-34 bg-linear-to-b from-primary/10 via-background to-background">
         <div className="flex max-w-6xl mx-auto flex-col items-center justify-between gap-12 px-4 md:flex-row md:gap-8 md:px-8">
           <div className="flex w-full flex-col items-center lg:items-start justify-center lg:w-3/5 md:pr-8 lg:pr-16 ">
             <h1 className="mb-6 font-heading text-4xl sm:text-5xl font-medium max-w-xl max-lg:mx-auto max-lg:text-center">
@@ -38,7 +32,7 @@ export function HeroBanner() {
                 variant="link"
                 className="text-foreground hover:no-underline hover:opacity-70 font-medium text-base px-0"
               >
-                <Link href="#signup" className="flex items-center gap-3">
+                <Link href="#features" className="flex items-center gap-3">
                   <span className="size-6 rounded-full border border-primary flex items-center justify-center">
                     <ArrowRight className="size-3.5 text-primary" />
                   </span>

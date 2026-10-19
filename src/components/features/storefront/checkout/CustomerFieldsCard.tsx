@@ -7,12 +7,23 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ResolvedCheckoutFields } from "./checkout-fields";
 import type { CheckoutFormValues } from "./CheckoutClient";
+import { INVALID_PHONE_MESSAGE, isValidPhone } from "@/lib/phone";
 
 interface CustomerFieldsCardProps {
   fields: ResolvedCheckoutFields;
+  /** False when the shopper picks up, so no address is asked for. */
+  showAddress: boolean;
+  /** Set when the details were filled in from this device's last order. */
+  rememberedName?: string | null;
+  onForget?: () => void;
 }
 
-export function CustomerFieldsCard({ fields }: CustomerFieldsCardProps) {
+export function CustomerFieldsCard({
+  fields,
+  showAddress,
+  rememberedName,
+  onForget,
+}: CustomerFieldsCardProps) {
   const {
     register,
     formState: { errors },
@@ -21,8 +32,21 @@ export function CustomerFieldsCard({ fields }: CustomerFieldsCardProps) {
   return (
     <Card>
       <CardContent>
-        <div className="border-b border-border pb-2 mb-3">
-          <h4 className="font-semibold text-base">Customer Identification</h4>
+        <div className="border-b border-border pb-2 mb-3 space-y-0.5">
+          <h4 className="font-semibold text-base">Your details</h4>
+          {rememberedName && (
+            <p className="text-xs text-muted-foreground">
+              Welcome back, {rememberedName}. We filled in your details from
+              your last order.{" "}
+              <button
+                type="button"
+                onClick={onForget}
+                className="font-medium text-foreground underline underline-offset-2"
+              >
+                Not you?
+              </button>
+            </p>
+          )}
         </div>
 
         <div className="space-y-4 pt-1">
@@ -41,7 +65,10 @@ export function CustomerFieldsCard({ fields }: CustomerFieldsCardProps) {
                     ? `${fields.name.label} is required`
                     : false,
                 })}
-                placeholder={`Enter ${fields.name.label.toLowerCase()}`}
+                placeholder={
+                  fields.name.placeholder ??
+                  `Enter ${fields.name.label.toLowerCase()}`
+                }
               />
               {errors.customerName && (
                 <p className="text-xs text-destructive font-medium">
@@ -65,8 +92,13 @@ export function CustomerFieldsCard({ fields }: CustomerFieldsCardProps) {
                   required: fields.phone.required
                     ? `${fields.phone.label} is required`
                     : false,
+                  validate: (value) =>
+                    !value?.trim() ||
+                    isValidPhone(value) ||
+                    INVALID_PHONE_MESSAGE,
                 })}
-                placeholder="+8801700000000"
+                inputMode="tel"
+                placeholder={fields.phone.placeholder ?? "01XXXXXXXXX"}
               />
               {errors.customerPhone && (
                 <p className="text-xs text-destructive font-medium">
@@ -92,11 +124,44 @@ export function CustomerFieldsCard({ fields }: CustomerFieldsCardProps) {
                     ? `${fields.email.label} is required`
                     : false,
                 })}
-                placeholder="john@example.com"
+                placeholder={fields.email.placeholder ?? "you@example.com"}
               />
               {errors.customerEmail && (
                 <p className="text-xs text-destructive font-medium">
                   {errors.customerEmail.message}
+                </p>
+              )}
+            </div>
+          )}
+
+          {showAddress && (
+            <div className="space-y-1.5">
+              <Label htmlFor="customerAddress">
+                {fields.address.label}{" "}
+                {fields.address.required && (
+                  <span className="text-destructive">*</span>
+                )}
+              </Label>
+              <Textarea
+                id="customerAddress"
+                autoComplete="street-address"
+                {...register("customerAddress", {
+                  required: fields.address.required
+                    ? `${fields.address.label} is required`
+                    : false,
+                  maxLength: {
+                    value: 500,
+                    message: "Please keep the address under 500 characters",
+                  },
+                })}
+                placeholder={
+                  fields.address.placeholder ?? "House, road, area, city"
+                }
+                className="min-h-20"
+              />
+              {errors.customerAddress && (
+                <p className="text-xs text-destructive font-medium">
+                  {errors.customerAddress.message}
                 </p>
               )}
             </div>
@@ -120,7 +185,9 @@ export function CustomerFieldsCard({ fields }: CustomerFieldsCardProps) {
                     ? `${fields.note.label} is required`
                     : false,
                 })}
-                placeholder="e.g. Please call before arriving or exact instructions"
+                placeholder={
+                  fields.note.placeholder ?? "e.g. Please call before arriving"
+                }
                 className="min-h-20"
               />
               {errors.note && (

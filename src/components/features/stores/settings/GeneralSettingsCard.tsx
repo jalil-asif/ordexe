@@ -3,13 +3,16 @@ import {
   Field,
   FieldLabel,
   FieldContent,
+  FieldDescription,
   FieldError,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { storeAddressParts } from "@/lib/storefront-host";
 
 export function GeneralSettingsCard() {
   const { control } = useFormContext();
+  const address = storeAddressParts();
 
   return (
     <Card>
@@ -55,17 +58,27 @@ export function GeneralSettingsCard() {
             <FieldLabel>Store link</FieldLabel>
             <FieldContent>
               <div className="flex h-9 w-full min-w-0 rounded-4xl border border-input bg-input/30 transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 overflow-hidden">
-                <span className="flex items-center bg-muted/50 px-3 text-sm text-muted-foreground border-r border-input">
-                  ordexe.app/
-                </span>
+                {address.prefix && (
+                  <span className="flex items-center bg-muted/50 px-3 text-sm text-muted-foreground border-r border-input">
+                    {address.prefix}
+                  </span>
+                )}
                 <input
                   type="text"
-                  placeholder="my-store-slug"
-                  className="flex-1 bg-transparent px-3 py-1 text-sm outline-none placeholder:text-muted-foreground"
+                  placeholder="my-store"
+                  className="flex-1 min-w-0 bg-transparent px-3 py-1 text-sm outline-none placeholder:text-muted-foreground"
                   {...control.register("slug")}
                 />
+                {address.suffix && (
+                  <span className="flex items-center bg-muted/50 px-3 text-sm text-muted-foreground border-l border-input">
+                    {address.suffix}
+                  </span>
+                )}
               </div>
             </FieldContent>
+            <FieldDescription>
+              Changing it changes your store address. Old links stop working.
+            </FieldDescription>
             <FieldError errors={[control.getFieldState("slug").error]} />
           </Field>
 

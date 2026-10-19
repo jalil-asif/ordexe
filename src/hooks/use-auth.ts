@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getUser } from "@/services/auth.service";
 import type { User } from "@/types/user";
+import { ApiError } from "@/lib/https";
 
 export const authQueryKey = ["auth", "user"] as const;
 
@@ -10,19 +11,39 @@ export const authQueryKey = ["auth", "user"] as const;
  * Single source of truth for auth state, backed by TanStack Query cache.
  */
 export function useAuth() {
-  const { data: user, isLoading, isError } = useQuery({
+  const {
+    data: user,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: authQueryKey,
     queryFn: getUser,
-    retry: false,
+    // Signed out is an answer, not a failure; retry only outages.
+    retry: (failureCount, err) => !isSignedOutError(err) && failureCount < 2,
     staleTime: 5 * 60 * 1000,
     gcTime: Infinity,
   });
 
+  // The API could not be reached (network or 5xx): the session may be fine,
+  // so do not send the user to sign in.
+  const isUnavailable = !!error && !isSignedOutError(error);
+
   return {
     user: user ?? null,
     isLoading,
-    isAuthenticated: !!user && !isError,
+    isAuthenticated: !!user && !error,
+    isUnavailable,
+    retry: refetch,
   };
+}
+
+/**
+ * 401: the session is missing, expired or revoked. (403 means signed in but
+ * not allowed, e.g. a staff member opening an admin-only page.)
+ */
+export function isSignedOutError(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
 }
 
 /**

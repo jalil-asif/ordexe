@@ -4,20 +4,14 @@ import Link from "next/link";
 
 export default function Cta() {
   return (
-    <section
-      className="py-20 w-full overflow-hidden bg-no-repeat bg-cover bg-center"
-      style={{
-        backgroundImage:
-          "url('http://static.xx.fbcdn.net/mci_ab/public/cms/?ab_b=e&ab_page=CMS&ab_entry=1439059026804439&version=1782846489&transcode_extension=webp')",
-      }}
-    >
+    <section className="py-20 w-full overflow-hidden bg-linear-to-t from-primary/10 via-background to-background">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
         <h2 className="font-heading text-4xl sm:text-5xl font-medium mb-6">
           Start building your business today
         </h2>
         <p className="text-lg text-muted-foreground max-w-3xl mx-auto mb-8">
-          Join hundreds of businesses already using Ordexe to create immersive
-          storefronts and engage customers in the next dimension of commerce.
+          Create your store, share the link with your customers, and receive
+          every order in your WhatsApp inbox.
         </p>
         <div className="flex  gap-6 justify-center items-center">
           <Button

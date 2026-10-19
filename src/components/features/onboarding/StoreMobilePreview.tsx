@@ -5,6 +5,7 @@ import { useFormContext } from "react-hook-form";
 import type { StoreFormValues } from "@/schemas/onboarding.schema";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
 import Image from "next/image";
+import { formatStoreAddress } from "@/lib/storefront-host";
 
 export function StoreMobilePreview() {
   const { watch } = useFormContext<StoreFormValues>();
@@ -59,7 +60,7 @@ export function StoreMobilePreview() {
             {displayName}
           </h2>
           <p className="text-xs text-muted-foreground font-mono truncate">
-            ordexe.app/{displaySlug}
+            {formatStoreAddress(displaySlug)}
           </p>
         </div>
 

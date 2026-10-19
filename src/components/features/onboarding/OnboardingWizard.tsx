@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronsUpDown, Check, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -14,9 +15,11 @@ import { OnboardingNavbar } from "./OnboardingNavbar";
 import { OnboardingShowcase } from "./OnboardingShowcase";
 import { OnboardingFooter } from "./OnboardingFooter";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
+import { parsePlanIntent } from "@/lib/subscription";
 import { CityCombobox } from "./CityCombobox";
 import { type LocationResult } from "@/services/location.service";
 import { Label } from "@/components/ui/label";
+import { ReceivedInvitationsList } from "@/components/features/invitations/ReceivedInvitationsList";
 
 const INDUSTRIES = [
   "Metaverse & Virtual Goods",
@@ -33,7 +36,15 @@ const INDUSTRIES = [
 
 export function OnboardingWizard() {
   const router = useRouter();
-  const { category, setCategory, location, setLocation } = useOnboardingStore();
+  const searchParams = useSearchParams();
+  const { category, setCategory, location, setLocation, setPlanIntent } =
+    useOnboardingStore();
+
+  // Keep a plan chosen on the pricing page for the final onboarding step.
+  useEffect(() => {
+    const planIntent = parsePlanIntent(searchParams);
+    if (planIntent) setPlanIntent(planIntent);
+  }, [searchParams, setPlanIntent]);
 
   return (
     <div className="flex flex-col h-screen">
@@ -41,7 +52,10 @@ export function OnboardingWizard() {
       <OnboardingNavbar />
 
       {/* Main Content Area */}
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 md:p-10">
+      <main className="flex-1 flex flex-col items-center justify-center gap-4 p-4 sm:p-6 md:p-10">
+        {/* Invited team members can join a store instead of creating one. */}
+        <ReceivedInvitationsList className="w-full max-w-4xl" />
+
         <Card className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 overflow-hidden p-0">
           {/* Left Column: Form & Selection */}
           <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-between bg-card z-10">

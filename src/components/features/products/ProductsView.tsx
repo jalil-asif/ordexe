@@ -9,6 +9,8 @@ import { ProductsFooter } from "./ProductsFooter";
 import { ProductDeleteSheet } from "./ProductDeleteSheet";
 import { CsvImportDialog } from "../csv/CsvImportDialog";
 import { useProducts } from "@/hooks/use-products";
+import { useStoreAccess } from "@/hooks/use-store-access";
+import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import {
   useExportProducts,
   useImportProducts,
@@ -178,6 +180,18 @@ export function ProductsView({ storeId }: ProductsViewProps) {
   const { mutateAsync: importProductsAsync, isPending: isImporting } =
     useImportProducts(storeId);
   const { mutate: downloadTemplate } = useDownloadProductTemplate(storeId);
+  const handlePlanLimit = usePlanLimitHandler(storeId);
+  const { canDelete } = useStoreAccess(storeId);
+
+  // The dialog shows the error inline; a plan limit also offers an upgrade.
+  const handleImportFile = async (file: File) => {
+    try {
+      return await importProductsAsync(file);
+    } catch (error) {
+      handlePlanLimit(error);
+      throw error;
+    }
+  };
 
   const handleAddProduct = () => {
     router.push(`/admin/stores/${storeId}/products/new`);
@@ -203,7 +217,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <ProductsHeader onAddProduct={handleAddProduct} onImport={handleImport} />
+      <ProductsHeader storeId={storeId} onAddProduct={handleAddProduct} onImport={handleImport} />
 
       {/* Main Table Card Container */}
       <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
@@ -219,7 +233,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
             products={products}
             isLoading={isLoading}
             onEdit={handleEditProduct}
-            onDelete={handleDeleteProduct}
+            onDelete={canDelete ? handleDeleteProduct : undefined}
           />
         )}
 
@@ -242,7 +256,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
         description="Upload a CSV file to import products and variants."
         templateFileName="products-template.csv"
         onDownloadTemplate={() => downloadTemplate()}
-        onImport={importProductsAsync}
+        onImport={handleImportFile}
         isPending={isImporting}
       />
     </div>

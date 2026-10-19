@@ -5,7 +5,7 @@ import { LegalBanner } from "@/components/common/LegalBanner";
 
 export const metadata: Metadata = {
   title: "Terms of Service - Ordexe",
-  description: "Terms of Service for Ordexe Business Suite.",
+  description: "Terms of Service for Ordexe.",
 };
 
 export default function TermsPage() {
@@ -110,9 +110,9 @@ export default function TermsPage() {
               </h2>
               <p className="leading-relaxed">
                 These terms and conditions are governed by and construed in
-                accordance with the laws of the applicable jurisdiction and you
-                irrevocably submit to the exclusive jurisdiction of the courts
-                in that State or location.
+                accordance with the laws of Bangladesh, and you irrevocably
+                submit to the exclusive jurisdiction of the courts of Dhaka,
+                Bangladesh.
               </p>
             </section>
           </div>

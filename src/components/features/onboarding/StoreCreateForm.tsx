@@ -9,6 +9,7 @@ import { useFormContext } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useCreateStore, useUpdateStore } from "@/hooks/use-stores";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
+import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { BRAND_COLORS, DEFAULT_BRAND_COLOR } from "@/lib/constants";
 import type { StoreFormValues } from "@/schemas/onboarding.schema";
 import { useDropzone } from "react-dropzone";
@@ -17,10 +18,12 @@ import { useImageUpload } from "@/hooks/use-media";
 import type { Store as StoreType } from "@/types/store";
 import type { ApiError } from "@/lib/https";
 import Image from "next/image";
+import { storeAddressParts } from "@/lib/storefront-host";
 
 export function StoreCreateForm() {
+  const address = storeAddressParts();
   const router = useRouter();
-  const { category, location, logoPreview, setLogoPreview } =
+  const { category, location, logoPreview, setLogoPreview, setCreatedStoreId } =
     useOnboardingStore();
   const { mutateAsync: updateStore } = useUpdateStore();
 
@@ -44,11 +47,14 @@ export function StoreCreateForm() {
 
   const brandColor = watch("brandColor");
 
+  const handlePlanLimit = usePlanLimitHandler();
   const { mutate: createStore, isPending: isCreatingStore } = useCreateStore({
     onSuccess: (data: StoreType) => {
       setCreatedStore(data);
+      setCreatedStoreId(data.id);
     },
     onError: (error: ApiError) => {
+      if (handlePlanLimit(error)) return;
       toast.error("Failed to create store", {
         description: error.message || "Please try again later.",
       });
@@ -75,7 +81,11 @@ export function StoreCreateForm() {
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: { "image/*": [] },
+    accept: {
+      "image/jpeg": [".jpeg", ".jpg"],
+      "image/png": [".png"],
+      "image/webp": [".webp"],
+    },
     maxFiles: 1,
     disabled: isUploading,
   });
@@ -228,15 +238,22 @@ export function StoreCreateForm() {
             Store link <span className="text-destructive">*</span>
           </Label>
           <div className="flex items-center">
-            <span className="h-10 px-4 bg-muted border border-r-0 border-input rounded-l-full flex items-center text-xs sm:text-sm text-muted-foreground select-none shrink-0">
-              ordexe.app/
-            </span>
+            {address.prefix && (
+              <span className="h-10 px-4 bg-muted border border-r-0 border-input rounded-l-full flex items-center text-xs sm:text-sm text-muted-foreground select-none shrink-0">
+                {address.prefix}
+              </span>
+            )}
             <Input
               id="store-slug"
-              placeholder="Your unique store link"
+              placeholder="your-store"
               {...register("slug")}
-              className={`h-10 rounded-l-none lowercase ${fieldErrorClass("slug")}`}
+              className={`h-10 lowercase ${address.prefix ? "rounded-l-none" : ""} ${address.suffix ? "rounded-r-none" : ""} ${fieldErrorClass("slug")}`}
             />
+            {address.suffix && (
+              <span className="h-10 px-4 bg-muted border border-l-0 border-input rounded-r-full flex items-center text-xs sm:text-sm text-muted-foreground select-none shrink-0">
+                {address.suffix}
+              </span>
+            )}
           </div>
           {errors.slug && (
             <p className="text-xs text-destructive font-medium mt-1">

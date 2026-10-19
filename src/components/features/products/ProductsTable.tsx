@@ -39,7 +39,8 @@ interface ProductsTableProps {
   products: Product[];
   isLoading: boolean;
   onEdit: (product: Product) => void;
-  onDelete: (product: Product) => void;
+  /** Omit to hide the delete action (e.g. roles that cannot delete). */
+  onDelete?: (product: Product) => void;
 }
 
 export function ProductsTable({
@@ -236,13 +237,15 @@ export function ProductsTable({
                           <Edit className="size-4 text-muted-foreground" />
                           <span>Edit product</span>
                         </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => onDelete(product)}
-                          className="cursor-pointer gap-2 text-destructive focus:text-destructive"
-                        >
-                          <Trash2 className="size-4" />
-                          <span>Delete product</span>
-                        </DropdownMenuItem>
+                        {onDelete && (
+                          <DropdownMenuItem
+                            onClick={() => onDelete(product)}
+                            className="cursor-pointer gap-2 text-destructive focus:text-destructive"
+                          >
+                            <Trash2 className="size-4" />
+                            <span>Delete product</span>
+                          </DropdownMenuItem>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -322,13 +325,15 @@ export function ProductsTable({
                         <Edit className="size-4" />
                         <span>Edit</span>
                       </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => onDelete(product)}
-                        className="cursor-pointer gap-2 text-destructive focus:text-destructive"
-                      >
-                        <Trash2 className="size-4" />
-                        <span>Delete</span>
-                      </DropdownMenuItem>
+                      {onDelete && (
+                        <DropdownMenuItem
+                          onClick={() => onDelete(product)}
+                          className="cursor-pointer gap-2 text-destructive focus:text-destructive"
+                        >
+                          <Trash2 className="size-4" />
+                          <span>Delete</span>
+                        </DropdownMenuItem>
+                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>

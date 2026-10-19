@@ -65,10 +65,10 @@ export default function Third() {
         </div>
         <div className="text-center lg:text-start w-full">
           <a
-            href="mailto:info@ordexe.app"
+            href="mailto:support@ordexe.app"
             className="text-muted-foreground text-sm hover:text-foreground"
           >
-            info@ordexe.app
+            support@ordexe.app
           </a>
           <p className="text-sm text-muted-foreground">
             &copy; 2026 Ordexe. All rights reserved.

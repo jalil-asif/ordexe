@@ -5,6 +5,10 @@ import {
   getCachedPublicCategoryProducts,
   getCachedPublicLandingData,
 } from "@/services/storefront.service";
+import { getStorefrontBase } from "@/lib/storefront-base.server";
+import { storefrontPath } from "@/lib/storefront-path";
+import { notFound } from "next/navigation";
+import { orNotFound } from "@/lib/storefront-fetch";
 
 interface PageProps {
   params: Promise<{
@@ -32,9 +36,13 @@ export async function generateMetadata({
     // Fall back to slug-derived names
   }
 
+  const base = await getStorefrontBase(storeSlug);
   return {
     title: `${categoryName}`,
     description: `Browse all products in ${categoryName} at ${storeName}.`,
+    alternates: {
+      canonical: storefrontPath(base, `/categories/${categorySlug}`),
+    },
   };
 }
 
@@ -42,9 +50,16 @@ export default async function StorefrontCategoriesPage({ params }: PageProps) {
   const { storeSlug, categorySlug } = await params;
 
   const [initialProducts, initialLanding] = await Promise.all([
-    getCachedPublicCategoryProducts(storeSlug, categorySlug).catch(() => null),
-    getCachedPublicLandingData(storeSlug).catch(() => null),
+    orNotFound(getCachedPublicCategoryProducts(storeSlug, categorySlug)),
+    orNotFound(getCachedPublicLandingData(storeSlug)),
   ]);
+  // Unknown or inactive categories come back as an empty list, not a 404.
+  const exists =
+    categorySlug === "all" ||
+    initialLanding.categories.some(
+      (c) => c.slug === categorySlug || c.id === categorySlug,
+    );
+  if (!exists) notFound();
 
   return (
     <CategoryProductsClient

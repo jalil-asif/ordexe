@@ -2,6 +2,7 @@
 
 import { MinusIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MAX_CART_QUANTITY } from "@/store/use-cart-store";
 
 interface QuantityStepperProps {
   quantity: number;
@@ -14,10 +15,7 @@ export function QuantityStepper({ quantity, onChange }: QuantityStepperProps) {
       <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         Quantity
       </h3>
-      <div className="flex items-center justify-between p-2 sm:p-2.5 rounded-xl border border-border bg-card">
-        <span className="text-sm font-semibold text-foreground px-2">
-          Select Quantity
-        </span>
+      <div className="inline-flex items-center p-2 sm:p-2.5 rounded-xl border border-border bg-card">
         <div className="flex items-center gap-1">
           <Button
             type="button"
@@ -26,10 +24,14 @@ export function QuantityStepper({ quantity, onChange }: QuantityStepperProps) {
             className="size-8 rounded-lg cursor-pointer"
             disabled={quantity <= 1}
             onClick={() => onChange(Math.max(1, quantity - 1))}
+            aria-label="Decrease quantity"
           >
             <MinusIcon className="size-3.5" />
           </Button>
-          <span className="w-10 text-center font-mono font-bold text-base">
+          <span
+            className="w-10 text-center font-mono font-bold text-base"
+            aria-live="polite"
+          >
             {quantity}
           </span>
           <Button
@@ -37,7 +39,9 @@ export function QuantityStepper({ quantity, onChange }: QuantityStepperProps) {
             variant="outline"
             size="icon"
             className="size-8 rounded-lg cursor-pointer"
-            onClick={() => onChange(quantity + 1)}
+            disabled={quantity >= MAX_CART_QUANTITY}
+            onClick={() => onChange(Math.min(MAX_CART_QUANTITY, quantity + 1))}
+            aria-label="Increase quantity"
           >
             <PlusIcon className="size-3.5" />
           </Button>

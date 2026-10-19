@@ -7,12 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Trash2Icon, PlusIcon, MinusIcon, ArrowRightIcon } from "lucide-react";
 import {
+  MAX_CART_QUANTITY,
   useCartStore,
   useStoreCartItems,
   useStoreCartTotalPrice,
 } from "@/store/use-cart-store";
 import Image from "next/image";
+import { formatMoney } from "@/lib/utils";
 import type { PublicLandingData } from "@/types/storefront";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface CartClientProps {
   storeSlug: string;
@@ -20,6 +23,7 @@ interface CartClientProps {
 }
 
 export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
+  const sp = useStorefrontPath();
   const router = useRouter();
   const items = useStoreCartItems(storeSlug);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
@@ -64,7 +68,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
               className="mt-2"
               style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
             >
-              <Link href={`/${storeSlug}`}>Browse products</Link>
+              <Link href={sp()}>Browse products</Link>
             </Button>
           </div>
         ) : (
@@ -101,7 +105,12 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
                       className="font-semibold text-xs sm:text-sm pt-0.5"
                       style={{ color: brandColor }}
                     >
-                      {(item.price * item.quantity).toLocaleString()} {currency}
+                      {formatMoney(item.price * item.quantity, currency)}
+                      {item.quantity > 1 && (
+                        <span className="ms-1.5 font-normal text-muted-foreground">
+                          ({item.quantity} × {formatMoney(item.price, currency)})
+                        </span>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -113,10 +122,11 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
                     variant="ghost"
                     size="icon"
                     onClick={() =>
-                      updateQuantity(item.productId, item.variantId, 0)
+                      updateQuantity(storeSlug, item.productId, item.variantId, 0)
                     }
                     className="size-7 text-muted-foreground hover:text-destructive transition-colors"
                     title="Remove item"
+                    aria-label={`Remove ${item.name} from the bag`}
                   >
                     <Trash2Icon className="size-4" />
                   </Button>
@@ -126,8 +136,10 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
                       variant="ghost"
                       size="icon"
                       className="size-7 rounded"
+                      aria-label={`Remove one ${item.name}`}
                       onClick={() =>
                         updateQuantity(
+                          storeSlug,
                           item.productId,
                           item.variantId,
                           item.quantity - 1,
@@ -146,12 +158,17 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
                       className="size-7 rounded"
                       onClick={() =>
                         updateQuantity(
+                          storeSlug,
                           item.productId,
                           item.variantId,
                           item.quantity + 1,
                         )
                       }
-                      disabled={isCheckoutDisabled}
+                      disabled={
+                        isCheckoutDisabled ||
+                        item.quantity >= MAX_CART_QUANTITY
+                      }
+                      aria-label={`Add one more ${item.name}`}
                     >
                       <PlusIcon className="size-3" />
                     </Button>
@@ -159,25 +176,33 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
                 </div>
               </div>
             ))}
+            <div className="pt-2 text-center">
+              <Link
+                href={sp()}
+                className="text-sm font-medium text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
+              >
+                Continue shopping
+              </Link>
+            </div>
           </div>
         )}
       </main>
 
       {/* Sticky Bottom Summary Bar */}
-      {items.length && (
+      {items.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-border p-4">
           <div className="max-w-2xl mx-auto space-y-3">
             <div className="flex items-center justify-between w-full font-semibold text-base sm:text-lg">
               <span className="text-muted-foreground">Subtotal:</span>
               <span style={{ color: brandColor }}>
-                {totalPrice.toLocaleString()} {currency}
+                {formatMoney(totalPrice, currency)}
               </span>
             </div>
 
             <Button
               type="button"
               size="lg"
-              onClick={() => router.push(`/${storeSlug}/checkout`)}
+              onClick={() => router.push(sp(`/checkout`))}
               className="w-full gap-2"
               style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
               disabled={isCheckoutDisabled}

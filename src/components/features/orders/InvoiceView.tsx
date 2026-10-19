@@ -1,34 +1,46 @@
 "use client";
 
 import { format } from "date-fns";
-import { ORDER_STATUS, PAYMENT_STATUS, type Order, type OrderItem } from "@/types/order";
+import {
+  ORDER_STATUS_COLORS,
+  PAYMENT_METHOD_LABELS,
+  PAYMENT_STATUS,
+  PAYMENT_STATUS_COLORS,
+  type PublicOrder,
+} from "@/types/order";
 import Image from "next/image";
 
 import { useRouter } from "next/navigation";
 
-import {
-  Edit,
-  Printer,
-  Download,
-  Store as StoreIcon,
-  CreditCard,
-} from "lucide-react";
+import { Printer, Store as StoreIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent } from "@/components/ui/card";
-import { getCurrencySymbol } from "@/lib/utils";
+import { formatMoney } from "@/lib/utils";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface InvoiceViewProps {
-  order: Order;
+  order: PublicOrder;
+}
+
+/** "partially-paid" -> "Partially paid". */
+function statusLabel(status: string): string {
+  const text = status.replace(/-/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export function InvoiceView({ order }: InvoiceViewProps) {
+  const sp = useStorefrontPath();
   const router = useRouter();
   const store = order.store;
   const storeLogo = store?.storeLogo;
-  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
+  const currency = store.currency ?? undefined;
+  const money = (amount: number) => formatMoney(amount, currency);
+  const itemCount = order.items.reduce((acc, item) => acc + item.quantity, 0);
+  const discount = Number(order.discountAmount) || 0;
+  const deliveryFee = Number(order.deliveryFee) || 0;
 
   return (
     <Card className="max-w-xl mx-auto">
@@ -37,53 +49,40 @@ export function InvoiceView({ order }: InvoiceViewProps) {
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           {/* Badges */}
           <div className="flex flex-wrap items-center gap-2">
-            {order.status === ORDER_STATUS.CONFIRMED && (
-              <Badge variant="warning">{order.status}</Badge>
-            )}
-            {order.paymentStatus === PAYMENT_STATUS.PAID && (
-              <Badge variant="success" className="flex items-center gap-1">
-                <CreditCard />
-                {order.paymentStatus}
-              </Badge>
-            )}
+            <Badge variant={ORDER_STATUS_COLORS[order.status] ?? "secondary"}>
+              {statusLabel(order.status)}
+            </Badge>
+            <Badge
+              variant={
+                order.paymentStatus === PAYMENT_STATUS.UNPAID
+                  ? "outline"
+                  : (PAYMENT_STATUS_COLORS[order.paymentStatus] ?? "outline")
+              }
+            >
+              {order.paymentStatus === PAYMENT_STATUS.UNPAID
+                ? "Not paid yet"
+                : statusLabel(order.paymentStatus)}
+            </Badge>
           </div>
 
-          {/* Action Icons */}
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() =>
-                router.push(
-                  `/admin/stores/${order.storeId}/orders/${order.id}/edit`,
-                )
-              }
-              title="Edit Order"
-            >
-              <Edit className="size-4" />
-            </Button>
+          {/* Actions */}
+          <div className="flex items-center gap-2 print:hidden">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => window.print()}
-              title="Print Invoice"
+              aria-label="Print invoice"
+              title="Print invoice"
             >
               <Printer className="size-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => window.print()}
-              title="Download Invoice"
-            >
-              <Download className="size-4" />
             </Button>
             {store?.slug && (
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => router.push(`/${store.slug}`)}
-                title="Go to Store"
+                onClick={() => router.push(sp())}
+                aria-label="Back to the store"
+                title="Back to the store"
               >
                 <StoreIcon className="size-4" />
               </Button>
@@ -110,13 +109,8 @@ export function InvoiceView({ order }: InvoiceViewProps) {
             <h2 className="text-xl font-semibold text-foreground">
               {store?.name || "Store"}
             </h2>
-            <p className="text-sm text-muted-foreground">
-              take.app/{store?.slug || "store"}
-            </p>
-            {(store?.phone || order.customerPhone) && (
-              <p className="text-sm text-muted-foreground">
-                {store?.phone || order.customerPhone}
-              </p>
+            {store?.phone && (
+              <p className="text-sm text-muted-foreground">{store.phone}</p>
             )}
           </div>
         </div>
@@ -138,7 +132,7 @@ export function InvoiceView({ order }: InvoiceViewProps) {
         {/* Items */}
         <h3 className="font-semibold text-foreground text-base mb-4">Items</h3>
         <div className="space-y-4 mb-6">
-          {order.items?.map((item: OrderItem) => (
+          {order.items.map((item) => (
             <div
               key={item.id}
               className="flex justify-between items-start gap-4 text-sm"
@@ -159,7 +153,7 @@ export function InvoiceView({ order }: InvoiceViewProps) {
                 </div>
               </div>
               <div className="font-medium text-foreground mt-0.5 shrink-0">
-                {currencySymbol}{Number(item.totalPrice).toFixed(2)}
+                {money(Number(item.totalPrice))}
               </div>
             </div>
           ))}
@@ -171,25 +165,31 @@ export function InvoiceView({ order }: InvoiceViewProps) {
         <div className="space-y-3 text-sm mb-4">
           <div className="flex justify-between text-muted-foreground">
             <span>
-              Items total (
-              {order.items?.reduce((acc, item) => acc + item.quantity, 0) || 0})
+              Subtotal ({itemCount} {itemCount === 1 ? "item" : "items"})
             </span>
-            <span>{currencySymbol}{Number(order.subtotal).toFixed(2)}</span>
+            <span>{money(Number(order.subtotal))}</span>
           </div>
-
-          <Separator />
-
-          <div className="flex justify-between font-semibold text-foreground">
-            <span>Subtotal</span>
-            <span>{currencySymbol}{Number(order.subtotal).toFixed(2)}</span>
-          </div>
+          {discount > 0 && (
+            <div className="flex justify-between text-emerald-600">
+              <span>
+                Discount{order.discountCode ? ` (${order.discountCode})` : ""}
+              </span>
+              <span>-{money(discount)}</span>
+            </div>
+          )}
+          {order.deliveryOptionName && (
+            <div className="flex justify-between text-muted-foreground">
+              <span>{order.deliveryOptionName}</span>
+              <span>{deliveryFee === 0 ? "Free" : money(deliveryFee)}</span>
+            </div>
+          )}
         </div>
 
         <div className="border-t border-dashed border-border my-4" />
 
         <div className="flex justify-between text-base font-semibold text-foreground mb-8">
           <span>Total</span>
-          <span>{currencySymbol}{Number(order.total).toFixed(2)}</span>
+          <span>{money(Number(order.total))}</span>
         </div>
 
         <Separator className="mb-6" />
@@ -204,6 +204,25 @@ export function InvoiceView({ order }: InvoiceViewProps) {
             {order.customerName}{" "}
             {order.customerPhone && `/ ${order.customerPhone}`}
           </div>
+          {order.customerAddress && (
+            <>
+              <div className="text-muted-foreground mt-4 mb-1">
+                Delivery address
+              </div>
+              <div className="font-medium text-foreground whitespace-pre-line">
+                {order.customerAddress}
+              </div>
+            </>
+          )}
+          <div className="text-muted-foreground mt-4 mb-1">Payment</div>
+          <div className="font-medium text-foreground">
+            {PAYMENT_METHOD_LABELS[order.paymentMethod] ?? "Cash on delivery"}
+          </div>
+          {order.store.paymentInstructions && (
+            <div className="text-muted-foreground whitespace-pre-line mt-1">
+              {order.store.paymentInstructions}
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>

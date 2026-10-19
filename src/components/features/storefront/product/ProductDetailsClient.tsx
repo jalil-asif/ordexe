@@ -4,12 +4,14 @@ import { useState, useMemo } from "react";
 import { CheckIcon, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { RichTextContent } from "@/components/ui/rich-text-content";
+import { richTextToPlainText } from "@/lib/rich-text";
 import {
   usePublicLanding,
   usePublicProductDetail,
 } from "@/hooks/use-storefront";
 import { useCartStore } from "@/store/use-cart-store";
-import { getBrandColor, getCurrencySymbol } from "@/lib/utils";
+import { formatMoney, getBrandColor } from "@/lib/utils";
 import { SUCCESS_COLOR } from "@/lib/constants";
 import type {
   PublicLandingData,
@@ -23,6 +25,7 @@ import { ProductVariantSelector } from "./ProductVariantSelector";
 import { QuantityStepper } from "./QuantityStepper";
 import { ProductShareButton } from "./ProductShareButton";
 import { RelatedProductsSection } from "./RelatedProductsSection";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface ProductDetailsClientProps {
   storeSlug: string;
@@ -37,6 +40,7 @@ export function ProductDetailsClient({
   initialLanding,
   initialProduct,
 }: ProductDetailsClientProps) {
+  const sp = useStorefrontPath();
   const {
     store,
     brandColor,
@@ -61,7 +65,6 @@ export function ProductDetailsClient({
 
   const addItem = useCartStore((state) => state.addItem);
   const safeBrandColor = getBrandColor(brandColor);
-  const currencySymbol = getCurrencySymbol(currency);
 
   const imagesList = useMemo(() => {
     if (!product?.images || !Array.isArray(product.images)) return [];
@@ -78,11 +81,14 @@ export function ProductDetailsClient({
 
   const activeVariant: StorefrontProductVariant | undefined = useMemo(() => {
     if (variants.length === 0) return undefined;
+    const firstInStock = variants.find((v) => !v.isSoldOut) ?? variants[0];
     if (selectedVariantId) {
-      return variants.find((v) => v.id === selectedVariantId) || variants[0];
+      return variants.find((v) => v.id === selectedVariantId) || firstInStock;
     }
-    return variants[0];
+    return firstInStock;
   }, [variants, selectedVariantId]);
+
+  const isSoldOut = Boolean(product?.isSoldOut || activeVariant?.isSoldOut);
 
   const rawPrice =
     activeVariant?.price ?? product?.price ?? product?.originalPrice ?? 0;
@@ -98,7 +104,7 @@ export function ProductDetailsClient({
   const totalPrice = priceNum * quantity;
 
   const handleAddToCart = () => {
-    if (!product) return;
+    if (!product || isSoldOut) return;
     addItem(
       {
         productId: product.id,
@@ -139,7 +145,7 @@ export function ProductDetailsClient({
         icon="🛍️"
         title="Product Not Found"
         description="This product might be unavailable or the link has expired."
-        backHref={`/${storeSlug}`}
+        backHref={sp()}
       />
     );
   }
@@ -168,7 +174,10 @@ export function ProductDetailsClient({
             </h1>
             <ProductShareButton
               title={product.name}
-              text={product.description || "Check out this product!"}
+              text={
+                richTextToPlainText(product.description, 200) ||
+                "Check out this product!"
+              }
             />
           </div>
 
@@ -178,28 +187,16 @@ export function ProductDetailsClient({
               className="text-2xl sm:text-3xl font-bold font-mono"
               style={{ color: safeBrandColor }}
             >
-              {currencySymbol}{priceNum.toLocaleString()}
+              {formatMoney(priceNum, currency)}
             </span>
             {priceNum < originalPriceNum && (
               <span className="text-base font-medium line-through text-muted-foreground font-mono">
-                {currencySymbol}{originalPriceNum.toLocaleString()}
+                {formatMoney(originalPriceNum, currency)}
               </span>
             )}
           </div>
 
           <hr className="border-border/60" />
-
-          {/* Description */}
-          {product.description && (
-            <div className="space-y-1.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Description
-              </h3>
-              <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">
-                {product.description}
-              </p>
-            </div>
-          )}
 
           <ProductVariantSelector
             variants={variants}
@@ -208,7 +205,7 @@ export function ProductDetailsClient({
             fallbackPrice={priceNum}
             originalPrice={originalPriceNum}
             brandColor={safeBrandColor}
-            currencySymbol={currencySymbol}
+            currency={currency}
           />
 
           <QuantityStepper quantity={quantity} onChange={setQuantity} />
@@ -219,14 +216,24 @@ export function ProductDetailsClient({
               <Button
                 type="button"
                 onClick={handleAddToCart}
+                disabled={isSoldOut}
                 size="lg"
                 className="w-full"
-                style={{
-                  backgroundColor: addedEffect ? SUCCESS_COLOR : safeBrandColor,
-                  color: "#fff",
-                }}
+                style={
+                  isSoldOut
+                    ? undefined
+                    : {
+                        backgroundColor: addedEffect
+                          ? SUCCESS_COLOR
+                          : safeBrandColor,
+                        color: "#fff",
+                      }
+                }
+                variant={isSoldOut ? "secondary" : "default"}
               >
-                {addedEffect ? (
+                {isSoldOut ? (
+                  <span>Sold out</span>
+                ) : addedEffect ? (
                   <>
                     <CheckIcon className="size-5 animate-in zoom-in" />
                     <span>Added to bag</span>
@@ -234,7 +241,7 @@ export function ProductDetailsClient({
                 ) : (
                   <>
                     <ShoppingCart className="size-5" />
-                    <span>Add {currencySymbol}{totalPrice.toLocaleString()}</span>
+                    <span>Add {formatMoney(totalPrice, currency)}</span>
                   </>
                 )}
               </Button>
@@ -242,6 +249,18 @@ export function ProductDetailsClient({
           )}
         </div>
       </div>
+
+      {product.description && (
+        <section aria-labelledby="product-description-heading" className="space-y-3">
+          <h2
+            id="product-description-heading"
+            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+          >
+            Description
+          </h2>
+          <RichTextContent value={product.description} />
+        </section>
+      )}
 
       <RelatedProductsSection
         storeSlug={storeSlug}

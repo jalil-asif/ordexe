@@ -5,7 +5,7 @@ import { LegalBanner } from "@/components/common/LegalBanner";
 
 export const metadata: Metadata = {
   title: "Privacy Policy - Ordexe",
-  description: "Privacy Policy for Ordexe Business Suite.",
+  description: "Privacy Policy for Ordexe.",
 };
 
 export default function PrivacyPage() {
@@ -116,7 +116,7 @@ export default function PrivacyPage() {
               </h2>
               <p className="leading-relaxed">
                 If you have any questions about this privacy policy or our
-                privacy practices, please contact us at info@ordexe.com.
+                privacy practices, please contact us at support@ordexe.app.
               </p>
             </section>
           </div>

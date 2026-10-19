@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RefreshCwIcon, SmartphoneIcon } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
+import { getStorefrontUrl } from "@/lib/storefront-url";
 
 interface WebsitePhonePreviewProps {
   storeId: string;
@@ -20,18 +21,20 @@ export function WebsitePhonePreview({ storeId }: WebsitePhonePreviewProps) {
   const { store, isLoading } = useStore(storeId);
 
   const isCheckoutTab = pathname?.includes("/checkout");
-  const storeSlug = store?.slug;
-  const previewPath = storeSlug
-    ? isCheckoutTab
-      ? `/${storeSlug}/checkout`
-      : `/${storeSlug}`
+  const previewPath = store
+    ? getStorefrontUrl(store, isCheckoutTab ? "/checkout" : "/")
     : "";
 
   const handleRefresh = () => {
     queryClient.invalidateQueries({ queryKey: ["public-landing"] });
     queryClient.invalidateQueries({ queryKey: ["store", storeId] });
-    if (iframeRef.current && iframeRef.current.contentWindow) {
-      iframeRef.current.contentWindow.location.reload();
+    // The preview may be on another origin (store subdomain or custom
+    // domain), so reload by resetting src rather than via contentWindow.
+    const iframe = iframeRef.current;
+    if (iframe) {
+      const src = iframe.src;
+      iframe.src = "about:blank";
+      iframe.src = src;
     }
     toast.success("Live mobile preview refreshed");
   };

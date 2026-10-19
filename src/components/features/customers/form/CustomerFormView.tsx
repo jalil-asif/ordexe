@@ -55,7 +55,6 @@ export function CustomerFormView({
       email: "",
       tags: [],
       isWholesale: false,
-      storeCredit: 0,
       notes: "",
     },
   });
@@ -68,9 +67,6 @@ export function CustomerFormView({
         email: initialData.email || "",
         tags: initialData.tags || [],
         isWholesale: initialData.isWholesale ?? false,
-        storeCredit: initialData.storeCredit
-          ? Number(initialData.storeCredit)
-          : 0,
         notes: initialData.notes || "",
       });
     }
@@ -83,15 +79,14 @@ export function CustomerFormView({
       email: data.email || undefined,
       tags: data.tags,
       isWholesale: data.isWholesale,
-      storeCredit: data.storeCredit,
       notes: data.notes || undefined,
     };
 
     if (isEditing) {
       updateCustomer(payload, {
         onSuccess: () => {
-          toast.success("Customer Updated");
-          router.push(`/admin/stores/${storeId}/customers`);
+          toast.success("Customer updated");
+          router.push(`/admin/stores/${storeId}/customers/${initialData?.id}`);
         },
         onError: (err) =>
           toast.error(err.message || "Failed to update customer"),
@@ -114,19 +109,35 @@ export function CustomerFormView({
     <div className="max-w-2xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <Button onClick={() => router.back()} variant="ghost" size="icon">
+          <Button
+            onClick={() => router.back()}
+            variant="ghost"
+            size="icon"
+            aria-label="Back"
+          >
             <ArrowLeft />
           </Button>
           <h1 className="text-xl font-semibold">
             {isEditing ? "Edit Customer" : "Create Customer"}
           </h1>
         </div>
-        <Button type="submit" disabled={isPending} className="gap-2" size="sm">
+        {/* Sits outside the form, so it names the form it submits. */}
+        <Button
+          type="submit"
+          form="customer-form"
+          disabled={isPending}
+          className="gap-2"
+          size="sm"
+        >
           <Check className="size-4" />
           {isPending ? "Saving..." : "Save"}
         </Button>
       </div>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <form
+        id="customer-form"
+        onSubmit={handleSubmit(onSubmit)}
+        className="space-y-6"
+      >
         <Card>
           <CardHeader>
             <CardTitle>Basic Information</CardTitle>
@@ -187,22 +198,6 @@ export function CustomerFormView({
                   setValue("isWholesale", val, { shouldDirty: true })
                 }
               />
-            </div>
-
-            <div className="space-y-2">
-              <Label>Store Credit</Label>
-              <Input
-                type="number"
-                min={0}
-                step="0.01"
-                {...register("storeCredit")}
-                placeholder="0.00"
-              />
-              {errors.storeCredit && (
-                <p className="text-sm text-destructive">
-                  {errors.storeCredit.message}
-                </p>
-              )}
             </div>
 
             <div className="space-y-2">

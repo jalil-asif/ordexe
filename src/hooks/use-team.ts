@@ -3,18 +3,33 @@ import {
   getMyMembership,
   getTeamMembers,
   removeMember,
+  updateMemberRole,
+  leaveStore,
+  transferOwnership,
   getTeamInvites,
   inviteMember,
   revokeInvite,
-  resendInvite,
+  renewInvite,
+  getMyInvitations,
+  getInvitation,
+  acceptInvitation,
+  declineInvitation,
 } from "@/services/team.service";
-import type { InviteMemberPayload } from "@/types/team";
+import { authQueryKey } from "@/hooks/use-auth";
+import { storesQueryKey } from "@/hooks/use-stores";
+import type { ApiError } from "@/lib/https";
+import type { InviteMemberPayload, StoreRole } from "@/types/team";
 
 export const teamKeys = {
   all: (storeId: string) => ["team", storeId] as const,
   me: (storeId: string) => ["team", storeId, "me"] as const,
   members: (storeId: string) => ["team", storeId, "members"] as const,
   invites: (storeId: string) => ["team", storeId, "invites"] as const,
+};
+
+export const receivedInvitationKeys = {
+  all: ["invitations"] as const,
+  detail: (inviteId: string) => ["invitations", inviteId] as const,
 };
 
 /**
@@ -59,6 +74,41 @@ export function useRemoveMember(storeId: string) {
   });
 }
 
+export function useUpdateMemberRole(storeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<unknown, ApiError, { memberId: string; role: StoreRole }>({
+    mutationFn: ({ memberId, role }) => updateMemberRole(storeId, memberId, role),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: teamKeys.members(storeId) });
+    },
+  });
+}
+
+export function useTransferOwnership(storeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<unknown, ApiError, string>({
+    mutationFn: (userId) => transferOwnership(storeId, userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: teamKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: storesQueryKey });
+    },
+  });
+}
+
+export function useLeaveStore(storeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<unknown, ApiError, void>({
+    mutationFn: () => leaveStore(storeId),
+    onSuccess: async () => {
+      queryClient.removeQueries({ queryKey: teamKeys.all(storeId) });
+      await Promise.all([
+        queryClient.refetchQueries({ queryKey: authQueryKey }),
+        queryClient.invalidateQueries({ queryKey: storesQueryKey }),
+      ]);
+    },
+  });
+}
+
 export function useInviteMember(storeId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -79,12 +129,61 @@ export function useRevokeInvite(storeId: string) {
   });
 }
 
-export function useResendInvite(storeId: string) {
+export function useRenewInvite(storeId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (inviteId: string) => resendInvite(storeId, inviteId),
+    mutationFn: (inviteId: string) => renewInvite(storeId, inviteId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: teamKeys.invites(storeId) });
+    },
+  });
+}
+
+/** Builds the link an invitee opens to accept (shared manually for now). */
+export function getInvitationUrl(inviteId: string): string {
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  return `${origin}/invitations/${inviteId}`;
+}
+
+/* Invitations received by the signed-in user */
+
+export function useMyInvitations() {
+  return useQuery({
+    queryKey: receivedInvitationKeys.all,
+    queryFn: getMyInvitations,
+    staleTime: 60 * 1000,
+  });
+}
+
+export function useInvitation(inviteId: string) {
+  return useQuery<Awaited<ReturnType<typeof getInvitation>>, ApiError>({
+    queryKey: receivedInvitationKeys.detail(inviteId),
+    queryFn: () => getInvitation(inviteId),
+    retry: false,
+  });
+}
+
+export function useAcceptInvitation() {
+  const queryClient = useQueryClient();
+  return useMutation<unknown, ApiError, string>({
+    mutationFn: acceptInvitation,
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: receivedInvitationKeys.all });
+      // Wait for the new store to appear so guards don't bounce to onboarding.
+      await Promise.all([
+        queryClient.refetchQueries({ queryKey: authQueryKey }),
+        queryClient.invalidateQueries({ queryKey: storesQueryKey }),
+      ]);
+    },
+  });
+}
+
+export function useDeclineInvitation() {
+  const queryClient = useQueryClient();
+  return useMutation<unknown, ApiError, string>({
+    mutationFn: declineInvitation,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: receivedInvitationKeys.all });
     },
   });
 }

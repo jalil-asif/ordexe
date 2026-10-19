@@ -11,24 +11,39 @@ import {
 
 const faqItems = [
   {
-    question: "Is Ordexe Business Suite free?",
+    question: "Is Ordexe free?",
     answer:
-      "Yes, creating an account and connecting your first 3D storefront is free. We offer scalable plans as your virtual foot traffic and spatial catalog requirements grow.",
+      "Yes. The Basic plan is free forever and needs no card. Paid plans raise the limits on orders, product images and team members, and add features such as connecting your own domain. See Pricing for details.",
   },
   {
-    question: "When should I use Ordexe Business Suite?",
+    question: "How do my customers place an order?",
     answer:
-      "Use Ordexe Business Suite whenever you want to manage immersive virtual storefronts, synchronize 3D product inventory, track customer spatial analytics, or deploy branded wearable drops from a centralized platform.",
+      "They open your store link, add products to their bag and check out with their name and phone number. No app or account is needed. The order is saved in your dashboard and sent to your WhatsApp.",
   },
   {
-    question: "How does this differ from traditional e-commerce dashboards?",
+    question: "Do my customers need WhatsApp?",
     answer:
-      "Unlike traditional 2D store dashboards, Ordexe is built natively for 3D spatial commerce. It provides real-time 3D viewport management, spatial heatmap tracking, and interactive avatar engagement metrics alongside your standard catalog tools.",
+      "It helps, but it isn't required. Every order is saved in your dashboard the moment the customer checks out. Customers with WhatsApp then tap once to send you the order details, and you can reply to confirm.",
   },
   {
-    question: "Do my customers need specialized hardware or headsets?",
+    question: "Do you take a commission on my sales?",
     answer:
-      "No. All Ordexe environments run natively in standard web browsers across desktop and mobile devices, while also offering seamless compatibility with VR and spatial headsets.",
+      "No. Ordexe charges no commission or transaction fees. Your customers pay you directly, for example cash on delivery or bKash, and you mark orders as paid in your dashboard.",
+  },
+  {
+    question: "Can I use my own domain?",
+    answer:
+      "Every store gets a free address at yourstore.ordexe.app. On Business and Enterprise plans you can also connect a domain you own, such as www.yourshop.com.",
+  },
+  {
+    question: "What happens when I reach 50 orders on Basic?",
+    answer:
+      "Your store stops taking new orders until the next calendar month starts, or until you upgrade to Business for unlimited orders. Orders you add yourself in the dashboard are never blocked.",
+  },
+  {
+    question: "Can my team help manage the store?",
+    answer:
+      "Yes. Invite team members from your store settings. Basic includes one team member besides you, Business includes five, and Enterprise has no limit.",
   },
 ];
 

@@ -1,10 +1,12 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
+
+/* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
 import { ShoppingBagIcon } from "lucide-react";
-import { DISCOUNT_TYPE } from "@/types/discount";
+import { formatMoney } from "@/lib/utils";
 import type { AppliedDiscount } from "./DiscountCodeCard";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface SummaryItem {
   productId: string;
@@ -17,10 +19,11 @@ interface SummaryItem {
 }
 
 interface OrderSummaryCardProps {
-  storeSlug: string;
   items: SummaryItem[];
   subtotal: number;
   deliveryFee: number;
+  /** Whether a delivery option is chosen; no option means no fee line. */
+  hasDelivery: boolean;
   total: number;
   appliedDiscount: AppliedDiscount | null;
   showItems: boolean;
@@ -29,16 +32,17 @@ interface OrderSummaryCardProps {
 }
 
 export function OrderSummaryCard({
-  storeSlug,
   items,
   subtotal,
   deliveryFee,
+  hasDelivery,
   total,
   appliedDiscount,
   showItems,
   currency,
   brandColor,
 }: OrderSummaryCardProps) {
+  const sp = useStorefrontPath();
   const itemsCount = items.reduce((acc, i) => acc + i.quantity, 0);
 
   return (
@@ -49,7 +53,7 @@ export function OrderSummaryCard({
           <span>Summary ({itemsCount} items)</span>
         </h5>
         <Link
-          href={`/${storeSlug}/cart`}
+          href={sp(`/cart`)}
           className="text-xs font-semibold underline"
           style={{ color: brandColor }}
         >
@@ -57,7 +61,7 @@ export function OrderSummaryCard({
         </Link>
       </div>
 
-      {showItems && items.length && (
+      {showItems && items.length > 0 && (
         <div className="divide-y divide-border border-b border-border pb-3 max-h-64 overflow-y-auto space-y-3 pt-1">
           {items.map((item) => (
             <div
@@ -86,8 +90,7 @@ export function OrderSummaryCard({
                     </p>
                   )}
                   <p className="text-xs text-muted-foreground font-mono">
-                    Qty: {item.quantity} × {item.price.toLocaleString()}{" "}
-                    {currency}
+                    Qty: {item.quantity} × {formatMoney(item.price, currency)}
                   </p>
                 </div>
               </div>
@@ -95,7 +98,7 @@ export function OrderSummaryCard({
                 className="font-semibold text-xs sm:text-sm shrink-0 pt-0.5"
                 style={{ color: brandColor }}
               >
-                {(item.price * item.quantity).toLocaleString()} {currency}
+                {formatMoney(item.price * item.quantity, currency)}
               </div>
             </div>
           ))}
@@ -106,37 +109,31 @@ export function OrderSummaryCard({
         <div className="flex justify-between text-muted-foreground">
           <span>Subtotal:</span>
           <span className="font-medium text-foreground">
-            {subtotal.toLocaleString()} {currency}
+            {formatMoney(subtotal, currency)}
           </span>
         </div>
-        <div className="flex justify-between text-muted-foreground">
-          <span>Delivery Fee:</span>
-          <span className="font-medium text-foreground">
-            {appliedDiscount?.code === DISCOUNT_TYPE.FREE_DELIVERY ? (
-              <span className="line-through opacity-50 mr-2">
-                {deliveryFee === 0
-                  ? ""
-                  : `${deliveryFee.toLocaleString()} ${currency}`}
-              </span>
-            ) : null}
-            {appliedDiscount?.code === DISCOUNT_TYPE.FREE_DELIVERY ||
-            deliveryFee === 0
-              ? "Free"
-              : `${deliveryFee.toLocaleString()} ${currency}`}
-          </span>
-        </div>
-        {appliedDiscount && (
+        {hasDelivery && (
+          <div className="flex justify-between text-muted-foreground">
+            <span>Delivery Fee:</span>
+            <span className="font-medium text-foreground">
+              {deliveryFee === 0 ? "Free" : formatMoney(deliveryFee, currency)}
+            </span>
+          </div>
+        )}
+        {appliedDiscount && appliedDiscount.discountAmount > 0 && (
           <div className="flex justify-between text-emerald-600 font-medium">
-            <span>Discount ({appliedDiscount.code}):</span>
             <span>
-              -{appliedDiscount.discountAmount.toLocaleString()} {currency}
+              Discount ({appliedDiscount.code ?? appliedDiscount.title ?? "automatic"}):
+            </span>
+            <span>
+              -{formatMoney(appliedDiscount.discountAmount, currency)}
             </span>
           </div>
         )}
         <div className="flex justify-between font-semibold text-base sm:text-lg pt-3 border-t border-border text-foreground">
           <span>Total Payable:</span>
           <span style={{ color: brandColor }}>
-            {total.toLocaleString()} {currency}
+            {formatMoney(total, currency)}
           </span>
         </div>
       </div>

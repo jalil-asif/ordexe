@@ -2,15 +2,16 @@
 
 import { useOrderFilterStore } from "@/store/use-order-filter-store";
 import { ORDER_STATUS } from "@/types/order";
-import { Download, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
 
 interface OrdersToolbarProps {
+  storeId: string;
   onExportClick?: () => void;
 }
 
-export function OrdersToolbar({ onExportClick }: OrdersToolbarProps) {
+export function OrdersToolbar({ storeId, onExportClick }: OrdersToolbarProps) {
   const { searchQuery, setSearchQuery, selectedStatus, setSelectedStatus } =
     useOrderFilterStore();
 
@@ -39,10 +40,7 @@ export function OrdersToolbar({ onExportClick }: OrdersToolbarProps) {
           />
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={onExportClick}>
-            <Download className="mr-2 h-4 w-4" />
-            Export
-          </Button>
+          <CsvActionButton storeId={storeId} action="export" onClick={onExportClick} />
         </div>
       </div>
 

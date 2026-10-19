@@ -22,7 +22,7 @@ export default function Home() {
       </div>
       <div className="text-center py-25 px-6">
         <Badge variant="outline">
-          Lancing this summer
+          Launching this summer
           <Crown data-icon="inline-end" />
         </Badge>
         <h1 className="text-3xl font-heading md:text-5xl font-medium pt-10 mb-4">
@@ -76,10 +76,10 @@ export default function Home() {
       </div>
       <div className="border-t border-border lg:w-[calc(100%-12.5rem)] mt-25 mx-auto px-6 h-25 flex max-sm:flex-col items-center justify-center sm:justify-between text-sm text-foreground/70 text-center">
         <a
-          href="mailto:info@ordexe.app"
+          href="mailto:support@ordexe.app"
           className="text-foreground/70 hover:text-foreground"
         >
-          info@ordexe.app
+          support@ordexe.app
         </a>
         <p>&copy; 2026 Ordexe. All rights reserved.</p>
       </div>

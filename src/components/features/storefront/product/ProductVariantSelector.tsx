@@ -1,6 +1,7 @@
 "use client";
 
 import type { StorefrontProductVariant } from "@/types/storefront";
+import { formatMoney } from "@/lib/utils";
 
 interface ProductVariantSelectorProps {
   variants: StorefrontProductVariant[];
@@ -9,7 +10,7 @@ interface ProductVariantSelectorProps {
   fallbackPrice: number;
   originalPrice: number;
   brandColor: string;
-  currencySymbol: string;
+  currency: string;
 }
 
 export function ProductVariantSelector({
@@ -19,28 +20,38 @@ export function ProductVariantSelector({
   fallbackPrice,
   originalPrice,
   brandColor,
-  currencySymbol,
+  currency,
 }: ProductVariantSelectorProps) {
   if (variants.length === 0) return null;
 
   return (
     <div className="space-y-3 pt-2">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <h3
+        id="variant-label"
+        className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+      >
         Select Option
       </h3>
-      <div className="space-y-2">
+      <div role="radiogroup" aria-labelledby="variant-label" className="space-y-2">
         {variants.map((variant) => {
           const isSelected = activeVariantId === variant.id;
+          const isSoldOut = Boolean(variant.isSoldOut);
           const vPrice =
             typeof variant.price === "number"
               ? variant.price
               : Number(variant.price) || fallbackPrice;
+          // The variant's own compare-at price, else the product's.
+          const vOriginal = Number(variant.originalPrice) || originalPrice;
 
           return (
-            <div
+            <button
+              type="button"
+              role="radio"
               key={variant.id}
+              aria-checked={isSelected}
+              disabled={isSoldOut}
               onClick={() => onSelect(variant.id)}
-              className="flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-all gap-3 select-none"
+              className={`w-full text-left flex items-center justify-between p-3.5 rounded-xl border transition-all gap-3 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isSoldOut ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
               style={{
                 borderColor: isSelected ? brandColor : "var(--border)",
                 backgroundColor: isSelected
@@ -67,17 +78,22 @@ export function ProductVariantSelector({
                 <span className="font-medium text-sm text-foreground">
                   {variant.name}
                 </span>
-              </div>
-
-              <div className="flex items-center gap-2 font-mono text-sm font-semibold">
-                <span>{currencySymbol}{vPrice.toLocaleString()}</span>
-                {originalPrice > vPrice && (
-                  <span className="text-xs font-normal line-through text-muted-foreground">
-                    {currencySymbol}{originalPrice.toLocaleString()}
+                {isSoldOut && (
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Sold out
                   </span>
                 )}
               </div>
-            </div>
+
+              <div className="flex items-center gap-2 font-mono text-sm font-semibold">
+                <span>{formatMoney(vPrice, currency)}</span>
+                {vOriginal > vPrice && (
+                  <span className="text-xs font-normal line-through text-muted-foreground">
+                    {formatMoney(vOriginal, currency)}
+                  </span>
+                )}
+              </div>
+            </button>
           );
         })}
       </div>

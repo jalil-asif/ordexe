@@ -10,7 +10,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { useInviteMember } from "@/hooks/use-team";
+import {
+  getInvitationUrl,
+  useInviteMember,
+  useStoreMemberRole,
+} from "@/hooks/use-team";
+import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { STORE_ROLE, type StoreRole } from "@/types/team";
 
 interface InviteMemberViewProps {
@@ -47,6 +52,12 @@ const ROLE_OPTIONS: {
 export function InviteMemberView({ storeId }: InviteMemberViewProps) {
   const router = useRouter();
   const { mutateAsync: inviteMember, isPending } = useInviteMember(storeId);
+  const { data: membership } = useStoreMemberRole(storeId);
+  const handlePlanLimit = usePlanLimitHandler(storeId);
+  // Only the owner can invite admins; the API enforces the same rule.
+  const roleOptions = membership?.isOwner
+    ? ROLE_OPTIONS
+    : ROLE_OPTIONS.filter((option) => option.value !== STORE_ROLE.ADMIN);
 
   const {
     register,
@@ -59,10 +70,25 @@ export function InviteMemberView({ storeId }: InviteMemberViewProps) {
 
   const onSubmit = async (values: FormValues) => {
     try {
-      await inviteMember({ email: values.email, role: values.role });
-      toast.success("Invitation sent successfully");
+      const invite = await inviteMember({ email: values.email, role: values.role });
+      const inviteUrl = getInvitationUrl(invite.id);
+      // No email delivery yet: the inviter shares the link themselves.
+      toast.success("Invitation created", {
+        description: `Share the invite link with ${invite.email}. It expires in 7 days.`,
+        duration: 15000,
+        action: {
+          label: "Copy link",
+          onClick: () => {
+            navigator.clipboard
+              .writeText(inviteUrl)
+              .then(() => toast.success("Invite link copied"))
+              .catch(() => toast.error("Could not copy the link"));
+          },
+        },
+      });
       router.push(`/admin/stores/${storeId}/settings/team`);
     } catch (err) {
+      if (handlePlanLimit(err)) return;
       toast.error(
         err instanceof Error ? err.message : "Failed to send invitation",
       );
@@ -120,7 +146,7 @@ export function InviteMemberView({ storeId }: InviteMemberViewProps) {
                     onValueChange={field.onChange}
                     className="space-y-3 pt-1"
                   >
-                    {ROLE_OPTIONS.map((option) => (
+                    {roleOptions.map((option) => (
                       <div
                         key={option.value}
                         className="flex items-start gap-3"
@@ -157,7 +183,7 @@ export function InviteMemberView({ storeId }: InviteMemberViewProps) {
             </Link>
           </Button>
           <Button type="submit" disabled={isPending}>
-            {isPending ? "Sending..." : "Send invitation"}
+            {isPending ? "Creating..." : "Create invitation"}
           </Button>
         </div>
       </form>

@@ -11,6 +11,7 @@ import {
   type DiscountFilters,
 } from "./DiscountFilterSheet";
 import { useDiscounts, useDeleteDiscount } from "@/hooks/use-discounts";
+import { useStoreAccess } from "@/hooks/use-store-access";
 import { toast } from "sonner";
 import type { Discount } from "@/types/discount";
 import { DISCOUNT_FILTER_STATUS } from "@/types/discount";
@@ -22,6 +23,7 @@ interface DiscountsViewProps {
 export function DiscountsView({ storeId }: DiscountsViewProps) {
   const router = useRouter();
   const { discounts, isLoading, isError } = useDiscounts(storeId);
+  const { canDelete } = useStoreAccess(storeId);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState<DiscountFilters>({
@@ -128,7 +130,7 @@ export function DiscountsView({ storeId }: DiscountsViewProps) {
             discounts={paginatedDiscounts}
             isLoading={isLoading}
             onEdit={handleEditDiscount}
-            onDelete={handleDeleteSingleDiscount}
+            onDelete={canDelete ? handleDeleteSingleDiscount : undefined}
           />
         )}
 

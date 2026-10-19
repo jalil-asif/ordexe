@@ -15,8 +15,11 @@ import { OrdersQuery } from '@/types/order';
 import { CustomersQuery } from '@/types/customer';
 import { customersKeys } from '@/hooks/use-customers';
 import { ApiError } from '@/lib/https';
+import { usePlanLimitHandler } from '@/hooks/use-plan-limit-handler';
+import { storefrontSectionsQueryKey } from '@/lib/query-keys';
 
 export function useExportProducts(storeId: string) {
+  const handlePlanLimit = usePlanLimitHandler(storeId);
   return useMutation({
     mutationFn: (query?: ProductsQuery) => exportProducts(storeId, query),
     onMutate: () => {
@@ -26,12 +29,17 @@ export function useExportProducts(storeId: string) {
       toast.success('Products exported successfully', { id: 'export-products' });
     },
     onError: (error: ApiError) => {
+      if (handlePlanLimit(error)) {
+        toast.dismiss('export-products');
+        return;
+      }
       toast.error(error.message || 'Failed to export products', { id: 'export-products' });
     },
   });
 }
 
 export function useExportOrders(storeId: string) {
+  const handlePlanLimit = usePlanLimitHandler(storeId);
   return useMutation({
     mutationFn: (query?: OrdersQuery) => exportOrders(storeId, query),
     onMutate: () => {
@@ -41,12 +49,17 @@ export function useExportOrders(storeId: string) {
       toast.success('Orders exported successfully', { id: 'export-orders' });
     },
     onError: (error: ApiError) => {
+      if (handlePlanLimit(error)) {
+        toast.dismiss('export-orders');
+        return;
+      }
       toast.error(error.message || 'Failed to export orders', { id: 'export-orders' });
     },
   });
 }
 
 export function useExportCustomers(storeId: string) {
+  const handlePlanLimit = usePlanLimitHandler(storeId);
   return useMutation({
     mutationFn: (query?: CustomersQuery) => exportCustomers(storeId, query),
     onMutate: () => {
@@ -56,6 +69,10 @@ export function useExportCustomers(storeId: string) {
       toast.success('Customers exported successfully', { id: 'export-customers' });
     },
     onError: (error: ApiError) => {
+      if (handlePlanLimit(error)) {
+        toast.dismiss('export-customers');
+        return;
+      }
       toast.error(error.message || 'Failed to export customers', { id: 'export-customers' });
     },
   });
@@ -68,6 +85,8 @@ export function useImportProducts(storeId: string) {
     onSuccess: (data) => {
       if (data.success) {
         queryClient.invalidateQueries({ queryKey: ["stores", storeId, "products"] });
+        // New categories from the file are added to the storefront too.
+        queryClient.invalidateQueries({ queryKey: storefrontSectionsQueryKey(storeId) });
       }
     },
   });

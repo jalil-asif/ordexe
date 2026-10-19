@@ -11,7 +11,7 @@ import {
   useUpdateStorefrontSection,
   useDeleteStorefrontSection,
 } from "@/hooks/use-website-design";
-import type { StorefrontSection } from "@/types/storefront";
+import type { StorefrontSection, CountdownConfig } from "@/types/storefront";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import {
@@ -63,7 +63,7 @@ export const CountdownSectionCard = memo(function CountdownSectionCard({
   });
 
   const currentTitle = section.title || "";
-  const config = (section.config || {}) as Record<string, any>;
+  const config = (section.config || {}) as Partial<CountdownConfig>;
   const currentDescription = config.description || "";
   const currentTargetDate = config.targetDate || "";
   const currentImageUrl = config.imageUrl || "";

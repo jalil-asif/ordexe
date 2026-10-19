@@ -10,6 +10,12 @@ export const getUser = () => {
   return api.get<User>("/users/me");
 };
 
+/** Single-use nonce the API requires for the next Google sign-in. */
+export const getAuthNonce = async (): Promise<string> => {
+  const { nonce } = await api.get<{ nonce: string }>("/auth/nonce");
+  return nonce;
+};
+
 export const verifyGoogleCredential = (credential: string, nonce: string) => {
   return api.post<GoogleVerifyResponse>("/auth/google/verify", {
     credential,
@@ -19,4 +25,9 @@ export const verifyGoogleCredential = (credential: string, nonce: string) => {
 
 export const logout = () => {
   return api.post("/auth/logout");
+};
+
+/** Ends every session of the current user, on all devices. */
+export const logoutAll = () => {
+  return api.post("/auth/logout-all");
 };

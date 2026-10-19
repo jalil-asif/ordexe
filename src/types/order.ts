@@ -22,6 +22,14 @@ export const PAYMENT_STATUS = {
   REFUNDED: 'refunded',
 } as const;
 
+/** How the shopper pays; cash on delivery is the only method for now. */
+export const PAYMENT_METHODS = ["cash-on-delivery"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+export const DEFAULT_PAYMENT_METHOD: PaymentMethod = "cash-on-delivery";
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  "cash-on-delivery": "Cash on delivery",
+};
+
 export type PaymentStatus =
   (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS];
 
@@ -67,6 +75,7 @@ export interface Order {
   customerName: string;
   customerPhone?: string | null;
   customerEmail?: string | null;
+  customerAddress?: string | null;
   customerCustomFields?: Record<string, unknown> | null;
   items: OrderItem[];
   subtotal: number;
@@ -79,9 +88,51 @@ export interface Order {
   total: number;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
+  paymentMethod?: PaymentMethod;
   note?: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Dashboard only: the text the storefront sends on WhatsApp. */
+  whatsappMessage?: string;
+}
+
+/** An order as the storefront sees it (GET /s/:slug/orders/:id and checkout). */
+export interface PublicOrder {
+  id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  paymentMethod: PaymentMethod;
+  customerName: string;
+  customerPhone: string | null;
+  customerAddress: string | null;
+  items: Pick<
+    OrderItem,
+    | "id"
+    | "productName"
+    | "variantName"
+    | "productImage"
+    | "unitPrice"
+    | "quantity"
+    | "totalPrice"
+  >[];
+  subtotal: number;
+  discountAmount: number;
+  discountCode: string | null;
+  deliveryFee: number;
+  deliveryOptionName: string | null;
+  total: number;
+  createdAt: string;
+  store: {
+    name: string;
+    slug: string;
+    storeLogo: string | null;
+    phone: string | null;
+    currency: string | null;
+    paymentInstructions: string | null;
+  };
+  /** GET only: sends the order to the store on WhatsApp; '' without a phone. */
+  whatsappUrl?: string;
 }
 
 export interface OrdersQuery {
@@ -109,11 +160,13 @@ export interface AdminOrderPayload {
   customerName: string;
   customerPhone: string;
   customerEmail?: string;
+  customerAddress?: string;
   deliveryOptionId?: string;
   discountCode?: string;
   note?: string;
   status?: OrderStatus;
   paymentStatus?: PaymentStatus;
+  paymentMethod?: PaymentMethod;
   customerCustomFields?: Record<string, unknown> | null;
   items: OrderPayloadItem[];
 }

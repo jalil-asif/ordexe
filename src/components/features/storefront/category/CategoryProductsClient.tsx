@@ -1,6 +1,10 @@
 "use client";
 
-import { usePublicLanding, usePublicProducts } from "@/hooks/use-storefront";
+import {
+  usePublicLanding,
+  usePublicProductPages,
+} from "@/hooks/use-storefront";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getBrandColor } from "@/lib/utils";
 import {
@@ -11,6 +15,7 @@ import {
 import { ProductCard } from "../shared/ProductCard";
 import { getStoreBackgroundStyle } from "../shared/store-background";
 import { StorefrontEmptyState } from "../shared/StorefrontEmptyState";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface CategoryProductsClientProps {
   storeSlug: string;
@@ -30,6 +35,7 @@ export function CategoryProductsClient({
   initialLanding,
   initialProducts,
 }: CategoryProductsClientProps) {
+  const sp = useStorefrontPath();
   const {
     store,
     categories,
@@ -39,16 +45,19 @@ export function CategoryProductsClient({
   } = usePublicLanding(storeSlug, { initialData: initialLanding });
 
   const {
-    data: productsResponse,
+    data: productPages,
     isLoading: isProductsLoading,
     isError,
-  } = usePublicProducts(
-    storeSlug,
-    { categoryId: categorySlug },
-    { initialData: initialProducts },
-  );
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = usePublicProductPages(storeSlug, categorySlug, {
+    initialPage: initialProducts,
+  });
 
-  const products = productsResponse?.data || [];
+  const products = productPages?.pages.flatMap((page) => page.data) ?? [];
+  const total = productPages?.pages[0]?.total ?? products.length;
   const isLoading = isLandingLoading || isProductsLoading;
 
   // Find the category info from landing categories if available
@@ -80,7 +89,7 @@ export function CategoryProductsClient({
         icon="📁"
         title="Category Not Found"
         description="We couldn't load the products for this category."
-        backHref={`/${storeSlug}`}
+        backHref={sp()}
       />
     );
   }
@@ -96,15 +105,17 @@ export function CategoryProductsClient({
           <h1 className="text-lg sm:text-xl font-bold text-foreground capitalize">
             {categoryName}
           </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Browsing items in this category
-          </p>
+          {currentCategory?.description && (
+            <p className="text-sm text-muted-foreground mt-1">
+              {currentCategory.description}
+            </p>
+          )}
         </div>
         <span
           className="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-subtle text-foreground border border-border/80"
           style={{ borderColor: `${safeBrandColor}33` }}
         >
-          {products.length} {products.length === 1 ? "item" : "items"}
+          {total} {total === 1 ? "item" : "items"}
         </span>
       </div>
 
@@ -130,6 +141,24 @@ export function CategoryProductsClient({
               currency={currency}
             />
           ))}
+        </div>
+      )}
+
+      {hasNextPage && (
+        <div className="flex flex-col items-center gap-2 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => fetchNextPage()}
+            disabled={isFetchingNextPage}
+          >
+            {isFetchingNextPage ? "Loading..." : "Load more"}
+          </Button>
+          {isFetchNextPageError && (
+            <p className="text-xs text-destructive">
+              Couldn&apos;t load more products. Please try again.
+            </p>
+          )}
         </div>
       )}
     </main>

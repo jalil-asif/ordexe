@@ -19,12 +19,36 @@ const fontMono = Geist_Mono({
   variable: "--font-mono",
 });
 
+const title = "Ordexe - Your online store, with orders on WhatsApp";
+const description =
+  "Launch a mobile-friendly online store in minutes, manage your catalog, and receive customer orders directly in your WhatsApp inbox, with no commissions or transaction fees.";
+const previewImage = {
+  url: "/og-image.png",
+  width: 1200,
+  height: 630,
+  alt: "Ordexe: your online store, with orders on WhatsApp",
+};
+
+// Store pages set their own openGraph, which replaces this one.
 export const metadata: Metadata = {
-  title: "Online Store for Meta Oriented Businesses . Ordexe",
-  description:
-    "Ordexe is an online store for meta oriented businesses. We provide a wide range of products and services to help businesses succeed in the metaverse. Our mission is to empower businesses to thrive in the digital world by providing them with the tools and resources they need to succeed.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  title,
+  description,
   icons: {
     icon: "/favicon.ico",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Ordexe",
+    title,
+    description,
+    images: [previewImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [previewImage.url],
   },
 };
 

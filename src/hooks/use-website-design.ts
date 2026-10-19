@@ -36,8 +36,9 @@ import type {
 import type { ProductCategory } from "@/types/product";
 import type { ApiError } from "@/lib/https";
 
-export const storefrontSectionsQueryKey = (storeId: string) =>
-  ["storefront-sections", storeId] as const;
+import { storefrontSectionsQueryKey } from "@/lib/query-keys";
+
+export { storefrontSectionsQueryKey };
 
 export const checkoutFieldsQueryKey = (storeId: string) =>
   ["checkout-fields", storeId] as const;

@@ -1,18 +1,16 @@
-import {
-  type CheckoutField,
-  CHECKOUT_FIELD_TYPE,
-  CHECKOUT_FIELD_SECTION,
-} from "@/types/storefront";
+import { type CheckoutField, CHECKOUT_FIELD_SECTION } from "@/types/storefront";
 
 export interface ResolvedCheckoutField {
   enabled: boolean;
   required: boolean;
   label: string;
+  placeholder: string | null;
 }
 
 export interface ResolvedCheckoutFields {
   name: ResolvedCheckoutField;
   phone: ResolvedCheckoutField;
+  address: ResolvedCheckoutField;
   email: ResolvedCheckoutField;
   note: ResolvedCheckoutField;
   showCartItems: boolean;
@@ -21,52 +19,64 @@ export interface ResolvedCheckoutFields {
 const cleanLabel = (label?: string, fallback = "") =>
   (label || fallback).replace(/\s*\*+\s*$/, "");
 
-/** Maps the store's checkout field configuration to the fixed form slots. */
+/**
+ * Maps the store's checkout field configuration to the fixed form slots.
+ * The storefront receives only the enabled fields, so a field missing from
+ * a non-empty list is turned off. A store with no configuration at all
+ * (never seeded) gets the defaults below.
+ */
 export function resolveCheckoutFields(
   fieldsConfig: CheckoutField[],
 ): ResolvedCheckoutFields {
-  const nameField = fieldsConfig.find(
-    (field) =>
-      field.fieldKey === "name" ||
-      (field.fieldType === CHECKOUT_FIELD_TYPE.TEXT && field.label?.toLowerCase().includes("name")),
-  );
-  const phoneField = fieldsConfig.find(
-    (field) => field.fieldKey === "phone" || field.fieldType === CHECKOUT_FIELD_TYPE.PHONE,
-  );
-  const emailField = fieldsConfig.find(
-    (field) => field.fieldKey === "email" || field.fieldType === CHECKOUT_FIELD_TYPE.EMAIL,
-  );
-  const noteField = fieldsConfig.find(
-    (field) => field.fieldKey === "note" || field.fieldType === CHECKOUT_FIELD_TYPE.TEXTAREA,
-  );
+  const configured = fieldsConfig.length > 0;
+  const byKey = (key: string) => fieldsConfig.find((f) => f.fieldKey === key);
+
+  const slot = (
+    field: CheckoutField | undefined,
+    fallback: { enabled: boolean; required: boolean; label: string },
+  ): ResolvedCheckoutField =>
+    field
+      ? {
+          enabled: field.isEnabled,
+          required: field.isRequired,
+          label: cleanLabel(field.label, fallback.label),
+          placeholder: field.placeholder ?? null,
+        }
+      : {
+          enabled: configured ? false : fallback.enabled,
+          required: configured ? false : fallback.required,
+          label: fallback.label,
+          placeholder: null,
+        };
+
   const showCartItemsField = fieldsConfig.find(
-    (field) => field.fieldKey === "showCartItems" || field.section === CHECKOUT_FIELD_SECTION.ITEMS,
+    (field) =>
+      field.fieldKey === "showCartItems" ||
+      field.section === CHECKOUT_FIELD_SECTION.ITEMS,
   );
 
   return {
-    name: {
-      enabled: nameField?.isEnabled ?? true,
-      required: nameField?.isRequired ?? true,
-      label: cleanLabel(nameField?.label, "Full Name"),
-    },
-    phone: {
-      enabled: phoneField?.isEnabled ?? true,
-      required: phoneField?.isRequired ?? true,
-      label: cleanLabel(phoneField?.label, "WhatsApp Phone Number"),
-    },
-    email: {
-      enabled: emailField?.isEnabled ?? true,
-      required: emailField?.isRequired ?? false,
-      label: cleanLabel(emailField?.label, "Email Address"),
-    },
-    note: {
-      enabled: noteField?.isEnabled ?? true,
-      required: noteField?.isRequired ?? false,
-      label: cleanLabel(
-        noteField?.label,
-        "Delivery Notes / Special Instructions",
-      ),
-    },
+    name: slot(byKey("name"), { enabled: true, required: true, label: "Full Name" }),
+    phone: slot(byKey("phone"), {
+      enabled: true,
+      required: true,
+      label: "WhatsApp Phone Number",
+    }),
+    address: slot(byKey("address"), {
+      enabled: false,
+      required: false,
+      label: "Delivery address",
+    }),
+    email: slot(byKey("email"), {
+      enabled: true,
+      required: false,
+      label: "Email Address",
+    }),
+    note: slot(byKey("note"), {
+      enabled: true,
+      required: false,
+      label: "Delivery Notes / Special Instructions",
+    }),
     showCartItems: showCartItemsField?.isEnabled ?? false,
   };
 }

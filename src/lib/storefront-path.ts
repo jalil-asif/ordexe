@@ -1,0 +1,68 @@
+import { APP_URL } from "@/lib/constants";
+import { safeHref } from "@/lib/safe-url";
+
+/**
+ * How the current storefront request is addressed:
+ * - "host": served at the root of its own host (subdomain or custom domain)
+ * - "path": served under `/<slug>` on the app host (legacy / local dev)
+ */
+export type StorefrontMode = "host" | "path";
+
+export interface StorefrontBase {
+  mode: StorefrontMode;
+  slug: string;
+  /** Request host (store hosts only). */
+  host: string | null;
+  /** Canonical host for links and SEO (store hosts only). */
+  canonicalHost: string | null;
+}
+
+/**
+ * In-store link: `/cart` stays `/cart` on a store host and becomes
+ * `/myshop/cart` on the app host; `/` becomes `/` or `/myshop`.
+ */
+export function storefrontPath(
+  base: Pick<StorefrontBase, "mode" | "slug">,
+  path: string = "/",
+): string {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  if (base.mode === "host") return normalized;
+  return normalized === "/" ? `/${base.slug}` : `/${base.slug}${normalized}`;
+}
+
+/** Absolute origin of the storefront, e.g. "https://www.myshop.com". */
+export function storefrontOrigin(base: StorefrontBase): string {
+  const app = new URL(APP_URL || "http://localhost:3000");
+  if (base.mode === "host" && (base.canonicalHost ?? base.host)) {
+    const port = app.port ? `:${app.port}` : "";
+    return `${app.protocol}//${base.canonicalHost ?? base.host}${port}`;
+  }
+  return app.origin;
+}
+
+/** Absolute URL of a storefront page, for canonical tags and sharing. */
+export function storefrontAbsoluteUrl(base: StorefrontBase, path: string = "/"): string {
+  return `${storefrontOrigin(base)}${storefrontPath(base, path)}`;
+}
+
+/**
+ * Turns a merchant-entered menu link into an href. External URLs, anchors,
+ * mailto: and tel: pass through; in-store paths (with or without the legacy
+ * `/<slug>` prefix) are rebuilt for the current host.
+ */
+export function resolveStoreLink(
+  base: Pick<StorefrontBase, "mode" | "slug">,
+  link: string | null | undefined,
+): string {
+  const value = (link ?? "").trim();
+  if (!value) return "#";
+  if (/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value)) return safeHref(value);
+
+  const path = value.startsWith("/") ? value : `/${value}`;
+  const prefix = `/${base.slug}`;
+  const inStore =
+    path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}?`)
+      ? path.slice(prefix.length) || "/"
+      : path;
+  return storefrontPath(base, inStore);
+}

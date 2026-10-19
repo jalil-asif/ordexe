@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   NavigationMenu,
@@ -9,18 +11,24 @@ import {
 } from "@/components/ui/navigation-menu";
 import type { ProductCategory } from "@/types/product";
 import type { StoreMenu } from "@/types/storefront";
+import {
+  useStorefrontBase,
+  useStorefrontPath,
+} from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { resolveStoreLink } from "@/lib/storefront-path";
 
 interface StorefrontMenuBarProps {
-  storeSlug: string;
   categories: ProductCategory[];
+  /** Merchant-added links only. System menus (Home, Category) are rendered here explicitly. */
   menus?: StoreMenu[];
 }
 
 export function StorefrontMenuBar({
-  storeSlug,
   categories,
   menus = [],
 }: StorefrontMenuBarProps) {
+  const sp = useStorefrontPath();
+  const base = useStorefrontBase();
   return (
     <div className="hidden md:block border-t border-border/50 bg-subtle/50">
       <div className="max-w-4xl mx-auto px-4 py-1 flex items-center">
@@ -31,12 +39,12 @@ export function StorefrontMenuBar({
                 asChild
                 className="px-4.5 leading-none py-2.5"
               >
-                <Link href={`/${storeSlug}`}>Home</Link>
+                <Link href={sp()}>Home</Link>
               </NavigationMenuLink>
             </NavigationMenuItem>
 
             {/* Categories Dropdown */}
-            {categories.length && (
+            {categories.length > 0 && (
               <NavigationMenuItem>
                 <NavigationMenuTrigger className="font-normal">
                   Categories
@@ -47,9 +55,9 @@ export function StorefrontMenuBar({
                       <li key={category.id}>
                         <NavigationMenuLink asChild>
                           <Link
-                            href={`/${storeSlug}/categories/${
+                            href={sp(`/categories/${
                               category.slug || category.id
-                            }`}
+                            }`)}
                           >
                             <div className="text-sm font-medium leading-none">
                               {category.name}
@@ -69,7 +77,7 @@ export function StorefrontMenuBar({
                   asChild
                   className="px-4.5 leading-none py-2.5"
                 >
-                  <Link href={menu.link || "#"}>{menu.name || menu.label}</Link>
+                  <Link href={resolveStoreLink(base, menu.link)}>{menu.name || menu.label}</Link>
                 </NavigationMenuLink>
               </NavigationMenuItem>
             ))}

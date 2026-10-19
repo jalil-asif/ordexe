@@ -10,6 +10,7 @@ import {
   useUpdateDeliveryOption,
   useDeleteDeliveryOption,
 } from "@/hooks/use-delivery-options";
+import { useStoreAccess } from "@/hooks/use-store-access";
 import type { DeliveryOption } from "@/types/storefront";
 import { DELIVERY_OPTION_TYPE } from "@/types/storefront";
 
@@ -28,6 +29,7 @@ export function DeliveryOptionsTable({
 }: DeliveryOptionsTableProps) {
   const { mutateAsync: updateOption } = useUpdateDeliveryOption(storeId);
   const { mutateAsync: deleteOption } = useDeleteDeliveryOption(storeId);
+  const { canDelete } = useStoreAccess(storeId);
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -131,15 +133,17 @@ export function DeliveryOptionsTable({
                 >
                   <PencilIcon className="size-4" />
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                  onClick={() => handleDelete(opt)}
-                  disabled={deletingId === opt.id}
-                >
-                  <Trash2Icon className="size-4" />
-                </Button>
+                {canDelete && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                    onClick={() => handleDelete(opt)}
+                    disabled={deletingId === opt.id}
+                  >
+                    <Trash2Icon className="size-4" />
+                  </Button>
+                )}
               </div>
             </div>
           </div>
@@ -198,15 +202,17 @@ export function DeliveryOptionsTable({
                     >
                       <PencilIcon className="size-4" />
                     </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                      onClick={() => handleDelete(opt)}
-                      disabled={deletingId === opt.id}
-                    >
-                      <Trash2Icon className="size-4" />
-                    </Button>
+                    {canDelete && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                        onClick={() => handleDelete(opt)}
+                        disabled={deletingId === opt.id}
+                      >
+                        <Trash2Icon className="size-4" />
+                      </Button>
+                    )}
                   </div>
                 </td>
               </tr>

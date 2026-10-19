@@ -8,6 +8,7 @@ import {
   bulkDeleteCustomers,
 } from '@/services/customer.service';
 import type { CustomersQuery } from '@/types/customer';
+import { toastMutationError } from "@/lib/mutation-errors";
 
 export const customersKeys = {
   all: (storeId: string) => ['customers', storeId] as const,
@@ -34,7 +35,14 @@ export function useCustomer(storeId: string, customerId: string) {
 export function useUpdateCustomer(storeId: string, customerId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: { tags?: string[]; isWholesale?: boolean; storeCredit?: number; notes?: string }) =>
+    mutationFn: (payload: {
+      name?: string;
+      phone?: string;
+      email?: string;
+      tags?: string[];
+      isWholesale?: boolean;
+      notes?: string;
+    }) =>
       updateCustomer(storeId, customerId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
@@ -52,7 +60,6 @@ export function useCreateCustomer(storeId: string) {
       email?: string;
       tags?: string[];
       isWholesale?: boolean;
-      storeCredit?: number;
       notes?: string;
     }) => createCustomer(storeId, payload),
     onSuccess: () => {
@@ -68,6 +75,7 @@ export function useDeleteCustomer(storeId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
     },
+    onError: toastMutationError,
   });
 }
 
@@ -78,5 +86,6 @@ export function useBulkDeleteCustomers(storeId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
     },
+    onError: toastMutationError,
   });
 }

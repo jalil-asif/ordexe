@@ -38,11 +38,15 @@ import {
   PAYMENT_STATUS,
   ORDER_STATUS_COLORS,
   PAYMENT_STATUS_COLORS,
+  DEFAULT_PAYMENT_METHOD,
+  PAYMENT_METHOD_LABELS,
   type OrderStatus,
   type PaymentStatus,
   type OrderItem,
 } from "@/types/order";
 import Image from "next/image";
+import { toast } from "sonner";
+import { whatsAppLink } from "@/lib/whatsapp";
 
 const ORDER_STATUSES: OrderStatus[] = Object.values(ORDER_STATUS);
 
@@ -77,16 +81,34 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
     );
   }
 
-  const handleCopyDetails = () => {
-    const details = `Order: ${order.orderNumber}\nCustomer: ${order.customerName}\nTotal: ${currencySymbol}${order.total}`;
-    navigator.clipboard.writeText(details);
+  // The same text the storefront sends to the store when the order is placed.
+  const orderMessage =
+    order.whatsappMessage ||
+    [
+      `Order: ${order.orderNumber}`,
+      `Customer: ${order.customerName}`,
+      order.customerAddress ? `Address: ${order.customerAddress}` : null,
+      `Total: ${currencySymbol}${order.total}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+  const handleCopyDetails = async () => {
+    try {
+      await navigator.clipboard.writeText(orderMessage);
+      toast.success("Order details copied");
+    } catch {
+      toast.error("Couldn't copy the order details");
+    }
   };
 
+  // Opens a chat with the customer, the order details ready to send.
   const handleOpenWhatsApp = () => {
-    if (order.customerPhone) {
-      const cleanPhone = order.customerPhone.replace(/[^0-9]/g, "");
-      window.open(`https://wa.me/${cleanPhone}`, "_blank");
-    }
+    window.open(
+      whatsAppLink(order.customerPhone, orderMessage),
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   return (
@@ -133,10 +155,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                   Invoice
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem
-                onClick={handleOpenWhatsApp}
-                disabled={!order.customerPhone}
-              >
+              <DropdownMenuItem onClick={handleOpenWhatsApp}>
                 <MessageCircle className="w-4 h-4 mr-2" />
                 Open WhatsApp
               </DropdownMenuItem>
@@ -284,6 +303,14 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
             <CardContent>
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Method</span>
+                  <span>
+                    {PAYMENT_METHOD_LABELS[
+                      order.paymentMethod ?? DEFAULT_PAYMENT_METHOD
+                    ] ?? order.paymentMethod}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Order total</span>
                   <span>
                     {currencySymbol}
@@ -347,6 +374,12 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Email</span>
                   <span>{order.customerEmail || "-"}</span>
+                </div>
+                <div className="flex justify-between gap-6 text-sm">
+                  <span className="text-muted-foreground shrink-0">Address</span>
+                  <span className="text-right whitespace-pre-line">
+                    {order.customerAddress || "-"}
+                  </span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Since</span>

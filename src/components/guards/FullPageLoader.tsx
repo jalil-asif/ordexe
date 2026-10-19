@@ -15,6 +15,7 @@ export function FullPageLoader() {
           width={60} 
           height={60} 
           className="opacity-80"
+          loading="eager"
         />
         <div className="h-1.5 w-32 bg-primary/20 rounded-full overflow-hidden relative">
           <div className="absolute top-0 left-0 h-full w-1/2 bg-primary rounded-full animate-[slide_1.5s_ease-in-out_infinite]" />

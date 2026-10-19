@@ -23,6 +23,7 @@ export function OnboardingNavbar({
           width={40}
           height={40}
           alt="Ordexe Logo"
+          loading="eager"
         />
         <span className="text-xl font-semibold tracking-tight text-foreground">
           Ordexe

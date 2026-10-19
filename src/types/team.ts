@@ -22,18 +22,32 @@ export interface TeamMember {
   email: string;
   avatarUrl: string | null;
   role: StoreRole;
+  /** The store owner (creator); cannot be removed or changed here. */
+  isOwner: boolean;
   createdAt: string;
 }
 
 /**
- * Every invite returned by the API is pending: rows are deleted on
- * accept/reject/revoke, so presence in the list means still outstanding.
+ * Rows are deleted on accept/reject/revoke, so every invite returned is
+ * outstanding. Expired invites stay listed so they can be renewed.
  */
 export interface TeamInvite {
   id: string;
   email: string;
   role: StoreRole;
   createdAt: string;
+  expiresAt: string;
+  isExpired: boolean;
+}
+
+/** An invitation addressed to the signed-in user. */
+export interface ReceivedInvitation {
+  id: string;
+  role: StoreRole;
+  createdAt: string;
+  expiresAt: string;
+  store: { id: string; name: string; slug: string; storeLogo: string | null };
+  invitedBy: { name: string } | null;
 }
 
 export interface TeamMembersResponse {

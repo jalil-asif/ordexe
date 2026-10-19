@@ -12,6 +12,7 @@ import {
   bulkDeleteOrders,
 } from "@/services/order.service";
 import type { OrdersQuery, OrderStatus, PaymentStatus, AdminOrderPayload } from "@/types/order";
+import { toastMutationError } from "@/lib/mutation-errors";
 
 export const ordersKeys = {
   all: (storeId: string) => ["orders", storeId] as const,
@@ -68,6 +69,7 @@ export function useUpdateOrderStatus(storeId: string, orderId: string) {
         queryKey: ordersKeys.detail(storeId, orderId),
       });
     },
+    onError: toastMutationError,
   });
 }
 
@@ -82,6 +84,7 @@ export function useUpdatePaymentStatus(storeId: string, orderId: string) {
         queryKey: ordersKeys.detail(storeId, orderId),
       });
     },
+    onError: toastMutationError,
   });
 }
 
@@ -95,6 +98,7 @@ export function useUpdateOrderNote(storeId: string, orderId: string) {
         queryKey: ordersKeys.detail(storeId, orderId),
       });
     },
+    onError: toastMutationError,
   });
 }
 
@@ -115,6 +119,7 @@ export function useDeleteOrder(storeId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ordersKeys.all(storeId) });
     },
+    onError: toastMutationError,
   });
 }
 
@@ -125,5 +130,6 @@ export function useBulkDeleteOrders(storeId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ordersKeys.all(storeId) });
     },
+    onError: toastMutationError,
   });
 }

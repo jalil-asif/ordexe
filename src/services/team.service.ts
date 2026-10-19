@@ -4,6 +4,9 @@ import type {
   TeamMembersResponse,
   TeamInvitesResponse,
   InviteMemberPayload,
+  ReceivedInvitation,
+  StoreRole,
+  TeamInvite,
 } from "@/types/team";
 
 export const getMyMembership = (storeId: string) =>
@@ -15,14 +18,37 @@ export const getTeamMembers = (storeId: string) =>
 export const removeMember = (storeId: string, memberId: string) =>
   api.delete(`/stores/${storeId}/members/${memberId}`);
 
+export const updateMemberRole = (storeId: string, memberId: string, role: StoreRole) =>
+  api.patch(`/stores/${storeId}/members/${memberId}`, { role });
+
+export const leaveStore = (storeId: string) =>
+  api.delete(`/stores/${storeId}/members/me`);
+
+export const transferOwnership = (storeId: string, userId: string) =>
+  api.post<{ ownerId: string }>(`/stores/${storeId}/transfer-ownership`, { userId });
+
 export const getTeamInvites = (storeId: string) =>
   api.get<TeamInvitesResponse>(`/stores/${storeId}/invites`);
 
 export const inviteMember = (storeId: string, payload: InviteMemberPayload) =>
-  api.post(`/stores/${storeId}/invites`, payload);
+  api.post<TeamInvite>(`/stores/${storeId}/invites`, payload);
 
 export const revokeInvite = (storeId: string, inviteId: string) =>
   api.delete(`/stores/${storeId}/invites/${inviteId}`);
 
-export const resendInvite = (storeId: string, inviteId: string) =>
-  api.post(`/stores/${storeId}/invites/${inviteId}/resend`);
+export const renewInvite = (storeId: string, inviteId: string) =>
+  api.post<TeamInvite>(`/stores/${storeId}/invites/${inviteId}/renew`);
+
+/* Invitations received by the signed-in user */
+
+export const getMyInvitations = () =>
+  api.get<ReceivedInvitation[]>("/invitations");
+
+export const getInvitation = (inviteId: string) =>
+  api.get<ReceivedInvitation>(`/invitations/${inviteId}`);
+
+export const acceptInvitation = (inviteId: string) =>
+  api.post(`/invitations/${inviteId}/accept`);
+
+export const declineInvitation = (inviteId: string) =>
+  api.post(`/invitations/${inviteId}/reject`);
