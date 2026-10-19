@@ -109,19 +109,35 @@ export function CustomerFormView({
     <div className="max-w-2xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <Button onClick={() => router.back()} variant="ghost" size="icon">
+          <Button
+            onClick={() => router.back()}
+            variant="ghost"
+            size="icon"
+            aria-label="Back"
+          >
             <ArrowLeft />
           </Button>
           <h1 className="text-xl font-semibold">
             {isEditing ? "Edit Customer" : "Create Customer"}
           </h1>
         </div>
-        <Button type="submit" disabled={isPending} className="gap-2" size="sm">
+        {/* Sits outside the form, so it names the form it submits. */}
+        <Button
+          type="submit"
+          form="customer-form"
+          disabled={isPending}
+          className="gap-2"
+          size="sm"
+        >
           <Check className="size-4" />
           {isPending ? "Saving..." : "Save"}
         </Button>
       </div>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <form
+        id="customer-form"
+        onSubmit={handleSubmit(onSubmit)}
+        className="space-y-6"
+      >
         <Card>
           <CardHeader>
             <CardTitle>Basic Information</CardTitle>
