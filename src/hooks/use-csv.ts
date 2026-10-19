@@ -16,6 +16,7 @@ import { CustomersQuery } from '@/types/customer';
 import { customersKeys } from '@/hooks/use-customers';
 import { ApiError } from '@/lib/https';
 import { usePlanLimitHandler } from '@/hooks/use-plan-limit-handler';
+import { storefrontSectionsQueryKey } from '@/lib/query-keys';
 
 export function useExportProducts(storeId: string) {
   const handlePlanLimit = usePlanLimitHandler(storeId);
@@ -84,6 +85,8 @@ export function useImportProducts(storeId: string) {
     onSuccess: (data) => {
       if (data.success) {
         queryClient.invalidateQueries({ queryKey: ["stores", storeId, "products"] });
+        // New categories from the file are added to the storefront too.
+        queryClient.invalidateQueries({ queryKey: storefrontSectionsQueryKey(storeId) });
       }
     },
   });
