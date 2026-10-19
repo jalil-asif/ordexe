@@ -2,6 +2,21 @@ import React from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+/** Most of one item a shopper can put in the bag from the storefront. */
+export const MAX_CART_QUANTITY = 99;
+
+const clampQuantity = (qty: number) => Math.min(MAX_CART_QUANTITY, qty);
+
+const isLine = (
+  item: CartItem,
+  storeSlug: string,
+  productId: string,
+  variantId?: string,
+) =>
+  item.storeSlug === storeSlug &&
+  item.productId === productId &&
+  item.variantId === variantId;
+
 export interface CartItem {
   productId: string;
   variantId?: string;
@@ -16,8 +31,13 @@ export interface CartItem {
 interface CartState {
   items: CartItem[];
   addItem: (item: Omit<CartItem, "quantity">, qty?: number) => void;
-  removeItem: (productId: string, variantId?: string) => void;
-  updateQuantity: (productId: string, variantId: string | undefined, qty: number) => void;
+  removeItem: (storeSlug: string, productId: string, variantId?: string) => void;
+  updateQuantity: (
+    storeSlug: string,
+    productId: string,
+    variantId: string | undefined,
+    qty: number,
+  ) => void;
   clearCart: (storeSlug?: string) => void;
   getTotalItems: (storeSlug: string) => number;
   getTotalPrice: (storeSlug: string) => number;
@@ -30,39 +50,40 @@ export const useCartStore = create<CartState>()(
       items: [],
       addItem: (item, qty = 1) => {
         set((state) => {
-          const existingIdx = state.items.findIndex(
-            (i) =>
-              i.productId === item.productId &&
-              i.variantId === item.variantId &&
-              i.storeSlug === item.storeSlug
+          const exists = state.items.some((i) =>
+            isLine(i, item.storeSlug, item.productId, item.variantId),
           );
-
-          if (existingIdx > -1) {
-            const updated = [...state.items];
-            updated[existingIdx].quantity += qty;
-            return { items: updated };
+          if (exists) {
+            return {
+              items: state.items.map((i) =>
+                isLine(i, item.storeSlug, item.productId, item.variantId)
+                  ? { ...i, quantity: clampQuantity(i.quantity + qty) }
+                  : i,
+              ),
+            };
           }
-
-          return { items: [...state.items, { ...item, quantity: qty }] };
+          return {
+            items: [...state.items, { ...item, quantity: clampQuantity(qty) }],
+          };
         });
       },
-      removeItem: (productId, variantId) => {
+      removeItem: (storeSlug, productId, variantId) => {
         set((state) => ({
           items: state.items.filter(
-            (i) => !(i.productId === productId && i.variantId === variantId)
+            (i) => !isLine(i, storeSlug, productId, variantId),
           ),
         }));
       },
-      updateQuantity: (productId, variantId, qty) => {
+      updateQuantity: (storeSlug, productId, variantId, qty) => {
         if (qty <= 0) {
-          get().removeItem(productId, variantId);
+          get().removeItem(storeSlug, productId, variantId);
           return;
         }
         set((state) => ({
           items: state.items.map((i) =>
-            i.productId === productId && i.variantId === variantId
-              ? { ...i, quantity: qty }
-              : i
+            isLine(i, storeSlug, productId, variantId)
+              ? { ...i, quantity: clampQuantity(qty) }
+              : i,
           ),
         }));
       },

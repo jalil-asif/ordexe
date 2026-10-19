@@ -7,7 +7,7 @@ import {
 } from "@/services/storefront.service";
 import { richTextToPlainText } from "@/lib/rich-text";
 import { getStorefrontBase } from "@/lib/storefront-base.server";
-import { storefrontPath } from "@/lib/storefront-path";
+import { storefrontOrigin, storefrontPath } from "@/lib/storefront-path";
 import { orNotFound } from "@/lib/storefront-fetch";
 
 interface PageProps {
@@ -45,14 +45,11 @@ export async function generateMetadata({
       },
       description:
         richTextToPlainText(product.description, 160) ||
-        `Buy ${product.name} at ${storeSlug.toUpperCase()}`,
+        `Buy ${product.name} online.`,
     };
   } catch {
-    const formatted = productSlugOrId.replace(/-/g, " ");
-    return {
-      title: `${formatted.toUpperCase()} | ${storeSlug.toUpperCase()}`,
-      description: `Product details on ${storeSlug.toUpperCase()}`,
-    };
+    // The page itself renders the store's not-found page.
+    return { title: "Product not found" };
   }
 }
 
@@ -69,12 +66,57 @@ export default async function StorefrontProductsDetailPage({
     getCachedPublicLandingData(storeSlug).catch(() => null),
   ]);
 
+  const base = await getStorefrontBase(storeSlug);
+  const url =
+    storefrontOrigin(base) +
+    storefrontPath(base, `/products/${initialProduct.slug ?? productSlugOrId}`);
+  const variantPrices = (initialProduct.variants ?? [])
+    .map((v) => Number(v.price))
+    .filter((price) => Number.isFinite(price) && price > 0);
+  // Product rich results in search: name, photos, price and availability.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: initialProduct.name,
+    image: (initialProduct.images ?? [])
+      .map((img) => (typeof img === "string" ? img : img.url))
+      .filter(Boolean),
+    description:
+      richTextToPlainText(initialProduct.description, 5000) || undefined,
+    offers: {
+      url,
+      priceCurrency: initialLanding?.store?.currency || "BDT",
+      availability: initialProduct.isSoldOut
+        ? "https://schema.org/OutOfStock"
+        : "https://schema.org/InStock",
+      // With variants the shopper pays a variant's price: give the range.
+      ...(variantPrices.length > 0
+        ? {
+            "@type": "AggregateOffer",
+            lowPrice: Math.min(...variantPrices),
+            highPrice: Math.max(...variantPrices),
+            offerCount: variantPrices.length,
+          }
+        : { "@type": "Offer", price: Number(initialProduct.price ?? 0) }),
+    },
+  };
+
   return (
-    <ProductDetailsClient
-      storeSlug={storeSlug}
-      productSlugOrId={productSlugOrId}
-      initialProduct={initialProduct}
-      initialLanding={initialLanding}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        // JSON.stringify escapes quotes; "<" is escaped so a product name
+        // cannot close the script tag.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <ProductDetailsClient
+        storeSlug={storeSlug}
+        productSlugOrId={productSlugOrId}
+        initialProduct={initialProduct}
+        initialLanding={initialLanding}
+      />
+    </>
   );
 }

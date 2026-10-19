@@ -26,10 +26,13 @@ export function ProductVariantSelector({
 
   return (
     <div className="space-y-3 pt-2">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <h3
+        id="variant-label"
+        className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+      >
         Select Option
       </h3>
-      <div className="space-y-2">
+      <div role="radiogroup" aria-labelledby="variant-label" className="space-y-2">
         {variants.map((variant) => {
           const isSelected = activeVariantId === variant.id;
           const isSoldOut = Boolean(variant.isSoldOut);
@@ -41,11 +44,14 @@ export function ProductVariantSelector({
           const vOriginal = Number(variant.originalPrice) || originalPrice;
 
           return (
-            <div
+            <button
+              type="button"
+              role="radio"
               key={variant.id}
-              onClick={() => !isSoldOut && onSelect(variant.id)}
-              aria-disabled={isSoldOut}
-              className={`flex items-center justify-between p-3.5 rounded-xl border transition-all gap-3 select-none ${isSoldOut ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+              aria-checked={isSelected}
+              disabled={isSoldOut}
+              onClick={() => onSelect(variant.id)}
+              className={`w-full text-left flex items-center justify-between p-3.5 rounded-xl border transition-all gap-3 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isSoldOut ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
               style={{
                 borderColor: isSelected ? brandColor : "var(--border)",
                 backgroundColor: isSelected
@@ -87,7 +93,7 @@ export function ProductVariantSelector({
                   </span>
                 )}
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

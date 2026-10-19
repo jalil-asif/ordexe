@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { MenuIcon, MapPinIcon, PhoneIcon, ShoppingCart } from "lucide-react";
+import { MenuIcon, MapPinIcon, MessageCircle, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -31,7 +31,6 @@ interface StorefrontHeaderProps {
   store?: StoreAppearance;
   menus?: StoreMenu[];
   categories?: import("@/types/product").ProductCategory[];
-  onOpenCart?: () => void;
 }
 
 export function StorefrontHeader({
@@ -39,7 +38,6 @@ export function StorefrontHeader({
   store: propStore,
   categories: propCategories,
   menus: propMenus,
-  onOpenCart,
 }: StorefrontHeaderProps) {
   const sp = useStorefrontPath();
   const base = useStorefrontBase();
@@ -233,10 +231,11 @@ export function StorefrontHeader({
                 href={`https://wa.me/${store.phone.replace(/[^0-9]/g, "")}`}
                 target="_blank"
                 rel="noreferrer"
-                className="hidden sm:flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md border border-border bg-card hover:bg-subtle transition-colors"
+                aria-label={`Message ${store.name || "the store"} on WhatsApp`}
+                className="flex items-center gap-1.5 text-xs font-medium p-2 sm:px-3 sm:py-1.5 rounded-md border border-border bg-card hover:bg-subtle transition-colors"
               >
-                <PhoneIcon className="size-3.5 text-emerald-600" />
-                <span>WhatsApp</span>
+                <MessageCircle className="size-4 sm:size-3.5 text-emerald-600" />
+                <span className="hidden sm:inline">WhatsApp</span>
               </a>
             )}
 
@@ -247,7 +246,7 @@ export function StorefrontHeader({
                 className="gap-1.5"
                 style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
               >
-                <Link href={sp(`/cart`)} onClick={onOpenCart}>
+                <Link href={sp(`/cart`)}>
                   <ShoppingCart className="size-4" />
                   <span>Bag</span>
                   {totalItems > 0 && (
