@@ -277,9 +277,14 @@ export function StorefrontHeader({
                 className="gap-1.5"
                 style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
               >
-                <Link href={sp(`/cart`)}>
+                <Link
+                  href={sp(`/cart`)}
+                  aria-label={
+                    totalItems > 0 ? `Bag, ${totalItems} items` : "Bag"
+                  }
+                >
                   <ShoppingCart className="size-4" />
-                  <span>Bag</span>
+                  <span className="hidden sm:inline">Bag</span>
                   {totalItems > 0 && (
                     <span className="size-5 flex items-center justify-center rounded-full bg-black/20 text-[10px] font-semibold">
                       {totalItems}
