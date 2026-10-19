@@ -195,6 +195,8 @@ export interface StoreAppearance {
   phone?: string;
   currency?: string;
   showCategories?: boolean;
+  /** False when the store's plan removes the "Powered by Ordexe" line. */
+  showPoweredBy?: boolean;
   meta?: Partial<StoreMeta>; // Add settings to type (using any or partial StoreMeta since it's injected)
 }
 

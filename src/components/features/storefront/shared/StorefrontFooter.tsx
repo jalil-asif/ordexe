@@ -47,9 +47,9 @@ export function StorefrontFooter({
       <p className="font-semibold text-foreground">
         &copy; {new Date().getFullYear()} - {store.name}
       </p>
-      <p className="opacity-80">
-        Powered by Ordexe App • Mobile First Storefront
-      </p>
+      {store.showPoweredBy !== false && (
+        <p className="opacity-80">Powered by Ordexe</p>
+      )}
     </footer>
   );
 }
