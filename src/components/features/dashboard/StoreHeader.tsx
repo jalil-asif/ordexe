@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, CreditCard, ExternalLink } from "lucide-react";
+import { ExternalLink, Plus } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getBrandColor } from "@/lib/utils";
-import { getStorefrontDisplayAddress, getStorefrontUrl } from "@/lib/storefront-url";
+import {
+  getStorefrontDisplayAddress,
+  getStorefrontUrl,
+} from "@/lib/storefront-url";
 
 interface StoreHeaderProps {
   storeId: string;
@@ -85,24 +88,24 @@ export function StoreHeader({ storeId }: StoreHeaderProps) {
       </div>
 
       <div className="flex items-center gap-2.5 shrink-0">
-        <Link href={`/admin/stores/${storeId}/orders`}>
-          <Button
-            variant="outline"
-            className="gap-2 cursor-pointer shadow-sm hover:border-primary/40 hover:bg-primary/5 transition-all"
-          >
-            <ShoppingBag className="size-4 text-primary" />
-            <span>Orders</span>
+        {store?.slug && (
+          <Button variant="outline" asChild className="gap-2">
+            <a
+              href={getStorefrontUrl(store)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink className="size-4" />
+              <span>View store</span>
+            </a>
           </Button>
-        </Link>
-        <Link href={`/admin/stores/${storeId}/payments`}>
-          <Button
-            variant="outline"
-            className="gap-2 cursor-pointer shadow-sm hover:border-primary/40 hover:bg-primary/5 transition-all"
-          >
-            <CreditCard className="size-4 text-primary" />
-            <span>Payments</span>
-          </Button>
-        </Link>
+        )}
+        <Button asChild className="gap-2">
+          <Link href={`/admin/stores/${storeId}/orders/new`}>
+            <Plus className="size-4" />
+            <span>Create order</span>
+          </Link>
+        </Button>
       </div>
     </div>
   );
