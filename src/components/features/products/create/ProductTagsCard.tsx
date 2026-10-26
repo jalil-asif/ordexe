@@ -46,7 +46,7 @@ export function ProductTagsCard({ setValue, watch }: ProductTagsCardProps) {
         onChange={(e) => setTagInput(e.target.value)}
         onKeyDown={handleAddTag}
       />
-      {tags.length && (
+      {tags.length > 0 && (
         <div className="flex flex-wrap gap-1.5 pt-1">
           {tags.map((tag, idx) => (
             <Badge
