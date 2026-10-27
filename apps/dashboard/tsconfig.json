@@ -15,6 +15,9 @@
       ],
       "@ordexe/ui/*": [
         "../../packages/ui/src/*"
+      ],
+      "@ordexe/commerce/*": [
+        "../../packages/commerce/src/*"
       ]
     }
   },

@@ -27,7 +27,7 @@ import {
   CheckoutSkeleton,
   type CheckoutLineItem,
   type CheckoutSubmitPayload,
-} from "@/components/features/checkout/CheckoutForm";
+} from "@ordexe/commerce/checkout/CheckoutForm";
 
 interface CheckoutClientProps {
   storeSlug: string;

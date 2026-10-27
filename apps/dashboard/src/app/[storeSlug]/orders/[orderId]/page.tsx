@@ -1,7 +1,7 @@
 "use client";
 
 import { use } from "react";
-import { InvoiceView } from "@/components/features/orders/InvoiceView";
+import { InvoiceView } from "@ordexe/commerce/invoice/InvoiceView";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 import { usePublicOrder } from "@ordexe/shared/storefront-api/hooks";
 

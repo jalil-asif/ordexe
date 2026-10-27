@@ -20,7 +20,6 @@ import {
   type DeliveryOption,
   type PublicLandingData,
 } from "@ordexe/shared/types/storefront";
-import type { RememberedCustomer } from "@/lib/remembered-customer";
 import { resolveCheckoutFields } from "./checkout-fields";
 import { CustomerFieldsCard } from "./CustomerFieldsCard";
 import { DiscountCodeCard, type AppliedDiscount } from "./DiscountCodeCard";
@@ -47,6 +46,14 @@ export interface CheckoutLineItem {
   price: number;
   quantity: number;
   image?: string;
+}
+
+/** A shopper's details saved on this device from their last order. */
+export interface RememberedDetails {
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  customerAddress?: string;
 }
 
 /** What the form hands back on submit, trimmed and ready to send. */
@@ -87,7 +94,7 @@ interface CheckoutFormProps {
    */
   orderDiscount?: { code: string | null; amount: number };
   /** Details filled in from this device's last order, if any. */
-  rememberedCustomer?: RememberedCustomer | null;
+  rememberedCustomer?: RememberedDetails | null;
   onForgetCustomer?: () => void;
   submitLabel: string;
   submitIcon: ReactNode;

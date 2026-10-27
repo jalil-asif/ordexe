@@ -64,7 +64,7 @@ const nextConfig: NextConfig = {
   // end up in .next/standalone.
   outputFileTracingRoot: path.join(__dirname, "../../"),
   // Workspace packages ship TypeScript source.
-  transpilePackages: ["@ordexe/shared", "@ordexe/ui"],
+  transpilePackages: ["@ordexe/shared", "@ordexe/ui", "@ordexe/commerce"],
   // Lets `<slug>.localhost:3000` load dev assets when testing store subdomains.
   allowedDevOrigins: ["*.localhost"],
   images: {

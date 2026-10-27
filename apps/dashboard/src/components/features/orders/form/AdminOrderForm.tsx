@@ -17,7 +17,7 @@ import {
   type CheckoutFormValues,
   type CheckoutLineItem,
   type CheckoutSubmitPayload,
-} from "@/components/features/checkout/CheckoutForm";
+} from "@ordexe/commerce/checkout/CheckoutForm";
 import {
   AdminProductSearchDialog,
   type SelectedProductItem,
