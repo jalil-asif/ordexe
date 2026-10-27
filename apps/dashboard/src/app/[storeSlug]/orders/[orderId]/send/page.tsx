@@ -3,8 +3,8 @@
 import { use } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@ordexe/ui/components/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
 import {
   CheckCircle2,
   MessageCircle,

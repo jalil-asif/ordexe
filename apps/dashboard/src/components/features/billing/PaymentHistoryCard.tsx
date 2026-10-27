@@ -1,8 +1,8 @@
 "use client";
 
 import { format } from "date-fns";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import { Badge } from "@ordexe/ui/components/badge";
+import { Card } from "@ordexe/ui/components/card";
 import {
   Table,
   TableBody,
@@ -10,7 +10,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@ordexe/ui/components/table";
 import { useStorePaymentRequests } from "@/hooks/use-billing";
 import { formatAmount, formatBillingCycle } from "@/lib/subscription";
 import {

@@ -7,9 +7,9 @@ import type {
   UseFormWatch,
   UseFormSetValue,
 } from "react-hook-form";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@ordexe/ui/components/input";
+import { Label } from "@ordexe/ui/components/label";
+import { Textarea } from "@ordexe/ui/components/textarea";
 import { CategoryImageDropzone } from "./CategoryImageDropzone";
 import type { CategoryFormValues } from "./CategoryFormView";
 

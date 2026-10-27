@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import { Contact } from "lucide-react";
 import Link from "next/link";
 

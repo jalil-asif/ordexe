@@ -3,7 +3,7 @@
 import { PropsWithChildren } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import { ExternalLinkIcon } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
 import { WebsitePhonePreview } from "@/components/features/website/WebsitePhonePreview";

@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Crown, MoreHorizontal, Trash2, UserCog } from "lucide-react";
 import { STORE_ROLE, type StoreRole, type TeamMember } from "@/types/team";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Avatar, AvatarImage, AvatarFallback } from "@ordexe/ui/components/avatar";
+import { Button } from "@ordexe/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +16,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@ordexe/ui/components/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -24,7 +24,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@ordexe/ui/components/table";
 import {
   useRemoveMember,
   useTransferOwnership,

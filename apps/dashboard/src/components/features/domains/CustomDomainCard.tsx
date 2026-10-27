@@ -12,11 +12,11 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription, AlertTitle } from "@ordexe/ui/components/alert";
+import { Badge } from "@ordexe/ui/components/badge";
+import { Button } from "@ordexe/ui/components/button";
+import { Card, CardContent } from "@ordexe/ui/components/card";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useFeatureEnabled } from "@/hooks/use-billing";
 import {
   useRemoveStoreDomain,

@@ -1,9 +1,9 @@
 "use client";
 
 import { AlertCircle, RefreshCwIcon } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription, AlertTitle } from "@ordexe/ui/components/alert";
+import { Button } from "@ordexe/ui/components/button";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { useStoreBilling } from "@/hooks/use-billing";
 import { STORE_ROLE } from "@/types/team";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCustomer } from "@/hooks/use-customers";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { CustomerFormView } from "./CustomerFormView";
 
 interface CustomerEditWrapperProps {

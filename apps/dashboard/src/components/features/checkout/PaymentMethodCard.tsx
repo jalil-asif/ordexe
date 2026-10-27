@@ -1,5 +1,5 @@
 import { BanknoteIcon, WalletIcon } from "lucide-react";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { RadioGroup, RadioGroupItem } from "@ordexe/ui/components/radio-group";
 import {
   PAYMENT_METHOD_LABELS,
   PAYMENT_METHODS,

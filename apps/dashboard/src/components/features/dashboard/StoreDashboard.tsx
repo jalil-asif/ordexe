@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card } from "@ordexe/ui/components/card";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@ordexe/ui/components/tabs";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { useStore } from "@/hooks/use-stores";
 import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
-import { cn } from "@/lib/utils";
+import { cn } from "@ordexe/ui/lib/utils";
 import { DASHBOARD_RANGES, type DashboardRange } from "@/types/dashboard";
 import { AttentionRow } from "./AttentionRow";
 import { DashboardKpis, DashboardKpisSkeleton } from "./DashboardKpis";

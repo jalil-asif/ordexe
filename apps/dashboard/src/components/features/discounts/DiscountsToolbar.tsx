@@ -2,8 +2,8 @@
 
 import React from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Input } from "@ordexe/ui/components/input";
+import { Button } from "@ordexe/ui/components/button";
 import type { DiscountFilters } from "./DiscountFilterSheet";
 import { DISCOUNT_FILTER_STATUS } from "@/types/discount";
 

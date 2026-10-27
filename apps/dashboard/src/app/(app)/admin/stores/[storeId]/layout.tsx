@@ -6,13 +6,13 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import { Separator } from "@/components/ui/separator";
+} from "@ordexe/ui/components/breadcrumb";
+import { Separator } from "@ordexe/ui/components/separator";
 import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
-} from "@/components/ui/sidebar";
+} from "@ordexe/ui/components/sidebar";
 import { PropsWithChildren } from "react";
 
 export default function StoreDashboardLayout({ children }: PropsWithChildren) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@ordexe/ui/components/card";
 import { CopyButton } from "@/components/common/CopyButton";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { useStore } from "@/hooks/use-stores";

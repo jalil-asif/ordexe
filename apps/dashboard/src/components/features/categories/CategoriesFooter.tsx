@@ -2,13 +2,13 @@
 
 import React from "react";
 import { ChevronLeft, ChevronRight, ChevronsUpDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@ordexe/ui/components/dropdown-menu";
 
 interface CategoriesFooterProps {
   totalCount: number;

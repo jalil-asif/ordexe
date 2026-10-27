@@ -7,10 +7,10 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+} from "@ordexe/ui/components/sheet";
+import { Button } from "@ordexe/ui/components/button";
+import { Label } from "@ordexe/ui/components/label";
+import { RadioGroup, RadioGroupItem } from "@ordexe/ui/components/radio-group";
 import type { DiscountType, DiscountAppliesTo, DiscountFilterStatus } from "@/types/discount";
 import { DISCOUNT_TYPE, DISCOUNT_APPLIES_TO, DISCOUNT_FILTER_STATUS } from "@/types/discount";
 

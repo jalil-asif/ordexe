@@ -2,9 +2,9 @@
 
 import { useFormContext, useWatch } from "react-hook-form";
 import { User } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@ordexe/ui/components/input";
+import { Label } from "@ordexe/ui/components/label";
+import { Textarea } from "@ordexe/ui/components/textarea";
 import type { StoreAppearance } from "@ordexe/shared/types/storefront";
 import { DesignCard } from "../shared/DesignCard";
 import { AppearanceImageDropzone } from "./AppearanceImageDropzone";

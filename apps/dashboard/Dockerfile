@@ -10,6 +10,7 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/dashboard/package.json apps/dashboard/
 COPY packages/shared/package.json packages/shared/
+COPY packages/ui/package.json packages/ui/
 # The app and the workspace packages it depends on; root tooling is skipped.
 RUN pnpm install --frozen-lockfile --filter "@ordexe/dashboard..."
 

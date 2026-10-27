@@ -1,10 +1,10 @@
 "use client";
 
 import { AlertCircle } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
+import { Alert, AlertDescription, AlertTitle } from "@ordexe/ui/components/alert";
+import { Button } from "@ordexe/ui/components/button";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
+import { cn } from "@ordexe/ui/lib/utils";
 import type { PaymentChannel } from "@/types/billing";
 import { PaymentProviderMark } from "../PaymentProviderMark";
 

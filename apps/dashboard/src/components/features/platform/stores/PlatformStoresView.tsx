@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { RefreshCwIcon, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@ordexe/ui/components/button";
+import { Input } from "@ordexe/ui/components/input";
 import { useDebounce } from "@/hooks/use-debounce";
 import { usePlatformStores } from "@/hooks/use-platform-stores";
 import type { PlatformStore } from "@/types/billing";

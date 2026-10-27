@@ -4,14 +4,14 @@ import { useState } from "react";
 import { format } from "date-fns";
 import { Link2, MoreHorizontal, RotateCw } from "lucide-react";
 import { STORE_ROLE, type TeamInvite } from "@/types/team";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@ordexe/ui/components/badge";
+import { Button } from "@ordexe/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@ordexe/ui/components/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -19,7 +19,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@ordexe/ui/components/table";
 import {
   getInvitationUrl,
   useRenewInvite,

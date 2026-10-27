@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ArrowUpDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,7 +10,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@ordexe/ui/components/dropdown-menu";
 import { useProductFilterStore } from "@/store/use-product-filter-store";
 
 export function ProductsSort() {

@@ -13,7 +13,7 @@ import {
   OrderStatus,
   PaymentStatus,
 } from "@ordexe/shared/types/order";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@ordexe/ui/components/tabs";
 
 interface OrderSummaryViewProps {
   storeId: string;

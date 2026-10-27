@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import {
   STOREFRONT_SECTION_LAYOUT,
   STOREFRONT_SECTION_TYPE,
@@ -12,7 +12,7 @@ import { ProductCard } from "../shared/ProductCard";
 import { notFound } from "next/navigation";
 import { SectionCountdown } from "../shared/SectionCountdown";
 import ProductCategories from "./ProductCategories";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@ordexe/ui/components/card";
 import { safeHref, safeMediaUrl } from "@ordexe/shared/lib/safe-url";
 
 interface StorefrontClientProps {

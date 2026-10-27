@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@ordexe/ui/lib/utils";
 import type { BillingCycle } from "@/types/subscription";
 
 interface BillingCycleToggleProps {

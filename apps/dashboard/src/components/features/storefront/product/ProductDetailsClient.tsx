@@ -2,9 +2,9 @@
 
 import { useState, useMemo } from "react";
 import { CheckIcon, ShoppingCart } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { RichTextContent } from "@/components/ui/rich-text-content";
+import { Button } from "@ordexe/ui/components/button";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
+import { RichTextContent } from "@ordexe/ui/components/rich-text-content";
 import { richTextToPlainText } from "@ordexe/shared/lib/rich-text";
 import {
   usePublicLanding,

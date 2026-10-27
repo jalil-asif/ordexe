@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import type { DashboardData } from "@/types/dashboard";
 

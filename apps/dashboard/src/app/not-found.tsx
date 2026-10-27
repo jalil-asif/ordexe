@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import { FileQuestion } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@ordexe/ui/components/card";
 
 export default function GlobalNotFound() {
   return (

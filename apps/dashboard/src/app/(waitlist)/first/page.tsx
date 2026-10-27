@@ -1,9 +1,9 @@
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@ordexe/ui/components/badge";
 import { Activity, BaggageClaim, Crown, UserRoundCog } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Input } from "@ordexe/ui/components/input";
+import { Button } from "@ordexe/ui/components/button";
 import Link from "next/link";
-import { Card } from "@/components/ui/card";
+import { Card } from "@ordexe/ui/components/card";
 
 export default function Home() {
   return (

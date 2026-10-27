@@ -1,10 +1,10 @@
 "use client";
 
 import { useFormContext } from "react-hook-form";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent } from "@ordexe/ui/components/card";
+import { Input } from "@ordexe/ui/components/input";
+import { Label } from "@ordexe/ui/components/label";
+import { Textarea } from "@ordexe/ui/components/textarea";
 import type { ResolvedCheckoutFields } from "./checkout-fields";
 import type { CheckoutFormValues } from "./CheckoutForm";
 import { INVALID_PHONE_MESSAGE, isValidPhone } from "@ordexe/shared/lib/phone";

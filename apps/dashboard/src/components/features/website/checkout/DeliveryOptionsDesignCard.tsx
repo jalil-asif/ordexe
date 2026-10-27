@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
+import { Switch } from "@ordexe/ui/components/switch";
+import { Badge } from "@ordexe/ui/components/badge";
 import { DesignCard } from "../shared/DesignCard";
 import { ReorderButtons } from "../shared/ReorderButtons";
 import {

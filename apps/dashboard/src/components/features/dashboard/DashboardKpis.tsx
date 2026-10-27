@@ -9,9 +9,9 @@ import {
   TrendingUp,
   UserPlus,
 } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
+import { Card } from "@ordexe/ui/components/card";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
+import { cn } from "@ordexe/ui/lib/utils";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import type { DashboardData } from "@/types/dashboard";
 import { percentChange } from "./dashboard-format";

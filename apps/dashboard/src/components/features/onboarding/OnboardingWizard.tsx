@@ -3,14 +3,14 @@
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronsUpDown, Check, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Button } from "@ordexe/ui/components/button";
+import { Card } from "@ordexe/ui/components/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@ordexe/ui/components/dropdown-menu";
 import { OnboardingNavbar } from "./OnboardingNavbar";
 import { OnboardingShowcase } from "./OnboardingShowcase";
 import { OnboardingFooter } from "./OnboardingFooter";
@@ -18,7 +18,7 @@ import { useOnboardingStore } from "@/store/use-onboarding-store";
 import { parsePlanIntent } from "@/lib/subscription";
 import { CityCombobox } from "./CityCombobox";
 import { type LocationResult } from "@/services/location.service";
-import { Label } from "@/components/ui/label";
+import { Label } from "@ordexe/ui/components/label";
 import { ReceivedInvitationsList } from "@/components/features/invitations/ReceivedInvitationsList";
 
 const INDUSTRIES = [

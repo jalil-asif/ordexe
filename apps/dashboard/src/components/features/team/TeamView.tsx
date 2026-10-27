@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogOutIcon, PlusIcon, RefreshCwIcon } from "lucide-react";
 import { toast } from "sonner";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card } from "@ordexe/ui/components/card";
+import { Button } from "@ordexe/ui/components/button";
 import {
   useTeamMembers,
   useTeamInvites,

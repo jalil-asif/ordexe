@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, Check, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import { useCreateAdminOrder, useUpdateAdminOrder } from "@/hooks/use-orders";
 import {
   ORDER_STATUS,

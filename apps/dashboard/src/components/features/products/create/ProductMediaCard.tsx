@@ -14,8 +14,8 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@ordexe/ui/components/button";
+import { Input } from "@ordexe/ui/components/input";
 import { useImageUpload } from "@/hooks/use-media";
 
 interface ProductMediaCardsProps {

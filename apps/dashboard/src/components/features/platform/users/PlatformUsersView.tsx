@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { RefreshCwIcon, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@ordexe/ui/components/button";
+import { Input } from "@ordexe/ui/components/input";
 import { useAuth } from "@/hooks/use-auth";
 import { useDebounce } from "@/hooks/use-debounce";
 import { usePlatformUsers } from "@/hooks/use-platform-users";
-import { cn } from "@/lib/utils";
+import { cn } from "@ordexe/ui/lib/utils";
 import { USER_STATUS, type PlatformUser, type UserStatus } from "@/types/user";
 import { PlatformPaginationFooter } from "../PlatformPaginationFooter";
 import { PlatformUsersTable } from "./PlatformUsersTable";

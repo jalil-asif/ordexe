@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@ordexe/ui/components/button";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { Trash2Icon, PlusIcon, MinusIcon, ArrowRightIcon } from "lucide-react";
 import {
   MAX_CART_QUANTITY,

@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 
 interface DiscountsHeaderProps {
   storeId: string;

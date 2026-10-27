@@ -9,12 +9,12 @@ import type {
 } from "react-hook-form";
 import type { CreateProductFormValues } from "@/schemas/product.schema";
 import { PRODUCT_TYPE, type ProductType } from "@ordexe/shared/types/product";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Input } from "@ordexe/ui/components/input";
+import { Label } from "@ordexe/ui/components/label";
 import {
   NativeSelect,
   NativeSelectOption,
-} from "@/components/ui/native-select";
+} from "@ordexe/ui/components/native-select";
 import { ProductCategorySelect } from "./ProductCategorySelect";
 
 interface ProductBasicCardProps {

@@ -1,15 +1,15 @@
 import { Info } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@ordexe/ui/components/card";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@ordexe/ui/components/tooltip";
 import { ComparisonValue } from "@/components/features/landing/ComparisonValue";
 import { SUBSCRIPTION_FEATURES } from "@/data/subscription-plans";
 import { groupFeaturesByCategory, isLimitConfig } from "@/lib/subscription";
-import { cn } from "@/lib/utils";
+import { cn } from "@ordexe/ui/lib/utils";
 import type { FeatureUsage, StoreBilling } from "@/types/billing";
 import type { SubscriptionFeature } from "@/types/subscription";
 

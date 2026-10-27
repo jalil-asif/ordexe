@@ -1,6 +1,6 @@
 import { format, differenceInCalendarDays } from "date-fns";
 import { Info, TriangleAlert } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@ordexe/ui/components/alert";
 import { SUBSCRIPTION_STATUS, type StoreSubscriptionSummary } from "@/types/billing";
 import type { SubscriptionPlanKey } from "@/types/subscription";
 

@@ -3,7 +3,7 @@
 import { useStore } from "@/hooks/use-stores";
 import { useCustomer } from "@/hooks/use-customers";
 import { AdminOrderForm } from "./AdminOrderForm";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { lastDeliveryAddress } from "@/components/features/customers/customer-orders";
 
 interface AdminOrderCreationWrapperProps {

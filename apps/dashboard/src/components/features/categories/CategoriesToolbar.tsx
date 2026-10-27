@@ -1,9 +1,9 @@
 "use client";
 
 import { Search, ArrowUpDown } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@ordexe/ui/components/input";
+import { Button } from "@ordexe/ui/components/button";
+import { Tabs, TabsList, TabsTrigger } from "@ordexe/ui/components/tabs";
 
 export const CATEGORY_TAB = {
   ALL: "all",

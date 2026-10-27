@@ -1,5 +1,5 @@
 import type { PropsWithChildren, ReactNode } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "@ordexe/ui/lib/utils";
 
 interface DesignCardProps extends PropsWithChildren {
   title?: ReactNode;

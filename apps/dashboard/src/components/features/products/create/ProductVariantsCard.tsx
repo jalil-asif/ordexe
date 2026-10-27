@@ -4,14 +4,14 @@ import React, { useState } from "react";
 import type { UseFormSetValue, UseFormWatch } from "react-hook-form";
 import type { CreateProductFormValues } from "@/schemas/product.schema";
 import { Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from "@ordexe/ui/components/button";
+import { Input } from "@ordexe/ui/components/input";
+import { Label } from "@ordexe/ui/components/label";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+} from "@ordexe/ui/components/collapsible";
 import { toast } from "sonner";
 import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";

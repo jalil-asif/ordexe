@@ -2,9 +2,9 @@
 
 import React, { useState } from "react";
 import { Trash2Icon, PencilIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@ordexe/ui/components/button";
+import { Switch } from "@ordexe/ui/components/switch";
+import { Badge } from "@ordexe/ui/components/badge";
 import { toast } from "sonner";
 import {
   useUpdateDeliveryOption,

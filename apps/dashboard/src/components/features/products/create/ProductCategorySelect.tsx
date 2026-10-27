@@ -1,16 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { Input } from "@ordexe/ui/components/input";
+import { Label } from "@ordexe/ui/components/label";
+import { Button } from "@ordexe/ui/components/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
+} from "@ordexe/ui/components/popover";
+import { Checkbox } from "@ordexe/ui/components/checkbox";
+import { Badge } from "@ordexe/ui/components/badge";
 import { useCategories, useCreateCategory } from "@/hooks/use-categories";
 import { Plus, Loader2, Check, ChevronsUpDown, X } from "lucide-react";
 import { toast } from "sonner";

@@ -2,10 +2,10 @@
 
 import { memo } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { Badge } from "@ordexe/ui/components/badge";
+import { Input } from "@ordexe/ui/components/input";
+import { Label } from "@ordexe/ui/components/label";
+import { Switch } from "@ordexe/ui/components/switch";
 import { useUpdateCheckoutField } from "@/hooks/use-website-design";
 import type { CheckoutField } from "@ordexe/shared/types/storefront";
 import { useDesignStoreId } from "../store-design-context";

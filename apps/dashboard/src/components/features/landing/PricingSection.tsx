@@ -3,16 +3,16 @@
 import * as React from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardFooter,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+} from "@ordexe/ui/components/card";
+import { Badge } from "@ordexe/ui/components/badge";
+import { cn } from "@ordexe/ui/lib/utils";
 import { BillingCycleToggle } from "./BillingCycleToggle";
 import { ComingSoonBadge } from "@/components/common/coming-soon-badge";
 import { SUBSCRIPTION_PLANS } from "@/data/subscription-plans";

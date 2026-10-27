@@ -16,9 +16,9 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
+} from "@ordexe/ui/components/dialog";
+import { Button } from "@ordexe/ui/components/button";
+import { ScrollArea } from "@ordexe/ui/components/scroll-area";
 import { CsvImportResult } from "@/services/csv.service";
 import { toast } from "sonner";
 

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
+import { cn } from "@ordexe/ui/lib/utils";
 import { ORDER_STATUS, type OrderStatus } from "@ordexe/shared/types/order";
 import type { DashboardData } from "@/types/dashboard";
 

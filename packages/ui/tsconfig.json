@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@ordexe/shared/*": [
+        "../shared/src/*"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ]
+}

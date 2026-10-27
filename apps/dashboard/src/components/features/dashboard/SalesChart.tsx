@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
+import { cn } from "@ordexe/ui/lib/utils";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import type { DashboardData } from "@/types/dashboard";
 import { shortDay, weekday } from "./dashboard-format";

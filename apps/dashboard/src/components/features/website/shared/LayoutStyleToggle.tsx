@@ -1,7 +1,7 @@
 "use client";
 
 import { LayoutGridIcon, ListIcon } from "lucide-react";
-import { Label } from "@/components/ui/label";
+import { Label } from "@ordexe/ui/components/label";
 import { STOREFRONT_SECTION_LAYOUT, type StorefrontSectionLayout } from "@ordexe/shared/types/storefront";
 
 const LAYOUT_OPTIONS = [

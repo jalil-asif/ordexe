@@ -9,14 +9,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@ordexe/ui/components/table";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+} from "@ordexe/ui/components/tooltip";
+import { cn } from "@ordexe/ui/lib/utils";
 import { ComparisonValue } from "./ComparisonValue";
 import { ComingSoonBadge } from "@/components/common/coming-soon-badge";
 import {

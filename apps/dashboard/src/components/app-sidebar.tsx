@@ -11,7 +11,7 @@ import {
   SidebarContent,
   SidebarHeader,
   SidebarRail,
-} from "@/components/ui/sidebar";
+} from "@ordexe/ui/components/sidebar";
 import {
   Settings2Icon,
   PieChartIcon,

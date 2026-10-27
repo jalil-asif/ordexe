@@ -18,7 +18,7 @@ import {
   serializeCustomerFiltersToURL,
 } from "@/store/use-customer-filter-store";
 import type { CustomersQuery } from "@ordexe/shared/types/customer";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";

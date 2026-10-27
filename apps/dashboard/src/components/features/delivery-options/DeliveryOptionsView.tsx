@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { PlusIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import { DeliveryOptionsTable } from "./DeliveryOptionsTable";
 import { DeliveryOptionDialog } from "./DeliveryOptionDialog";
 import { useDeliveryOptions } from "@/hooks/use-delivery-options";

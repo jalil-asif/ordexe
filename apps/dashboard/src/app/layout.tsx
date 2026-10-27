@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter, DM_Sans } from "next/font/google";
 import "./globals.css";
-import { cn } from "@/lib/utils";
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { cn } from "@ordexe/ui/lib/utils";
+import { Toaster } from "@ordexe/ui/components/sonner";
+import { TooltipProvider } from "@ordexe/ui/components/tooltip";
 
 import { QueryProvider } from "@/providers/query.provider";
 

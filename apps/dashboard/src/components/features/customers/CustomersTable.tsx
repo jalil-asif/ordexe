@@ -5,15 +5,15 @@ import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import type { Customer } from "@ordexe/shared/types/customer";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Checkbox } from "@ordexe/ui/components/checkbox";
+import { Badge } from "@ordexe/ui/components/badge";
+import { Button } from "@ordexe/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@ordexe/ui/components/dropdown-menu";
 import { useBulkDeleteCustomers } from "@/hooks/use-customers";
 import {
   Table,
@@ -22,7 +22,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@ordexe/ui/components/table";
 import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 

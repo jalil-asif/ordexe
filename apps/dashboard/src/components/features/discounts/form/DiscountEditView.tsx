@@ -7,7 +7,7 @@ import { getDiscountById } from "@/services/discount.service";
 import { useUpdateDiscount } from "@/hooks/use-discounts";
 import { toast } from "sonner";
 import { DiscountFormView } from "./DiscountFormView";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { UpdateDiscountPayload } from "@/types/discount";
 
 interface DiscountEditViewProps {

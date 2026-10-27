@@ -3,11 +3,11 @@
 
 import React, { useState, useMemo } from "react";
 import { PackageOpen, Search, Check, X } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@ordexe/ui/components/input";
+import { Checkbox } from "@ordexe/ui/components/checkbox";
+import { Badge } from "@ordexe/ui/components/badge";
+import { Button } from "@ordexe/ui/components/button";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useProducts } from "@/hooks/use-products";
 
 interface CategoryProductsCardProps {

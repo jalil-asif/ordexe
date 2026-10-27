@@ -1,5 +1,5 @@
 import { CheckIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@ordexe/ui/lib/utils";
 import { CHECKOUT_STEPS, type CheckoutStep } from "./checkout-state";
 
 export function CheckoutStepper({ current }: { current: CheckoutStep }) {

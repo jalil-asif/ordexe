@@ -1,9 +1,9 @@
 "use client";
 
 import { MailOpen } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { Card } from "@ordexe/ui/components/card";
 import { useMyInvitations } from "@/hooks/use-team";
-import { cn } from "@/lib/utils";
+import { cn } from "@ordexe/ui/lib/utils";
 import { ReceivedInvitationCard } from "./ReceivedInvitationCard";
 
 /** Pending invitations for the signed-in user; renders nothing when there are none. */

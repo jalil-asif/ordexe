@@ -28,8 +28,8 @@ import { ProductVariantsCard } from "../create/ProductVariantsCard";
 import { ProductAvailabilityCard } from "../create/ProductAvailabilityCard";
 import { ProductInventoryCard } from "../create/ProductInventoryCard";
 import { ProductTagsCard } from "../create/ProductTagsCard";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@ordexe/ui/components/button";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { Trash2, AlertTriangle, Loader2 } from "lucide-react";
 
 interface ProductEditViewProps {

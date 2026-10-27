@@ -1,13 +1,13 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
-import { Checkbox } from "@/components/ui/checkbox";
+} from "@ordexe/ui/components/popover";
+import { Calendar } from "@ordexe/ui/components/calendar";
+import { Checkbox } from "@ordexe/ui/components/checkbox";
 import { ORDER_STATUS, PAYMENT_STATUS, OrderStatus, PaymentStatus } from "@ordexe/shared/types/order";
 import { format } from "date-fns";
 import { CalendarIcon, ChevronDownIcon, ListFilterIcon } from "lucide-react";

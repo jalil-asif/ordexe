@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Clock, MailX } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@ordexe/ui/components/button";
+import { Card } from "@ordexe/ui/components/card";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useAuth } from "@/hooks/use-auth";
 import { useInvitation } from "@/hooks/use-team";
 import { ReceivedInvitationCard } from "./ReceivedInvitationCard";

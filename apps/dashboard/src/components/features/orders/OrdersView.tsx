@@ -12,7 +12,7 @@ import {
 } from "@/store/use-order-filter-store";
 import { OrdersFooter } from "./OrdersFooter";
 import type { OrdersQuery, OrderStatus, PaymentStatus } from "@ordexe/shared/types/order";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 

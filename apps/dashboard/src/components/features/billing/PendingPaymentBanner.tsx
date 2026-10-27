@@ -3,8 +3,8 @@
 import { format } from "date-fns";
 import { Clock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@ordexe/ui/components/alert";
+import { Button } from "@ordexe/ui/components/button";
 import { useCancelPaymentRequest } from "@/hooks/use-billing";
 import { formatAmount, formatBillingCycle } from "@/lib/subscription";
 import type { PaymentRequest } from "@/types/billing";

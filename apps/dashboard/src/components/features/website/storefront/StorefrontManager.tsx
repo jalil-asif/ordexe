@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { toast } from "sonner";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import {
   useStorefrontSections,
   useReorderStorefrontSections,

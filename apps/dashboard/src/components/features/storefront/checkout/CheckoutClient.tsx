@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { Ban, ShoppingBag } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import { useCartStore, useStoreCartItems } from "@/store/use-cart-store";
 import {
   discountQuoteQueryKey,

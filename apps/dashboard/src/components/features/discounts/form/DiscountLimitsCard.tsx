@@ -2,9 +2,9 @@
 
 import React from "react";
 import type { UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+import { Switch } from "@ordexe/ui/components/switch";
+import { Label } from "@ordexe/ui/components/label";
+import { Input } from "@ordexe/ui/components/input";
 import type { DiscountFormValues } from "./DiscountFormView";
 
 interface DiscountLimitsCardProps {

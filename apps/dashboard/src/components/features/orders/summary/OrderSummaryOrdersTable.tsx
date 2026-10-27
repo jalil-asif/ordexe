@@ -5,9 +5,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+} from "@ordexe/ui/components/table";
+import { Card } from "@ordexe/ui/components/card";
+import { Badge } from "@ordexe/ui/components/badge";
 import { PackageOpen } from "lucide-react";
 import {
   OrderSummaryOrder,

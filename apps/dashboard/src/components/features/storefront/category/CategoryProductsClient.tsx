@@ -4,8 +4,8 @@ import {
   usePublicLanding,
   usePublicProductPages,
 } from "@ordexe/shared/storefront-api/hooks";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@ordexe/ui/components/button";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { getBrandColor } from "@ordexe/shared/lib/format";
 import {
   STOREFRONT_SECTION_LAYOUT,

@@ -2,7 +2,7 @@
 
 import { useCustomerFilterStore } from "@/store/use-customer-filter-store";
 import { Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Input } from "@ordexe/ui/components/input";
 import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
 
 interface CustomersToolbarProps {

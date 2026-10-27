@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { cn } from "@ordexe/ui/lib/utils";
 
 const PLATFORM_LINKS = [
   { href: "/admin/platform/payments", label: "Payment reviews" },

@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { ExternalLink, Plus } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@ordexe/ui/components/button";
+import { Badge } from "@ordexe/ui/components/badge";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
+import { Avatar, AvatarFallback, AvatarImage } from "@ordexe/ui/components/avatar";
 import { getBrandColor } from "@ordexe/shared/lib/format";
 import {
   getStorefrontDisplayAddress,

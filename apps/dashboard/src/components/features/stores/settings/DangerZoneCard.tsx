@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useFormContext, Controller } from "react-hook-form";
-import { Card, CardContent } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@ordexe/ui/components/card";
+import { Switch } from "@ordexe/ui/components/switch";
+import { Label } from "@ordexe/ui/components/label";
+import { Input } from "@ordexe/ui/components/input";
+import { Button } from "@ordexe/ui/components/button";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { useDeleteStore } from "@/hooks/use-stores";
 import { useStoreMemberRole } from "@/hooks/use-team";

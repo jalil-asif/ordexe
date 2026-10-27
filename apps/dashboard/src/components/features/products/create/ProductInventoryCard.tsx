@@ -3,9 +3,9 @@
 import React, { useState } from "react";
 import type { UseFormSetValue, UseFormWatch } from "react-hook-form";
 import type { CreateProductFormValues } from "@/schemas/product.schema";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+import { Switch } from "@ordexe/ui/components/switch";
+import { Label } from "@ordexe/ui/components/label";
+import { Input } from "@ordexe/ui/components/input";
 import { toast } from "sonner";
 
 interface ProductInventoryCardProps {

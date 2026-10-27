@@ -8,7 +8,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@ordexe/ui/components/table";
 import type { DnsRecordInstruction } from "@/types/domain";
 
 /** DNS records the merchant adds at their domain provider. */

@@ -3,9 +3,9 @@
 import { memo } from "react";
 import { toast } from "sonner";
 import { Trash2Icon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from "@ordexe/ui/components/button";
+import { Input } from "@ordexe/ui/components/input";
+import { Label } from "@ordexe/ui/components/label";
 import {
   useUpdateStoreMenu,
   useDeleteStoreMenu,

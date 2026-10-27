@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@ordexe/ui/components/badge";
 import type { StoreRole } from "@/types/team";
 
 export const ROLE_LABELS: Record<StoreRole, string> = {

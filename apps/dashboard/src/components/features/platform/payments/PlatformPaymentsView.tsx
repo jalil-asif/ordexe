@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { RefreshCwIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@ordexe/ui/components/badge";
+import { Button } from "@ordexe/ui/components/button";
 import { useDebounce } from "@/hooks/use-debounce";
 import {
   usePendingPaymentRequestsCount,

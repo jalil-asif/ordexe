@@ -1,7 +1,7 @@
 "use client";
 
 import { MinusIcon, PlusIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import { MAX_CART_QUANTITY } from "@/store/use-cart-store";
 
 interface QuantityStepperProps {

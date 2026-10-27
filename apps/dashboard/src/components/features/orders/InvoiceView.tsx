@@ -13,10 +13,10 @@ import Link from "next/link";
 
 import { Printer, Store as StoreIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@ordexe/ui/components/button";
+import { Badge } from "@ordexe/ui/components/badge";
+import { Separator } from "@ordexe/ui/components/separator";
+import { Card, CardContent } from "@ordexe/ui/components/card";
 import { formatMoney } from "@ordexe/shared/lib/format";
 
 interface InvoiceViewProps {

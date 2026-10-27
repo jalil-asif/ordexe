@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { CheckCircleIcon, TagIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from "@ordexe/ui/components/button";
+import { Card, CardContent } from "@ordexe/ui/components/card";
+import { Input } from "@ordexe/ui/components/input";
+import { Label } from "@ordexe/ui/components/label";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import { useValidateDiscountCode } from "@ordexe/shared/storefront-api/hooks";
 import type { DiscountQuotePayload } from "@ordexe/shared/storefront-api/public";

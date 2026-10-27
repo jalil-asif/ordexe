@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
 
 interface ProductsHeaderProps {

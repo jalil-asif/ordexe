@@ -16,22 +16,22 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@ordexe/ui/components/button";
+import { Badge } from "@ordexe/ui/components/badge";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@ordexe/ui/components/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@ordexe/ui/components/dropdown-menu";
 import { useCustomer, useDeleteCustomer } from "@/hooks/use-customers";
 import { useStore } from "@/hooks/use-stores";
 import { formatMoney } from "@ordexe/shared/lib/format";

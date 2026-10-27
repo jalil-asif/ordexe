@@ -1,8 +1,8 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { Input } from "@ordexe/ui/components/input";
+import { cn } from "@ordexe/ui/lib/utils";
 import {
   PAYMENT_REQUEST_STATUS,
   type PaymentRequestStatus,

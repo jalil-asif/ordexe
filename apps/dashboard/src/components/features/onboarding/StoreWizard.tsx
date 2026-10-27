@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Card } from "@/components/ui/card";
+import { Card } from "@ordexe/ui/components/card";
 import { OnboardingNavbar } from "./OnboardingNavbar";
 import { OnboardingFooter } from "./OnboardingFooter";
 import { StoreCreateForm } from "./StoreCreateForm";

@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { format } from "date-fns";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -12,9 +12,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+} from "@ordexe/ui/components/dialog";
+import { Label } from "@ordexe/ui/components/label";
+import { Textarea } from "@ordexe/ui/components/textarea";
 import {
   useApprovePaymentRequest,
   useRejectPaymentRequest,

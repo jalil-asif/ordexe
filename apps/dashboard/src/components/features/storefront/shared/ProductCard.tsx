@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import { PlusIcon, CheckIcon, ShoppingCart } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@ordexe/ui/components/button";
+import { Badge } from "@ordexe/ui/components/badge";
 import { useCartStore, useStoreCartItems } from "@/store/use-cart-store";
 import {
   STOREFRONT_SECTION_LAYOUT,

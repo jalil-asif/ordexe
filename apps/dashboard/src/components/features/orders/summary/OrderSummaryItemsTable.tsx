@@ -5,8 +5,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Card } from "@/components/ui/card";
+} from "@ordexe/ui/components/table";
+import { Card } from "@ordexe/ui/components/card";
 import { PackageOpen } from "lucide-react";
 import { OrderSummaryItemQuantity } from "@ordexe/shared/types/order";
 

@@ -20,20 +20,20 @@ import {
   Undo2,
   Redo2,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@ordexe/ui/components/button";
+import { Input } from "@ordexe/ui/components/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@ordexe/ui/components/popover";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+} from "@ordexe/ui/components/tooltip";
+import { cn } from "@ordexe/ui/lib/utils";
 import { isRichTextEmpty, toRichTextHtml } from "@ordexe/shared/lib/rich-text";
 
 interface RichTextEditorProps {

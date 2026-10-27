@@ -1,13 +1,13 @@
 "use client";
 
-import { Label } from "@/components/ui/label";
+import { Label } from "@ordexe/ui/components/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@ordexe/ui/components/select";
 import { useCategories } from "@/hooks/use-categories";
 import { useDesignStoreId } from "../../store-design-context";
 

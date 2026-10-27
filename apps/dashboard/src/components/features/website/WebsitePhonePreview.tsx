@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { toast } from "sonner";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { RefreshCwIcon, SmartphoneIcon } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
 import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";

@@ -4,16 +4,16 @@ import {
   FieldLabel,
   FieldContent,
   FieldError,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+} from "@ordexe/ui/components/field";
+import { Input } from "@ordexe/ui/components/input";
+import { Card, CardContent } from "@ordexe/ui/components/card";
 import { HelpCircle } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@ordexe/ui/components/tooltip";
 
 export function CommunitiesCard() {
   const { control } = useFormContext();

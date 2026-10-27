@@ -8,7 +8,7 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu";
+} from "@ordexe/ui/components/navigation-menu";
 import type { ProductCategory } from "@ordexe/shared/types/product";
 import type { StoreMenu } from "@ordexe/shared/types/storefront";
 import {

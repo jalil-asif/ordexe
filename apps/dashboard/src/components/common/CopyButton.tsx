@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from "@ordexe/ui/components/button";
+import { cn } from "@ordexe/ui/lib/utils";
 
 interface CopyButtonProps {
   value: string;

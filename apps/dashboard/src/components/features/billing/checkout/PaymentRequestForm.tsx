@@ -4,17 +4,17 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@ordexe/ui/components/button";
+import { Card, CardContent } from "@ordexe/ui/components/card";
+import { Input } from "@ordexe/ui/components/input";
+import { Textarea } from "@ordexe/ui/components/textarea";
 import {
   Field,
   FieldContent,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@/components/ui/field";
+} from "@ordexe/ui/components/field";
 import { useCreatePaymentRequest } from "@/hooks/use-billing";
 import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
 import {

@@ -5,7 +5,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@/components/ui/sidebar";
+} from "@ordexe/ui/components/sidebar";
 import {
   ExternalLink,
   ListCheck,
@@ -24,8 +24,8 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+} from "@ordexe/ui/components/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@ordexe/ui/components/avatar";
 import { ChevronsUpDownIcon } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
 import { getBrandColor } from "@ordexe/shared/lib/format";

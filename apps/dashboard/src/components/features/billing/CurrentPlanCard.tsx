@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { format } from "date-fns";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@ordexe/ui/components/badge";
+import { Button } from "@ordexe/ui/components/button";
+import { Card, CardContent } from "@ordexe/ui/components/card";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@ordexe/ui/components/tooltip";
 import { formatAmount, formatBillingCycle } from "@/lib/subscription";
 import {
   SUBSCRIPTION_STATUS_COLORS,

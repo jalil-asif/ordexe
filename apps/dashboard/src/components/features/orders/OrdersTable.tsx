@@ -13,21 +13,21 @@ import {
   ORDER_STATUS_COLORS,
   PAYMENT_STATUS_COLORS,
 } from "@ordexe/shared/types/order";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@ordexe/ui/components/checkbox";
+import { Badge } from "@ordexe/ui/components/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@ordexe/ui/components/dropdown-menu";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
+} from "@ordexe/ui/components/popover";
+import { Textarea } from "@ordexe/ui/components/textarea";
+import { Button } from "@ordexe/ui/components/button";
 import {
   useUpdateOrderStatus,
   useUpdatePaymentStatus,
@@ -43,7 +43,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@ordexe/ui/components/table";
 
 interface OrdersTableProps {
   storeId: string;

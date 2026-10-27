@@ -6,7 +6,7 @@ import {
   useIsPlatformAdmin,
   usePendingPaymentRequestsCount,
 } from "@/hooks/use-platform-payments";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import Image from "next/image";
 
 export function StorePortalNavbar() {

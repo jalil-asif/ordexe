@@ -1,8 +1,8 @@
 "use client";
 
 import { toast } from "sonner";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Switch } from "@/components/ui/switch";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
+import { Switch } from "@ordexe/ui/components/switch";
 import { useUpdateCheckoutField } from "@/hooks/use-website-design";
 import type { CheckoutField } from "@ordexe/shared/types/storefront";
 import { useDesignStoreId } from "../store-design-context";

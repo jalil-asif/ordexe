@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { format } from "date-fns";
 import { Clock } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@ordexe/ui/components/badge";
+import { Card, CardContent } from "@ordexe/ui/components/card";
 import { formatAmount, formatBillingCycle } from "@/lib/subscription";
 import {
   PAYMENT_REQUEST_STATUS_COLORS,

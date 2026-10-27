@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@ordexe/ui/lib/utils";
 
 /** Marks a plan feature that is listed but not built yet. */
 export function ComingSoonBadge({ className }: { className?: string }) {

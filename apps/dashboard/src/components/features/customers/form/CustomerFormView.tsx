@@ -11,12 +11,12 @@ import {
   type CustomerFormValues,
 } from "@/schemas/customer.schema";
 import type { Customer } from "@ordexe/shared/types/customer";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
+import { Label } from "@ordexe/ui/components/label";
+import { Input } from "@ordexe/ui/components/input";
+import { Textarea } from "@ordexe/ui/components/textarea";
+import { Switch } from "@ordexe/ui/components/switch";
+import { Button } from "@ordexe/ui/components/button";
 import { ArrowLeft, Check } from "lucide-react";
 
 interface CustomerFormViewProps {

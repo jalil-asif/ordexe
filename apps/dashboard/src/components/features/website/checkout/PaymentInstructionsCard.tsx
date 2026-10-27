@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@ordexe/ui/components/button";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
+import { Textarea } from "@ordexe/ui/components/textarea";
 import { useStore, useUpdateStore } from "@/hooks/use-stores";
 import { useDesignStoreId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";

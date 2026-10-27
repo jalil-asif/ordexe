@@ -3,13 +3,13 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowLeft, ChevronDown, Share2, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@ordexe/ui/components/dropdown-menu";
 import { toast } from "sonner";
 
 interface ProductCreateHeaderProps {

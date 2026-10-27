@@ -2,8 +2,8 @@
 
 import { useFormContext, useWatch } from "react-hook-form";
 import { SlidersHorizontal } from "lucide-react";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { Label } from "@ordexe/ui/components/label";
+import { Switch } from "@ordexe/ui/components/switch";
 import type { StoreAppearance } from "@ordexe/shared/types/storefront";
 import { DesignCard } from "../shared/DesignCard";
 

@@ -1,5 +1,5 @@
 import { PAYMENT_PROVIDER_COLORS } from "@/types/billing";
-import { cn } from "@/lib/utils";
+import { cn } from "@ordexe/ui/lib/utils";
 
 interface PaymentProviderMarkProps {
   provider: string;

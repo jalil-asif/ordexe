@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { Globe } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@ordexe/ui/components/button";
+import { Card, CardContent } from "@ordexe/ui/components/card";
 import { APP_URL } from "@ordexe/shared/lib/constants";
 import { STOREFRONT_HEADERS } from "@ordexe/shared/lib/storefront-host";
 

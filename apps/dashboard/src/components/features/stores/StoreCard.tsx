@@ -3,7 +3,7 @@
 import type { MouseEvent } from "react";
 import Link from "next/link";
 import { ChevronRight, ExternalLink } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@ordexe/ui/components/avatar";
 import type { Store } from "@ordexe/shared/types/store";
 import { getBrandColor } from "@ordexe/shared/lib/format";
 import { getStorefrontDisplayAddress, getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";

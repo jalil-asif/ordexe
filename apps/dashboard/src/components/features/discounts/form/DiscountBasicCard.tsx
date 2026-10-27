@@ -8,15 +8,15 @@ import type {
   FieldErrors,
 } from "react-hook-form";
 import { Sparkles } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Input } from "@ordexe/ui/components/input";
+import { Label } from "@ordexe/ui/components/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@ordexe/ui/components/select";
 import { useGenerateDiscountCode } from "@/hooks/use-discounts";
 import type { DiscountFormValues } from "./DiscountFormView";
 import {

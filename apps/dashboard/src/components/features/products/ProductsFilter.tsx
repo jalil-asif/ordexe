@@ -2,15 +2,15 @@
 
 import React, { useState } from "react";
 import { Filter, X, ChevronDown, ChevronUp } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Input } from "@ordexe/ui/components/input";
+import { Button } from "@ordexe/ui/components/button";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
-import { Checkbox } from "@/components/ui/checkbox";
+} from "@ordexe/ui/components/sheet";
+import { Checkbox } from "@ordexe/ui/components/checkbox";
 import { useCategories } from "@/hooks/use-categories";
 import { useProductFilterStore } from "@/store/use-product-filter-store";
 import { PRODUCT_TYPE, type ProductType, PRODUCT_VISIBILITY } from "@ordexe/shared/types/product";

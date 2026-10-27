@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import { formatBillingCycle, formatCurrency } from "@/lib/subscription";
 import type { BillingCycle } from "@/types/subscription";
 

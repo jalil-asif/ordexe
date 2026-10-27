@@ -4,8 +4,8 @@ import React, { useState } from "react";
 import type { UseFormSetValue, UseFormWatch } from "react-hook-form";
 import type { CreateProductFormValues } from "@/schemas/product.schema";
 import { X } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { Input } from "@ordexe/ui/components/input";
+import { Badge } from "@ordexe/ui/components/badge";
 
 interface ProductTagsCardProps {
   setValue: UseFormSetValue<CreateProductFormValues>;

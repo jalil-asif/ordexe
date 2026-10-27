@@ -5,9 +5,9 @@ import {
   FieldContent,
   FieldDescription,
   FieldError,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+} from "@ordexe/ui/components/field";
+import { Input } from "@ordexe/ui/components/input";
+import { Card, CardContent } from "@ordexe/ui/components/card";
 import { storeAddressParts } from "@ordexe/shared/lib/storefront-host";
 
 export function GeneralSettingsCard() {

@@ -5,8 +5,8 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
-import { Button } from "@/components/ui/button";
+} from "@ordexe/ui/components/popover";
+import { Button } from "@ordexe/ui/components/button";
 import { MapPin, Search, Loader2 } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 

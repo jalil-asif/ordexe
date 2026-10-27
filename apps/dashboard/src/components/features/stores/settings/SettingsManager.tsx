@@ -4,16 +4,16 @@ import { useEffect } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import { GeneralSettingsCard } from "./GeneralSettingsCard";
 import { RegionalSettingsCard } from "./RegionalSettingsCard";
 import { CommunitiesCard } from "./CommunitiesCard";
 import { DangerZoneCard } from "./DangerZoneCard";
 import { useStore, useUpdateStore } from "@/hooks/use-stores";
 import { toast } from "sonner";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { AlertCircle } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@ordexe/ui/components/alert";
 import {
   settingsSchema,
   SettingsFormValues,

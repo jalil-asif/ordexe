@@ -3,7 +3,7 @@
 import { useOrderFilterStore } from "@/store/use-order-filter-store";
 import { ORDER_STATUS } from "@ordexe/shared/types/order";
 import { Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Input } from "@ordexe/ui/components/input";
 import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
 
 interface OrdersToolbarProps {

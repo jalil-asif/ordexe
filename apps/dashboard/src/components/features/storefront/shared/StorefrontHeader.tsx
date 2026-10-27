@@ -11,7 +11,7 @@ import {
   ShoppingCart,
   XIcon,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import {
   Sheet,
   SheetContent,
@@ -19,11 +19,11 @@ import {
   SheetTitle,
   SheetTrigger,
   SheetClose,
-} from "@/components/ui/sheet";
+} from "@ordexe/ui/components/sheet";
 import { StorefrontMenuBar } from "./StorefrontMenuBar";
 import { useStoreCartTotalItems } from "@/store/use-cart-store";
 import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import Image from "next/image";
 import { StoreAppearance, StoreMenu } from "@ordexe/shared/types/storefront";
 import { getBrandColor } from "@ordexe/shared/lib/format";

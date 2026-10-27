@@ -3,9 +3,9 @@
 import React from "react";
 import type { UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form";
 import { HelpCircle } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Input } from "@ordexe/ui/components/input";
+import { Label } from "@ordexe/ui/components/label";
+import { RadioGroup, RadioGroupItem } from "@ordexe/ui/components/radio-group";
 import type { DiscountFormValues } from "./DiscountFormView";
 import {
   DISCOUNT_MIN_REQUIREMENT,

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Input } from "@ordexe/ui/components/input";
 import { useProductFilterStore } from "@/store/use-product-filter-store";
 
 export function ProductsSearch() {

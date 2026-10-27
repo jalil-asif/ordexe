@@ -11,14 +11,14 @@ import {
   TimerIcon,
   MapPinIcon,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
+} from "@ordexe/ui/components/dropdown-menu";
 import { STOREFRONT_SECTION_TYPE, type StorefrontSectionType } from "@ordexe/shared/types/storefront";
 import {
   AddCategorySectionForm,

@@ -3,7 +3,7 @@
 import { useStore } from "@/hooks/use-stores";
 import { useOrder } from "@/hooks/use-orders";
 import { AdminOrderForm } from "./AdminOrderForm";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 
 interface AdminOrderEditWrapperProps {
   storeId: string;

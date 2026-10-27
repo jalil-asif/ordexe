@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Button } from "@ordexe/ui/components/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
+import { Input } from "@ordexe/ui/components/input";
+import { Label } from "@ordexe/ui/components/label";
+import { RadioGroup, RadioGroupItem } from "@ordexe/ui/components/radio-group";
 import {
   getInvitationUrl,
   useInviteMember,

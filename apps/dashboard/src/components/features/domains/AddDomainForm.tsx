@@ -4,15 +4,15 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@ordexe/ui/components/button";
+import { Input } from "@ordexe/ui/components/input";
 import {
   Field,
   FieldContent,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@/components/ui/field";
+} from "@ordexe/ui/components/field";
 import { useAddStoreDomain } from "@/hooks/use-domains";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { formatApiErrorDetails } from "@ordexe/shared/lib/https";

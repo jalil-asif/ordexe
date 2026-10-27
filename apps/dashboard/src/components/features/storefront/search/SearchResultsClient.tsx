@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePublicLanding, usePublicProductPages } from "@ordexe/shared/storefront-api/hooks";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@ordexe/ui/components/button";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { STOREFRONT_SECTION_LAYOUT } from "@ordexe/shared/types/storefront";
 import { ProductCard } from "../shared/ProductCard";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";

@@ -1,4 +1,4 @@
-import { Card } from "@/components/ui/card";
+import { Card } from "@ordexe/ui/components/card";
 import {
   CornerDownRight,
   Globe,

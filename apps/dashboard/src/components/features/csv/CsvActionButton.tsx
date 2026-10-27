@@ -3,11 +3,11 @@
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Download, Lock, Upload } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Button } from "@ordexe/ui/components/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ordexe/ui/components/tooltip";
 import { useFeatureEnabled } from "@/hooks/use-billing";
 import { useStoreMemberRole } from "@/hooks/use-team";
-import { cn } from "@/lib/utils";
+import { cn } from "@ordexe/ui/lib/utils";
 import { STORE_ROLE } from "@/types/team";
 
 type CsvAction = "import" | "export";

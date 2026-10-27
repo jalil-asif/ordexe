@@ -4,14 +4,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthActions } from "@/hooks/use-auth";
 import { logout as logoutService } from "@/services/auth.service";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import {
   Card,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@ordexe/ui/components/card";
 import { Loader2 } from "lucide-react";
 
 export default function SignOut() {

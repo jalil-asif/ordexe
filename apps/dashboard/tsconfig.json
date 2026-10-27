@@ -12,6 +12,9 @@
       ],
       "@ordexe/shared/*": [
         "../../packages/shared/src/*"
+      ],
+      "@ordexe/ui/*": [
+        "../../packages/ui/src/*"
       ]
     }
   },

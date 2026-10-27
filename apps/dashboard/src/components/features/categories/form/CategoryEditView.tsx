@@ -3,7 +3,7 @@
 import React from "react";
 import { useCategory } from "@/hooks/use-categories";
 import { CategoryFormView } from "./CategoryFormView";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 
 interface CategoryEditViewProps {
   storeId: string;

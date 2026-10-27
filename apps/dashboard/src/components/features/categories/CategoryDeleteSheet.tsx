@@ -2,9 +2,9 @@
 
 import React, { useState } from "react";
 import { AlertTriangle, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from "@ordexe/ui/components/button";
+import { Input } from "@ordexe/ui/components/input";
+import { Label } from "@ordexe/ui/components/label";
 import {
   Sheet,
   SheetContent,
@@ -12,7 +12,7 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
+} from "@ordexe/ui/components/sheet";
 import { toast } from "sonner";
 import { useDeleteCategory } from "@/hooks/use-categories";
 import type { ProductCategory } from "@ordexe/shared/types/product";

@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { Button } from "@ordexe/ui/components/button";
+import { Label } from "@ordexe/ui/components/label";
+import { Switch } from "@ordexe/ui/components/switch";
 import { useCreateStorefrontSection } from "@/hooks/use-website-design";
 import {
   STOREFRONT_SECTION_LAYOUT,

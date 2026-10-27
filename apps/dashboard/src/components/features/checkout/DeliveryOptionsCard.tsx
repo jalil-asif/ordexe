@@ -2,8 +2,8 @@
 
 import React, { useMemo, useEffect } from "react";
 import { TruckIcon } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
+import { RadioGroup, RadioGroupItem } from "@ordexe/ui/components/radio-group";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import { usePublicDeliveryOptions } from "@ordexe/shared/storefront-api/hooks";
 import { DELIVERY_OPTION_TYPE, type DeliveryOption } from "@ordexe/shared/types/storefront";

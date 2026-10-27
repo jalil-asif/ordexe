@@ -12,7 +12,7 @@ import {
   FileText,
   MoreHorizontal,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import {
   useOrder,
   useUpdateOrderStatus,
@@ -26,14 +26,14 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@ordexe/ui/components/dropdown-menu";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardAction,
   CardContent,
-} from "@/components/ui/card";
+} from "@ordexe/ui/components/card";
 import {
   ORDER_STATUS,
   PAYMENT_STATUS,

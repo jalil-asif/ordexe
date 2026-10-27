@@ -8,16 +8,16 @@ import type {
   FieldErrors,
 } from "react-hook-form";
 import { CalendarIcon, Clock } from "lucide-react";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { Switch } from "@ordexe/ui/components/switch";
+import { Label } from "@ordexe/ui/components/label";
+import { Input } from "@ordexe/ui/components/input";
+import { Button } from "@ordexe/ui/components/button";
+import { Calendar } from "@ordexe/ui/components/calendar";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@ordexe/ui/components/popover";
 import type { DiscountFormValues } from "./DiscountFormView";
 
 interface DiscountValidityCardProps {

@@ -5,19 +5,19 @@ import {
   FieldLabel,
   FieldContent,
   FieldError,
-} from "@/components/ui/field";
+} from "@ordexe/ui/components/field";
 import {
   NativeSelect,
   NativeSelectOption,
-} from "@/components/ui/native-select";
-import { Card, CardContent } from "@/components/ui/card";
+} from "@ordexe/ui/components/native-select";
+import { Card, CardContent } from "@ordexe/ui/components/card";
 import { HelpCircle } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
+} from "@ordexe/ui/components/tooltip";
 
 const ALL_CURRENCIES = Intl.supportedValuesOf("currency").map((curr) => {
   try {

@@ -1,7 +1,7 @@
 "use client";
 
 import GoogleSignInButton from "@/components/features/auth/GoogleSignInButton";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import Link from "next/link";
 
 const SignInForm = () => {

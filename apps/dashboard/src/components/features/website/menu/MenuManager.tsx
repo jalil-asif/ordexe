@@ -2,8 +2,8 @@
 
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@ordexe/ui/components/button";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { NavigationIcon, PlusIcon } from "lucide-react";
 import {
   useStoreMenus,

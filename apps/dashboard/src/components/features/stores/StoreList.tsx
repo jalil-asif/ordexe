@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { Store as StoreIcon, Plus } from "lucide-react";
 import { useStores } from "@/hooks/use-stores";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@ordexe/ui/components/button";
+import { Card } from "@ordexe/ui/components/card";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { StoreListHeader } from "./StoreListHeader";
 import { StoreCard } from "./StoreCard";
 import { ReceivedInvitationsList } from "@/components/features/invitations/ReceivedInvitationsList";

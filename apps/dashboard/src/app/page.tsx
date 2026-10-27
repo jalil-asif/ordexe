@@ -3,7 +3,7 @@ import { Navbar } from "@/components/layouts/Navbar";
 import { HeroBanner } from "@/components/features/landing/HeroBanner";
 import { PricingSection } from "@/components/features/landing/PricingSection";
 import { Footer } from "@/components/layouts/Footer";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Overview from "@/components/features/landing/Overview";

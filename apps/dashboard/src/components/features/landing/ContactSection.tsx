@@ -1,5 +1,5 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@ordexe/ui/components/card";
+import { Button } from "@ordexe/ui/components/button";
 import { MessageSquare, Mail, PhoneCall, ArrowRight } from "lucide-react";
 import Link from "next/link";
 

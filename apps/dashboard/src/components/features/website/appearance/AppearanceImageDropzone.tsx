@@ -11,7 +11,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { Label } from "@/components/ui/label";
+import { Label } from "@ordexe/ui/components/label";
 import { useImageUpload } from "@/hooks/use-media";
 import { useDesignStoreId } from "../store-design-context";
 

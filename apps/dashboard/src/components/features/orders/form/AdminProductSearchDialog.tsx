@@ -9,9 +9,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+} from "@ordexe/ui/components/dialog";
+import { Input } from "@ordexe/ui/components/input";
+import { Button } from "@ordexe/ui/components/button";
 import { Loader2, SearchIcon, PlusIcon, ChevronLeftIcon } from "lucide-react";
 import Image from "next/image";
 import { useStore } from "@/hooks/use-stores";

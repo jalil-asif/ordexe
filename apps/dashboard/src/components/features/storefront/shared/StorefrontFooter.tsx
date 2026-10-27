@@ -3,7 +3,7 @@
 import React from "react";
 import { usePathname } from "next/navigation";
 import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import type { StoreAppearance } from "@ordexe/shared/types/storefront";
 import Image from "next/image";
 import { APP_URL } from "@ordexe/shared/lib/constants";

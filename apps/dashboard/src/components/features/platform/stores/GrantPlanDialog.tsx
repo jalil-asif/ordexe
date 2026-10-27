@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -14,17 +14,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@ordexe/ui/components/dialog";
 import {
   Field,
   FieldContent,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { Textarea } from "@/components/ui/textarea";
+} from "@ordexe/ui/components/field";
+import { Input } from "@ordexe/ui/components/input";
+import { NativeSelect, NativeSelectOption } from "@ordexe/ui/components/native-select";
+import { Textarea } from "@ordexe/ui/components/textarea";
 import { useSubscriptionPlans } from "@/hooks/use-billing";
 import { useGrantStorePlan } from "@/hooks/use-platform-stores";
 import { formatApiErrorDetails } from "@ordexe/shared/lib/https";

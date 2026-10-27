@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { toast } from "sonner";
 import { Check, Copy, Package, Palette, Share2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { Button } from "@ordexe/ui/components/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
+import { cn } from "@ordexe/ui/lib/utils";
 
 /** Shown until the store's first order: the steps that lead to one. */
 export function GettingStartedCard({

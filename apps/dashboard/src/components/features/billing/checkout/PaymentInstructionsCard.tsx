@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@ordexe/ui/components/card";
 import { CopyButton } from "@/components/common/CopyButton";
 import { formatCurrency } from "@/lib/subscription";
 import type { PaymentChannel } from "@/types/billing";

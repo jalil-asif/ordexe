@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import { ArrowUpRight, ShoppingBag } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@ordexe/ui/components/badge";
+import { Button } from "@ordexe/ui/components/button";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import { ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from "@ordexe/shared/types/order";
 import type { DashboardData } from "@/types/dashboard";

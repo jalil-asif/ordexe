@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button } from "@ordexe/ui/components/button";
 import { PhoneMockup } from "@/components/common/phone-mockup";
 import { ArrowRight } from "lucide-react";
 

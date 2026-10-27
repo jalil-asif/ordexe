@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@ordexe/ui/components/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
 import type { DashboardData } from "@/types/dashboard";
 
 /** Tracked stock at 5 or fewer; hidden when nothing is low. */
