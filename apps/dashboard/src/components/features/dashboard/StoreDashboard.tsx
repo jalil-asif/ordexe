@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { useStore } from "@/hooks/use-stores";
-import { getStorefrontUrl } from "@/lib/storefront-url";
+import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
 import { cn } from "@/lib/utils";
 import { DASHBOARD_RANGES, type DashboardRange } from "@/types/dashboard";
 import { AttentionRow } from "./AttentionRow";

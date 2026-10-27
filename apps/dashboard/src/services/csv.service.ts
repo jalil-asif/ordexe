@@ -1,7 +1,7 @@
-import { apiClient } from "@/lib/https";
-import { ProductsQuery } from "@/types/product";
-import { OrdersQuery } from "@/types/order";
-import { CustomersQuery } from "@/types/customer";
+import { apiClient } from "@ordexe/shared/lib/https";
+import { ProductsQuery } from "@ordexe/shared/types/product";
+import { OrdersQuery } from "@ordexe/shared/types/order";
+import { CustomersQuery } from "@ordexe/shared/types/customer";
 
 export interface CsvImportError {
   row: number;

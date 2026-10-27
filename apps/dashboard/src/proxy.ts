@@ -9,7 +9,7 @@ import {
   STOREFRONT_HEADERS,
   classifyHost,
   normalizeHost,
-} from '@/lib/storefront-host';
+} from '@ordexe/shared/lib/storefront-host';
 import { resolveHostCached } from '@/lib/resolve-host-cache';
 
 /**

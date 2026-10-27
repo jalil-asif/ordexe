@@ -16,7 +16,7 @@ import {
   type DiscountAppliesTo,
 } from "@/types/discount";
 import { useStore } from "@/hooks/use-stores";
-import { getCurrencySymbol } from "@/lib/utils";
+import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 interface DiscountValueCardProps {
   storeId: string;

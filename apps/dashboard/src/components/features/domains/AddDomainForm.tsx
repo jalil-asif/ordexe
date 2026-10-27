@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/field";
 import { useAddStoreDomain } from "@/hooks/use-domains";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
-import { formatApiErrorDetails } from "@/lib/https";
+import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
 import {
   domainFormSchema,
   type DomainFormInput,

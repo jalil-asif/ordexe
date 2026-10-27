@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/collapsible";
 import { toast } from "sonner";
 import { useStore } from "@/hooks/use-stores";
-import { getCurrencySymbol } from "@/lib/utils";
+import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 interface ProductVariantsCardProps {
   storeId: string;

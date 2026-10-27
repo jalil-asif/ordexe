@@ -13,8 +13,8 @@ import {
   updateStore as updateStoreService,
   deleteStore as deleteStoreService,
 } from "@/services/store.service";
-import type { CreateStorePayload, Store, UpdateStorePayload } from "@/types/store";
-import type { ApiError } from "@/lib/https";
+import type { CreateStorePayload, Store, UpdateStorePayload } from "@ordexe/shared/types/store";
+import type { ApiError } from "@ordexe/shared/lib/https";
 import { authQueryKey } from "./use-auth";
 
 export const storesQueryKey = ["stores"] as const;

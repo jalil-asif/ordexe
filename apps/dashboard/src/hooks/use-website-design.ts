@@ -6,25 +6,7 @@ import {
   useQueryClient,
   type UseMutationOptions,
 } from "@tanstack/react-query";
-import {
-  getStorefrontSections,
-  createStorefrontSection,
-  updateStorefrontSection,
-  deleteStorefrontSection,
-  reorderStorefrontSections,
-  getCheckoutFields,
-  updateCheckoutField,
-  seedCheckoutFields,
-  getAppearance,
-  updateAppearance,
-  getStoreMenus,
-  createStoreMenu,
-  updateStoreMenu,
-  deleteStoreMenu,
-  reorderStoreMenus,
-  type CreateSectionPayload,
-  type UpdateSectionPayload,
-} from "@/services/storefront.service";
+import { getStorefrontSections, createStorefrontSection, updateStorefrontSection, deleteStorefrontSection, reorderStorefrontSections, getCheckoutFields, updateCheckoutField, seedCheckoutFields, getAppearance, updateAppearance, getStoreMenus, createStoreMenu, updateStoreMenu, deleteStoreMenu, reorderStoreMenus, type CreateSectionPayload, type UpdateSectionPayload } from "@/services/storefront-design.service";
 
 import { categoriesQueryKey } from "@/hooks/use-categories";
 import type {
@@ -32,9 +14,9 @@ import type {
   CheckoutField,
   StoreAppearance,
   StoreMenu,
-} from "@/types/storefront";
-import type { ProductCategory } from "@/types/product";
-import type { ApiError } from "@/lib/https";
+} from "@ordexe/shared/types/storefront";
+import type { ProductCategory } from "@ordexe/shared/types/product";
+import type { ApiError } from "@ordexe/shared/lib/https";
 
 import { storefrontSectionsQueryKey } from "@/lib/query-keys";
 

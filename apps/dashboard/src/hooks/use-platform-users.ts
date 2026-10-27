@@ -8,7 +8,7 @@ import {
   getPlatformUsers,
   updatePlatformUserStatus,
 } from "@/services/platform-user.service";
-import type { ApiError } from "@/lib/https";
+import type { ApiError } from "@ordexe/shared/lib/https";
 import type { PlatformUser, PlatformUsersQuery, UserStatus } from "@/types/user";
 
 export const platformUserKeys = {

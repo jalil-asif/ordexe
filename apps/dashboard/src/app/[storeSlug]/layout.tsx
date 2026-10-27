@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StorefrontHeader } from "@/components/features/storefront/shared/StorefrontHeader";
 import { StorefrontFooter } from "@/components/features/storefront/shared/StorefrontFooter";
-import { getCachedPublicLandingData } from "@/services/storefront.service";
+import { getCachedPublicLandingData } from "@ordexe/shared/storefront-api/public";
 import { StorefrontBaseProvider } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 import { getStorefrontBase } from "@/lib/storefront-base.server";
-import { storefrontOrigin, storefrontPath } from "@/lib/storefront-path";
+import { storefrontOrigin, storefrontPath } from "@ordexe/shared/lib/storefront-path";
 
 interface LayoutProps {
   children: React.ReactNode;

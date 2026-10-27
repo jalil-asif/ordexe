@@ -16,16 +16,16 @@ import {
   getPublicDeliveryOptions,
   getPublicOrderById,
   type DiscountQuotePayload,
-} from "@/services/storefront.service";
+} from "./public";
 import type {
   ValidateDiscountResponse,
   CheckoutOrderResponse,
   PublicLandingData,
   StorefrontProduct,
   CheckoutField,
-} from "@/types/storefront";
-import type { ApiError } from "@/lib/https";
-import { getBrandColor } from "@/lib/utils";
+} from "../types/storefront";
+import type { ApiError } from "../lib/https";
+import { getBrandColor } from "../lib/format";
 
 export const publicLandingQueryKey = (storeSlug: string) =>
   ["public-landing", storeSlug] as const;

@@ -30,9 +30,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { useUpdateProduct } from "@/hooks/use-products";
-import type { Product } from "@/types/product";
+import type { Product } from "@ordexe/shared/types/product";
 import { useStore } from "@/hooks/use-stores";
-import { getCurrencySymbol } from "@/lib/utils";
+import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 interface ProductsTableProps {
   storeId: string;

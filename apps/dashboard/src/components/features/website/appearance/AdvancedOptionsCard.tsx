@@ -4,7 +4,7 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { SlidersHorizontal } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import type { StoreAppearance } from "@/types/storefront";
+import type { StoreAppearance } from "@ordexe/shared/types/storefront";
 import { DesignCard } from "../shared/DesignCard";
 
 export function AdvancedOptionsCard() {

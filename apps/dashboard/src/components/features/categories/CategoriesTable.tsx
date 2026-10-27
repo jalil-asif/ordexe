@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { useUpdateCategory } from "@/hooks/use-categories";
-import type { ProductCategory } from "@/types/product";
+import type { ProductCategory } from "@ordexe/shared/types/product";
 
 interface CategoriesTableProps {
   storeId: string;

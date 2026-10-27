@@ -22,23 +22,23 @@ import {
 } from "@/components/ui/sheet";
 import { StorefrontMenuBar } from "./StorefrontMenuBar";
 import { useStoreCartTotalItems } from "@/store/use-cart-store";
-import { usePublicLanding } from "@/hooks/use-storefront";
+import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
 import { Skeleton } from "@/components/ui/skeleton";
 import Image from "next/image";
-import { StoreAppearance, StoreMenu } from "@/types/storefront";
-import { getBrandColor } from "@/lib/utils";
+import { StoreAppearance, StoreMenu } from "@ordexe/shared/types/storefront";
+import { getBrandColor } from "@ordexe/shared/lib/format";
 import {
   useStorefrontBase,
   useStorefrontPath,
 } from "@/components/features/storefront/shared/StorefrontBaseProvider";
-import { resolveStoreLink } from "@/lib/storefront-path";
-import { safeHref } from "@/lib/safe-url";
+import { resolveStoreLink } from "@ordexe/shared/lib/storefront-path";
+import { safeHref } from "@ordexe/shared/lib/safe-url";
 
 interface StorefrontHeaderProps {
   storeSlug: string;
   store?: StoreAppearance;
   menus?: StoreMenu[];
-  categories?: import("@/types/product").ProductCategory[];
+  categories?: import("@ordexe/shared/types/product").ProductCategory[];
 }
 
 export function StorefrontHeader({

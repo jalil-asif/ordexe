@@ -8,7 +8,7 @@ import { ExternalLinkIcon } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
 import { WebsitePhonePreview } from "@/components/features/website/WebsitePhonePreview";
 import { StoreDesignProvider } from "./store-design-context";
-import { getStorefrontUrl } from "@/lib/storefront-url";
+import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
 
 const DESIGN_TABS = [
   { label: "Storefront", segment: "storefront" },

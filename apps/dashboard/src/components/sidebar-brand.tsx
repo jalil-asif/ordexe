@@ -28,12 +28,12 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ChevronsUpDownIcon } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
-import { getBrandColor } from "@/lib/utils";
+import { getBrandColor } from "@ordexe/shared/lib/format";
 import { useStoreBilling } from "@/hooks/use-billing";
 import { useIsPlatformAdmin } from "@/hooks/use-platform-payments";
 import { useStoreMemberRole } from "@/hooks/use-team";
 import { STORE_ROLE } from "@/types/team";
-import { getStorefrontUrl } from "@/lib/storefront-url";
+import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
 
 export function SidebarBrand({ storeId }: { storeId: string }) {
   const { isMobile } = useSidebar();

@@ -1,5 +1,5 @@
 import type { Discount, CreateDiscountPayload, UpdateDiscountPayload } from "@/types/discount";
-import { api } from "@/lib/https";
+import { api } from "@ordexe/shared/lib/https";
 
 export const getDiscounts = (storeId: string) => {
   return api.get<Discount[]>(`/stores/${storeId}/discounts`);

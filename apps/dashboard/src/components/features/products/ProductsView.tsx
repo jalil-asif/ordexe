@@ -21,7 +21,7 @@ import {
   parseProductFiltersFromURL,
   serializeProductFiltersToURL,
 } from "@/store/use-product-filter-store";
-import type { ProductsQuery, Product } from "@/types/product";
+import type { ProductsQuery, Product } from "@ordexe/shared/types/product";
 
 interface ProductsViewProps {
   storeId: string;

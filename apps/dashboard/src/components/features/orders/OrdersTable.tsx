@@ -12,7 +12,7 @@ import {
   type PaymentStatus,
   ORDER_STATUS_COLORS,
   PAYMENT_STATUS_COLORS,
-} from "@/types/order";
+} from "@ordexe/shared/types/order";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -35,7 +35,7 @@ import {
   useBulkDeleteOrders,
 } from "@/hooks/use-orders";
 import { useStore } from "@/hooks/use-stores";
-import { getCurrencySymbol } from "@/lib/utils";
+import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 import {
   Table,
   TableBody,

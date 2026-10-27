@@ -9,7 +9,7 @@ import { CategoriesFooter } from "./CategoriesFooter";
 import { CategoryDeleteSheet } from "./CategoryDeleteSheet";
 import { useStoreAccess } from "@/hooks/use-store-access";
 import { useCategories } from "@/hooks/use-categories";
-import type { ProductCategory } from "@/types/product";
+import type { ProductCategory } from "@ordexe/shared/types/product";
 
 interface CategoriesViewProps {
   storeId: string;

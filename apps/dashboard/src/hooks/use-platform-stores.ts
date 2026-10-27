@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { getPlatformStores, grantStorePlan } from "@/services/platform-store.service";
 import { billingKeys } from "@/hooks/use-billing";
-import type { ApiError } from "@/lib/https";
+import type { ApiError } from "@ordexe/shared/lib/https";
 import type { GrantPlanPayload, PlatformStoresQuery } from "@/types/billing";
 
 export const platformStoreKeys = {

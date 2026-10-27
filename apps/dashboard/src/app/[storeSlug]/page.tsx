@@ -1,5 +1,5 @@
 import { StorefrontClient } from "@/components/features/storefront/landing/StorefrontClient";
-import { getCachedPublicLandingData } from "@/services/storefront.service";
+import { getCachedPublicLandingData } from "@ordexe/shared/storefront-api/public";
 import { orNotFound } from "@/lib/storefront-fetch";
 
 export default async function StorefrontPage({

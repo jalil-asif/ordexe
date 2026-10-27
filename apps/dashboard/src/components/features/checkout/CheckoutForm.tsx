@@ -9,17 +9,17 @@ import {
   useDiscountQuote,
   usePublicCheckoutConfig,
   usePublicLanding,
-} from "@/hooks/use-storefront";
+} from "@ordexe/shared/storefront-api/hooks";
 import {
   DEFAULT_PAYMENT_METHOD,
   type PaymentMethod,
-} from "@/types/order";
+} from "@ordexe/shared/types/order";
 import {
   DELIVERY_OPTION_TYPE,
   type CheckoutField,
   type DeliveryOption,
   type PublicLandingData,
-} from "@/types/storefront";
+} from "@ordexe/shared/types/storefront";
 import type { RememberedCustomer } from "@/lib/remembered-customer";
 import { resolveCheckoutFields } from "./checkout-fields";
 import { CustomerFieldsCard } from "./CustomerFieldsCard";

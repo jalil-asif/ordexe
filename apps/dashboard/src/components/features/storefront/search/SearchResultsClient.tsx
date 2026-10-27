@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePublicLanding, usePublicProductPages } from "@/hooks/use-storefront";
+import { usePublicLanding, usePublicProductPages } from "@ordexe/shared/storefront-api/hooks";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { STOREFRONT_SECTION_LAYOUT } from "@/types/storefront";
+import { STOREFRONT_SECTION_LAYOUT } from "@ordexe/shared/types/storefront";
 import { ProductCard } from "../shared/ProductCard";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 

@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RefreshCwIcon, SmartphoneIcon } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
-import { getStorefrontUrl } from "@/lib/storefront-url";
+import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
 
 interface WebsitePhonePreviewProps {
   storeId: string;

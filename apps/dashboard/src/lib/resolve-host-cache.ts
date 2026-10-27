@@ -1,4 +1,4 @@
-import { internalApiHeaders } from "@/lib/internal-api";
+import { internalApiHeaders } from "@ordexe/shared/lib/internal-api";
 /**
  * Host → store lookup for the proxy, with a small in-process cache. The
  * proxy runs in the Node.js runtime, so module state lives for the process.

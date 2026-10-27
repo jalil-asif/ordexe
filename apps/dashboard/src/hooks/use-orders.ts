@@ -10,7 +10,7 @@ import {
   deleteOrder,
   bulkDeleteOrders,
 } from "@/services/order.service";
-import type { OrdersQuery, OrderStatus, PaymentStatus, AdminOrderPayload } from "@/types/order";
+import type { OrdersQuery, OrderStatus, PaymentStatus, AdminOrderPayload } from "@ordexe/shared/types/order";
 import { toastMutationError } from "@/lib/mutation-errors";
 
 export const ordersKeys = {

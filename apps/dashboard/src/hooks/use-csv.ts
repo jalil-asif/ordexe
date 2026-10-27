@@ -10,11 +10,11 @@ import {
   downloadCustomerTemplate,
   type CsvImportResult,
 } from '@/services/csv.service';
-import { ProductsQuery } from '@/types/product';
-import { OrdersQuery } from '@/types/order';
-import { CustomersQuery } from '@/types/customer';
+import { ProductsQuery } from '@ordexe/shared/types/product';
+import { OrdersQuery } from '@ordexe/shared/types/order';
+import { CustomersQuery } from '@ordexe/shared/types/customer';
 import { customersKeys } from '@/hooks/use-customers';
-import { ApiError } from '@/lib/https';
+import { ApiError } from '@ordexe/shared/lib/https';
 import { usePlanLimitHandler } from '@/hooks/use-plan-limit-handler';
 import { storefrontSectionsQueryKey } from '@/lib/query-keys';
 

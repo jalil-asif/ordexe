@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getAuthNonce, verifyGoogleCredential } from "@/services/auth.service";
 import { useAuthLogin } from "@/hooks/use-auth";
-import { ApiError } from "@/lib/https";
+import { ApiError } from "@ordexe/shared/lib/https";
 import {
   ROUTES,
   getSafeCallbackUrl,

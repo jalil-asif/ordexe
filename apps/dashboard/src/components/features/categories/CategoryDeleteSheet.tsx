@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/sheet";
 import { toast } from "sonner";
 import { useDeleteCategory } from "@/hooks/use-categories";
-import type { ProductCategory } from "@/types/product";
+import type { ProductCategory } from "@ordexe/shared/types/product";
 
 interface CategoryDeleteSheetProps {
   storeId: string;

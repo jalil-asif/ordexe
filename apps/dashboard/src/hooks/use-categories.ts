@@ -15,8 +15,8 @@ import {
   type CreateCategoryPayload,
   type UpdateCategoryPayload,
 } from "@/services/category.service";
-import type { ProductCategory } from "@/types/product";
-import type { ApiError } from "@/lib/https";
+import type { ProductCategory } from "@ordexe/shared/types/product";
+import type { ApiError } from "@ordexe/shared/lib/https";
 import { storefrontSectionsQueryKey } from "@/lib/query-keys";
 
 export const categoriesQueryKey = (storeId: string) =>

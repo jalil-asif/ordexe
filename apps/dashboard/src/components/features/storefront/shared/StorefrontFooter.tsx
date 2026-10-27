@@ -2,11 +2,11 @@
 
 import React from "react";
 import { usePathname } from "next/navigation";
-import { usePublicLanding } from "@/hooks/use-storefront";
+import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { StoreAppearance } from "@/types/storefront";
+import type { StoreAppearance } from "@ordexe/shared/types/storefront";
 import Image from "next/image";
-import { APP_URL } from "@/lib/constants";
+import { APP_URL } from "@ordexe/shared/lib/constants";
 import { StoreSocialLinks } from "./StoreSocialLinks";
 
 // Absolute: the storefront may be on a store subdomain or custom domain.

@@ -3,7 +3,7 @@
 import { use } from "react";
 import { InvoiceView } from "@/components/features/orders/InvoiceView";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
-import { usePublicOrder } from "@/hooks/use-storefront";
+import { usePublicOrder } from "@ordexe/shared/storefront-api/hooks";
 
 export default function PublicInvoicePage({
   params,

@@ -1,13 +1,10 @@
 import React from "react";
 import type { Metadata } from "next";
 import { ProductDetailsClient } from "@/components/features/storefront/product/ProductDetailsClient";
-import {
-  getCachedPublicLandingData,
-  getCachedPublicProductDetail,
-} from "@/services/storefront.service";
-import { richTextToPlainText } from "@/lib/rich-text";
+import { getCachedPublicLandingData, getCachedPublicProductDetail } from "@ordexe/shared/storefront-api/public";
+import { richTextToPlainText } from "@ordexe/shared/lib/rich-text";
 import { getStorefrontBase } from "@/lib/storefront-base.server";
-import { storefrontOrigin, storefrontPath } from "@/lib/storefront-path";
+import { storefrontOrigin, storefrontPath } from "@ordexe/shared/lib/storefront-path";
 import { orNotFound } from "@/lib/storefront-fetch";
 
 interface PageProps {

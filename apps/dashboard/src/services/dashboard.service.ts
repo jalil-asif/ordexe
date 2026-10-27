@@ -1,4 +1,4 @@
-import { api } from "@/lib/https";
+import { api } from "@ordexe/shared/lib/https";
 import type { DashboardData, DashboardRange } from "@/types/dashboard";
 
 export const getDashboard = (storeId: string, days: DashboardRange) =>

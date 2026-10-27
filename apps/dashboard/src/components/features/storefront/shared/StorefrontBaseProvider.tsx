@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, type ReactNode } from "react";
-import { storefrontPath, type StorefrontBase } from "@/lib/storefront-path";
+import { storefrontPath, type StorefrontBase } from "@ordexe/shared/lib/storefront-path";
 
 const StorefrontBaseContext = createContext<StorefrontBase | null>(null);
 

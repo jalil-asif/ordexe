@@ -13,7 +13,7 @@ import {
   storeFormSchema,
   type StoreFormValues,
 } from "@/schemas/onboarding.schema";
-import { DEFAULT_BRAND_COLOR } from "@/lib/constants";
+import { DEFAULT_BRAND_COLOR } from "@ordexe/shared/lib/constants";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
 import { type LocationResult } from "@/services/location.service";
 

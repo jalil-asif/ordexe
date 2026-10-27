@@ -9,7 +9,7 @@
  * With NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN unset, everything is the app and
  * storefronts stay at `/<slug>` (path mode, used in local development).
  */
-import { RESERVED_STORE_SLUGS } from "@/lib/reserved-slugs";
+import { RESERVED_STORE_SLUGS } from "./reserved-slugs";
 
 export const ROOT_DOMAIN = (
   process.env.NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN ?? ""

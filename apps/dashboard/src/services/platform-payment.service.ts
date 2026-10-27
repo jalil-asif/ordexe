@@ -1,4 +1,4 @@
-import { api } from "@/lib/https";
+import { api } from "@ordexe/shared/lib/https";
 import type {
   Paginated,
   PaymentRequestsQuery,

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useProducts } from "@/hooks/use-products";
-import type { Product, ProductVariant } from "@/types/product";
+import type { Product, ProductVariant } from "@ordexe/shared/types/product";
 import {
   Dialog,
   DialogContent,
@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, SearchIcon, PlusIcon, ChevronLeftIcon } from "lucide-react";
 import Image from "next/image";
 import { useStore } from "@/hooks/use-stores";
-import { getCurrencySymbol } from "@/lib/utils";
+import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 export interface SelectedProductItem {
   product: Product;

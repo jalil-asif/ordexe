@@ -14,11 +14,11 @@ import {
   OrderSummaryTotals,
   ORDER_STATUS_COLORS,
   PAYMENT_STATUS_COLORS,
-} from "@/types/order";
+} from "@ordexe/shared/types/order";
 import { format } from "date-fns";
 import Link from "next/link";
 import { useStore } from "@/hooks/use-stores";
-import { getCurrencySymbol } from "@/lib/utils";
+import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 interface OrderSummaryOrdersTableProps {
   storeId: string;

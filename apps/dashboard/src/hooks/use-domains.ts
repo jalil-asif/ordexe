@@ -6,7 +6,7 @@ import {
   verifyStoreDomain,
 } from "@/services/domain.service";
 import { storeQueryKey, storesQueryKey } from "@/hooks/use-stores";
-import type { ApiError } from "@/lib/https";
+import type { ApiError } from "@ordexe/shared/lib/https";
 import { DOMAIN_STATUS, type StoreDomain } from "@/types/domain";
 
 export const domainKeys = {

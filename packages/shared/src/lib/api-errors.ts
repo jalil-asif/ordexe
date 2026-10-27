@@ -1,4 +1,4 @@
-import { ApiError } from "@/lib/https";
+import { ApiError } from "./https";
 
 /** Error codes the API sends for plan limits (see `ApiError.code`). */
 export const PLAN_LIMIT_REACHED = "PLAN_LIMIT_REACHED";

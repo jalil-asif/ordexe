@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ORDER_STATUS, PAYMENT_STATUS, OrderStatus, PaymentStatus } from "@/types/order";
+import { ORDER_STATUS, PAYMENT_STATUS, OrderStatus, PaymentStatus } from "@ordexe/shared/types/order";
 import { format } from "date-fns";
 import { CalendarIcon, ChevronDownIcon, ListFilterIcon } from "lucide-react";
 import { DateRange } from "react-day-picker";

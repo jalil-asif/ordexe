@@ -3,15 +3,15 @@
 import {
   usePublicLanding,
   usePublicProductPages,
-} from "@/hooks/use-storefront";
+} from "@ordexe/shared/storefront-api/hooks";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getBrandColor } from "@/lib/utils";
+import { getBrandColor } from "@ordexe/shared/lib/format";
 import {
   STOREFRONT_SECTION_LAYOUT,
   type PublicLandingData,
   type StorefrontProduct,
-} from "@/types/storefront";
+} from "@ordexe/shared/types/storefront";
 import { ProductCard } from "../shared/ProductCard";
 import { StorefrontEmptyState } from "../shared/StorefrontEmptyState";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";

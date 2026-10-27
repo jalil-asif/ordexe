@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatMoney } from "@/lib/utils";
+import { formatMoney } from "@ordexe/shared/lib/format";
 import type { DashboardData } from "@/types/dashboard";
 
 export function TopProductsCard({

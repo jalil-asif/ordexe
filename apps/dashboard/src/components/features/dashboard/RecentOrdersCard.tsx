@@ -6,8 +6,8 @@ import { ArrowUpRight, ShoppingBag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatMoney } from "@/lib/utils";
-import { ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from "@/types/order";
+import { formatMoney } from "@ordexe/shared/lib/format";
+import { ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from "@ordexe/shared/types/order";
 import type { DashboardData } from "@/types/dashboard";
 import { statusLabel } from "./dashboard-format";
 

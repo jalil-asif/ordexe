@@ -10,15 +10,15 @@ import { useRouter } from "next/navigation";
 import { useCreateStore, useUpdateStore } from "@/hooks/use-stores";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
-import { BRAND_COLORS, DEFAULT_BRAND_COLOR } from "@/lib/constants";
+import { BRAND_COLORS, DEFAULT_BRAND_COLOR } from "@ordexe/shared/lib/constants";
 import type { StoreFormValues } from "@/schemas/onboarding.schema";
 import { useDropzone } from "react-dropzone";
 import { useCallback, useState, useEffect } from "react";
 import { useImageUpload } from "@/hooks/use-media";
-import type { Store as StoreType } from "@/types/store";
-import type { ApiError } from "@/lib/https";
+import type { Store as StoreType } from "@ordexe/shared/types/store";
+import type { ApiError } from "@ordexe/shared/lib/https";
 import Image from "next/image";
-import { storeAddressParts } from "@/lib/storefront-host";
+import { storeAddressParts } from "@ordexe/shared/lib/storefront-host";
 
 export function StoreCreateForm() {
   const address = storeAddressParts();

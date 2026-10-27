@@ -1,19 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import { usePublicLanding } from "@/hooks/use-storefront";
+import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   STOREFRONT_SECTION_LAYOUT,
   STOREFRONT_SECTION_TYPE,
   type PublicLandingData,
-} from "@/types/storefront";
+} from "@ordexe/shared/types/storefront";
 import { ProductCard } from "../shared/ProductCard";
 import { notFound } from "next/navigation";
 import { SectionCountdown } from "../shared/SectionCountdown";
 import ProductCategories from "./ProductCategories";
 import { Card, CardContent } from "@/components/ui/card";
-import { safeHref, safeMediaUrl } from "@/lib/safe-url";
+import { safeHref, safeMediaUrl } from "@ordexe/shared/lib/safe-url";
 
 interface StorefrontClientProps {
   storeSlug: string;

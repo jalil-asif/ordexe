@@ -14,7 +14,7 @@ import {
   generateDiscountCode as generateDiscountCodeService,
 } from "@/services/discount.service";
 import type { Discount, CreateDiscountPayload, UpdateDiscountPayload } from "@/types/discount";
-import type { ApiError } from "@/lib/https";
+import type { ApiError } from "@ordexe/shared/lib/https";
 
 export const discountsQueryKey = (storeId: string) =>
   ["stores", storeId, "discounts"] as const;

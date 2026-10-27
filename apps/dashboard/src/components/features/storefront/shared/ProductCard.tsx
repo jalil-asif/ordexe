@@ -10,13 +10,13 @@ import {
   type StorefrontSectionLayout,
   type StorefrontProduct,
   type StorefrontProductVariant,
-} from "@/types/storefront";
+} from "@ordexe/shared/types/storefront";
 import Image from "next/image";
 import Link from "next/link";
-import { formatMoney, getBrandColor } from "@/lib/utils";
-import { DEFAULT_BRAND_COLOR, SUCCESS_COLOR } from "@/lib/constants";
-import { usePublicLanding } from "@/hooks/use-storefront";
-import { richTextToPlainText } from "@/lib/rich-text";
+import { formatMoney, getBrandColor } from "@ordexe/shared/lib/format";
+import { DEFAULT_BRAND_COLOR, SUCCESS_COLOR } from "@ordexe/shared/lib/constants";
+import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
+import { richTextToPlainText } from "@ordexe/shared/lib/rich-text";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 export type ProductVariant = StorefrontProductVariant;

@@ -13,8 +13,8 @@ import {
   updateProduct as updateProductService,
   deleteProduct as deleteProductService,
 } from "@/services/product.service";
-import type { Product, ProductsQuery } from "@/types/product";
-import type { ApiError } from "@/lib/https";
+import type { Product, ProductsQuery } from "@ordexe/shared/types/product";
+import type { ApiError } from "@ordexe/shared/lib/https";
 
 export const productsQueryKey = (storeId: string, query?: ProductsQuery) =>
   query !== undefined

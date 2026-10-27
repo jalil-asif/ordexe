@@ -204,7 +204,7 @@ export interface StoreBilling {
 /*                                 Plan limits                                */
 /* -------------------------------------------------------------------------- */
 
-export { PLAN_LIMIT_REACHED, FEATURE_NOT_AVAILABLE } from "@/lib/api-errors";
+export { PLAN_LIMIT_REACHED, FEATURE_NOT_AVAILABLE } from "@ordexe/shared/lib/api-errors";
 
 /** `GET /stores/:storeId/billing/entitlements`, readable by every member. */
 export interface StoreEntitlements {

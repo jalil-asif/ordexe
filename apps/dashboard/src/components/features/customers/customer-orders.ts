@@ -1,4 +1,4 @@
-import type { Order } from "@/types/order";
+import type { Order } from "@ordexe/shared/types/order";
 
 /** A customer's orders, newest first (the API returns them unsorted). */
 export function sortOrdersNewestFirst(orders: Order[] | undefined): Order[] {

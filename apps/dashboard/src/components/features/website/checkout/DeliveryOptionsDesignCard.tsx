@@ -11,8 +11,8 @@ import {
   useUpdateDeliveryOption,
   useReorderDeliveryOptions,
 } from "@/hooks/use-delivery-options";
-import type { DeliveryOption } from "@/types/storefront";
-import { DELIVERY_OPTION_TYPE } from "@/types/storefront";
+import type { DeliveryOption } from "@ordexe/shared/types/storefront";
+import { DELIVERY_OPTION_TYPE } from "@ordexe/shared/types/storefront";
 import { MOVE_DIRECTION, type MoveDirection } from "../shared/ReorderButtons";
 
 interface DeliveryOptionsDesignCardProps {

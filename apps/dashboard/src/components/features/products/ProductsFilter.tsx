@@ -13,7 +13,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { useCategories } from "@/hooks/use-categories";
 import { useProductFilterStore } from "@/store/use-product-filter-store";
-import { PRODUCT_TYPE, type ProductType, PRODUCT_VISIBILITY } from "@/types/product";
+import { PRODUCT_TYPE, type ProductType, PRODUCT_VISIBILITY } from "@ordexe/shared/types/product";
 
 interface ProductsFilterProps {
   storeId: string;

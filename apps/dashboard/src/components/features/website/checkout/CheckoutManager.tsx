@@ -9,8 +9,8 @@ import {
   useCheckoutFields,
   useSeedCheckoutFields,
 } from "@/hooks/use-website-design";
-import type { CheckoutField } from "@/types/storefront";
-import { CHECKOUT_FIELD_SECTION } from "@/types/storefront";
+import type { CheckoutField } from "@ordexe/shared/types/storefront";
+import { CHECKOUT_FIELD_SECTION } from "@ordexe/shared/types/storefront";
 import { useDesignStoreId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";
 import { CheckoutFieldRow } from "./CheckoutFieldRow";

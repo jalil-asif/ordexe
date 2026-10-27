@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useUpdateCheckoutField } from "@/hooks/use-website-design";
-import type { CheckoutField } from "@/types/storefront";
+import type { CheckoutField } from "@ordexe/shared/types/storefront";
 import { useDesignStoreId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";
 

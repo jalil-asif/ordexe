@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getUser } from "@/services/auth.service";
 import type { User } from "@/types/user";
-import { ApiError } from "@/lib/https";
+import { ApiError } from "@ordexe/shared/lib/https";
 
 export const authQueryKey = ["auth", "user"] as const;
 

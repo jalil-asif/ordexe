@@ -17,7 +17,7 @@ import {
 } from "@/services/team.service";
 import { authQueryKey } from "@/hooks/use-auth";
 import { storesQueryKey } from "@/hooks/use-stores";
-import type { ApiError } from "@/lib/https";
+import type { ApiError } from "@ordexe/shared/lib/https";
 import type { InviteMemberPayload, StoreRole } from "@/types/team";
 
 export const teamKeys = {

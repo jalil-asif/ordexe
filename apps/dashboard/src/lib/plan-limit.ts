@@ -1,6 +1,6 @@
-import { ApiError } from "@/lib/https";
+import { ApiError } from "@ordexe/shared/lib/https";
 import { SUBSCRIPTION_FEATURES } from "@/data/subscription-plans";
-import { FEATURE_NOT_AVAILABLE, isPlanLimitError } from "@/lib/api-errors";
+import { FEATURE_NOT_AVAILABLE, isPlanLimitError } from "@ordexe/shared/lib/api-errors";
 import type { PlanLimitErrorDetails } from "@/types/billing";
 import type { SubscriptionFeatureKey } from "@/types/subscription";
 

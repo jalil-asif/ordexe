@@ -1,5 +1,5 @@
-import type { ProductCategory } from "@/types/product";
-import { api } from "@/lib/https";
+import type { ProductCategory } from "@ordexe/shared/types/product";
+import { api } from "@ordexe/shared/lib/https";
 
 export const getCategories = (storeId: string) => {
   return api.get<ProductCategory[]>(`/stores/${storeId}/categories`);

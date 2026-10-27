@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn, formatMoney } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { formatMoney } from "@ordexe/shared/lib/format";
 import type { DashboardData } from "@/types/dashboard";
 import { shortDay, weekday } from "./dashboard-format";
 

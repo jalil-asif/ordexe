@@ -5,7 +5,7 @@ import { User } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { StoreAppearance } from "@/types/storefront";
+import type { StoreAppearance } from "@ordexe/shared/types/storefront";
 import { DesignCard } from "../shared/DesignCard";
 import { AppearanceImageDropzone } from "./AppearanceImageDropzone";
 

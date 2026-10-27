@@ -7,11 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getBrandColor } from "@/lib/utils";
+import { getBrandColor } from "@ordexe/shared/lib/format";
 import {
   getStorefrontDisplayAddress,
   getStorefrontUrl,
-} from "@/lib/storefront-url";
+} from "@ordexe/shared/lib/storefront-url";
 
 interface StoreHeaderProps {
   storeId: string;

@@ -1,5 +1,5 @@
-import { api } from "@/lib/https";
-import type { Customer, CustomersQuery, PaginatedCustomersResponse } from "@/types/customer";
+import { api } from "@ordexe/shared/lib/https";
+import type { Customer, CustomersQuery, PaginatedCustomersResponse } from "@ordexe/shared/types/customer";
 
 export const getCustomers = async (storeId: string, query: CustomersQuery) => {
   const params = new URLSearchParams();

@@ -19,7 +19,7 @@ import {
   useApprovePaymentRequest,
   useRejectPaymentRequest,
 } from "@/hooks/use-platform-payments";
-import { formatApiErrorDetails } from "@/lib/https";
+import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
 import { formatAmount, formatBillingCycle } from "@/lib/subscription";
 import type { PlatformPaymentRequest } from "@/types/billing";
 

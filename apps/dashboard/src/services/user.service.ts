@@ -1,5 +1,5 @@
 import type { User, UpdateUserPayload } from "@/types/user";
-import { api } from "@/lib/https";
+import { api } from "@ordexe/shared/lib/https";
 
 export const getUser = () => {
   return api.get<User>("/users/me");

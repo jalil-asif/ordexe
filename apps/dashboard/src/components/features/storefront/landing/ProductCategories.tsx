@@ -1,6 +1,6 @@
 "use client";
 
-import { ProductCategory } from "@/types/product";
+import { ProductCategory } from "@ordexe/shared/types/product";
 import Image from "next/image";
 import Link from "next/link";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";

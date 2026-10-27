@@ -3,7 +3,7 @@ import axios, {
   type AxiosRequestConfig,
   type AxiosResponse,
 } from "axios";
-import { internalApiHeaders } from "@/lib/internal-api";
+import { internalApiHeaders } from "./internal-api";
 
 export interface ApiErrorDetail {
   field: string;

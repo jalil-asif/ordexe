@@ -1,10 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { CheckoutClient } from "@/components/features/storefront/checkout/CheckoutClient";
-import {
-  getCachedPublicCheckoutConfig,
-  getCachedPublicLandingData,
-} from "@/services/storefront.service";
+import { getCachedPublicCheckoutConfig, getCachedPublicLandingData } from "@ordexe/shared/storefront-api/public";
 
 interface PageProps {
   params: Promise<{

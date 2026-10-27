@@ -8,7 +8,7 @@ import type {
   FieldErrors,
 } from "react-hook-form";
 import type { CreateProductFormValues } from "@/schemas/product.schema";
-import { PRODUCT_TYPE, type ProductType } from "@/types/product";
+import { PRODUCT_TYPE, type ProductType } from "@ordexe/shared/types/product";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {

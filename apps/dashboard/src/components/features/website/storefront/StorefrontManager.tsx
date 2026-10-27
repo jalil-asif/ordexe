@@ -8,7 +8,7 @@ import {
   useReorderStorefrontSections,
 } from "@/hooks/use-website-design";
 import { useDesignStoreId } from "../store-design-context";
-import { STOREFRONT_SECTION_TYPE } from "@/types/storefront";
+import { STOREFRONT_SECTION_TYPE } from "@ordexe/shared/types/storefront";
 import type { MoveDirection } from "../shared/ReorderButtons";
 import { AddSectionControl } from "./AddSectionControl";
 import {

@@ -2,8 +2,8 @@ import { headers } from "next/headers";
 import { Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { APP_URL } from "@/lib/constants";
-import { STOREFRONT_HEADERS } from "@/lib/storefront-host";
+import { APP_URL } from "@ordexe/shared/lib/constants";
+import { STOREFRONT_HEADERS } from "@ordexe/shared/lib/storefront-host";
 
 export default async function DomainNotConnected() {
   const host = (await headers()).get(STOREFRONT_HEADERS.host) ?? "This domain";

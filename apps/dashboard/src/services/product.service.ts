@@ -2,8 +2,8 @@ import type {
   Product,
   ProductsQuery,
   PaginatedProductsResponse,
-} from "@/types/product";
-import { api } from "@/lib/https";
+} from "@ordexe/shared/types/product";
+import { api } from "@ordexe/shared/lib/https";
 
 export const getProducts = (storeId: string, query?: ProductsQuery) => {
   const params = new URLSearchParams();

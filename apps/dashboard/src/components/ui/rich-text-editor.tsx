@@ -34,7 +34,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { isRichTextEmpty, toRichTextHtml } from "@/lib/rich-text";
+import { isRichTextEmpty, toRichTextHtml } from "@ordexe/shared/lib/rich-text";
 
 interface RichTextEditorProps {
   id?: string;

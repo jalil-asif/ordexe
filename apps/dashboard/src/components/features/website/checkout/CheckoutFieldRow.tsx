@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useUpdateCheckoutField } from "@/hooks/use-website-design";
-import type { CheckoutField } from "@/types/storefront";
+import type { CheckoutField } from "@ordexe/shared/types/storefront";
 import { useDesignStoreId } from "../store-design-context";
 
 interface CheckoutFieldRowProps {

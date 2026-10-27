@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { INVALID_PHONE_MESSAGE, isValidPhone } from "@/lib/phone";
+import { INVALID_PHONE_MESSAGE, isValidPhone } from "@ordexe/shared/lib/phone";
 
 export const customerFormSchema = z.object({
   name: z.string().min(1, "Name is required"),

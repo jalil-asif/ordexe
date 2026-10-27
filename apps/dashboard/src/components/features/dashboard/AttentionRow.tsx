@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { Clock, Gauge, PackageX, Wallet } from "lucide-react";
-import { formatMoney } from "@/lib/utils";
+import { formatMoney } from "@ordexe/shared/lib/format";
 import type { DashboardData } from "@/types/dashboard";
 
 interface Item {

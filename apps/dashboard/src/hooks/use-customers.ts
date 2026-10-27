@@ -7,7 +7,7 @@ import {
   deleteCustomer,
   bulkDeleteCustomers,
 } from '@/services/customer.service';
-import type { CustomersQuery } from '@/types/customer';
+import type { CustomersQuery } from '@ordexe/shared/types/customer';
 import { toastMutationError } from "@/lib/mutation-errors";
 
 export const customersKeys = {

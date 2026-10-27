@@ -13,7 +13,7 @@ import {
 import type {
   StorefrontSection,
   ProductCategoryConfig,
-} from "@/types/storefront";
+} from "@ordexe/shared/types/storefront";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import { LayoutStyleToggle } from "../../shared/LayoutStyleToggle";

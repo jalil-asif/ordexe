@@ -10,7 +10,7 @@ import {
   useUpdateStoreMenu,
   useDeleteStoreMenu,
 } from "@/hooks/use-website-design";
-import type { StoreMenu } from "@/types/storefront";
+import type { StoreMenu } from "@ordexe/shared/types/storefront";
 import { useDesignStoreId } from "../store-design-context";
 import {
   ReorderButtons,

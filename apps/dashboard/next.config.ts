@@ -63,6 +63,8 @@ const nextConfig: NextConfig = {
   // Trace from the workspace root so shared packages and the pnpm store
   // end up in .next/standalone.
   outputFileTracingRoot: path.join(__dirname, "../../"),
+  // Workspace packages ship TypeScript source.
+  transpilePackages: ["@ordexe/shared"],
   // Lets `<slug>.localhost:3000` load dev assets when testing store subdomains.
   allowedDevOrigins: ["*.localhost"],
   images: {

@@ -34,14 +34,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useCustomer, useDeleteCustomer } from "@/hooks/use-customers";
 import { useStore } from "@/hooks/use-stores";
-import { formatMoney } from "@/lib/utils";
+import { formatMoney } from "@ordexe/shared/lib/format";
 import {
   ORDER_STATUS_COLORS,
   PAYMENT_STATUS_COLORS,
   type Order,
-} from "@/types/order";
+} from "@ordexe/shared/types/order";
 import { lastDeliveryAddress, sortOrdersNewestFirst } from "./customer-orders";
-import { whatsAppLink } from "@/lib/whatsapp";
+import { whatsAppLink } from "@ordexe/shared/lib/whatsapp";
 
 interface CustomerDetailViewProps {
   storeId: string;

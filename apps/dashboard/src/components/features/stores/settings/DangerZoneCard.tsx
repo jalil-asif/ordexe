@@ -10,7 +10,7 @@ import { useDeleteStore } from "@/hooks/use-stores";
 import { useStoreMemberRole } from "@/hooks/use-team";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import type { Store } from "@/types/store";
+import type { Store } from "@ordexe/shared/types/store";
 
 interface DangerZoneCardProps {
   store: Store;

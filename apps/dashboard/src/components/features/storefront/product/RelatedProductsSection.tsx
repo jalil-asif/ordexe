@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
-import { usePublicProducts } from "@/hooks/use-storefront";
+import { usePublicProducts } from "@ordexe/shared/storefront-api/hooks";
 import { ProductCard } from "../shared/ProductCard";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, FreeMode } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
-import { STOREFRONT_SECTION_LAYOUT } from "@/types/storefront";
+import { STOREFRONT_SECTION_LAYOUT } from "@ordexe/shared/types/storefront";
 import "swiper/css/free-mode";
 
 interface RelatedProductsSectionProps {

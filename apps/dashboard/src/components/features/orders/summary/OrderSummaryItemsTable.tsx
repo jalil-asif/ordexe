@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/table";
 import { Card } from "@/components/ui/card";
 import { PackageOpen } from "lucide-react";
-import { OrderSummaryItemQuantity } from "@/types/order";
+import { OrderSummaryItemQuantity } from "@ordexe/shared/types/order";
 
 interface OrderSummaryItemsTableProps {
   items: OrderSummaryItemQuantity[];

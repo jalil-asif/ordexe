@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { sanitizeRichText } from "@/lib/rich-text";
+import { sanitizeRichText } from "@ordexe/shared/lib/rich-text";
 
 interface RichTextContentProps {
   /** Stored rich text (HTML) or legacy plain text. */

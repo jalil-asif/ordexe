@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
-import type { StorefrontBase } from "@/lib/storefront-path";
-import { STOREFRONT_HEADERS } from "@/lib/storefront-host";
+import type { StorefrontBase } from "@ordexe/shared/lib/storefront-path";
+import { STOREFRONT_HEADERS } from "@ordexe/shared/lib/storefront-host";
 
 /** How this storefront request is addressed. Server components only. */
 export async function getStorefrontBase(slug: string): Promise<StorefrontBase> {

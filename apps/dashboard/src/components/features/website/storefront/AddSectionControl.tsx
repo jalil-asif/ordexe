@@ -19,7 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { STOREFRONT_SECTION_TYPE, type StorefrontSectionType } from "@/types/storefront";
+import { STOREFRONT_SECTION_TYPE, type StorefrontSectionType } from "@ordexe/shared/types/storefront";
 import {
   AddCategorySectionForm,
   AddLinkSectionForm,

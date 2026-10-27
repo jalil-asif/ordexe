@@ -10,7 +10,7 @@ import {
   customerFormSchema,
   type CustomerFormValues,
 } from "@/schemas/customer.schema";
-import type { Customer } from "@/types/customer";
+import type { Customer } from "@ordexe/shared/types/customer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";

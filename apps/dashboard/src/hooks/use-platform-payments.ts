@@ -11,7 +11,7 @@ import {
 } from "@/services/platform-payment.service";
 import { useAuth } from "@/hooks/use-auth";
 import { billingKeys } from "@/hooks/use-billing";
-import type { ApiError } from "@/lib/https";
+import type { ApiError } from "@ordexe/shared/lib/https";
 import {
   PAYMENT_REQUEST_STATUS,
   type PaymentRequestsQuery,

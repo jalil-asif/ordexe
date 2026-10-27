@@ -10,7 +10,7 @@ import {
   useUpdateStorefrontSection,
   useDeleteStorefrontSection,
 } from "@/hooks/use-website-design";
-import type { StorefrontSection, LinkConfig } from "@/types/storefront";
+import type { StorefrontSection, LinkConfig } from "@ordexe/shared/types/storefront";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import {

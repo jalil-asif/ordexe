@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DeliveryOptionsTable } from "./DeliveryOptionsTable";
 import { DeliveryOptionDialog } from "./DeliveryOptionDialog";
 import { useDeliveryOptions } from "@/hooks/use-delivery-options";
-import type { DeliveryOption } from "@/types/storefront";
+import type { DeliveryOption } from "@ordexe/shared/types/storefront";
 
 interface DeliveryOptionsViewProps {
   storeId: string;

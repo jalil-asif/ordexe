@@ -1,10 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getRequestHost } from "@/lib/request-host.server";
 import { resolveHostCached } from "@/lib/resolve-host-cache";
-import {
-  getPublicLandingData,
-  getPublicProducts,
-} from "@/services/storefront.service";
+import { getPublicLandingData, getPublicProducts } from "@ordexe/shared/storefront-api/public";
 
 const MARKETING_PAGES = ["/", "/pricing", "/contact", "/privacy", "/terms", "/security"];
 const PAGE_SIZE = 50;

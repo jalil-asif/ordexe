@@ -1,12 +1,9 @@
 import React from "react";
 import type { Metadata } from "next";
 import { CategoryProductsClient } from "@/components/features/storefront/category/CategoryProductsClient";
-import {
-  getCachedPublicCategoryProducts,
-  getCachedPublicLandingData,
-} from "@/services/storefront.service";
+import { getCachedPublicCategoryProducts, getCachedPublicLandingData } from "@ordexe/shared/storefront-api/public";
 import { getStorefrontBase } from "@/lib/storefront-base.server";
-import { storefrontPath } from "@/lib/storefront-path";
+import { storefrontPath } from "@ordexe/shared/lib/storefront-path";
 import { notFound } from "next/navigation";
 import { orNotFound } from "@/lib/storefront-fetch";
 

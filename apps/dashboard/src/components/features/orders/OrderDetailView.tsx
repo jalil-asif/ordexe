@@ -19,8 +19,8 @@ import {
   useUpdatePaymentStatus,
 } from "@/hooks/use-orders";
 import { useStore } from "@/hooks/use-stores";
-import { getCurrencySymbol } from "@/lib/utils";
-import { getStorefrontUrl } from "@/lib/storefront-url";
+import { getCurrencySymbol } from "@ordexe/shared/lib/format";
+import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,10 +44,10 @@ import {
   type OrderStatus,
   type PaymentStatus,
   type OrderItem,
-} from "@/types/order";
+} from "@ordexe/shared/types/order";
 import Image from "next/image";
 import { toast } from "sonner";
-import { whatsAppLink } from "@/lib/whatsapp";
+import { whatsAppLink } from "@ordexe/shared/lib/whatsapp";
 
 const ORDER_STATUSES: OrderStatus[] = Object.values(ORDER_STATUS);
 

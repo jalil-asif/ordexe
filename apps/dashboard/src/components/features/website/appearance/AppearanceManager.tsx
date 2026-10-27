@@ -7,11 +7,11 @@ import { Loader2, SaveIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppearance, useUpdateAppearance } from "@/hooks/use-website-design";
-import type { StoreAppearance } from "@/types/storefront";
+import type { StoreAppearance } from "@ordexe/shared/types/storefront";
 import { useDesignStoreId } from "../store-design-context";
 import { ProfileCard } from "./ProfileCard";
 import { BrandCard } from "./BrandCard";
-import { DEFAULT_BRAND_COLOR } from "@/lib/constants";
+import { DEFAULT_BRAND_COLOR } from "@ordexe/shared/lib/constants";
 import { AdvancedOptionsCard } from "./AdvancedOptionsCard";
 
 export function AppearanceManager() {

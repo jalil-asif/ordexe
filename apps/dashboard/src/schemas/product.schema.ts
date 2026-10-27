@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { PRODUCT_TYPE } from "@/types/product";
+import { PRODUCT_TYPE } from "@ordexe/shared/types/product";
 
 export const productImageSchema = z.object({
   url: z.string().url("Must be a valid URL"),

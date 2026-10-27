@@ -7,7 +7,7 @@ import {
   PAYMENT_STATUS,
   PAYMENT_STATUS_COLORS,
   type PublicOrder,
-} from "@/types/order";
+} from "@ordexe/shared/types/order";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatMoney } from "@/lib/utils";
+import { formatMoney } from "@ordexe/shared/lib/format";
 
 interface InvoiceViewProps {
   order: PublicOrder;

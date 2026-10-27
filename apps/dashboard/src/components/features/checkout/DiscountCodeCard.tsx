@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatMoney } from "@/lib/utils";
-import { useValidateDiscountCode } from "@/hooks/use-storefront";
-import type { DiscountQuotePayload } from "@/services/storefront.service";
+import { formatMoney } from "@ordexe/shared/lib/format";
+import { useValidateDiscountCode } from "@ordexe/shared/storefront-api/hooks";
+import type { DiscountQuotePayload } from "@ordexe/shared/storefront-api/public";
 
 /** The discount the order will get, as quoted by the server. */
 export interface AppliedDiscount {

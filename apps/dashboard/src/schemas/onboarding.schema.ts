@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { storeSlugSchema } from "@/schemas/store-slug.schema";
+import { storeSlugSchema } from "@ordexe/shared/schemas/store-slug.schema";
 
 export const storeFormSchema = z.object({
   name: z.string().min(2, "Store name must be at least 2 characters"),

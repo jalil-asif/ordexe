@@ -27,7 +27,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea";
 import { useSubscriptionPlans } from "@/hooks/use-billing";
 import { useGrantStorePlan } from "@/hooks/use-platform-stores";
-import { formatApiErrorDetails } from "@/lib/https";
+import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
 import { formatAmount, formatBillingCycle } from "@/lib/subscription";
 import { grantPlanFormSchema, type GrantPlanFormValues } from "@/schemas/platform.schema";
 import type { PlatformStore } from "@/types/billing";

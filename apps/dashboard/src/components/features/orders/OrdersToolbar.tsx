@@ -1,7 +1,7 @@
 "use client";
 
 import { useOrderFilterStore } from "@/store/use-order-filter-store";
-import { ORDER_STATUS } from "@/types/order";
+import { ORDER_STATUS } from "@ordexe/shared/types/order";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { CsvActionButton } from "@/components/features/csv/CsvActionButton";

@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ResolvedCheckoutFields } from "./checkout-fields";
 import type { CheckoutFormValues } from "./CheckoutForm";
-import { INVALID_PHONE_MESSAGE, isValidPhone } from "@/lib/phone";
+import { INVALID_PHONE_MESSAGE, isValidPhone } from "@ordexe/shared/lib/phone";
 
 interface CustomerFieldsCardProps {
   fields: ResolvedCheckoutFields;

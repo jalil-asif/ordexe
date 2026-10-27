@@ -1,5 +1,5 @@
-import { api } from "@/lib/https";
-import type { DeliveryOption, DeliveryOptionType } from "@/types/storefront";
+import { api } from "@ordexe/shared/lib/https";
+import type { DeliveryOption, DeliveryOptionType } from "@ordexe/shared/types/storefront";
 
 export interface CreateDeliveryOptionPayload {
   name: string;

@@ -11,7 +11,7 @@ import {
   updateUser as updateUserService,
 } from "@/services/user.service";
 import type { User, UpdateUserPayload } from "@/types/user";
-import type { ApiError } from "@/lib/https";
+import type { ApiError } from "@ordexe/shared/lib/https";
 import { authQueryKey } from "@/hooks/use-auth";
 
 export const userQueryKey = ["user", "me"] as const;

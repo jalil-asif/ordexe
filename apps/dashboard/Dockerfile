@@ -9,12 +9,14 @@ WORKDIR /app
 # Manifests only, so this layer stays cached until a dependency changes.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/dashboard/package.json apps/dashboard/
+COPY packages/shared/package.json packages/shared/
 # The app and the workspace packages it depends on; root tooling is skipped.
 RUN pnpm install --frozen-lockfile --filter "@ordexe/dashboard..."
 
 # ---- build ------------------------------------------------------------------
 FROM deps AS build
 COPY tsconfig.base.json ./
+COPY packages ./packages
 COPY apps/dashboard ./apps/dashboard
 # NEXT_PUBLIC_* values are inlined into the bundle at build time.
 ARG NEXT_PUBLIC_API_BASE_URL

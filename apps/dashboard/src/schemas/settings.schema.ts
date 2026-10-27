@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { storeSlugSchema } from "@/schemas/store-slug.schema";
+import { storeSlugSchema } from "@ordexe/shared/schemas/store-slug.schema";
 
 export type Currency = string;
 

@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { classifyHost, normalizeHost, type HostKind } from "@/lib/storefront-host";
+import { classifyHost, normalizeHost, type HostKind } from "@ordexe/shared/lib/storefront-host";
 
 /** The host this request was made to, its kind and its public origin. */
 export async function getRequestHost(): Promise<{

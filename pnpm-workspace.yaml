@@ -17,6 +17,9 @@ catalog:
   react-hook-form: ^7.72.1
   tailwindcss: ^4
   "@tailwindcss/postcss": ^4
+  axios: ^1.20.0
+  zod: ^4.3.6
+  isomorphic-dompurify: ^4.5.0
   eslint: ^9
   eslint-config-next: 16.3.8
   eslint-plugin-unused-imports: ^4.4.1

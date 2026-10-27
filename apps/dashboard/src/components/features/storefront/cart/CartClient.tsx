@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { usePublicLanding } from "@/hooks/use-storefront";
+import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Trash2Icon, PlusIcon, MinusIcon, ArrowRightIcon } from "lucide-react";
@@ -13,8 +13,8 @@ import {
   useStoreCartTotalPrice,
 } from "@/store/use-cart-store";
 import Image from "next/image";
-import { formatMoney } from "@/lib/utils";
-import type { PublicLandingData } from "@/types/storefront";
+import { formatMoney } from "@ordexe/shared/lib/format";
+import type { PublicLandingData } from "@ordexe/shared/types/storefront";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface CartClientProps {

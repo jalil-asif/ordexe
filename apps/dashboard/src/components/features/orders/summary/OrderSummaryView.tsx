@@ -12,7 +12,7 @@ import {
   PAYMENT_STATUS,
   OrderStatus,
   PaymentStatus,
-} from "@/types/order";
+} from "@ordexe/shared/types/order";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface OrderSummaryViewProps {

@@ -9,13 +9,13 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
-import type { ProductCategory } from "@/types/product";
-import type { StoreMenu } from "@/types/storefront";
+import type { ProductCategory } from "@ordexe/shared/types/product";
+import type { StoreMenu } from "@ordexe/shared/types/storefront";
 import {
   useStorefrontBase,
   useStorefrontPath,
 } from "@/components/features/storefront/shared/StorefrontBaseProvider";
-import { resolveStoreLink } from "@/lib/storefront-path";
+import { resolveStoreLink } from "@ordexe/shared/lib/storefront-path";
 
 interface StorefrontMenuBarProps {
   categories: ProductCategory[];

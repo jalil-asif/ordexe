@@ -1,4 +1,4 @@
-import { type CheckoutField, CHECKOUT_FIELD_SECTION } from "@/types/storefront";
+import { type CheckoutField, CHECKOUT_FIELD_SECTION } from "@ordexe/shared/types/storefront";
 
 export interface ResolvedCheckoutField {
   enabled: boolean;

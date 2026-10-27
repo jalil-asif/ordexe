@@ -29,7 +29,7 @@ import {
   DELIVERY_OPTION_TYPE,
   type DeliveryOption,
   type DeliveryOptionType,
-} from "@/types/storefront";
+} from "@ordexe/shared/types/storefront";
 
 interface DeliveryOptionDialogProps {
   storeId: string;

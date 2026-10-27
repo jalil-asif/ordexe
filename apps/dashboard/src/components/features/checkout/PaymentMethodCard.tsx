@@ -4,7 +4,7 @@ import {
   PAYMENT_METHOD_LABELS,
   PAYMENT_METHODS,
   type PaymentMethod,
-} from "@/types/order";
+} from "@ordexe/shared/types/order";
 
 interface PaymentMethodCardProps {
   value: PaymentMethod;

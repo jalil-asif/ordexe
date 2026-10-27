@@ -1,7 +1,7 @@
 "use client";
 
-import type { StorefrontProductVariant } from "@/types/storefront";
-import { formatMoney } from "@/lib/utils";
+import type { StorefrontProductVariant } from "@ordexe/shared/types/storefront";
+import { formatMoney } from "@ordexe/shared/lib/format";
 
 interface ProductVariantSelectorProps {
   variants: StorefrontProductVariant[];

@@ -10,7 +10,7 @@ import {
   STOREFRONT_SECTION_LAYOUT,
   STOREFRONT_SECTION_TYPE,
   type StorefrontSectionLayout,
-} from "@/types/storefront";
+} from "@ordexe/shared/types/storefront";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import { LayoutStyleToggle } from "../../shared/LayoutStyleToggle";

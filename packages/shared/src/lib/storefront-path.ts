@@ -1,5 +1,5 @@
-import { APP_URL } from "@/lib/constants";
-import { safeHref } from "@/lib/safe-url";
+import { APP_URL } from "./constants";
+import { safeHref } from "./safe-url";
 
 /**
  * How the current storefront request is addressed:

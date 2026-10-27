@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/sheet";
 import { toast } from "sonner";
 import { useDeleteProduct } from "@/hooks/use-products";
-import type { Product } from "@/types/product";
+import type { Product } from "@ordexe/shared/types/product";
 
 interface ProductDeleteSheetProps {
   storeId: string;

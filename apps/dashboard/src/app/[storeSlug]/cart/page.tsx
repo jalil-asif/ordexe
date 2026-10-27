@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { CartClient } from "@/components/features/storefront/cart/CartClient";
-import { getCachedPublicLandingData } from "@/services/storefront.service";
+import { getCachedPublicLandingData } from "@ordexe/shared/storefront-api/public";
 
 interface PageProps {
   params: Promise<{

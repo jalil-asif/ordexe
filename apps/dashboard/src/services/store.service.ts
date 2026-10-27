@@ -1,5 +1,5 @@
-import type { CreateStorePayload, Store, UpdateStorePayload } from "@/types/store";
-import { api } from "@/lib/https";
+import type { CreateStorePayload, Store, UpdateStorePayload } from "@ordexe/shared/types/store";
+import { api } from "@ordexe/shared/lib/https";
 
 export const createStore = (payload: CreateStorePayload) => {
   return api.post<Store>("/stores", payload);

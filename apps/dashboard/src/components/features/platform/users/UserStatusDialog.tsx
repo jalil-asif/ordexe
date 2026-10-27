@@ -15,7 +15,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useUpdatePlatformUserStatus } from "@/hooks/use-platform-users";
-import { formatApiErrorDetails } from "@/lib/https";
+import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
 import { USER_STATUS, type PlatformUser, type UserStatus } from "@/types/user";
 
 const MIN_REASON_LENGTH = 3;

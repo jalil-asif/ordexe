@@ -15,7 +15,7 @@ import {
 } from "@/services/billing.service";
 import { SUBSCRIPTION_PLANS } from "@/data/subscription-plans";
 import { mergePlanCatalog } from "@/lib/subscription";
-import type { ApiError } from "@/lib/https";
+import type { ApiError } from "@ordexe/shared/lib/https";
 import type { SubscriptionFeatureKey } from "@/types/subscription";
 import type {
   CreatePaymentRequestPayload,

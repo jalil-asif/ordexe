@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { ApiError } from "@/lib/https";
+import { ApiError } from "@ordexe/shared/lib/https";
 
 /**
  * Awaits a storefront fetch for a page's main content: a 404 from the API

@@ -12,9 +12,9 @@ import {
   discountQuoteQueryKey,
   usePlaceCheckoutOrder,
   usePublicLanding,
-} from "@/hooks/use-storefront";
-import type { CheckoutField, PublicLandingData } from "@/types/storefront";
-import { isPlanLimitError } from "@/lib/api-errors";
+} from "@ordexe/shared/storefront-api/hooks";
+import type { CheckoutField, PublicLandingData } from "@ordexe/shared/types/storefront";
+import { isPlanLimitError } from "@ordexe/shared/lib/api-errors";
 import {
   forgetRememberedCustomer,
   loadRememberedCustomer,

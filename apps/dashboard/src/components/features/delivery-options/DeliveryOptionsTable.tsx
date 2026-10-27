@@ -11,8 +11,8 @@ import {
   useDeleteDeliveryOption,
 } from "@/hooks/use-delivery-options";
 import { useStoreAccess } from "@/hooks/use-store-access";
-import type { DeliveryOption } from "@/types/storefront";
-import { DELIVERY_OPTION_TYPE } from "@/types/storefront";
+import type { DeliveryOption } from "@ordexe/shared/types/storefront";
+import { DELIVERY_OPTION_TYPE } from "@ordexe/shared/types/storefront";
 
 interface DeliveryOptionsTableProps {
   storeId: string;

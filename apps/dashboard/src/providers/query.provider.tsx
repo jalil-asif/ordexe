@@ -7,7 +7,7 @@ import {
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
-import { ApiError } from "@/lib/https";
+import { ApiError } from "@ordexe/shared/lib/https";
 import { isProtectedRoute, ROUTES } from "@/lib/auth/routes";
 import { authQueryKey, isSignedOutError } from "@/hooks/use-auth";
 

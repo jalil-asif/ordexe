@@ -1,4 +1,4 @@
-import { api } from "@/lib/https";
+import { api } from "@ordexe/shared/lib/https";
 import type { StoreDomain } from "@/types/domain";
 
 type DomainResponse = { domain: StoreDomain | null };

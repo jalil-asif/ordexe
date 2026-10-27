@@ -5,19 +5,19 @@ import { CheckIcon, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RichTextContent } from "@/components/ui/rich-text-content";
-import { richTextToPlainText } from "@/lib/rich-text";
+import { richTextToPlainText } from "@ordexe/shared/lib/rich-text";
 import {
   usePublicLanding,
   usePublicProductDetail,
-} from "@/hooks/use-storefront";
+} from "@ordexe/shared/storefront-api/hooks";
 import { useCartStore } from "@/store/use-cart-store";
-import { formatMoney, getBrandColor } from "@/lib/utils";
-import { SUCCESS_COLOR } from "@/lib/constants";
+import { formatMoney, getBrandColor } from "@ordexe/shared/lib/format";
+import { SUCCESS_COLOR } from "@ordexe/shared/lib/constants";
 import type {
   PublicLandingData,
   StorefrontProduct,
   StorefrontProductVariant,
-} from "@/types/storefront";
+} from "@ordexe/shared/types/storefront";
 import { StorefrontEmptyState } from "../shared/StorefrontEmptyState";
 import { ProductImageGallery } from "./ProductImageGallery";
 import { ProductVariantSelector } from "./ProductVariantSelector";

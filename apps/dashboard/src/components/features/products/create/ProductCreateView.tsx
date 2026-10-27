@@ -7,10 +7,10 @@ import {
   createProductSchema,
   type CreateProductFormValues,
 } from "@/schemas/product.schema";
-import { PRODUCT_TYPE } from "@/types/product";
+import { PRODUCT_TYPE } from "@ordexe/shared/types/product";
 import { useCreateProduct } from "@/hooks/use-products";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
-import { formatApiErrorDetails } from "@/lib/https";
+import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
 import { cleanProductVariants } from "@/lib/product-payload";
 import { toast } from "sonner";
 import { ProductCreateHeader } from "./ProductCreateHeader";

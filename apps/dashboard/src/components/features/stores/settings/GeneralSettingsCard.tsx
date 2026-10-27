@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { storeAddressParts } from "@/lib/storefront-host";
+import { storeAddressParts } from "@ordexe/shared/lib/storefront-host";
 
 export function GeneralSettingsCard() {
   const { control } = useFormContext();

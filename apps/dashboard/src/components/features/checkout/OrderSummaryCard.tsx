@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { ShoppingBagIcon } from "lucide-react";
-import { formatMoney } from "@/lib/utils";
+import { formatMoney } from "@ordexe/shared/lib/format";
 import type { AppliedDiscount } from "./DiscountCodeCard";
 
 interface SummaryItem {

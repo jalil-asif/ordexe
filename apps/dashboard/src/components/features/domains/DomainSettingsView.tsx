@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CopyButton } from "@/components/common/CopyButton";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { useStore } from "@/hooks/use-stores";
-import { formatStoreAddress } from "@/lib/storefront-host";
+import { formatStoreAddress } from "@ordexe/shared/lib/storefront-host";
 import { STORE_ROLE } from "@/types/team";
 import { CustomDomainCard } from "./CustomDomainCard";
 

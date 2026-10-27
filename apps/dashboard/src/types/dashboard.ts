@@ -1,4 +1,4 @@
-import type { OrderStatus, PaymentStatus } from "@/types/order";
+import type { OrderStatus, PaymentStatus } from "@ordexe/shared/types/order";
 
 export const DASHBOARD_RANGES = [7, 30, 90] as const;
 export type DashboardRange = (typeof DASHBOARD_RANGES)[number];

@@ -10,8 +10,8 @@ import {
   ORDER_STATUS,
   PAYMENT_STATUS,
   type Order,
-} from "@/types/order";
-import { DELIVERY_OPTION_TYPE, type DeliveryOption } from "@/types/storefront";
+} from "@ordexe/shared/types/order";
+import { DELIVERY_OPTION_TYPE, type DeliveryOption } from "@ordexe/shared/types/storefront";
 import {
   CheckoutForm,
   type CheckoutFormValues,

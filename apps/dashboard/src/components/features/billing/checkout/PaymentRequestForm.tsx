@@ -16,7 +16,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { useCreatePaymentRequest } from "@/hooks/use-billing";
-import { formatApiErrorDetails } from "@/lib/https";
+import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
 import {
   getTrxIdHint,
   normalizeBdPhone,

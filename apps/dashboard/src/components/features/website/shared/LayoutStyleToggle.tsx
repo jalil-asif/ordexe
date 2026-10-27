@@ -2,7 +2,7 @@
 
 import { LayoutGridIcon, ListIcon } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import { STOREFRONT_SECTION_LAYOUT, type StorefrontSectionLayout } from "@/types/storefront";
+import { STOREFRONT_SECTION_LAYOUT, type StorefrontSectionLayout } from "@ordexe/shared/types/storefront";
 
 const LAYOUT_OPTIONS = [
   { value: STOREFRONT_SECTION_LAYOUT.LIST, label: "List", Icon: ListIcon },

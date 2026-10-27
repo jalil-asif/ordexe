@@ -17,7 +17,7 @@ import {
   parseCustomerFiltersFromURL,
   serializeCustomerFiltersToURL,
 } from "@/store/use-customer-filter-store";
-import type { CustomersQuery } from "@/types/customer";
+import type { CustomersQuery } from "@ordexe/shared/types/customer";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";

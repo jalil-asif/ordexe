@@ -1,5 +1,5 @@
-import { api } from "@/lib/https";
-import type { OrderSummaryQuery, OrderSummaryResponse } from "@/types/order";
+import { api } from "@ordexe/shared/lib/https";
+import type { OrderSummaryQuery, OrderSummaryResponse } from "@ordexe/shared/types/order";
 
 export const getOrderSummary = async (storeId: string, query: OrderSummaryQuery) => {
   const params = new URLSearchParams();

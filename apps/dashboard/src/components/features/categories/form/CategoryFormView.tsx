@@ -11,7 +11,7 @@ import { CategoryFormHeader } from "./CategoryFormHeader";
 import { CategoryStatusCard } from "./CategoryStatusCard";
 import { CategoryBasicCard } from "./CategoryBasicCard";
 import { CategoryProductsCard } from "./CategoryProductsCard";
-import type { ProductCategory, Product } from "@/types/product";
+import type { ProductCategory, Product } from "@ordexe/shared/types/product";
 import type { CreateCategoryPayload } from "@/services/category.service";
 
 export const categoryFormSchema = z.object({

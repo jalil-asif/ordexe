@@ -4,10 +4,10 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { Check, PaletteIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { StoreAppearance } from "@/types/storefront";
+import type { StoreAppearance } from "@ordexe/shared/types/storefront";
 import { DesignCard } from "../shared/DesignCard";
 import { AppearanceImageDropzone } from "./AppearanceImageDropzone";
-import { BRAND_COLORS, DEFAULT_BRAND_COLOR } from "@/lib/constants";
+import { BRAND_COLORS, DEFAULT_BRAND_COLOR } from "@ordexe/shared/lib/constants";
 
 function toValidHex(color: string | undefined): string {
   return color && color.startsWith("#") && color.length === 7

@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { RESERVED_STORE_SLUGS } from "@/lib/reserved-slugs";
+import { RESERVED_STORE_SLUGS } from "../lib/reserved-slugs";
 
 export { RESERVED_STORE_SLUGS };
 

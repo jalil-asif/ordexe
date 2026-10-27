@@ -1,5 +1,5 @@
-import { APP_URL } from "@/lib/constants";
-import { HOST_MODE_ENABLED, ROOT_DOMAIN } from "@/lib/storefront-host";
+import { APP_URL } from "./constants";
+import { HOST_MODE_ENABLED, ROOT_DOMAIN } from "./storefront-host";
 
 interface StoreLike {
   slug: string;

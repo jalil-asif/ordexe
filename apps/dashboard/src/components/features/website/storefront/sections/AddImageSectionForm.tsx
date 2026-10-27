@@ -9,7 +9,7 @@ import { useCreateStorefrontSection } from "@/hooks/use-website-design";
 import { useDesignStoreId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import { AppearanceImageDropzone } from "../../appearance/AppearanceImageDropzone";
-import { STOREFRONT_SECTION_TYPE } from "@/types/storefront";
+import { STOREFRONT_SECTION_TYPE } from "@ordexe/shared/types/storefront";
 
 interface AddImageSectionFormProps {
   onClose: () => void;
