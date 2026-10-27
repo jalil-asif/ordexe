@@ -9,17 +9,16 @@
  * With NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN unset, everything is the app and
  * storefronts stay at `/<slug>` (path mode, used in local development).
  */
+import { RESERVED_STORE_SLUGS } from "@/lib/reserved-slugs";
+
 export const ROOT_DOMAIN = (
   process.env.NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN ?? ""
 ).toLowerCase();
 
 export const HOST_MODE_ENABLED = ROOT_DOMAIN !== "";
 
-/** Never store subdomains. Mirrors the API's reserved slug list. */
-export const RESERVED_SUBDOMAINS: ReadonlySet<string> = new Set([
-  "www", "api", "app", "shops", "media", "mail", "cdn", "static", "assets",
-  "status", "dev", "staging", "beta", "admin", "dashboard",
-]);
+/** Never store subdomains. */
+export const RESERVED_SUBDOMAINS = RESERVED_STORE_SLUGS;
 
 /**
  * First path segments that belong to the app on the app host, so

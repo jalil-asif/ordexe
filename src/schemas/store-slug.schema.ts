@@ -1,19 +1,13 @@
 import * as z from "zod";
+import { RESERVED_STORE_SLUGS } from "@/lib/reserved-slugs";
+
+export { RESERVED_STORE_SLUGS };
 
 /**
  * Mirrors the API (`ordexe-api/src/common/validation/store-slug.schema.ts`
  * and `common/constants/reserved-slugs.ts`). A slug becomes the store's
  * subdomain, so it must be a valid DNS label.
  */
-export const RESERVED_STORE_SLUGS: ReadonlySet<string> = new Set([
-  "www", "api", "app", "shops", "media", "mail", "cdn", "static", "assets",
-  "status", "dev", "staging", "beta", "ns1", "ns2", "smtp", "ftp",
-  "admin", "dashboard", "login", "signin", "signup", "signout", "auth",
-  "onboarding", "invitations", "billing", "pricing", "contact", "privacy",
-  "terms", "security", "help", "support", "blog", "docs", "waitlist",
-  "first", "second", "third", "s", "images", "videos", "domain-not-connected",
-  "ordexe",
-]);
 
 export const storeSlugSchema = z
   .string()
