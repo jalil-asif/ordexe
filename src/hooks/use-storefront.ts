@@ -14,6 +14,7 @@ import {
   validateDiscountCode,
   placeCheckoutOrder,
   getPublicDeliveryOptions,
+  getPublicOrderById,
   type DiscountQuotePayload,
 } from "@/services/storefront.service";
 import type {
@@ -214,5 +215,16 @@ export function usePublicDeliveryOptions(storeSlug: string) {
     queryFn: () => getPublicDeliveryOptions(storeSlug),
     enabled: Boolean(storeSlug),
     staleTime: 60 * 1000,
+  });
+}
+
+export const publicOrderQueryKey = (storeSlug: string, orderId: string) =>
+  ["public-order", storeSlug, orderId] as const;
+
+export function usePublicOrder(storeSlug: string, orderId: string) {
+  return useQuery({
+    queryKey: publicOrderQueryKey(storeSlug, orderId),
+    queryFn: () => getPublicOrderById(storeSlug, orderId),
+    enabled: Boolean(storeSlug) && Boolean(orderId),
   });
 }

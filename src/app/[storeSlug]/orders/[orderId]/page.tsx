@@ -2,13 +2,15 @@
 
 import { use } from "react";
 import { InvoiceView } from "@/components/features/orders/InvoiceView";
-import { usePublicOrder } from "@/hooks/use-orders";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { usePublicOrder } from "@/hooks/use-storefront";
 
 export default function PublicInvoicePage({
   params,
 }: {
   params: Promise<{ storeSlug: string; orderId: string }>;
 }) {
+  const sp = useStorefrontPath();
   const { storeSlug, orderId } = use(params);
   const { data: order, isLoading, isError } = usePublicOrder(storeSlug, orderId);
 
@@ -30,7 +32,7 @@ export default function PublicInvoicePage({
 
   return (
     <div className="py-12 bg-slate-50 min-h-screen">
-      <InvoiceView order={order} />
+      <InvoiceView order={order} backHref={sp()} />
     </div>
   );
 }

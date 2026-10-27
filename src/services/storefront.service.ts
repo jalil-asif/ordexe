@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { api } from "@/lib/https";
-import type { PaymentMethod } from "@/types/order";
+import type { PaymentMethod, PublicOrder } from "@/types/order";
 import type {
   StorefrontSection,
   StorefrontSectionType,
@@ -189,3 +189,6 @@ export const placeCheckoutOrder = (
 
 export const getPublicDeliveryOptions = (storeSlug: string) =>
   api.get<DeliveryOption[]>(`/s/${storeSlug}/delivery-options`, PUBLIC_REQUEST);
+
+export const getPublicOrderById = (storeSlug: string, orderId: string) =>
+  api.get<PublicOrder>(`/s/${storeSlug}/orders/${orderId}`, PUBLIC_REQUEST);

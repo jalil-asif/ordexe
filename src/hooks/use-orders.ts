@@ -2,7 +2,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getOrders,
   getOrderById,
-  getPublicOrderById,
   updateAdminOrder,
   updateOrderStatus,
   updatePaymentStatus,
@@ -34,14 +33,6 @@ export function useOrder(storeId: string, orderId: string) {
     queryKey: ordersKeys.detail(storeId, orderId),
     queryFn: () => getOrderById(storeId, orderId),
     enabled: Boolean(storeId) && Boolean(orderId),
-  });
-}
-
-export function usePublicOrder(storeSlug: string, orderId: string) {
-  return useQuery({
-    queryKey: ["public-order", storeSlug, orderId],
-    queryFn: () => getPublicOrderById(storeSlug, orderId),
-    enabled: Boolean(storeSlug) && Boolean(orderId),
   });
 }
 

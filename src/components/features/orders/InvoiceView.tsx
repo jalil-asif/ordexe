@@ -9,8 +9,7 @@ import {
   type PublicOrder,
 } from "@/types/order";
 import Image from "next/image";
-
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 import { Printer, Store as StoreIcon } from "lucide-react";
 
@@ -19,10 +18,11 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatMoney } from "@/lib/utils";
-import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface InvoiceViewProps {
   order: PublicOrder;
+  /** Where the store button leads; the button is hidden without it. */
+  backHref?: string;
 }
 
 /** "partially-paid" -> "Partially paid". */
@@ -31,9 +31,7 @@ function statusLabel(status: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export function InvoiceView({ order }: InvoiceViewProps) {
-  const sp = useStorefrontPath();
-  const router = useRouter();
+export function InvoiceView({ order, backHref }: InvoiceViewProps) {
   const store = order.store;
   const storeLogo = store?.storeLogo;
   const currency = store.currency ?? undefined;
@@ -76,15 +74,15 @@ export function InvoiceView({ order }: InvoiceViewProps) {
             >
               <Printer className="size-4" />
             </Button>
-            {store?.slug && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => router.push(sp())}
-                aria-label="Back to the store"
-                title="Back to the store"
-              >
-                <StoreIcon className="size-4" />
+            {backHref && (
+              <Button variant="ghost" size="icon" asChild>
+                <Link
+                  href={backHref}
+                  aria-label="Back to the store"
+                  title="Back to the store"
+                >
+                  <StoreIcon className="size-4" />
+                </Link>
               </Button>
             )}
           </div>

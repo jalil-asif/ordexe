@@ -12,7 +12,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
-import { usePublicOrder } from "@/hooks/use-orders";
+import { usePublicOrder } from "@/hooks/use-storefront";
 import { formatMoney } from "@/lib/utils";
 import { PAYMENT_METHOD_LABELS } from "@/types/order";
 
