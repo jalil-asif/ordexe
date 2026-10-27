@@ -15,8 +15,8 @@ catalog:
   "@tanstack/react-query": ^5.101.1
   zustand: ^5.0.14
   react-hook-form: ^7.72.1
-  tailwindcss: ^4
-  "@tailwindcss/postcss": ^4
+  tailwindcss: ^4.3.3
+  "@tailwindcss/postcss": ^4.3.3
   axios: ^1.20.0
   zod: ^4.3.6
   isomorphic-dompurify: ^4.5.0
