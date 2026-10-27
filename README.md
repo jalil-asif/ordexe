@@ -1,20 +1,56 @@
 # Ordexe web
 
-The Next.js app for Ordexe: the marketing site, the merchant dashboard, the
-platform admin pages and every store's public storefront.
+The two Next.js apps for Ordexe, in one pnpm workspace:
 
-The API lives in [`../ordexe-api`](../ordexe-api). The two are released
-together: a web build expects the API from the same release.
+- **`apps/dashboard`** (`ordexe.app`): the marketing site, sign-in, the
+  merchant dashboard and the platform admin pages.
+- **`apps/storefront`** (`<slug>.ordexe.app` and merchants' own domains):
+  every store's public shop.
+
+The API lives in [`../ordexe-api`](../ordexe-api). The apps and the API are
+released together: a web build expects the API from the same release.
 
 ## Stack
 
 - Next.js 16 (App Router) and React 19. This Next.js version changes some APIs
-  and conventions; read `node_modules/next/dist/docs/` before changing routing,
-  caching or the proxy.
+  and conventions; read `apps/dashboard/node_modules/next/dist/docs/` before
+  changing routing, caching or the proxy.
 - Tailwind CSS 4 and shadcn/ui (Radix) components
 - TanStack Query for server data, Zustand for client state (cart, list filters, onboarding)
 - React Hook Form with Zod for forms
-- pnpm
+- pnpm workspace; Vitest for the shared package
+
+## Layout
+
+```
+apps/
+  dashboard/              ordexe.app
+    src/app/(app)/admin/      merchant dashboard: /admin/stores/:storeId/...
+    src/app/(app)/admin/platform/  platform admin
+    src/app/(auth)/           sign-in, sign-up, sign-out
+    src/app/pricing, ...      marketing and legal pages
+    src/proxy.ts              sign-in redirects
+  storefront/             store hosts
+    src/app/[storeSlug]/      home, category, product, search, cart,
+                              checkout, order and invoice pages
+    src/components/features/storefront/
+    src/proxy.ts              host routing: store subdomains, custom domains
+packages/
+  shared/   @ordexe/shared    types, host and URL rules, reserved slugs, money
+                              formatting, API client, public storefront API + hooks
+  ui/       @ordexe/ui        shadcn primitives, theme CSS, cn()
+  commerce/ @ordexe/commerce  components both apps render: CheckoutForm and its
+                              cards, InvoiceView
+```
+
+Packages ship TypeScript source; the apps compile them (`transpilePackages`).
+Import them by subpath, for example `@ordexe/ui/components/button` or
+`@ordexe/shared/lib/format`. Layers only point down: `shared` ← `ui` ←
+`commerce` ← apps, and the apps never import each other. ESLint enforces this
+(`eslint.config.mjs`).
+
+Versions both apps must share (Next, React, TanStack Query, Tailwind, ...)
+are pinned once in the `catalog:` of `pnpm-workspace.yaml`.
 
 ## Getting started
 
@@ -23,35 +59,46 @@ You need Node 24 and pnpm, and the API running on `http://localhost:5000`
 
 ```bash
 pnpm install
-cp .env.example .env      # then fill in the values below
-pnpm dev                  # http://localhost:3000
+cp apps/dashboard/.env.example apps/dashboard/.env      # then fill in the values
+cp apps/storefront/.env.example apps/storefront/.env
+pnpm dev                  # dashboard on :3000, storefront on :3001
 ```
+
+`pnpm dev:dashboard` or `pnpm dev:storefront` runs one of them.
 
 ### Environment
 
-| Variable | Example | Notes |
-|---|---|---|
-| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:5000/api` | The API, as the browser reaches it |
-| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | This app's own URL |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | | The same Google client ID the API uses |
-| `NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN` | empty | Empty = path mode: stores at `/<slug>`. `localhost` tests `<slug>.localhost:3000`; `ordexe.app` in production |
-| `STOREFRONT_RESOLVE_BASE_URL` | empty | Server only. The API base for host lookups from the proxy, e.g. `http://api:5000/api` in Docker. Falls back to `NEXT_PUBLIC_API_BASE_URL` |
-| `INTERNAL_API_TOKEN` | empty | Server only. Must match the API's value so server-rendered storefront pages aren't rate limited as one client. Required in production |
+Each app reads its own `.env`.
+
+| Variable | Dev value | App | Notes |
+|---|---|---|---|
+| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:5000/api` | both | The API, as the browser reaches it |
+| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | both | The dashboard. The storefront links to it and lets only it frame a store (design preview) |
+| `NEXT_PUBLIC_STOREFRONT_URL` | `http://localhost:3001` | both | The storefront's origin at its root; store links take its scheme and port. `https://ordexe.app` in production |
+| `NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN` | empty | both | Empty = path mode: stores at `localhost:3001/<slug>`. `localhost` for `<slug>.localhost:3001`; `ordexe.app` in production |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | | dashboard | The same Google client ID the API uses |
+| `STOREFRONT_RESOLVE_BASE_URL` | empty | storefront | Server only. API base for host lookups, e.g. `http://api:5000/api` in Docker. Falls back to `NEXT_PUBLIC_API_BASE_URL` |
+| `INTERNAL_API_TOKEN` | empty | both | Server only. Must match the API's value so server-side calls aren't rate limited as one client. Required in production |
 
 `NEXT_PUBLIC_*` values are compiled into the build. Changing them means
 rebuilding, not just restarting.
+
+The API needs matching values: `FRONTEND_URL` (the dashboard), `STOREFRONT_URL`
+and `STOREFRONT_ROOT_DOMAIN`.
 
 Sign-in is Google only. In the Google Cloud console, add
 `http://localhost:3000` to the OAuth client's authorised JavaScript origins.
 
 ## Scripts
 
+Run from the repository root:
+
 ```bash
-pnpm dev                 # development server
-pnpm build               # production build (standalone output)
-pnpm start               # serve the production build
-pnpm lint                # ESLint
-npx tsc --noEmit -p .    # type check
+pnpm dev                 # both apps
+pnpm build               # both apps, one after the other (standalone output)
+pnpm lint                # ESLint, whole workspace
+pnpm typecheck           # every app and package
+pnpm test                # Vitest (packages/shared)
 ```
 
 Run `pnpm build` in a clean shell. A shell that has the API's `.env` sourced
@@ -61,53 +108,40 @@ exports `NODE_ENV=development`, and that breaks the build:
 env -i HOME=$HOME PATH=$PATH bash -c 'pnpm build'
 ```
 
-## Project layout
+Adding a shadcn component: `pnpm dlx shadcn@latest add <name> -c apps/dashboard`
+writes it into `packages/ui`.
 
-```
-src/
-  app/
-    (app)/admin/            merchant dashboard: /admin/stores/:storeId/...
-    (app)/admin/platform/   platform admin (payment requests, stores, users)
-    (app)/onboarding/       create the first store
-    (app)/invitations/      accept a team invitation
-    (auth)/                 sign-in, sign-up, sign-out
-    [storeSlug]/            public storefront: home, category, product, cart,
-                            checkout, search, order and invoice pages
-    pricing, terms, ...     marketing and legal pages
-  components/
-    ui/                     shadcn/ui primitives
-    features/<area>/        feature components (orders, products, dashboard, storefront, ...)
-  hooks/                    TanStack Query hooks, one file per area
-  services/                 API calls (axios), one file per area
-  types/                    shared TypeScript types matching API responses
-  schemas/                  Zod form schemas
-  store/                    Zustand stores (cart, list filters, onboarding)
-  lib/                      helpers (formatting, WhatsApp links, storefront paths)
-  proxy.ts                  host routing: app host vs store subdomains vs custom domains
-```
+## How storefront URLs work
 
-### How storefront URLs work
-
-- **Path mode** (`NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN` empty, local
-  development): stores live at `http://localhost:3000/<slug>`.
-- **Host mode** (production): `<slug>.ordexe.app` and merchants' custom
-  domains. `src/proxy.ts` asks the API which store a host belongs to and
-  rewrites the request to `/[storeSlug]`. In production, `ordexe.app/<slug>`
-  redirects to the store's subdomain.
+- **Path mode** (root domain empty, local development): stores live at
+  `http://localhost:3001/<slug>`.
+- **Host mode** (production, or `localhost` locally): `<slug>.ordexe.app` and
+  merchants' custom domains. `apps/storefront/src/proxy.ts` asks the API which
+  store a host belongs to, redirects to the store's canonical host (its custom
+  domain when connected), and rewrites the request to `/[storeSlug]`.
+  Reserved hosts (`shops.`, `api.`, ...) and unknown domains get the "not
+  connected" page. The dashboard never serves store pages.
 
 Links inside storefront components go through `useStorefrontPath`, which
-gives the right URL in either mode. Components that use it need a
-`StorefrontBaseProvider` above them. The admin order form reuses the
-storefront checkout and provides one in path mode.
+gives the right URL in either mode. The dashboard builds store links with
+`getStorefrontUrl` from `@ordexe/shared/lib/storefront-url`.
 
-### Auth in the browser
+The dashboard's order form and the storefront's checkout are the same
+`CheckoutForm` (`@ordexe/commerce`): the storefront supplies the shopper's
+bag, the dashboard a product picker and its own save calls.
 
-The API sets an httpOnly `accessToken` cookie after Google sign-in, and the web
-app sends it with every request. The proxy and the `RoleGuard` component only
-decide which pages are shown. The API checks every permission itself.
+## Auth in the browser
+
+The API sets an httpOnly `accessToken` cookie after Google sign-in, and the
+dashboard sends it with every request. The storefront never signs in: its
+API calls are public and sent without cookies, and the API refuses
+credentials from store origins. In the dashboard, the proxy and the
+`RoleGuard` component only decide which pages are shown; the API checks every
+permission itself.
 
 ## Deployment
 
-The app builds to a standalone Node server (see `Dockerfile`) and runs as the
-`web` service in the API's Docker Compose stack behind Caddy and Cloudflare.
-Follow [`../ordexe-api/deploy/README.md`](../ordexe-api/deploy/README.md).
+Each app builds to a standalone Node server from the repository root
+(`apps/<app>/Dockerfile`) and runs as the `dashboard` and `storefront`
+services in the API's Docker Compose stack behind Caddy and Cloudflare.
+Follow [`../ordexe-api/deploy/PRODUCTION-DEPLOY.md`](../ordexe-api/deploy/PRODUCTION-DEPLOY.md).
