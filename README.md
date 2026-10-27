@@ -18,7 +18,7 @@ released together: a web build expects the API from the same release.
 - Tailwind CSS 4 and shadcn/ui (Radix) components
 - TanStack Query for server data, Zustand for client state (cart, list filters, onboarding)
 - React Hook Form with Zod for forms
-- pnpm workspace; Vitest for the shared package
+- pnpm workspace with Turborepo for tasks; Vitest for the shared package
 
 ## Layout
 
@@ -99,7 +99,18 @@ pnpm build               # both apps, one after the other (standalone output)
 pnpm lint                # ESLint, whole workspace
 pnpm typecheck           # every app and package
 pnpm test                # Vitest (packages/shared)
+pnpm check               # lint + typecheck + test: what to run before pushing
 ```
+
+Tasks run through Turborepo (`turbo.json`). Results are cached in `.turbo`:
+a task whose files, dependencies and `NEXT_PUBLIC_*` values haven't changed
+is replayed instead of run (`>>> FULL TURBO`). A change in a package re-runs
+the tasks of everything that depends on it. Add `--force` to ignore the
+cache. Lint always runs, once, from the root, so the import boundaries in
+`eslint.config.mjs` apply to every file.
+
+Turbo runs tasks in strict env mode: a build sees `NEXT_PUBLIC_*` variables
+and what Next.js reads from the app's `.env`, not other shell variables.
 
 Run `pnpm build` in a clean shell. A shell that has the API's `.env` sourced
 exports `NODE_ENV=development`, and that breaks the build:
@@ -107,6 +118,9 @@ exports `NODE_ENV=development`, and that breaks the build:
 ```bash
 env -i HOME=$HOME PATH=$PATH bash -c 'pnpm build'
 ```
+
+The Dockerfiles build with pnpm directly (`pnpm --filter @ordexe/<app> build`);
+the cache is for your machine and, later, CI.
 
 Adding a shadcn component: `pnpm dlx shadcn@latest add <name> -c apps/dashboard`
 writes it into `packages/ui`.

@@ -5,19 +5,22 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
-    "dev:dashboard": "pnpm --filter @ordexe/dashboard dev",
-    "dev:storefront": "pnpm --filter @ordexe/storefront dev",
-    "build": "pnpm --workspace-concurrency=1 --filter \"./apps/*\" build",
+    "dev": "turbo run dev",
+    "dev:dashboard": "turbo run dev --filter=@ordexe/dashboard",
+    "dev:storefront": "turbo run dev --filter=@ordexe/storefront",
+    "build": "turbo run build --concurrency=1",
     "lint": "eslint .",
-    "typecheck": "pnpm -r --workspace-concurrency=1 typecheck",
-    "test": "pnpm -r test"
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "check": "turbo run //#lint typecheck test"
   },
   "devDependencies": {
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "eslint-config-next": "catalog:",
     "eslint-plugin-unused-imports": "catalog:",
+    "turbo": "^2.11.10",
     "typescript": "catalog:"
-  }
+  },
+  "packageManager": "pnpm@12.11.2"
 }

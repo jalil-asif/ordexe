@@ -28,8 +28,6 @@ const eslintConfig = defineConfig([
     "**/build/**",
     "**/next-env.d.ts",
     "**/node_modules/**",
-    // Per-app re-exports of this file.
-    "apps/*/eslint.config.mjs",
   ]),
   {
     // Next is installed per app, not at the workspace root.
