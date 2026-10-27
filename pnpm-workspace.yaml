@@ -1,3 +1,26 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Versions every app and package must share (one React, one Next).
+# Reference them in package.json as "catalog:".
+catalog:
+  next: 16.3.8
+  react: 19.2.4
+  react-dom: 19.2.4
+  "@types/react": ^19
+  "@types/react-dom": ^19
+  "@types/node": ^20
+  typescript: ^5
+  "@tanstack/react-query": ^5.101.1
+  zustand: ^5.0.14
+  react-hook-form: ^7.72.1
+  tailwindcss: ^4
+  "@tailwindcss/postcss": ^4
+  eslint: ^9
+  eslint-config-next: 16.3.8
+  eslint-plugin-unused-imports: ^4.4.1
+
 allowBuilds:
   msw: false
   sharp: false

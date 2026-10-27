@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -59,6 +60,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Self-contained server build for the Docker image (node server.js).
   output: "standalone",
+  // Trace from the workspace root so shared packages and the pnpm store
+  // end up in .next/standalone.
+  outputFileTracingRoot: path.join(__dirname, "../../"),
   // Lets `<slug>.localhost:3000` load dev assets when testing store subdomains.
   allowedDevOrigins: ["*.localhost"],
   images: {
