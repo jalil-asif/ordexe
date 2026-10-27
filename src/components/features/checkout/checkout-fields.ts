@@ -80,25 +80,3 @@ export function resolveCheckoutFields(
     showCartItems: showCartItemsField?.isEnabled ?? false,
   };
 }
-
-/** Simulated bag contents shown when checkout renders inside the admin design preview iframe. */
-export const MOCK_PREVIEW_ITEMS = [
-  {
-    productId: "preview-1",
-    name: "Oversized Premium T-Shirt",
-    variantName: "Color: Black / Size: L",
-    price: 1250,
-    quantity: 2,
-    image: undefined,
-    variantId: "var-1",
-  },
-  {
-    productId: "preview-2",
-    name: "Minimalist Leather Wallet",
-    variantName: "Color: Tan Brown",
-    price: 850,
-    quantity: 1,
-    image: undefined,
-    variantId: "var-2",
-  },
-];

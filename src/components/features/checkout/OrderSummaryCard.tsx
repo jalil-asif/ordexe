@@ -6,7 +6,6 @@ import Link from "next/link";
 import { ShoppingBagIcon } from "lucide-react";
 import { formatMoney } from "@/lib/utils";
 import type { AppliedDiscount } from "./DiscountCodeCard";
-import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface SummaryItem {
   productId: string;
@@ -29,6 +28,8 @@ interface OrderSummaryCardProps {
   showItems: boolean;
   currency: string;
   brandColor: string;
+  /** The "Edit bag" link; hidden without it. */
+  cartHref?: string;
 }
 
 export function OrderSummaryCard({
@@ -41,8 +42,8 @@ export function OrderSummaryCard({
   showItems,
   currency,
   brandColor,
+  cartHref,
 }: OrderSummaryCardProps) {
-  const sp = useStorefrontPath();
   const itemsCount = items.reduce((acc, i) => acc + i.quantity, 0);
 
   return (
@@ -52,13 +53,15 @@ export function OrderSummaryCard({
           <ShoppingBagIcon className="size-4" style={{ color: brandColor }} />
           <span>Summary ({itemsCount} items)</span>
         </h5>
-        <Link
-          href={sp(`/cart`)}
-          className="text-xs font-semibold underline"
-          style={{ color: brandColor }}
-        >
-          Edit bag
-        </Link>
+        {cartHref && (
+          <Link
+            href={cartHref}
+            className="text-xs font-semibold underline"
+            style={{ color: brandColor }}
+          >
+            Edit bag
+          </Link>
+        )}
       </div>
 
       {showItems && items.length > 0 && (

@@ -2,8 +2,7 @@
 
 import { useStore } from "@/hooks/use-stores";
 import { useOrder } from "@/hooks/use-orders";
-import { CheckoutClient } from "@/components/features/storefront/checkout/CheckoutClient";
-import { StorefrontBaseProvider } from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { AdminOrderForm } from "./AdminOrderForm";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface AdminOrderEditWrapperProps {
@@ -32,18 +31,7 @@ export function AdminOrderEditWrapper({ storeId, orderId }: AdminOrderEditWrappe
     );
   }
 
-  // The form shares the storefront's components, which build store links;
-  // on the dashboard those point at the store's path on the app host.
   return (
-    <StorefrontBaseProvider
-      value={{ mode: "path", slug: store.slug, host: null, canonicalHost: null }}
-    >
-      <CheckoutClient
-        storeSlug={store.slug}
-        isAdminMode={true}
-        adminStoreId={storeId}
-        initialOrder={order}
-      />
-    </StorefrontBaseProvider>
+    <AdminOrderForm storeId={storeId} storeSlug={store.slug} initialOrder={order} />
   );
 }
