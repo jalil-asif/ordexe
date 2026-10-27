@@ -10,7 +10,6 @@ import {
 } from "@/types/storefront";
 import { ProductCard } from "../shared/ProductCard";
 import { notFound } from "next/navigation";
-import { getStoreBackgroundStyle } from "../shared/store-background";
 import { SectionCountdown } from "../shared/SectionCountdown";
 import ProductCategories from "./ProductCategories";
 import { Card, CardContent } from "@/components/ui/card";
@@ -80,7 +79,6 @@ export function StorefrontClient({
   return (
     <div
       className="bg-background text-foreground flex flex-col"
-      style={getStoreBackgroundStyle(store)}
     >
       {/* Hero Banner Section */}
       {store.bannerImage && (

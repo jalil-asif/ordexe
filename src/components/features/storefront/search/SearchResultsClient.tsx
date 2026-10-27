@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { STOREFRONT_SECTION_LAYOUT } from "@/types/storefront";
 import { ProductCard } from "../shared/ProductCard";
-import { getStoreBackgroundStyle } from "../shared/store-background";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface SearchResultsClientProps {
@@ -17,7 +16,7 @@ interface SearchResultsClientProps {
 /** Products whose name matches the query, with "Load more". */
 export function SearchResultsClient({ storeSlug, query }: SearchResultsClientProps) {
   const sp = useStorefrontPath();
-  const { store, brandColor, currency } = usePublicLanding(storeSlug);
+  const { brandColor, currency } = usePublicLanding(storeSlug);
   const {
     data,
     isLoading,
@@ -35,7 +34,6 @@ export function SearchResultsClient({ storeSlug, query }: SearchResultsClientPro
   return (
     <main
       className="max-w-4xl mx-auto px-4 py-6 w-full flex-1 space-y-6 pb-28"
-      style={getStoreBackgroundStyle(store)}
     >
       <div className="border-b border-border pb-5">
         <h1 className="text-lg sm:text-xl font-bold text-foreground">

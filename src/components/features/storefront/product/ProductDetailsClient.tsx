@@ -18,7 +18,6 @@ import type {
   StorefrontProduct,
   StorefrontProductVariant,
 } from "@/types/storefront";
-import { getStoreBackgroundStyle } from "../shared/store-background";
 import { StorefrontEmptyState } from "../shared/StorefrontEmptyState";
 import { ProductImageGallery } from "./ProductImageGallery";
 import { ProductVariantSelector } from "./ProductVariantSelector";
@@ -153,7 +152,6 @@ export function ProductDetailsClient({
   return (
     <main
       className="max-w-4xl mx-auto px-4 py-6 w-full flex-1 space-y-12 pb-28"
-      style={getStoreBackgroundStyle(store)}
     >
       {/* Main Details Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 items-start">

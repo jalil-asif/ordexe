@@ -20,6 +20,7 @@ import {
 } from "@/hooks/use-orders";
 import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@/lib/utils";
+import { getStorefrontUrl } from "@/lib/storefront-url";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -142,11 +143,11 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              {order.store?.slug && (
+              {store && (
                 <DropdownMenuItem
                   onClick={() =>
                     window.open(
-                      `/${order.store?.slug}/orders/${order.id}`,
+                      getStorefrontUrl(store, `/orders/${order.id}`),
                       "_blank",
                     )
                   }

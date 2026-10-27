@@ -74,11 +74,6 @@ export const updateCheckoutField = (
   payload: Partial<CheckoutField>
 ) => api.patch<CheckoutField>(`/stores/${storeId}/design/checkout-fields/${fieldId}`, payload);
 
-export const bulkUpdateCheckoutFields = (
-  storeId: string,
-  fields: { id: string; isEnabled?: boolean; isRequired?: boolean; sortOrder?: number }[]
-) => api.put<CheckoutField[]>(`/stores/${storeId}/design/checkout-fields/bulk`, { fields });
-
 // ── Appearance APIs ──
 export const getAppearance = (storeId: string) =>
   api.get<StoreAppearance>(`/stores/${storeId}/design/appearance`);

@@ -13,7 +13,6 @@ import {
   type StorefrontProduct,
 } from "@/types/storefront";
 import { ProductCard } from "../shared/ProductCard";
-import { getStoreBackgroundStyle } from "../shared/store-background";
 import { StorefrontEmptyState } from "../shared/StorefrontEmptyState";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
@@ -97,7 +96,6 @@ export function CategoryProductsClient({
   return (
     <main
       className="max-w-4xl mx-auto px-4 py-6 w-full flex-1 space-y-6 pb-28"
-      style={getStoreBackgroundStyle(store)}
     >
       {/* Category Header */}
       <div className="mb-5 border-b border-border pb-5 flex items-center justify-between ">
