@@ -201,9 +201,6 @@ importers:
       sonner:
         specifier: 'catalog:'
         version: 2.0.7(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
-      swiper:
-        specifier: ^14.0.5
-        version: 14.0.5
       tailwind-merge:
         specifier: 'catalog:'
         version: 3.5.0
@@ -238,6 +235,64 @@ importers:
       shadcn:
         specifier: 'catalog:'
         version: 4.3.1(@types/node@20.19.39)(supports-color@7.2.0)(typescript@5.9.3)
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.2.2
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  apps/storefront:
+    dependencies:
+      '@ordexe/commerce':
+        specifier: workspace:*
+        version: link:../../packages/commerce
+      '@ordexe/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@ordexe/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@tanstack/react-query':
+        specifier: 'catalog:'
+        version: 5.101.1(react@19.2.4)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.8.0(react@19.2.4)
+      next:
+        specifier: 'catalog:'
+        version: 16.3.8(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@20.19.39)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      react:
+        specifier: 'catalog:'
+        version: 19.2.4
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.2.4(react@19.2.4)
+      react-hook-form:
+        specifier: 'catalog:'
+        version: 7.72.1(react@19.2.4)
+      sonner:
+        specifier: 'catalog:'
+        version: 2.0.7(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      swiper:
+        specifier: ^14.0.5
+        version: 14.0.5
+      zustand:
+        specifier: 'catalog:'
+        version: 5.0.14(@types/react@19.2.14)(react@19.2.4)(use-sync-external-store@1.6.0(react@19.2.4))
+    devDependencies:
+      '@tailwindcss/postcss':
+        specifier: 'catalog:'
+        version: 4.2.2
+      '@types/node':
+        specifier: 'catalog:'
+        version: 20.19.39
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.2.14
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.2.3(@types/react@19.2.14)
       tailwindcss:
         specifier: 'catalog:'
         version: 4.2.2
@@ -367,6 +422,9 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.2.3(@types/react@19.2.14)
+      next:
+        specifier: 'catalog:'
+        version: 16.3.8(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@20.19.39)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       react:
         specifier: 'catalog:'
         version: 19.2.4

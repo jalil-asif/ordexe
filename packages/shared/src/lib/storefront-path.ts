@@ -1,10 +1,10 @@
-import { APP_URL } from "./constants";
+import { STOREFRONT_URL } from "./constants";
 import { safeHref } from "./safe-url";
 
 /**
  * How the current storefront request is addressed:
  * - "host": served at the root of its own host (subdomain or custom domain)
- * - "path": served under `/<slug>` on the app host (legacy / local dev)
+ * - "path": served under `/<slug>` on one host (local development)
  */
 export type StorefrontMode = "host" | "path";
 
@@ -32,12 +32,12 @@ export function storefrontPath(
 
 /** Absolute origin of the storefront, e.g. "https://www.myshop.com". */
 export function storefrontOrigin(base: StorefrontBase): string {
-  const app = new URL(APP_URL || "http://localhost:3000");
+  const storefront = new URL(STOREFRONT_URL);
   if (base.mode === "host" && (base.canonicalHost ?? base.host)) {
-    const port = app.port ? `:${app.port}` : "";
-    return `${app.protocol}//${base.canonicalHost ?? base.host}${port}`;
+    const port = storefront.port ? `:${storefront.port}` : "";
+    return `${storefront.protocol}//${base.canonicalHost ?? base.host}${port}`;
   }
-  return app.origin;
+  return storefront.origin;
 }
 
 /** Absolute URL of a storefront page, for canonical tags and sharing. */
@@ -47,7 +47,7 @@ export function storefrontAbsoluteUrl(base: StorefrontBase, path: string = "/"):
 
 /**
  * Turns a merchant-entered menu link into an href. External URLs, anchors,
- * mailto: and tel: pass through; in-store paths (with or without the legacy
+ * mailto: and tel: pass through; in-store paths (with or without a
  * `/<slug>` prefix) are rebuilt for the current host.
  */
 export function resolveStoreLink(

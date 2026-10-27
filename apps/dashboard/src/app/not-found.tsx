@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@ordexe/ui/components/button";
 import { FileQuestion } from "lucide-react";
 import { Card, CardContent } from "@ordexe/ui/components/card";
+import { formatStoreAddress } from "@ordexe/shared/lib/storefront-host";
 
 export default function GlobalNotFound() {
   return (
@@ -16,6 +17,13 @@ export default function GlobalNotFound() {
             <p className="text-sm text-muted-foreground leading-relaxed">
               The page you are looking for doesn&apos;t exist, has been moved,
               or is currently unavailable.
+            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Looking for a store? Store addresses look like{" "}
+              <span className="font-medium text-foreground">
+                {formatStoreAddress("storename")}
+              </span>
+              .
             </p>
           </div>
           <Button asChild className="w-full">

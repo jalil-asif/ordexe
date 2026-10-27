@@ -50,14 +50,15 @@ describe("resolveStoreLink", () => {
 });
 
 describe("classifyHost", () => {
-  it("treats every host as the app in path mode", async () => {
+  it("serves every host in path mode", async () => {
     const { host } = await loadWith({ NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN: "" });
-    expect(host.classifyHost("myshop.ordexe.app")).toEqual({ kind: "app" });
+    expect(host.classifyHost("myshop.ordexe.app")).toEqual({ kind: "path" });
   });
 
   it("sorts hosts under the root domain", async () => {
     const { host } = await loadWith({ NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN: "ordexe.app" });
-    expect(host.classifyHost("ordexe.app")).toEqual({ kind: "app" });
+    expect(host.classifyHost("ordexe.app")).toEqual({ kind: "apex" });
+    expect(host.classifyHost("www.ordexe.app")).toEqual({ kind: "apex" });
     expect(host.classifyHost("myshop.ordexe.app")).toEqual({ kind: "subdomain", slug: "myshop" });
     expect(host.classifyHost("shops.ordexe.app")).toEqual({ kind: "reserved" });
     expect(host.classifyHost("help.ordexe.app")).toEqual({ kind: "reserved" });
@@ -81,15 +82,25 @@ describe("getStorefrontBaseUrl", () => {
   it("builds the subdomain, or the path when subdomains are off", async () => {
     const host = await loadWith({
       NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN: "ordexe.app",
-      NEXT_PUBLIC_APP_URL: "https://ordexe.app",
+      NEXT_PUBLIC_STOREFRONT_URL: "https://ordexe.app",
     });
     expect(host.url.getStorefrontBaseUrl({ slug: "myshop" })).toBe("https://myshop.ordexe.app");
 
     const path = await loadWith({
       NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN: "",
-      NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+      NEXT_PUBLIC_STOREFRONT_URL: "http://localhost:3001",
     });
-    expect(path.url.getStorefrontBaseUrl({ slug: "myshop" })).toBe("http://localhost:3000/myshop");
+    expect(path.url.getStorefrontBaseUrl({ slug: "myshop" })).toBe("http://localhost:3001/myshop");
+    expect(path.host.formatStoreAddress("myshop")).toBe("localhost:3001/myshop");
+  });
+
+  it("takes the storefront's port, never the dashboard's", async () => {
+    const { url } = await loadWith({
+      NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN: "localhost",
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+      NEXT_PUBLIC_STOREFRONT_URL: "http://localhost:3001",
+    });
+    expect(url.getStorefrontBaseUrl({ slug: "myshop" })).toBe("http://myshop.localhost:3001");
   });
 });
 

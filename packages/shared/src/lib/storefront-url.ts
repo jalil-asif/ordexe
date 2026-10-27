@@ -1,4 +1,4 @@
-import { APP_URL } from "./constants";
+import { STOREFRONT_URL } from "./constants";
 import { HOST_MODE_ENABLED, ROOT_DOMAIN } from "./storefront-host";
 
 interface StoreLike {
@@ -16,11 +16,11 @@ export function getStorefrontBaseUrl(store: StoreLike): string {
   if (store.storefrontUrl) return store.storefrontUrl.replace(/\/$/, "");
   if (store.primaryDomain) return `https://${store.primaryDomain}`;
 
-  const app = new URL(APP_URL || "http://localhost:3000");
+  const storefront = new URL(STOREFRONT_URL);
   if (HOST_MODE_ENABLED) {
-    return `${app.protocol}//${store.slug}.${ROOT_DOMAIN}${app.port ? `:${app.port}` : ""}`;
+    return `${storefront.protocol}//${store.slug}.${ROOT_DOMAIN}${storefront.port ? `:${storefront.port}` : ""}`;
   }
-  return `${app.origin}/${store.slug}`;
+  return `${storefront.origin}/${store.slug}`;
 }
 
 /** Absolute URL of a storefront page, e.g. getStorefrontUrl(store, "/checkout"). */

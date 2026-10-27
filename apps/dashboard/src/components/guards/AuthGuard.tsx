@@ -5,7 +5,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { ROUTES, isStorelessRoute } from "@/lib/auth/routes";
 import { FullPageLoader } from "./FullPageLoader";
-import { ErrorState } from "@/components/common/ErrorState";
+import { ErrorState } from "@ordexe/ui/components/error-state";
 
 /**
  * Client-side guard for protected routes.

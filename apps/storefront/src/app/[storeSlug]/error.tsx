@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorState } from "@/components/common/ErrorState";
+import { ErrorState } from "@ordexe/ui/components/error-state";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 /** Storefront pages; "back" goes to the store's home on its own host. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorState } from "@/components/common/ErrorState";
+import { ErrorState } from "@ordexe/ui/components/error-state";
 
 /** Dashboard pages: keep merchants one click from their stores. */
 export default function DashboardError({

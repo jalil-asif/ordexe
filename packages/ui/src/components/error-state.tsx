@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
-import { Button } from "@ordexe/ui/components/button";
-import { Card, CardContent } from "@ordexe/ui/components/card";
+import { Button } from "./button";
+import { Card, CardContent } from "./card";
 
 interface ErrorStateProps {
   title?: string;

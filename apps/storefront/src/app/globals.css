@@ -1,0 +1,4 @@
+@import "../../../../packages/ui/src/styles.css";
+
+/* Workspace packages with components of their own. */
+@source "../../../../packages/commerce/src";

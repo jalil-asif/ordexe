@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorState } from "@/components/common/ErrorState";
+import { ErrorState } from "@ordexe/ui/components/error-state";
 
 export default function Error({
   error,

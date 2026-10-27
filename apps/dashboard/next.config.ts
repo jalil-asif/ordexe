@@ -11,12 +11,11 @@ const originOf = (url: string | undefined) => {
   }
 };
 const apiOrigin = originOf(process.env.NEXT_PUBLIC_API_BASE_URL);
-const appOrigin = originOf(process.env.NEXT_PUBLIC_APP_URL);
 
-// Storefronts and merchant content may use images, videos and embeds from
-// any https host, so those stay open. What the policy shuts is script from
-// other origins, plugins, <base> hijacking, posting forms elsewhere and,
-// above all, framing: only the app (the design preview) may frame a page.
+// Merchant images and the design preview (an iframe of the store, on any
+// https host once a custom domain is connected) stay open. What the policy
+// shuts is script from other origins, plugins, <base> hijacking, posting
+// forms elsewhere and being framed by anyone.
 // Next.js inlines its bootstrap scripts, hence 'unsafe-inline' without
 // nonces (nonces would force every page to render dynamically).
 const contentSecurityPolicy = [
@@ -41,7 +40,7 @@ const contentSecurityPolicy = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  `frame-ancestors 'self'${appOrigin ? ` ${appOrigin}` : ""}`,
+  "frame-ancestors 'self'",
   isDev ? "" : "upgrade-insecure-requests",
 ]
   .filter(Boolean)
@@ -65,8 +64,6 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, "../../"),
   // Workspace packages ship TypeScript source.
   transpilePackages: ["@ordexe/shared", "@ordexe/ui", "@ordexe/commerce"],
-  // Lets `<slug>.localhost:3000` load dev assets when testing store subdomains.
-  allowedDevOrigins: ["*.localhost"],
   images: {
     remotePatterns: [
       {
