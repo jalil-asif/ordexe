@@ -42,7 +42,7 @@ import {
   type SelectedProductItem,
 } from "./AdminProductSearchDialog";
 import { DELIVERY_OPTION_TYPE, type DeliveryOption } from "@/types/storefront";
-import { isPlanLimitError } from "@/lib/plan-limit";
+import { isPlanLimitError } from "@/lib/api-errors";
 import {
   forgetRememberedCustomer,
   loadRememberedCustomer,

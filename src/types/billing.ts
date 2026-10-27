@@ -204,8 +204,7 @@ export interface StoreBilling {
 /*                                 Plan limits                                */
 /* -------------------------------------------------------------------------- */
 
-export const PLAN_LIMIT_REACHED = "PLAN_LIMIT_REACHED";
-export const FEATURE_NOT_AVAILABLE = "FEATURE_NOT_AVAILABLE";
+export { PLAN_LIMIT_REACHED, FEATURE_NOT_AVAILABLE } from "@/lib/api-errors";
 
 /** `GET /stores/:storeId/billing/entitlements`, readable by every member. */
 export interface StoreEntitlements {

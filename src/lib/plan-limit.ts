@@ -1,15 +1,10 @@
 import { ApiError } from "@/lib/https";
 import { SUBSCRIPTION_FEATURES } from "@/data/subscription-plans";
-import {
-  FEATURE_NOT_AVAILABLE,
-  PLAN_LIMIT_REACHED,
-  type PlanLimitErrorDetails,
-} from "@/types/billing";
+import { FEATURE_NOT_AVAILABLE, isPlanLimitError } from "@/lib/api-errors";
+import type { PlanLimitErrorDetails } from "@/types/billing";
 import type { SubscriptionFeatureKey } from "@/types/subscription";
 
-export function isPlanLimitError(error: unknown): boolean {
-  return error instanceof ApiError && error.code === PLAN_LIMIT_REACHED;
-}
+export { isPlanLimitError };
 
 /**
  * Reads the structured details of a PLAN_LIMIT_REACHED error. They come
