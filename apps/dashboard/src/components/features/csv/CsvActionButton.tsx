@@ -27,7 +27,7 @@ const LABELS: Record<CsvAction, { label: string; icon: ReactNode }> = {
 /**
  * Import/Export button gated like the API: exports are admin-only, imports
  * admin or staff, and both need a plan with CSV import & export. Hidden for
- * roles without access; locked with an upgrade path on plans without it.
+ * roles without access; locked on plans without it (admins can open the plan).
  */
 export function CsvActionButton({
   storeId,
@@ -63,7 +63,7 @@ export function CsvActionButton({
     );
   }
 
-  // Only admins can upgrade (billing is admin-only).
+  // Only admins can see the plan (billing is admin-only).
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -75,7 +75,7 @@ export function CsvActionButton({
             className="gap-1.5 w-full text-muted-foreground"
             disabled={!isAdmin}
             onClick={() =>
-              router.push(`/admin/stores/${storeId}/settings/billing/upgrade`)
+              router.push(`/admin/stores/${storeId}/settings/billing`)
             }
           >
             <Lock className="size-3.5" />
@@ -85,8 +85,8 @@ export function CsvActionButton({
       </TooltipTrigger>
       <TooltipContent>
         {isAdmin
-          ? "CSV import & export is on the Business plan. Click to upgrade."
-          : "CSV import & export is on the Business plan. Ask a store admin to upgrade."}
+          ? "CSV import & export is on the Business plan (coming soon). Click to see your plan."
+          : "CSV import & export is on the Business plan (coming soon)."}
       </TooltipContent>
     </Tooltip>
   );

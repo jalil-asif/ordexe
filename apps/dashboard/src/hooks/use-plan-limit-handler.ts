@@ -13,14 +13,13 @@ import {
 
 /**
  * Returns a handler for mutation errors. When the API reports
- * PLAN_LIMIT_REACHED or FEATURE_NOT_AVAILABLE it shows an "Upgrade" toast and
- * returns true; otherwise
- * it returns false so the caller falls through to its usual error toast.
+ * PLAN_LIMIT_REACHED or FEATURE_NOT_AVAILABLE it shows a toast linking to the
+ * store's plan and returns true; otherwise it returns false so the caller falls through to its usual error toast.
  *
  * A toast (not a dialog) is used because these errors surface mid-form and a
  * modal would get in the way of unsaved work.
  *
- * @param storeId Store to upgrade. Defaults to the user's first store, which
+ * @param storeId Store whose plan to show. Defaults to the user's first store, which
  *   covers creating an additional store.
  */
 export function usePlanLimitHandler(storeId?: string) {
@@ -34,18 +33,16 @@ export function usePlanLimitHandler(storeId?: string) {
       const unavailableFeature = details ? null : getUnavailableFeature(error);
       if (!details && !unavailableFeature) return false;
 
-      toast.error(details ? "Plan limit reached" : "Upgrade to use this", {
+      toast.error(details ? "Plan limit reached" : "Not on your plan", {
         description: details
           ? formatPlanLimitMessage(details)
           : formatFeatureUnavailableMessage(unavailableFeature!),
         duration: 8000,
         action: targetStoreId
           ? {
-              label: "Upgrade",
+              label: "See plan",
               onClick: () =>
-                router.push(
-                  `/admin/stores/${targetStoreId}/settings/billing/upgrade`,
-                ),
+                router.push(`/admin/stores/${targetStoreId}/settings/billing`),
             }
           : undefined,
       });

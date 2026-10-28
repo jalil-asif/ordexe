@@ -23,7 +23,7 @@ import { storeAddressParts } from "@ordexe/shared/lib/storefront-host";
 export function StoreCreateForm() {
   const address = storeAddressParts();
   const router = useRouter();
-  const { category, location, logoPreview, setLogoPreview, setCreatedStoreId } =
+  const { category, location, logoPreview, setLogoPreview, reset } =
     useOnboardingStore();
   const { mutateAsync: updateStore } = useUpdateStore();
 
@@ -51,7 +51,6 @@ export function StoreCreateForm() {
   const { mutate: createStore, isPending: isCreatingStore } = useCreateStore({
     onSuccess: (data: StoreType) => {
       setCreatedStore(data);
-      setCreatedStoreId(data.id);
     },
     onError: (error: ApiError) => {
       if (handlePlanLimit(error)) return;
@@ -90,6 +89,15 @@ export function StoreCreateForm() {
     disabled: isUploading,
   });
 
+  // Onboarding ends here: clear its state and open the new store.
+  const finish = useCallback(
+    (storeId: string) => {
+      reset();
+      router.push(`/admin/stores/${storeId}`);
+    },
+    [reset, router],
+  );
+
   useEffect(() => {
     // If the store was created and we have a logo, upload it now using the newly available storeId
     if (createdStore && logoFile) {
@@ -103,15 +111,15 @@ export function StoreCreateForm() {
         toast.success("Storefront created!", {
           description: `Ordexe environment for "${createdStore.name}" has been provisioned.`,
         });
-        router.push("/onboarding/subscribe");
+        finish(createdStore.id);
       });
     } else if (createdStore && !logoFile) {
       toast.success("Storefront created!", {
         description: `Ordexe environment for "${createdStore.name}" has been provisioned.`,
       });
-      router.push("/onboarding/subscribe");
+      finish(createdStore.id);
     }
-  }, [createdStore, logoFile, upload, updateStore, router]);
+  }, [createdStore, logoFile, upload, updateStore, finish]);
 
   const activeUploadingFile = uploadingFiles[0];
   const isPending = isCreatingStore || isUploading;

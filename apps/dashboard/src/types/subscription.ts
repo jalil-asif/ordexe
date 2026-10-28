@@ -57,8 +57,6 @@ export type SubscriptionFeature =
 export type SubscriptionFeatureConfig = { limit: number } | { enabled: boolean };
 
 export interface SubscriptionPrice {
-  /** Present once the catalog is merged with the API; required to purchase. */
-  id?: string;
   billingCycle: BillingCycle;
   /** Price in the default currency. `null` means custom pricing (Enterprise). */
   unitPrice: number | null;
@@ -77,18 +75,4 @@ export interface SubscriptionPlan {
     label: string;
     href: string;
   };
-}
-
-/** Plan as returned by `GET /billing/plans` (decimal prices are strings). */
-export interface ApiSubscriptionPlan {
-  id: string;
-  key: string;
-  name: string;
-  prices: {
-    id: string;
-    billingCycle: BillingCycle;
-    unitPrice: string | null;
-    currency: string;
-  }[];
-  features: Partial<Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>>;
 }

@@ -3,12 +3,6 @@ import { format } from "date-fns";
 import { Badge } from "@ordexe/ui/components/badge";
 import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent } from "@ordexe/ui/components/card";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@ordexe/ui/components/tooltip";
 import { formatAmount, formatBillingCycle } from "@/lib/subscription";
 import {
   SUBSCRIPTION_STATUS_COLORS,
@@ -16,26 +10,18 @@ import {
 } from "@/types/billing";
 
 interface CurrentPlanCardProps {
-  storeId: string;
   subscription: StoreSubscriptionSummary;
-  hasPendingRequest: boolean;
 }
 
-export function CurrentPlanCard({
-  storeId,
-  subscription,
-  hasPendingRequest,
-}: CurrentPlanCardProps) {
+export function CurrentPlanCard({ subscription }: CurrentPlanCardProps) {
   const isEnterprise = subscription.planKey === "enterprise";
-  const upgradeHref = `/admin/stores/${storeId}/settings/billing/upgrade`;
-  const ctaLabel = subscription.isFree ? "Upgrade to Business" : "Renew or extend";
 
   const rows: [string, string][] = subscription.isFree
     ? [["Price", "Free"]]
     : [
         ["Billing cycle", formatBillingCycle(subscription.billingCycle)],
         ["Price", formatAmount(subscription.unitPrice)],
-        ["Renews on", format(new Date(subscription.cycleEndsAt), "dd MMM yyyy")],
+        ["Active until", format(new Date(subscription.cycleEndsAt), "dd MMM yyyy")],
       ];
 
   return (
@@ -46,8 +32,8 @@ export function CurrentPlanCard({
             <h3 className="text-base font-semibold text-foreground">Current plan</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
               {subscription.isFree
-                ? "Free forever. Upgrade when you need more."
-                : "Pay again before the renewal date to keep your plan."}
+                ? "Free forever. Paid plans are coming soon."
+                : "Your plan stays active until the date below."}
             </p>
           </div>
           <Badge
@@ -77,22 +63,9 @@ export function CurrentPlanCard({
             <Button variant="outline" asChild>
               <Link href="/contact">Contact your account manager</Link>
             </Button>
-          ) : hasPendingRequest ? (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  {/* Wrapper keeps the tooltip working on a disabled button */}
-                  <span tabIndex={0}>
-                    <Button disabled>{ctaLabel}</Button>
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent>A payment is already under review</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
           ) : (
-            <Button asChild>
-              <Link href={upgradeHref}>{ctaLabel}</Link>
-            </Button>
+            // Paid plans can't be bought yet.
+            <Button disabled>Upgrade: coming soon</Button>
           )}
         </div>
       </CardContent>

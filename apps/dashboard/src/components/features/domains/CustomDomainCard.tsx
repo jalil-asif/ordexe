@@ -78,11 +78,11 @@ function UpgradePrompt({ storeId }: { storeId: string }) {
       <div className="flex items-start gap-3">
         <Lock className="size-4 mt-0.5 text-muted-foreground shrink-0" />
         <p className="text-sm text-muted-foreground">
-          Custom domains are available on the Business plan.
+          Custom domains are on the Business plan, which is coming soon.
         </p>
       </div>
-      <Button asChild size="sm" className="shrink-0">
-        <Link href={`/admin/stores/${storeId}/settings/billing/upgrade`}>Upgrade</Link>
+      <Button asChild size="sm" variant="outline" className="shrink-0">
+        <Link href={`/admin/stores/${storeId}/settings/billing`}>See plan</Link>
       </Button>
     </div>
   );
@@ -168,13 +168,13 @@ function ConnectedDomain({ storeId, domain }: { storeId: string; domain: StoreDo
           <AlertTitle>Domain paused</AlertTitle>
           <AlertDescription>
             {domain.lastError ?? "Your plan no longer includes custom domains."}{" "}
+            It turns back on when the store is on a plan with custom domains.{" "}
             <Link
-              href={`/admin/stores/${storeId}/settings/billing/upgrade`}
+              href={`/admin/stores/${storeId}/settings/billing`}
               className="underline"
             >
-              Upgrade
-            </Link>{" "}
-            to turn it back on.
+              See plan
+            </Link>
           </AlertDescription>
         </Alert>
       ) : (

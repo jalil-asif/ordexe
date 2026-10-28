@@ -71,7 +71,7 @@ export function AttentionRow({
         used >= limit
           ? "Monthly order limit reached"
           : `${limit - used} orders left this month`,
-      detail: "Upgrade to keep taking orders",
+      detail: "The limit resets at the start of next month",
       href: `${base}/settings/billing`,
       tone: used >= limit ? "red" : "amber",
     });

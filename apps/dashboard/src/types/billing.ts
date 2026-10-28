@@ -14,121 +14,6 @@ type BadgeVariant =
   | "outline";
 
 /* -------------------------------------------------------------------------- */
-/*                              Payment channels                              */
-/* -------------------------------------------------------------------------- */
-
-export const PAYMENT_PROVIDER = {
-  BKASH: "bkash",
-  NAGAD: "nagad",
-  ROCKET: "rocket",
-  UPAY: "upay",
-  BANK_TRANSFER: "bank-transfer",
-} as const;
-
-export type PaymentProvider =
-  (typeof PAYMENT_PROVIDER)[keyof typeof PAYMENT_PROVIDER];
-
-/** Brand color used for the provider's initial badge (no logos are bundled). */
-export const PAYMENT_PROVIDER_COLORS: Record<string, string> = {
-  [PAYMENT_PROVIDER.BKASH]: "#E2136E",
-  [PAYMENT_PROVIDER.NAGAD]: "#F6921E",
-  [PAYMENT_PROVIDER.ROCKET]: "#8C3494",
-  [PAYMENT_PROVIDER.UPAY]: "#FFC20E",
-};
-
-/** A platform account that receives subscription payments. */
-export interface PaymentChannel {
-  id: string;
-  provider: PaymentProvider;
-  type: "mobile-banking" | "bank-transfer";
-  label: string;
-  accountNumber: string;
-  accountName: string | null;
-  accountType: "personal" | "merchant" | "agent" | null;
-  /** One step per line. */
-  instructions: string | null;
-  currency: string;
-  sortOrder: number;
-}
-
-/* -------------------------------------------------------------------------- */
-/*                              Payment requests                              */
-/* -------------------------------------------------------------------------- */
-
-export const PAYMENT_REQUEST_STATUS = {
-  PENDING: "pending",
-  APPROVED: "approved",
-  REJECTED: "rejected",
-  CANCELED: "canceled",
-} as const;
-
-export type PaymentRequestStatus =
-  (typeof PAYMENT_REQUEST_STATUS)[keyof typeof PAYMENT_REQUEST_STATUS];
-
-export const PAYMENT_REQUEST_STATUS_LABELS: Record<PaymentRequestStatus, string> = {
-  [PAYMENT_REQUEST_STATUS.PENDING]: "Under review",
-  [PAYMENT_REQUEST_STATUS.APPROVED]: "Approved",
-  [PAYMENT_REQUEST_STATUS.REJECTED]: "Rejected",
-  [PAYMENT_REQUEST_STATUS.CANCELED]: "Canceled",
-};
-
-export const PAYMENT_REQUEST_STATUS_COLORS: Record<
-  PaymentRequestStatus,
-  BadgeVariant
-> = {
-  [PAYMENT_REQUEST_STATUS.PENDING]: "warning",
-  [PAYMENT_REQUEST_STATUS.APPROVED]: "success",
-  [PAYMENT_REQUEST_STATUS.REJECTED]: "destructive",
-  [PAYMENT_REQUEST_STATUS.CANCELED]: "outline",
-};
-
-export interface PaymentRequest {
-  id: string;
-  status: PaymentRequestStatus;
-  trxId: string;
-  senderPhone: string;
-  /** Decimal string, e.g. "1999.00". */
-  amount: string;
-  currency: string;
-  note: string | null;
-  createdAt: string;
-  updatedAt: string;
-  plan: { key: SubscriptionPlanKey; name: string };
-  price: { id: string; billingCycle: BillingCycle; unitPrice: string | null };
-  channel: {
-    id: string;
-    provider: PaymentProvider;
-    label: string;
-    accountNumber: string;
-  };
-  reviewedAt: string | null;
-  rejectionReason: string | null;
-  resultingSubscriptionId: string | null;
-}
-
-export interface CreatePaymentRequestPayload {
-  subscriptionPriceId: string;
-  paymentChannelId: string;
-  trxId: string;
-  senderPhone: string;
-  note?: string;
-}
-
-export interface PaymentRequestsQuery {
-  status?: PaymentRequestStatus;
-  search?: string;
-  page?: number;
-  limit?: number;
-}
-
-export interface Paginated<T> {
-  data: T[];
-  total: number;
-  page: number;
-  limit: number;
-}
-
-/* -------------------------------------------------------------------------- */
 /*                           Subscription & usage                             */
 /* -------------------------------------------------------------------------- */
 
@@ -177,7 +62,6 @@ export interface StoreBilling {
   subscription: StoreSubscriptionSummary;
   entitlements: Partial<Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>>;
   usage: Partial<Record<SubscriptionFeatureKey, FeatureUsage>>;
-  pendingPaymentRequest: PaymentRequest | null;
 }
 
 /* -------------------------------------------------------------------------- */

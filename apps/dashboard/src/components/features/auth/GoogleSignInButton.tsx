@@ -11,7 +11,6 @@ import {
   getSafeCallbackUrl,
   isStorelessRoute,
 } from "@/lib/auth/routes";
-import { parsePlanIntent, planIntentQuery } from "@/lib/subscription";
 import { Loader2 } from "lucide-react";
 
 interface PromptMomentNotification {
@@ -113,9 +112,7 @@ export default function GoogleSignInButton({
         const destination = getSafeCallbackUrl(callbackUrl, "");
 
         if (hasNoStores && !isStorelessRoute(destination.split("?")[0])) {
-          // Carry a plan chosen on the pricing page into onboarding.
-          const planIntent = parsePlanIntent(searchParams);
-          router.replace(`/onboarding${planIntentQuery(planIntent)}`);
+          router.replace("/onboarding");
         } else {
           router.replace(destination || ROUTES.DEFAULT_AUTHENTICATED);
         }

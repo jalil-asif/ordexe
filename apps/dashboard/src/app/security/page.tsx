@@ -82,9 +82,8 @@ export default function SecurityPage() {
                 4. Payments
               </h2>
               <p className="leading-relaxed">
-                Ordexe does not handle card or wallet credentials. Subscription
-                payments are made directly through bKash or Nagad, and you send
-                us only the transaction ID to confirm them.
+                Ordexe does not handle card or wallet credentials. Every store
+                is on the free plan for now; paid plans are coming soon.
               </p>
             </section>
 

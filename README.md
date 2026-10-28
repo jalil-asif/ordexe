@@ -2,8 +2,8 @@
 
 The two Next.js apps for Ordexe, in one pnpm workspace:
 
-- **`apps/dashboard`** (`ordexe.app`): the marketing site, sign-in, the
-  merchant dashboard and the platform admin pages.
+- **`apps/dashboard`** (`ordexe.app`): the marketing site, sign-in and the
+  merchant dashboard.
 - **`apps/storefront`** (`<slug>.ordexe.app` and merchants' own domains):
   every store's public shop.
 
@@ -26,7 +26,6 @@ released together: a web build expects the API from the same release.
 apps/
   dashboard/              ordexe.app
     src/app/(app)/admin/      merchant dashboard: /admin/stores/:storeId/...
-    src/app/(app)/admin/platform/  platform admin
     src/app/(auth)/           sign-in, sign-up, sign-out
     src/app/pricing, ...      marketing and legal pages
     src/proxy.ts              sign-in redirects

@@ -34,7 +34,7 @@ export function NavUser() {
   const billingHref = storeId
     ? `/admin/stores/${storeId}/settings/billing`
     : "/admin/stores";
-  const upgradeHref = storeId ? `${billingHref}/upgrade` : "/pricing";
+  const planHref = storeId ? billingHref : "/pricing";
 
   const { isMobile } = useSidebar();
   const { user } = useAuth();
@@ -86,9 +86,9 @@ export function NavUser() {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
-                <Link href={upgradeHref} className="w-full cursor-pointer">
+                <Link href={planHref} className="w-full cursor-pointer">
                   <SparklesIcon />
-                  Upgrade plan
+                  Your plan
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>

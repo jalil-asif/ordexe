@@ -9,8 +9,6 @@ import { useStoreBilling } from "@/hooks/use-billing";
 import { STORE_ROLE } from "@/types/team";
 import { CurrentPlanCard } from "./CurrentPlanCard";
 import { EntitlementsCard } from "./EntitlementsCard";
-import { PendingPaymentBanner } from "./PendingPaymentBanner";
-import { PaymentHistoryCard } from "./PaymentHistoryCard";
 
 export function BillingView({ storeId }: { storeId: string }) {
   return (
@@ -30,7 +28,7 @@ function BillingContent({ storeId }: { storeId: string }) {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Billing</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Your plan, usage and payment history.
+            Your plan and usage.
           </p>
         </div>
         <Button
@@ -58,22 +56,11 @@ function BillingContent({ storeId }: { storeId: string }) {
         </Alert>
       ) : (
         <>
-          {billing.pendingPaymentRequest && (
-            <PendingPaymentBanner
-              storeId={storeId}
-              request={billing.pendingPaymentRequest}
-            />
-          )}
-          <CurrentPlanCard
-            storeId={storeId}
-            subscription={billing.subscription}
-            hasPendingRequest={Boolean(billing.pendingPaymentRequest)}
-          />
+          <CurrentPlanCard subscription={billing.subscription} />
           <EntitlementsCard
             entitlements={billing.entitlements}
             usage={billing.usage}
           />
-          <PaymentHistoryCard storeId={storeId} />
         </>
       )}
     </div>

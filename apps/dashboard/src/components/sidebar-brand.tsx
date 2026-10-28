@@ -10,7 +10,6 @@ import {
   ExternalLink,
   ListCheck,
   Plus,
-  SparklesIcon,
   LogOutIcon,
   BadgeCheckIcon,
   CreditCardIcon,
@@ -45,7 +44,6 @@ export function SidebarBrand({ storeId }: { storeId: string }) {
     canManageBilling ? storeId : undefined,
   );
   const billingHref = `/admin/stores/${storeId}/settings/billing`;
-  const isOnFreePlan = billing?.subscription.isFree ?? true;
 
   const brandLogo = store?.storeLogo || store?.logo;
   const safeBrandColor = getBrandColor(store?.brandColor);
@@ -84,24 +82,12 @@ export function SidebarBrand({ storeId }: { storeId: string }) {
             {canManageBilling && (
               <>
                 <DropdownMenuGroup>
-                  {isOnFreePlan ? (
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href={`${billingHref}/upgrade`}
-                        className="w-full cursor-pointer"
-                      >
-                        <SparklesIcon />
-                        Upgrade plan
-                      </Link>
-                    </DropdownMenuItem>
-                  ) : (
-                    <DropdownMenuItem asChild>
-                      <Link href={billingHref} className="w-full cursor-pointer">
-                        <CreditCardIcon />
-                        {billing?.subscription.planName} plan
-                      </Link>
-                    </DropdownMenuItem>
-                  )}
+                  <DropdownMenuItem asChild>
+                    <Link href={billingHref} className="w-full cursor-pointer">
+                      <CreditCardIcon />
+                      {billing ? `${billing.subscription.planName} plan` : "Plan"}
+                    </Link>
+                  </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
               </>
