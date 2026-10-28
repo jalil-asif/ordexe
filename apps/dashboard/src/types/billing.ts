@@ -106,26 +106,6 @@ export interface PaymentRequest {
   resultingSubscriptionId: string | null;
 }
 
-interface UserSummary {
-  id: string;
-  name: string;
-  email: string;
-}
-
-/** Review-queue item: adds who submitted it and what the store is on now. */
-export interface PlatformPaymentRequest extends PaymentRequest {
-  store: { id: string; name: string; slug: string };
-  requestedBy: UserSummary;
-  reviewedBy: UserSummary | null;
-  reviewNote: string | null;
-  currentSubscription: {
-    planKey: SubscriptionPlanKey;
-    planName: string;
-    billingCycle: BillingCycle;
-    cycleEndsAt: string;
-  } | null;
-}
-
 export interface CreatePaymentRequestPayload {
   subscriptionPriceId: string;
   paymentChannelId: string;
@@ -215,37 +195,4 @@ export interface PlanLimitErrorDetails {
   feature: SubscriptionFeatureKey;
   limit: number;
   current: number;
-}
-
-/** Store row in the platform admin store list. */
-export interface PlatformStore {
-  id: string;
-  name: string;
-  slug: string;
-  createdAt: string;
-  owner: { id: string; name: string; email: string } | null;
-  subscription: {
-    id: string;
-    planKey: SubscriptionPlanKey;
-    planName: string;
-    billingCycle: BillingCycle;
-    cycleEndsAt: string;
-    isFree: boolean;
-  } | null;
-}
-
-export interface PlatformStoresQuery {
-  search?: string;
-  page?: number;
-  limit?: number;
-}
-
-/** Body of `POST /platform/stores/:storeId/subscription`. */
-export interface GrantPlanPayload {
-  subscriptionPriceId: string;
-  /** ISO date; omitted = one billing cycle (or extend on renewal). */
-  cycleEndsAt?: string;
-  amount?: string;
-  reference?: string;
-  note: string;
 }

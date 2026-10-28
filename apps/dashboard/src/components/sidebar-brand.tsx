@@ -14,7 +14,6 @@ import {
   LogOutIcon,
   BadgeCheckIcon,
   CreditCardIcon,
-  ShieldCheckIcon,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -30,7 +29,6 @@ import { ChevronsUpDownIcon } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
 import { getBrandColor } from "@ordexe/shared/lib/format";
 import { useStoreBilling } from "@/hooks/use-billing";
-import { useIsPlatformAdmin } from "@/hooks/use-platform-payments";
 import { useStoreMemberRole } from "@/hooks/use-team";
 import { STORE_ROLE } from "@/types/team";
 import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
@@ -46,7 +44,6 @@ export function SidebarBrand({ storeId }: { storeId: string }) {
   const { data: billing } = useStoreBilling(
     canManageBilling ? storeId : undefined,
   );
-  const isPlatformAdmin = useIsPlatformAdmin();
   const billingHref = `/admin/stores/${storeId}/settings/billing`;
   const isOnFreePlan = billing?.subscription.isFree ?? true;
 
@@ -135,22 +132,6 @@ export function SidebarBrand({ storeId }: { storeId: string }) {
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            {isPlatformAdmin && (
-              <>
-                <DropdownMenuGroup>
-                  <DropdownMenuItem asChild>
-                    <Link
-                      href="/admin/platform/payments"
-                      className="w-full cursor-pointer"
-                    >
-                      <ShieldCheckIcon />
-                      Payment reviews
-                    </Link>
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-              </>
-            )}
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
                 <Link href="/admin/account" className="w-full cursor-pointer">
