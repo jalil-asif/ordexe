@@ -3,7 +3,7 @@ import { BillingView } from "@/components/features/billing/BillingView";
 
 export const metadata: Metadata = {
   title: "Billing | Ordexe",
-  description: "Your plan, usage and payment history",
+  description: "Your plan and usage",
 };
 
 export default async function BillingPage({

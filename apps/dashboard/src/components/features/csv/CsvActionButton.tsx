@@ -85,8 +85,8 @@ export function CsvActionButton({
       </TooltipTrigger>
       <TooltipContent>
         {isAdmin
-          ? "CSV import & export is on the Business plan (coming soon). Click to see your plan."
-          : "CSV import & export is on the Business plan (coming soon)."}
+          ? "CSV import & export is on the Business plan. Click to see your plan."
+          : "CSV import & export is on the Business plan."}
       </TooltipContent>
     </Tooltip>
   );

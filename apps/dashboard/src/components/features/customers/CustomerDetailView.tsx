@@ -37,7 +37,6 @@ import { useStore } from "@/hooks/use-stores";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import {
   ORDER_STATUS_COLORS,
-  PAYMENT_STATUS_COLORS,
   type Order,
 } from "@ordexe/shared/types/order";
 import { lastDeliveryAddress, sortOrdersNewestFirst } from "./customer-orders";
@@ -343,14 +342,6 @@ export function CustomerDetailView({
                             className="text-[10px]"
                           >
                             {statusLabel(order.status)}
-                          </Badge>
-                          <Badge
-                            variant={
-                              PAYMENT_STATUS_COLORS[order.paymentStatus] ?? "outline"
-                            }
-                            className="text-[10px]"
-                          >
-                            {statusLabel(order.paymentStatus)}
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground">

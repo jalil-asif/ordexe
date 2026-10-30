@@ -15,7 +15,6 @@ import { useDesignStoreId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";
 import { CheckoutFieldRow } from "./CheckoutFieldRow";
 import { CartItemsToggleCard } from "./CartItemsToggleCard";
-import { PaymentInstructionsCard } from "./PaymentInstructionsCard";
 import { WhatsAppRoutingNotice } from "./WhatsAppRoutingNotice";
 import { DeliveryOptionsDesignCard } from "./DeliveryOptionsDesignCard";
 
@@ -38,8 +37,7 @@ function isCustomerField(field: CheckoutField): boolean {
     field.section === CHECKOUT_FIELD_SECTION.CUSTOMER ||
     CUSTOMER_FIELD_KEYS.includes(field.fieldKey || field.fieldType) ||
     (field.section !== CHECKOUT_FIELD_SECTION.ITEMS &&
-      field.section !== CHECKOUT_FIELD_SECTION.DELIVERY &&
-      field.section !== CHECKOUT_FIELD_SECTION.PAYMENT)
+      field.section !== CHECKOUT_FIELD_SECTION.DELIVERY)
   );
 }
 
@@ -122,8 +120,6 @@ export function CheckoutManager() {
       </DesignCard>
 
       <CartItemsToggleCard field={showCartItemsField} isLoading={isLoading} />
-
-      <PaymentInstructionsCard />
 
       <DeliveryOptionsDesignCard storeId={storeId} />
 

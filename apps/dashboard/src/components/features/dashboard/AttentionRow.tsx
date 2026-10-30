@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { Clock, Gauge, PackageX, Wallet } from "lucide-react";
-import { formatMoney } from "@ordexe/shared/lib/format";
+import { Clock, Gauge, PackageX } from "lucide-react";
 import type { DashboardData } from "@/types/dashboard";
 
 interface Item {
@@ -40,16 +39,6 @@ export function AttentionRow({
       title: `${pending} new ${pending === 1 ? "order" : "orders"} to confirm`,
       detail: "Waiting for you to confirm",
       href: `${base}/orders?status=pending`,
-      tone: "amber",
-    });
-  }
-  if (data.awaitingPayment.orders > 0) {
-    items.push({
-      key: "unpaid",
-      icon: Wallet,
-      title: `${formatMoney(data.awaitingPayment.amount, data.currency)} not collected yet`,
-      detail: `${data.awaitingPayment.orders} unpaid ${data.awaitingPayment.orders === 1 ? "order" : "orders"}`,
-      href: `${base}/orders?paymentStatus=unpaid`,
       tone: "amber",
     });
   }

@@ -43,8 +43,7 @@ export function PricingSection() {
             Plans and Pricing
           </h2>
           <p className="text-base sm:text-lg text-muted-foreground max-w-2xl">
-            Start free today. Paid plans are coming soon; paying yearly will
-            save up to {MAX_YEARLY_SAVINGS}%.
+            Start free today. Paying yearly saves up to {MAX_YEARLY_SAVINGS}%.
           </p>
 
           <BillingCycleToggle
@@ -153,23 +152,16 @@ function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
       </CardContent>
 
       <CardFooter className="mt-6 relative z-10">
-        {isEnterprise || isFreePlan(plan) ? (
-          <Button
-            asChild
-            variant={isEnterprise ? "default" : "outline"}
-            className={cn(
-              "w-full h-11",
-              isEnterprise && "bg-zinc-50 text-zinc-950 hover:bg-zinc-200",
-            )}
-          >
-            <Link href={plan.cta.href}>{plan.cta.label}</Link>
-          </Button>
-        ) : (
-          // Paid plans can't be bought yet; everyone starts on Basic.
-          <Button variant="outline" className="w-full h-11" disabled>
-            Coming soon
-          </Button>
-        )}
+        <Button
+          asChild
+          variant={isEnterprise ? "default" : "outline"}
+          className={cn(
+            "w-full h-11",
+            isEnterprise && "bg-zinc-50 text-zinc-950 hover:bg-zinc-200",
+          )}
+        >
+          <Link href={plan.cta.href}>{plan.cta.label}</Link>
+        </Button>
       </CardFooter>
     </Card>
   );

@@ -7,6 +7,7 @@ import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { useStoreBilling } from "@/hooks/use-billing";
 import { STORE_ROLE } from "@/types/team";
+import { ChangePlanCard } from "./ChangePlanCard";
 import { CurrentPlanCard } from "./CurrentPlanCard";
 import { EntitlementsCard } from "./EntitlementsCard";
 
@@ -57,6 +58,10 @@ function BillingContent({ storeId }: { storeId: string }) {
       ) : (
         <>
           <CurrentPlanCard subscription={billing.subscription} />
+          <ChangePlanCard
+            storeId={storeId}
+            subscription={billing.subscription}
+          />
           <EntitlementsCard
             entitlements={billing.entitlements}
             usage={billing.usage}

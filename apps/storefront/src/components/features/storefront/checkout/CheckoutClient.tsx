@@ -204,7 +204,6 @@ export function CheckoutClient({
       initialLanding={initialLanding}
       initialCheckoutConfig={initialCheckoutConfig}
       items={displayItems}
-      showPaymentInstructions
       cartHref={sp(`/cart`)}
       rememberedCustomer={remembered}
       onForgetCustomer={() => forgetRememberedCustomer(storeSlug)}

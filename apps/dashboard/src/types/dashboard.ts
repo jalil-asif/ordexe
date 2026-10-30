@@ -1,4 +1,4 @@
-import type { OrderStatus, PaymentStatus } from "@ordexe/shared/types/order";
+import type { OrderStatus } from "@ordexe/shared/types/order";
 
 export const DASHBOARD_RANGES = [7, 30, 90] as const;
 export type DashboardRange = (typeof DASHBOARD_RANGES)[number];
@@ -23,7 +23,6 @@ export interface DashboardData {
   itemsSold: number;
   daily: { date: string; revenue: number; orders: number }[];
   openOrders: Partial<Record<OrderStatus, number>>;
-  awaitingPayment: { orders: number; amount: number };
   topProducts: {
     productId: string;
     productName: string;
@@ -36,7 +35,6 @@ export interface DashboardData {
     customerName: string;
     total: number;
     status: OrderStatus;
-    paymentStatus: PaymentStatus;
     createdAt: string;
   }[];
   catalog: { products: number; visible: number; soldOut: number };

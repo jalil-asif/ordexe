@@ -1,7 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getStoreBilling,
   getStoreEntitlements,
+  subscribeToPlan,
+  type SubscribePayload,
 } from "@/services/billing.service";
 import type { SubscriptionFeatureKey } from "@/types/subscription";
 
@@ -19,6 +21,22 @@ export function useStoreBilling(storeId: string | undefined) {
     enabled: Boolean(storeId),
     staleTime: 60 * 1000,
     retry: 1,
+  });
+}
+
+/** Subscribes the store to a plan; the response is the new billing overview. */
+export function useSubscribeToPlan(storeId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: SubscribePayload) =>
+      subscribeToPlan(storeId, payload),
+    onSuccess: (billing) => {
+      queryClient.setQueryData(billingKeys.overview(storeId), billing);
+      // Locked features and limits across the dashboard follow the new plan.
+      queryClient.invalidateQueries({
+        queryKey: billingKeys.entitlements(storeId),
+      });
+    },
   });
 }
 

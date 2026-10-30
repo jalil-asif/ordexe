@@ -13,11 +13,7 @@ import {
   MoreHorizontal,
 } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
-import {
-  useOrder,
-  useUpdateOrderStatus,
-  useUpdatePaymentStatus,
-} from "@/hooks/use-orders";
+import { useOrder, useUpdateOrderStatus } from "@/hooks/use-orders";
 import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
@@ -36,13 +32,8 @@ import {
 } from "@ordexe/ui/components/card";
 import {
   ORDER_STATUS,
-  PAYMENT_STATUS,
   ORDER_STATUS_COLORS,
-  PAYMENT_STATUS_COLORS,
-  DEFAULT_PAYMENT_METHOD,
-  PAYMENT_METHOD_LABELS,
   type OrderStatus,
-  type PaymentStatus,
   type OrderItem,
 } from "@ordexe/shared/types/order";
 import Image from "next/image";
@@ -50,8 +41,6 @@ import { toast } from "sonner";
 import { whatsAppLink } from "@ordexe/shared/lib/whatsapp";
 
 const ORDER_STATUSES: OrderStatus[] = Object.values(ORDER_STATUS);
-
-const PAYMENT_STATUSES: PaymentStatus[] = Object.values(PAYMENT_STATUS);
 
 interface OrderDetailViewProps {
   storeId: string;
@@ -64,7 +53,6 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
   const { data: order, isLoading, isError } = useOrder(storeId, orderId);
   const updateOrderStatus = useUpdateOrderStatus(storeId, orderId);
-  const updatePaymentStatus = useUpdatePaymentStatus(storeId, orderId);
 
   if (isLoading) {
     return (
@@ -264,76 +252,6 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                   <span>
                     {currencySymbol}
                     {Number(order.total).toFixed(2)}
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Payment Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Payment</CardTitle>
-              <CardAction>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant={PAYMENT_STATUS_COLORS[order.paymentStatus]}
-                      size="sm"
-                      className="capitalize"
-                      disabled={updatePaymentStatus.isPending}
-                    >
-                      {order.paymentStatus.toLowerCase().replace("_", " ")}{" "}
-                      <ChevronDown className="w-4 h-4 ml-1" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {PAYMENT_STATUSES.map((status) => (
-                      <DropdownMenuItem
-                        key={status}
-                        onClick={() => updatePaymentStatus.mutate(status)}
-                        className="capitalize"
-                      >
-                        {status.toLowerCase().replace("_", " ")}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </CardAction>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Method</span>
-                  <span>
-                    {PAYMENT_METHOD_LABELS[
-                      order.paymentMethod ?? DEFAULT_PAYMENT_METHOD
-                    ] ?? order.paymentMethod}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Order total</span>
-                  <span>
-                    {currencySymbol}
-                    {Number(order.total).toFixed(2)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Amount paid</span>
-                  <span>
-                    {currencySymbol}
-                    {order.paymentStatus === PAYMENT_STATUS.PAID
-                      ? Number(order.total).toFixed(2)
-                      : "0.00"}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between font-semibold pt-3 border-t border-border/50">
-                  <span>Amount due</span>
-                  <span>
-                    {currencySymbol}
-                    {order.paymentStatus === PAYMENT_STATUS.PAID
-                      ? "0.00"
-                      : Number(order.total).toFixed(2)}
                   </span>
                 </div>
               </div>

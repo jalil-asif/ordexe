@@ -8,7 +8,6 @@ import { Button } from "@ordexe/ui/components/button";
 import { useCreateAdminOrder, useUpdateAdminOrder } from "@/hooks/use-orders";
 import {
   ORDER_STATUS,
-  PAYMENT_STATUS,
   type Order,
 } from "@ordexe/shared/types/order";
 import { DELIVERY_OPTION_TYPE, type DeliveryOption } from "@ordexe/shared/types/storefront";
@@ -106,7 +105,6 @@ export function AdminOrderForm({
     const payload = {
       ...form,
       status: initialOrder?.status || ORDER_STATUS.PENDING,
-      paymentStatus: initialOrder?.paymentStatus || PAYMENT_STATUS.UNPAID,
     };
 
     if (initialOrder) {
@@ -163,7 +161,6 @@ export function AdminOrderForm({
           (initialOrder?.customerCustomFields as Record<string, string>) ||
           undefined,
       }}
-      initialPaymentMethod={initialOrder?.paymentMethod}
       initialDelivery={orderDelivery(initialOrder)}
       orderDiscount={
         initialOrder

@@ -11,10 +11,6 @@ import {
   usePublicLanding,
 } from "@ordexe/shared/storefront-api/hooks";
 import {
-  DEFAULT_PAYMENT_METHOD,
-  type PaymentMethod,
-} from "@ordexe/shared/types/order";
-import {
   DELIVERY_OPTION_TYPE,
   type CheckoutField,
   type DeliveryOption,
@@ -65,7 +61,6 @@ export interface CheckoutSubmitPayload {
   deliveryOptionId?: string;
   discountCode?: string;
   note?: string;
-  paymentMethod: PaymentMethod;
   customerCustomFields?: Record<string, string>;
   items: { productId: string; variantId?: string; quantity: number }[];
 }
@@ -81,12 +76,9 @@ interface CheckoutFormProps {
   emptyItems?: ReactNode;
   /** List every item even when the store hides them at checkout. */
   alwaysShowItems?: boolean;
-  /** Show the store's "How to pay" note under the payment method. */
-  showPaymentInstructions?: boolean;
   /** The "Edit bag" link in the summary. */
   cartHref?: string;
   initialValues?: Partial<CheckoutFormValues>;
-  initialPaymentMethod?: PaymentMethod;
   initialDelivery?: DeliveryOption | null;
   /**
    * An edited order keeps the discount it was placed with (the server keeps
@@ -118,10 +110,8 @@ export function CheckoutForm({
   header,
   emptyItems,
   alwaysShowItems,
-  showPaymentInstructions,
   cartHref,
   initialValues,
-  initialPaymentMethod,
   initialDelivery,
   orderDiscount,
   rememberedCustomer,
@@ -137,14 +127,10 @@ export function CheckoutForm({
   const [appliedCode, setAppliedCode] = useState<string | null>(
     orderDiscount?.code ?? null,
   );
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
-    initialPaymentMethod ?? DEFAULT_PAYMENT_METHOD,
-  );
   const [selectedDelivery, setSelectedDelivery] =
     useState<DeliveryOption | null>(initialDelivery ?? null);
 
   const {
-    store,
     brandColor,
     currency,
     isLoading: loadingLanding,
@@ -285,7 +271,6 @@ export function CheckoutForm({
       deliveryOptionId: selectedDelivery?.id,
       discountCode: discountCodeToSend,
       note: values.note?.trim() || undefined,
-      paymentMethod,
       customerCustomFields: values.customFields,
       items: quoteItems,
     });
@@ -346,14 +331,7 @@ export function CheckoutForm({
             />
           )}
 
-          <PaymentMethodCard
-            value={paymentMethod}
-            onChange={setPaymentMethod}
-            instructions={
-              showPaymentInstructions ? store?.paymentInstructions : null
-            }
-            brandColor={brandColor}
-          />
+          <PaymentMethodCard brandColor={brandColor} />
 
           <div className="max-w-2xl mx-auto">
             <Button

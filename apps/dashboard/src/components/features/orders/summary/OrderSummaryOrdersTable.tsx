@@ -13,7 +13,6 @@ import {
   OrderSummaryOrder,
   OrderSummaryTotals,
   ORDER_STATUS_COLORS,
-  PAYMENT_STATUS_COLORS,
 } from "@ordexe/shared/types/order";
 import { format } from "date-fns";
 import Link from "next/link";
@@ -89,9 +88,6 @@ export function OrderSummaryOrdersTable({
               <TableHead className="font-heading font-semibold text-xs text-muted-foreground h-auto py-2.5 px-4">
                 Order status
               </TableHead>
-              <TableHead className="font-heading font-semibold text-xs text-muted-foreground h-auto py-2.5 px-4">
-                Payment status
-              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -132,14 +128,6 @@ export function OrderSummaryOrdersTable({
                     className="capitalize px-2 py-0 text-[11px]"
                   >
                     {order.status}
-                  </Badge>
-                </TableCell>
-                <TableCell className="py-2 px-4">
-                  <Badge
-                    variant={PAYMENT_STATUS_COLORS[order.paymentStatus]}
-                    className="capitalize px-2 py-0 text-[11px]"
-                  >
-                    {order.paymentStatus.replace("-", " ")}
                   </Badge>
                 </TableCell>
               </TableRow>

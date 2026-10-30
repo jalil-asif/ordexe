@@ -11,7 +11,7 @@ import {
   serializeOrderFiltersToURL,
 } from "@/store/use-order-filter-store";
 import { OrdersFooter } from "./OrdersFooter";
-import type { OrdersQuery, OrderStatus, PaymentStatus } from "@ordexe/shared/types/order";
+import type { OrdersQuery, OrderStatus } from "@ordexe/shared/types/order";
 import { Button } from "@ordexe/ui/components/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
@@ -37,7 +37,6 @@ export function OrdersView({ storeId }: OrdersViewProps) {
   const {
     searchQuery,
     selectedStatus,
-    selectedPaymentStatus,
     pageSize,
     currentPage,
     setCurrentPage,
@@ -55,9 +54,7 @@ export function OrdersView({ storeId }: OrdersViewProps) {
       current.currentPage === parsed.currentPage &&
       current.pageSize === parsed.pageSize &&
       current.selectedStatus.join(",") ===
-        (parsed.selectedStatus?.join(",") || "") &&
-      current.selectedPaymentStatus.join(",") ===
-        (parsed.selectedPaymentStatus?.join(",") || "");
+        (parsed.selectedStatus?.join(",") || "");
 
     queueMicrotask(() => {
       if (!isSame) {
@@ -86,7 +83,6 @@ export function OrdersView({ storeId }: OrdersViewProps) {
     const queryString = serializeOrderFiltersToURL({
       searchQuery: debouncedSearch,
       selectedStatus,
-      selectedPaymentStatus,
       currentPage,
       pageSize,
     });
@@ -98,7 +94,6 @@ export function OrdersView({ storeId }: OrdersViewProps) {
   }, [
     debouncedSearch,
     selectedStatus,
-    selectedPaymentStatus,
     currentPage,
     pageSize,
     pathname,
@@ -112,16 +107,12 @@ export function OrdersView({ storeId }: OrdersViewProps) {
       status: selectedStatus.length
         ? (selectedStatus[0] as OrderStatus)
         : undefined,
-      paymentStatus: selectedPaymentStatus.length
-        ? (selectedPaymentStatus[0] as PaymentStatus)
-        : undefined,
       page: currentPage,
       limit: pageSize,
     }),
     [
       debouncedSearch,
       selectedStatus,
-      selectedPaymentStatus,
       currentPage,
       pageSize,
     ],

@@ -15,23 +15,8 @@ export const ORDER_STATUS = {
 
 export type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 
-export const PAYMENT_STATUS = {
-  UNPAID: 'unpaid',
-  PAID: 'paid',
-  PARTIALLY_PAID: 'partially-paid',
-  REFUNDED: 'refunded',
-} as const;
-
-/** How the shopper pays; cash on delivery is the only method for now. */
-export const PAYMENT_METHODS = ["cash-on-delivery"] as const;
-export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
-export const DEFAULT_PAYMENT_METHOD: PaymentMethod = "cash-on-delivery";
-export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  "cash-on-delivery": "Cash on delivery",
-};
-
-export type PaymentStatus =
-  (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS];
+/** How shoppers pay: cash on delivery is the only way for now. */
+export const CASH_ON_DELIVERY_LABEL = "Cash on delivery";
 
 export const ORDER_STATUS_COLORS: Record<OrderStatus, "default" | "secondary" | "destructive" | "warning" | "success" | "outline"> = {
   [ORDER_STATUS.PENDING]: 'secondary',
@@ -43,13 +28,6 @@ export const ORDER_STATUS_COLORS: Record<OrderStatus, "default" | "secondary" | 
   [ORDER_STATUS.CANCELLED]: 'destructive',
   [ORDER_STATUS.REFUNDED]: 'destructive',
   [ORDER_STATUS.DRAFT]: 'outline',
-};
-
-export const PAYMENT_STATUS_COLORS: Record<PaymentStatus, "default" | "secondary" | "destructive" | "warning" | "success" | "outline"> = {
-  [PAYMENT_STATUS.UNPAID]: 'destructive',
-  [PAYMENT_STATUS.PAID]: 'success',
-  [PAYMENT_STATUS.PARTIALLY_PAID]: 'warning',
-  [PAYMENT_STATUS.REFUNDED]: 'secondary',
 };
 
 export interface OrderItem {
@@ -87,8 +65,6 @@ export interface Order {
   deliveryOptionType?: string | null;
   total: number;
   status: OrderStatus;
-  paymentStatus: PaymentStatus;
-  paymentMethod?: PaymentMethod;
   note?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -101,8 +77,6 @@ export interface PublicOrder {
   id: string;
   orderNumber: string;
   status: OrderStatus;
-  paymentStatus: PaymentStatus;
-  paymentMethod: PaymentMethod;
   customerName: string;
   customerPhone: string | null;
   customerAddress: string | null;
@@ -129,7 +103,6 @@ export interface PublicOrder {
     storeLogo: string | null;
     phone: string | null;
     currency: string | null;
-    paymentInstructions: string | null;
   };
   /** GET only: sends the order to the store on WhatsApp; '' without a phone. */
   whatsappUrl?: string;
@@ -138,7 +111,6 @@ export interface PublicOrder {
 export interface OrdersQuery {
   search?: string;
   status?: OrderStatus;
-  paymentStatus?: PaymentStatus;
   page?: number;
   limit?: number;
 }
@@ -165,8 +137,6 @@ export interface AdminOrderPayload {
   discountCode?: string;
   note?: string;
   status?: OrderStatus;
-  paymentStatus?: PaymentStatus;
-  paymentMethod?: PaymentMethod;
   customerCustomFields?: Record<string, unknown> | null;
   items: OrderPayloadItem[];
 }
@@ -175,7 +145,6 @@ export interface OrderSummaryQuery {
   dateFrom?: string;
   dateTo?: string;
   statuses?: OrderStatus[];
-  paymentStatuses?: PaymentStatus[];
 }
 
 export interface OrderSummaryItemQuantity {
@@ -193,7 +162,6 @@ export interface OrderSummaryOrder {
   deliveryOptionName: string | null;
   total: number;
   status: OrderStatus;
-  paymentStatus: PaymentStatus;
   createdAt: string;
 }
 

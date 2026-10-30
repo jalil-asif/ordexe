@@ -7,7 +7,7 @@ import { Badge } from "@ordexe/ui/components/badge";
 import { Button } from "@ordexe/ui/components/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
 import { formatMoney } from "@ordexe/shared/lib/format";
-import { ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from "@ordexe/shared/types/order";
+import { ORDER_STATUS_COLORS } from "@ordexe/shared/types/order";
 import type { DashboardData } from "@/types/dashboard";
 import { statusLabel } from "./dashboard-format";
 
@@ -75,12 +75,6 @@ export function RecentOrdersCard({
                       className="hidden sm:inline-flex text-[10px]"
                     >
                       {statusLabel(order.status)}
-                    </Badge>
-                    <Badge
-                      variant={PAYMENT_STATUS_COLORS[order.paymentStatus] ?? "outline"}
-                      className="hidden sm:inline-flex text-[10px]"
-                    >
-                      {statusLabel(order.paymentStatus)}
                     </Badge>
                     <span className="w-20 text-right text-sm font-semibold tabular-nums">
                       {formatMoney(order.total, data.currency)}

@@ -7,8 +7,6 @@ export interface StoreMeta {
   communities?: Record<string, string> | null;
   disableCheckout?: boolean;
   disableStore?: boolean;
-  /** "How to pay" note shown at checkout and in the WhatsApp message. */
-  paymentInstructions?: string | null;
 }
 
 export interface Store {

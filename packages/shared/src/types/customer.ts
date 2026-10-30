@@ -8,7 +8,6 @@ export interface Customer {
   email?: string | null;
   referralCode: string;
   tags?: string[] | null;
-  storeCredit: number;
   isWholesale: boolean;
   totalOrders: number;
   totalSpent: number;

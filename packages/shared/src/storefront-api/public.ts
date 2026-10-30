@@ -4,7 +4,7 @@
  */
 import { cache } from "react";
 import { api } from "../lib/https";
-import type { PaymentMethod, PublicOrder } from "../types/order";
+import type { PublicOrder } from "../types/order";
 import type {
   CheckoutField,
   PublicLandingData,
@@ -80,7 +80,6 @@ export const placeCheckoutOrder = (
     customerPhone?: string;
     customerEmail?: string;
     customerAddress?: string;
-    paymentMethod?: PaymentMethod;
     customerCustomFields?: Record<string, unknown>;
     deliveryOptionId?: string;
     discountCode?: string;

@@ -22,7 +22,6 @@ export const CHECKOUT_FIELD_SECTION = {
   CUSTOMER: "customer",
   ITEMS: "items",
   DELIVERY: "delivery",
-  PAYMENT: "payment",
   CUSTOM: "custom",
 } as const;
 
@@ -197,7 +196,6 @@ export interface StoreAppearance {
   showCategories?: boolean;
   /** False when the store's plan removes the "Powered by Ordexe" line. */
   showPoweredBy?: boolean;
-  paymentInstructions?: string | null;
   meta?: Partial<StoreMeta>; // Add settings to type (using any or partial StoreMeta since it's injected)
 }
 

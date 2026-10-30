@@ -78,7 +78,7 @@ function UpgradePrompt({ storeId }: { storeId: string }) {
       <div className="flex items-start gap-3">
         <Lock className="size-4 mt-0.5 text-muted-foreground shrink-0" />
         <p className="text-sm text-muted-foreground">
-          Custom domains are on the Business plan, which is coming soon.
+          Custom domains are on the Business plan.
         </p>
       </div>
       <Button asChild size="sm" variant="outline" className="shrink-0">

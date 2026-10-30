@@ -2,16 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Plus, CreditCard } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { format } from "date-fns";
 import {
   ORDER_STATUS,
-  PAYMENT_STATUS,
   type Order,
   type OrderStatus,
-  type PaymentStatus,
   ORDER_STATUS_COLORS,
-  PAYMENT_STATUS_COLORS,
 } from "@ordexe/shared/types/order";
 import { Checkbox } from "@ordexe/ui/components/checkbox";
 import { Badge } from "@ordexe/ui/components/badge";
@@ -30,7 +27,6 @@ import { Textarea } from "@ordexe/ui/components/textarea";
 import { Button } from "@ordexe/ui/components/button";
 import {
   useUpdateOrderStatus,
-  useUpdatePaymentStatus,
   useUpdateOrderNote,
   useBulkDeleteOrders,
 } from "@/hooks/use-orders";
@@ -77,45 +73,6 @@ function OrderStatusCell({
             <DropdownMenuItem
               key={status}
               onClick={() => updateStatus.mutate(status as OrderStatus)}
-            >
-              {status.replace(/_/g, " ").charAt(0).toUpperCase() +
-                status.replace(/_/g, " ").slice(1).toLowerCase()}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
-}
-
-function PaymentStatusCell({
-  order,
-  storeId,
-}: {
-  order: Order;
-  storeId: string;
-}) {
-  const updatePaymentStatus = useUpdatePaymentStatus(storeId, order.id);
-
-  return (
-    <div onClick={(e) => e.stopPropagation()}>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Badge
-            variant={PAYMENT_STATUS_COLORS[order.paymentStatus]}
-            className="uppercase text-[10px] font-bold cursor-pointer hover:opacity-80 transition-opacity gap-1 flex items-center"
-          >
-            {order.paymentStatus}
-            <ChevronDown className="h-3 w-3" />
-          </Badge>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {Object.values(PAYMENT_STATUS).map((status) => (
-            <DropdownMenuItem
-              key={status}
-              onClick={() =>
-                updatePaymentStatus.mutate(status as PaymentStatus)
-              }
             >
               {status.replace(/_/g, " ").charAt(0).toUpperCase() +
                 status.replace(/_/g, " ").slice(1).toLowerCase()}
@@ -321,23 +278,6 @@ export function OrdersTable({
                 >
                   {order.status}
                 </Badge>
-                <Badge
-                  variant={
-                    order.paymentStatus === PAYMENT_STATUS.PAID
-                      ? "success"
-                      : "outline"
-                  }
-                  className={`uppercase text-[10px] font-bold gap-1 ${
-                    order.paymentStatus === PAYMENT_STATUS.PAID
-                      ? "bg-green-50 text-green-700 border-green-200"
-                      : ""
-                  }`}
-                >
-                  {order.paymentStatus === PAYMENT_STATUS.PAID && (
-                    <CreditCard className="h-3 w-3" />
-                  )}
-                  {order.paymentStatus}
-                </Badge>
                 {order.deliveryOptionName && (
                   <Badge
                     variant="outline"
@@ -402,7 +342,6 @@ export function OrdersTable({
               <TableHead>Customer</TableHead>
               <TableHead>Total</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Payment</TableHead>
               <TableHead>Items</TableHead>
               <TableHead>Internal note</TableHead>
               <TableHead className="pr-4">Delivery</TableHead>
@@ -444,9 +383,6 @@ export function OrdersTable({
                 </TableCell>
                 <TableCell onClick={(e) => e.stopPropagation()}>
                   <OrderStatusCell order={order} storeId={storeId} />
-                </TableCell>
-                <TableCell onClick={(e) => e.stopPropagation()}>
-                  <PaymentStatusCell order={order} storeId={storeId} />
                 </TableCell>
                 <TableCell>{order.items?.length || 0}</TableCell>
                 <TableCell

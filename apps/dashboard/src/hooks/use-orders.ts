@@ -4,13 +4,12 @@ import {
   getOrderById,
   updateAdminOrder,
   updateOrderStatus,
-  updatePaymentStatus,
   updateOrderNote,
   createAdminOrder,
   deleteOrder,
   bulkDeleteOrders,
 } from "@/services/order.service";
-import type { OrdersQuery, OrderStatus, PaymentStatus, AdminOrderPayload } from "@ordexe/shared/types/order";
+import type { OrdersQuery, OrderStatus, AdminOrderPayload } from "@ordexe/shared/types/order";
 import { toastMutationError } from "@/lib/mutation-errors";
 
 export const ordersKeys = {
@@ -54,21 +53,6 @@ export function useUpdateOrderStatus(storeId: string, orderId: string) {
   return useMutation({
     mutationFn: (status: OrderStatus) =>
       updateOrderStatus(storeId, orderId, status),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storeId) });
-      queryClient.invalidateQueries({
-        queryKey: ordersKeys.detail(storeId, orderId),
-      });
-    },
-    onError: toastMutationError,
-  });
-}
-
-export function useUpdatePaymentStatus(storeId: string, orderId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (paymentStatus: PaymentStatus) =>
-      updatePaymentStatus(storeId, orderId, paymentStatus),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ordersKeys.all(storeId) });
       queryClient.invalidateQueries({

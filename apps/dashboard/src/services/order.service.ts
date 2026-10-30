@@ -1,11 +1,10 @@
 import { api } from "@ordexe/shared/lib/https";
-import type { Order, OrdersQuery, PaginatedOrdersResponse, OrderStatus, PaymentStatus, AdminOrderPayload } from "@ordexe/shared/types/order";
+import type { Order, OrdersQuery, PaginatedOrdersResponse, OrderStatus, AdminOrderPayload } from "@ordexe/shared/types/order";
 
 export const getOrders = async (storeId: string, query: OrdersQuery) => {
   const params = new URLSearchParams();
   if (query.search) params.set("search", query.search);
   if (query.status) params.set("status", query.status);
-  if (query.paymentStatus) params.set("paymentStatus", query.paymentStatus);
   if (query.page) params.set("page", String(query.page));
   if (query.limit) params.set("limit", String(query.limit));
 
@@ -33,10 +32,6 @@ export const updateAdminOrder = async (storeId: string, orderId: string, data: A
 
 export const updateOrderStatus = async (storeId: string, orderId: string, status: OrderStatus) => {
   return api.patch<Order>(`/stores/${storeId}/orders/${orderId}/status`, { status });
-};
-
-export const updatePaymentStatus = async (storeId: string, orderId: string, paymentStatus: PaymentStatus) => {
-  return api.patch<Order>(`/stores/${storeId}/orders/${orderId}/payment-status`, { paymentStatus });
 };
 
 export const updateOrderNote = async (storeId: string, orderId: string, note: string) => {
