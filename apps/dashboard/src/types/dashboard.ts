@@ -24,13 +24,14 @@ export interface DashboardData {
   daily: { date: string; revenue: number; orders: number }[];
   openOrders: Partial<Record<OrderStatus, number>>;
   topProducts: {
-    productId: string;
+    productId: number;
     productName: string;
     quantity: number;
     revenue: number;
   }[];
   recentOrders: {
-    id: string;
+    id: number;
+    publicId: string;
     orderNumber: string;
     customerName: string;
     total: number;
@@ -41,7 +42,7 @@ export interface DashboardData {
   lowStock: {
     count: number;
     items: {
-      productId: string;
+      productId: number;
       productName: string;
       variantName: string | null;
       stock: number;

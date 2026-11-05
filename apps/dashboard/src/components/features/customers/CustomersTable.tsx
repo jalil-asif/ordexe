@@ -27,26 +27,26 @@ import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 interface CustomersTableProps {
-  storeId: string;
+  storePublicId: string;
   customers?: Customer[];
   isLoading: boolean;
 }
 
 export function CustomersTable({
-  storeId,
+  storePublicId,
   customers = [],
   isLoading,
 }: CustomersTableProps) {
   const router = useRouter();
-  const { store } = useStore(storeId);
+  const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const bulkDelete = useBulkDeleteCustomers(storeId);
+  const [selectedPublicIds, setSelectedPublicIds] = useState<string[]>([]);
+  const bulkDelete = useBulkDeleteCustomers(storePublicId);
 
   const handleBulkDelete = () => {
     if (confirm("Are you sure you want to delete the selected customers?")) {
-      bulkDelete.mutate(selectedIds, {
-        onSuccess: () => setSelectedIds([]),
+      bulkDelete.mutate(selectedPublicIds, {
+        onSuccess: () => setSelectedPublicIds([]),
       });
     }
   };
@@ -75,27 +75,27 @@ export function CustomersTable({
           <div className="flex items-center gap-3">
             <Checkbox
               checked={
-                selectedIds.length === customers.length && customers.length
+                selectedPublicIds.length === customers.length && customers.length
                   ? true
-                  : selectedIds.length
+                  : selectedPublicIds.length
                     ? "indeterminate"
                     : false
               }
               onCheckedChange={(checked) => {
                 if (checked) {
-                  setSelectedIds(customers.map((c) => c.id));
+                  setSelectedPublicIds(customers.map((c) => c.publicId));
                 } else {
-                  setSelectedIds([]);
+                  setSelectedPublicIds([]);
                 }
               }}
             />
             <span className="text-sm font-medium">
-              {selectedIds.length
-                ? `${selectedIds.length} selected`
+              {selectedPublicIds.length
+                ? `${selectedPublicIds.length} selected`
                 : "Select all"}
             </span>
           </div>
-          {selectedIds.length && (
+          {selectedPublicIds.length && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
@@ -118,19 +118,19 @@ export function CustomersTable({
           <div
             key={customer.id}
             onClick={() =>
-              router.push(`/admin/stores/${storeId}/customers/${customer.id}`)
+              router.push(`/admin/stores/${storePublicId}/customers/${customer.publicId}`)
             }
             className="flex items-start gap-4 p-4 border-b border-border last:border-0 hover:bg-subtle/30 cursor-pointer"
           >
             <div className="pt-1" onClick={(e) => e.stopPropagation()}>
               <Checkbox
-                checked={selectedIds.includes(customer.id)}
+                checked={selectedPublicIds.includes(customer.publicId)}
                 onCheckedChange={(checked) => {
                   if (checked) {
-                    setSelectedIds((prev) => [...prev, customer.id]);
+                    setSelectedPublicIds((prev) => [...prev, customer.publicId]);
                   } else {
-                    setSelectedIds((prev) =>
-                      prev.filter((id) => id !== customer.id),
+                    setSelectedPublicIds((prev) =>
+                      prev.filter((id) => id !== customer.publicId),
                     );
                   }
                 }}
@@ -174,28 +174,28 @@ export function CustomersTable({
               <TableHead className="w-12 pl-4">
                 <Checkbox
                   checked={
-                    selectedIds.length === customers.length && customers.length
+                    selectedPublicIds.length === customers.length && customers.length
                       ? true
-                      : selectedIds.length
+                      : selectedPublicIds.length
                         ? "indeterminate"
                         : false
                   }
                   onCheckedChange={(checked) => {
                     if (checked) {
-                      setSelectedIds(customers.map((c) => c.id));
+                      setSelectedPublicIds(customers.map((c) => c.publicId));
                     } else {
-                      setSelectedIds([]);
+                      setSelectedPublicIds([]);
                     }
                   }}
                   aria-label="Select all"
                 />
               </TableHead>
               <TableHead>
-                {selectedIds.length ? (
+                {selectedPublicIds.length ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="outline" size="sm" className="-ml-3">
-                        {selectedIds.length} selected{" "}
+                        {selectedPublicIds.length} selected{" "}
                         <ChevronDown className="ml-2 h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -227,7 +227,7 @@ export function CustomersTable({
                 className="cursor-pointer border-border hover:bg-subtle/30 transition-colors group"
                 onClick={() =>
                   router.push(
-                    `/admin/stores/${storeId}/customers/${customer.id}`,
+                    `/admin/stores/${storePublicId}/customers/${customer.publicId}`,
                   )
                 }
               >
@@ -236,13 +236,13 @@ export function CustomersTable({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <Checkbox
-                    checked={selectedIds.includes(customer.id)}
+                    checked={selectedPublicIds.includes(customer.publicId)}
                     onCheckedChange={(checked) => {
                       if (checked) {
-                        setSelectedIds((prev) => [...prev, customer.id]);
+                        setSelectedPublicIds((prev) => [...prev, customer.publicId]);
                       } else {
-                        setSelectedIds((prev) =>
-                          prev.filter((id) => id !== customer.id),
+                        setSelectedPublicIds((prev) =>
+                          prev.filter((id) => id !== customer.publicId),
                         );
                       }
                     }}

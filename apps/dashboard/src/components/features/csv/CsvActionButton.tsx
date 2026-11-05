@@ -13,7 +13,7 @@ import { STORE_ROLE } from "@/types/team";
 type CsvAction = "import" | "export";
 
 interface CsvActionButtonProps {
-  storeId: string;
+  storePublicId: string;
   action: CsvAction;
   onClick?: () => void;
   className?: string;
@@ -30,14 +30,14 @@ const LABELS: Record<CsvAction, { label: string; icon: ReactNode }> = {
  * roles without access; locked on plans without it (admins can open the plan).
  */
 export function CsvActionButton({
-  storeId,
+  storePublicId,
   action,
   onClick,
   className,
 }: CsvActionButtonProps) {
   const router = useRouter();
-  const { data: membership } = useStoreMemberRole(storeId);
-  const csvEnabled = useFeatureEnabled(storeId, "csv-import-export");
+  const { data: membership } = useStoreMemberRole(storePublicId);
+  const csvEnabled = useFeatureEnabled(storePublicId, "csv-import-export");
 
   if (!membership) return null;
   const isAdmin = membership.isOwner || membership.role === STORE_ROLE.ADMIN;
@@ -75,7 +75,7 @@ export function CsvActionButton({
             className="gap-1.5 w-full text-muted-foreground"
             disabled={!isAdmin}
             onClick={() =>
-              router.push(`/admin/stores/${storeId}/settings/billing`)
+              router.push(`/admin/stores/${storePublicId}/settings/billing`)
             }
           >
             <Lock className="size-3.5" />

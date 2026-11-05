@@ -1,8 +1,9 @@
 import type { Order } from "./order";
 
 export interface Customer {
-  id: string;
-  storeId: string;
+  id: number;
+  publicId: string;
+  storeId: number;
   name: string;
   phone?: string | null;
   email?: string | null;

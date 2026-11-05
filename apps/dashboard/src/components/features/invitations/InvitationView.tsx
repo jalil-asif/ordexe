@@ -33,10 +33,10 @@ function InvitationMessage({
 }
 
 /** Landing page for a shared invite link. */
-export function InvitationView({ inviteId }: { inviteId: string }) {
+export function InvitationView({ invitePublicId }: { invitePublicId: string }) {
   const router = useRouter();
   const { user } = useAuth();
-  const { data: invitation, isLoading, error } = useInvitation(inviteId);
+  const { data: invitation, isLoading, error } = useInvitation(invitePublicId);
   const hasStores = Boolean(user?.stores?.length);
   const exitHref = hasStores ? "/admin/stores" : "/onboarding";
 

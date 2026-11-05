@@ -6,7 +6,7 @@ export default async function OrderDetailPage({
 }: {
   params: Promise<{ storeId: string; orderId: string }>;
 }) {
-  const { storeId, orderId } = await params;
+  const { storeId: storePublicId, orderId: orderPublicId } = await params;
 
   return (
     <div className="py-6">
@@ -17,7 +17,7 @@ export default async function OrderDetailPage({
           </div>
         }
       >
-        <OrderDetailView storeId={storeId} orderId={orderId} />
+        <OrderDetailView storePublicId={storePublicId} orderPublicId={orderPublicId} />
       </Suspense>
     </div>
   );

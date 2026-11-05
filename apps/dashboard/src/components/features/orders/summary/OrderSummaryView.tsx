@@ -11,10 +11,10 @@ import { ORDER_STATUS, OrderStatus } from "@ordexe/shared/types/order";
 import { Tabs, TabsList, TabsTrigger } from "@ordexe/ui/components/tabs";
 
 interface OrderSummaryViewProps {
-  storeId: string;
+  storePublicId: string;
 }
 
-export function OrderSummaryView({ storeId }: OrderSummaryViewProps) {
+export function OrderSummaryView({ storePublicId }: OrderSummaryViewProps) {
   // Filters state
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: new Date(),
@@ -36,7 +36,7 @@ export function OrderSummaryView({ storeId }: OrderSummaryViewProps) {
     statuses: selectedStatuses,
   };
 
-  const { data, isLoading, isError } = useOrderSummary(storeId, queryOptions);
+  const { data, isLoading, isError } = useOrderSummary(storePublicId, queryOptions);
 
   return (
     <div>
@@ -86,7 +86,7 @@ export function OrderSummaryView({ storeId }: OrderSummaryViewProps) {
             />
 
             <OrderSummaryOrdersTable
-              storeId={storeId}
+              storePublicId={storePublicId}
               orders={data?.orders || []}
               totals={data?.totals}
               isLoading={isLoading}

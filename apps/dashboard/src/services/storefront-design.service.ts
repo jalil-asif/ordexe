@@ -10,13 +10,13 @@ import type {
 } from "@ordexe/shared/types/storefront";
 
 // ── Sections APIs ──
-export const getStorefrontSections = (storeId: string) =>
-  api.get<StorefrontSection[]>(`/stores/${storeId}/design/sections`);
+export const getStorefrontSections = (storePublicId: string) =>
+  api.get<StorefrontSection[]>(`/stores/${storePublicId}/design/sections`);
 
 export interface CreateSectionPayload {
   type?: StorefrontSectionType;
   title?: string | null;
-  categoryId?: string | null;
+  categoryId?: number | null;
   layout?: StorefrontSectionLayout;
   config?: StorefrontSectionConfig;
   featureProducts?: boolean;
@@ -26,7 +26,7 @@ export interface CreateSectionPayload {
 
 export interface UpdateSectionPayload {
   title?: string | null;
-  categoryId?: string | null;
+  categoryId?: number | null;
   layout?: StorefrontSectionLayout;
   config?: StorefrontSectionConfig;
   featureProducts?: boolean;
@@ -35,62 +35,62 @@ export interface UpdateSectionPayload {
 }
 
 export const createStorefrontSection = (
-  storeId: string,
+  storePublicId: string,
   payload: CreateSectionPayload
-) => api.post<StorefrontSection>(`/stores/${storeId}/design/sections`, payload);
+) => api.post<StorefrontSection>(`/stores/${storePublicId}/design/sections`, payload);
 
 export const updateStorefrontSection = (
-  storeId: string,
-  sectionId: string,
+  storePublicId: string,
+  sectionPublicId: string,
   payload: UpdateSectionPayload
-) => api.patch<StorefrontSection>(`/stores/${storeId}/design/sections/${sectionId}`, payload);
+) => api.patch<StorefrontSection>(`/stores/${storePublicId}/design/sections/${sectionPublicId}`, payload);
 
 
-export const deleteStorefrontSection = (storeId: string, sectionId: string) =>
-  api.delete<void>(`/stores/${storeId}/design/sections/${sectionId}`);
+export const deleteStorefrontSection = (storePublicId: string, sectionPublicId: string) =>
+  api.delete<void>(`/stores/${storePublicId}/design/sections/${sectionPublicId}`);
 
-export const reorderStorefrontSections = (storeId: string, orderedIds: string[]) =>
-  api.put<StorefrontSection[]>(`/stores/${storeId}/design/sections/reorder`, {
+export const reorderStorefrontSections = (storePublicId: string, orderedIds: number[]) =>
+  api.put<StorefrontSection[]>(`/stores/${storePublicId}/design/sections/reorder`, {
     items: orderedIds.map((id, index) => ({ id, sortOrder: index })),
   });
 
 // ── Checkout Fields APIs ──
-export const getCheckoutFields = (storeId: string) =>
-  api.get<CheckoutField[]>(`/stores/${storeId}/design/checkout-fields`);
+export const getCheckoutFields = (storePublicId: string) =>
+  api.get<CheckoutField[]>(`/stores/${storePublicId}/design/checkout-fields`);
 
-export const seedCheckoutFields = (storeId: string) =>
-  api.patch<CheckoutField[]>(`/stores/${storeId}/design/checkout-fields/seed`);
+export const seedCheckoutFields = (storePublicId: string) =>
+  api.patch<CheckoutField[]>(`/stores/${storePublicId}/design/checkout-fields/seed`);
 
 export const updateCheckoutField = (
-  storeId: string,
-  fieldId: string,
+  storePublicId: string,
+  fieldPublicId: string,
   payload: Partial<CheckoutField>
-) => api.patch<CheckoutField>(`/stores/${storeId}/design/checkout-fields/${fieldId}`, payload);
+) => api.patch<CheckoutField>(`/stores/${storePublicId}/design/checkout-fields/${fieldPublicId}`, payload);
 
 // ── Appearance APIs ──
-export const getAppearance = (storeId: string) =>
-  api.get<StoreAppearance>(`/stores/${storeId}/design/appearance`);
+export const getAppearance = (storePublicId: string) =>
+  api.get<StoreAppearance>(`/stores/${storePublicId}/design/appearance`);
 
-export const updateAppearance = (storeId: string, payload: Partial<StoreAppearance>) =>
-  api.patch<StoreAppearance>(`/stores/${storeId}/design/appearance`, payload);
+export const updateAppearance = (storePublicId: string, payload: Partial<StoreAppearance>) =>
+  api.patch<StoreAppearance>(`/stores/${storePublicId}/design/appearance`, payload);
 
 // ── Menus APIs ──
-export const getStoreMenus = (storeId: string) =>
-  api.get<StoreMenu[]>(`/stores/${storeId}/design/menus`);
+export const getStoreMenus = (storePublicId: string) =>
+  api.get<StoreMenu[]>(`/stores/${storePublicId}/design/menus`);
 
-export const createStoreMenu = (storeId: string, payload: { label: string; link: string }) =>
-  api.post<StoreMenu>(`/stores/${storeId}/design/menus`, payload);
+export const createStoreMenu = (storePublicId: string, payload: { label: string; link: string }) =>
+  api.post<StoreMenu>(`/stores/${storePublicId}/design/menus`, payload);
 
 export const updateStoreMenu = (
-  storeId: string,
-  menuId: string,
+  storePublicId: string,
+  menuPublicId: string,
   payload: { label?: string; link?: string }
-) => api.patch<StoreMenu>(`/stores/${storeId}/design/menus/${menuId}`, payload);
+) => api.patch<StoreMenu>(`/stores/${storePublicId}/design/menus/${menuPublicId}`, payload);
 
-export const deleteStoreMenu = (storeId: string, menuId: string) =>
-  api.delete<void>(`/stores/${storeId}/design/menus/${menuId}`);
+export const deleteStoreMenu = (storePublicId: string, menuPublicId: string) =>
+  api.delete<void>(`/stores/${storePublicId}/design/menus/${menuPublicId}`);
 
-export const reorderStoreMenus = (storeId: string, orderedIds: string[]) =>
-  api.put<StoreMenu[]>(`/stores/${storeId}/design/menus/reorder`, {
+export const reorderStoreMenus = (storePublicId: string, orderedIds: number[]) =>
+  api.put<StoreMenu[]>(`/stores/${storePublicId}/design/menus/reorder`, {
     items: orderedIds.map((id, index) => ({ id, sortOrder: index })),
   });

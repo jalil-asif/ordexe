@@ -35,8 +35,9 @@ export const CHECKOUT_FIELD_TYPE = {
 } as const;
 
 export interface DeliveryOption {
-  id: string;
-  storeId: string;
+  id: number;
+  publicId: string;
+  storeId: number;
   name: string;
   type: DeliveryOptionType;
   price: number | string;
@@ -51,7 +52,8 @@ export interface DeliveryOption {
  * Only active variants are sent.
  */
 export interface StorefrontProductVariant {
-  id: string;
+  id: number;
+  publicId: string;
   name: string;
   price?: number | string;
   originalPrice?: number | string | null;
@@ -65,8 +67,9 @@ export interface StorefrontProductImage {
 
 /** Public product view: no cost price, stock, SKU or order limits. */
 export interface StorefrontProduct {
-  id: string;
-  categoryId?: string | null;
+  id: number;
+  publicId: string;
+  categoryId?: number | null;
   name: string;
   slug?: string;
   description?: string;
@@ -77,7 +80,8 @@ export interface StorefrontProduct {
   /** True when the merchant marked it, or every variant is out of stock. */
   isSoldOut?: boolean;
   category?: {
-    id: string;
+    id: number;
+    publicId: string;
     name: string;
     slug: string;
   } | null;
@@ -141,18 +145,20 @@ export type StorefrontSectionConfig =
   | Record<string, unknown>;
 
 export interface StorefrontSection {
-  id: string;
-  storeId: string;
+  id: number;
+  publicId: string;
+  storeId: number;
   type?: StorefrontSectionType;
   title?: string | null;
-  categoryId?: string | null;
+  categoryId?: number | null;
   layout: StorefrontSectionLayout;
   config?: StorefrontSectionConfig;
   featureProducts?: boolean;
   isVisible?: boolean;
   sortOrder: number;
   category?: {
-    id: string;
+    id: number;
+    publicId: string;
     name: string;
     slug: string;
   };
@@ -165,8 +171,9 @@ export interface CheckoutFieldOptions {
 }
 
 export interface CheckoutField {
-  id: string;
-  storeId: string;
+  id: number;
+  publicId: string;
+  storeId: number;
   section: (typeof CHECKOUT_FIELD_SECTION)[keyof typeof CHECKOUT_FIELD_SECTION];
   fieldKey?: string;
   label: string;
@@ -180,7 +187,8 @@ export interface CheckoutField {
 }
 
 export interface StoreAppearance {
-  id: string;
+  id: number;
+  publicId: string;
   name: string;
   slug: string;
   brandColor?: string;
@@ -200,8 +208,9 @@ export interface StoreAppearance {
 }
 
 export interface StoreMenu {
-  id: string;
-  storeId: string;
+  id: number;
+  publicId: string;
+  storeId: number;
   label?: string;
   name?: string;
   link: string | null;

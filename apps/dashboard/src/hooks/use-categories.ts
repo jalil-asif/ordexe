@@ -19,17 +19,17 @@ import type { ProductCategory } from "@ordexe/shared/types/product";
 import type { ApiError } from "@ordexe/shared/lib/https";
 import { storefrontSectionsQueryKey } from "@/lib/query-keys";
 
-export const categoriesQueryKey = (storeId: string) =>
-  ["stores", storeId, "categories"] as const;
+export const categoriesQueryKey = (storePublicId: string) =>
+  ["stores", storePublicId, "categories"] as const;
 
-export const categoryQueryKey = (storeId: string, categoryId: string) =>
-  ["stores", storeId, "categories", categoryId] as const;
+export const categoryQueryKey = (storePublicId: string, categoryPublicId: string) =>
+  ["stores", storePublicId, "categories", categoryPublicId] as const;
 
-export function useCategories(storeId: string) {
+export function useCategories(storePublicId: string) {
   const { data: categories, isLoading, isError, error } = useQuery({
-    queryKey: categoriesQueryKey(storeId),
-    queryFn: () => getCategories(storeId),
-    enabled: Boolean(storeId),
+    queryKey: categoriesQueryKey(storePublicId),
+    queryFn: () => getCategories(storePublicId),
+    enabled: Boolean(storePublicId),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -41,11 +41,11 @@ export function useCategories(storeId: string) {
   };
 }
 
-export function useCategory(storeId: string, categoryId: string) {
+export function useCategory(storePublicId: string, categoryPublicId: string) {
   const { data: category, isLoading, isError, error } = useQuery({
-    queryKey: categoryQueryKey(storeId, categoryId),
-    queryFn: () => getCategoryById(storeId, categoryId),
-    enabled: Boolean(storeId && categoryId),
+    queryKey: categoryQueryKey(storePublicId, categoryPublicId),
+    queryFn: () => getCategoryById(storePublicId, categoryPublicId),
+    enabled: Boolean(storePublicId && categoryPublicId),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -62,7 +62,7 @@ export function useCreateCategory(
     ProductCategory,
     ApiError,
     {
-      storeId: string;
+      storePublicId: string;
       payload: CreateCategoryPayload;
     }
   >
@@ -73,21 +73,21 @@ export function useCreateCategory(
     ProductCategory,
     ApiError,
     {
-      storeId: string;
+      storePublicId: string;
       payload: CreateCategoryPayload;
     }
   >({
-    mutationFn: ({ storeId, payload }) =>
-      createCategoryService(storeId, payload),
+    mutationFn: ({ storePublicId, payload }) =>
+      createCategoryService(storePublicId, payload),
     ...options,
     onSuccess: (...args) => {
       const [, variables] = args;
       queryClient.invalidateQueries({
-        queryKey: categoriesQueryKey(variables.storeId),
+        queryKey: categoriesQueryKey(variables.storePublicId),
       });
       // The API also puts the new category on the storefront.
       queryClient.invalidateQueries({
-        queryKey: storefrontSectionsQueryKey(variables.storeId),
+        queryKey: storefrontSectionsQueryKey(variables.storePublicId),
       });
       options?.onSuccess?.(...args);
     },
@@ -98,7 +98,7 @@ export function useUpdateCategory(
   options?: UseMutationOptions<
     ProductCategory,
     ApiError,
-    { storeId: string; categoryId: string; payload: UpdateCategoryPayload }
+    { storePublicId: string; categoryPublicId: string; payload: UpdateCategoryPayload }
   >
 ) {
   const queryClient = useQueryClient();
@@ -106,18 +106,18 @@ export function useUpdateCategory(
   return useMutation<
     ProductCategory,
     ApiError,
-    { storeId: string; categoryId: string; payload: UpdateCategoryPayload }
+    { storePublicId: string; categoryPublicId: string; payload: UpdateCategoryPayload }
   >({
-    mutationFn: ({ storeId, categoryId, payload }) =>
-      updateCategoryService(storeId, categoryId, payload),
+    mutationFn: ({ storePublicId, categoryPublicId, payload }) =>
+      updateCategoryService(storePublicId, categoryPublicId, payload),
     ...options,
     onSuccess: (...args) => {
       const [, variables] = args;
       queryClient.invalidateQueries({
-        queryKey: categoriesQueryKey(variables.storeId),
+        queryKey: categoriesQueryKey(variables.storePublicId),
       });
       queryClient.invalidateQueries({
-        queryKey: categoryQueryKey(variables.storeId, variables.categoryId),
+        queryKey: categoryQueryKey(variables.storePublicId, variables.categoryPublicId),
       });
       options?.onSuccess?.(...args);
     },
@@ -128,7 +128,7 @@ export function useDeleteCategory(
   options?: UseMutationOptions<
     void,
     ApiError,
-    { storeId: string; categoryId: string }
+    { storePublicId: string; categoryPublicId: string }
   >
 ) {
   const queryClient = useQueryClient();
@@ -136,18 +136,18 @@ export function useDeleteCategory(
   return useMutation<
     void,
     ApiError,
-    { storeId: string; categoryId: string }
+    { storePublicId: string; categoryPublicId: string }
   >({
-    mutationFn: ({ storeId, categoryId }) =>
-      deleteCategoryService(storeId, categoryId),
+    mutationFn: ({ storePublicId, categoryPublicId }) =>
+      deleteCategoryService(storePublicId, categoryPublicId),
     ...options,
     onSuccess: (...args) => {
       const [, variables] = args;
       queryClient.invalidateQueries({
-        queryKey: categoriesQueryKey(variables.storeId),
+        queryKey: categoriesQueryKey(variables.storePublicId),
       });
       queryClient.invalidateQueries({
-        queryKey: categoryQueryKey(variables.storeId, variables.categoryId),
+        queryKey: categoryQueryKey(variables.storePublicId, variables.categoryPublicId),
       });
       options?.onSuccess?.(...args);
     },

@@ -33,17 +33,17 @@ import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { Trash2, AlertTriangle, Loader2 } from "lucide-react";
 
 interface ProductEditViewProps {
-  storeId: string;
-  productId: string;
+  storePublicId: string;
+  productPublicId: string;
 }
 
-export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
+export function ProductEditView({ storePublicId, productPublicId }: ProductEditViewProps) {
   const router = useRouter();
   const {
     product,
     isLoading: isFetching,
     isError,
-  } = useProduct(storeId, productId);
+  } = useProduct(storePublicId, productPublicId);
   const { mutate: updateProduct, isPending: isUpdating } = useUpdateProduct();
   const { mutate: deleteProduct, isPending: isDeleting } = useDeleteProduct();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -63,7 +63,7 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
       name: "",
       description: "",
       type: PRODUCT_TYPE.PHYSICAL,
-      categoryId: "",
+      categoryId: undefined,
       categoryIds: [],
       sku: "",
       weight: undefined,
@@ -94,7 +94,7 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
         name: product.name || "",
         description: product.description || "",
         type: product.type || PRODUCT_TYPE.PHYSICAL,
-        categoryId: product.categoryId || product.category?.id || "",
+        categoryId: product.categoryId || product.category?.id || undefined,
         categoryIds: product.categories?.length
           ? product.categories.map((c) => c.id)
           : product.categoryIds?.length
@@ -137,19 +137,16 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
     }
   }, [product, reset]);
 
-  const handlePlanLimit = usePlanLimitHandler(storeId);
-  const { canDelete } = useStoreAccess(storeId);
+  const handlePlanLimit = usePlanLimitHandler(storePublicId);
+  const { canDelete } = useStoreAccess(storePublicId);
 
   const onSubmit = (values: CreateProductFormValues) => {
     const cleanedValues = {
       ...values,
-      categoryId:
-        values.categoryId && values.categoryId.trim() !== ""
-          ? values.categoryId
-          : undefined,
+      categoryId: values.categoryId || undefined,
       categoryIds: values.categoryIds?.length
         ? values.categoryIds
-        : values.categoryId && values.categoryId.trim() !== ""
+        : values.categoryId
           ? [values.categoryId]
           : [],
       sku: values.sku && values.sku.trim() !== "" ? values.sku : undefined,
@@ -158,14 +155,14 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
 
     updateProduct(
       {
-        storeId,
-        productId,
+        storePublicId,
+        productPublicId,
         payload: cleanedValues as unknown as Record<string, unknown>,
       },
       {
         onSuccess: () => {
           toast.success("Product updated successfully!");
-          router.push(`/admin/stores/${storeId}/products`);
+          router.push(`/admin/stores/${storePublicId}/products`);
         },
         onError: (err) => {
           if (handlePlanLimit(err)) return;
@@ -180,11 +177,11 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
 
   const handleDelete = () => {
     deleteProduct(
-      { storeId, productId },
+      { storePublicId, productPublicId },
       {
         onSuccess: () => {
           toast.success("Product deleted successfully!");
-          router.push(`/admin/stores/${storeId}/products`);
+          router.push(`/admin/stores/${storePublicId}/products`);
         },
         onError: (err) => {
           toast.error(err.message || "Failed to delete product.");
@@ -227,7 +224,7 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Top Header Bar */}
         <ProductEditHeader
-          storeId={storeId}
+          storePublicId={storePublicId}
           isSubmitting={isUpdating}
           isDeleting={isDeleting}
           onDelete={canDelete ? () => setShowDeleteConfirm(true) : undefined}
@@ -238,14 +235,14 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
           {/* Left Column: Core Product Details */}
           <div className="lg:col-span-2 space-y-6">
             <ProductBasicCard
-              storeId={storeId}
+              storePublicId={storePublicId}
               register={register}
               setValue={setValue}
               watch={watch}
               errors={errors}
             />
             <ProductPricingCard
-              storeId={storeId}
+              storePublicId={storePublicId}
               register={register}
               setValue={setValue}
               watch={watch}
@@ -256,11 +253,11 @@ export function ProductEditView({ storeId, productId }: ProductEditViewProps) {
               watch={watch}
             />
             <ProductMediaCards
-              storeId={storeId}
+              storePublicId={storePublicId}
               setValue={setValue}
               watch={watch}
             />
-            <ProductVariantsCard storeId={storeId} setValue={setValue} watch={watch} />
+            <ProductVariantsCard storePublicId={storePublicId} setValue={setValue} watch={watch} />
           </div>
 
           {/* Right Column: Availability, Inventory & Tags */}

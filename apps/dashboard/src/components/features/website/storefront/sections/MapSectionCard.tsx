@@ -11,7 +11,7 @@ import {
   useDeleteStorefrontSection,
 } from "@/hooks/use-website-design";
 import type { StorefrontSection, MapConfig } from "@ordexe/shared/types/storefront";
-import { useDesignStoreId } from "../../store-design-context";
+import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import {
   ReorderButtons,
@@ -35,14 +35,14 @@ export const MapSectionCard = memo(function MapSectionCard({
   isReordering,
   onMove,
 }: MapSectionCardProps) {
-  const storeId = useDesignStoreId();
+  const storePublicId = useDesignStorePublicId();
 
-  const updateMutation = useUpdateStorefrontSection(storeId, {
+  const updateMutation = useUpdateStorefrontSection(storePublicId, {
     onSuccess: () => toast.success("Map section updated"),
     onError: (err) => toast.error(err.message || "Failed to update map section"),
   });
 
-  const deleteMutation = useDeleteStorefrontSection(storeId, {
+  const deleteMutation = useDeleteStorefrontSection(storePublicId, {
     onSuccess: () => toast.success("Map section deleted"),
     onError: (err) => toast.error(err.message || "Failed to delete map section"),
   });
@@ -78,7 +78,7 @@ export const MapSectionCard = memo(function MapSectionCard({
             onBlur={(e) => {
               const next = e.target.value.trim();
               if (next !== currentTitle) {
-                updateMutation.mutate({ sectionId: section.id, title: next });
+                updateMutation.mutate({ sectionPublicId: section.publicId, title: next });
               }
             }}
             placeholder="e.g. Our Location"
@@ -95,7 +95,7 @@ export const MapSectionCard = memo(function MapSectionCard({
               const next = e.target.value.trim();
               if (next !== currentAddress) {
                 updateMutation.mutate({
-                  sectionId: section.id,
+                  sectionPublicId: section.publicId,
                   config: { ...config, address: next },
                 });
               }
@@ -117,7 +117,7 @@ export const MapSectionCard = memo(function MapSectionCard({
                 const val = parseFloat(e.target.value);
                 if (!isNaN(val) && val !== currentLat) {
                   updateMutation.mutate({
-                    sectionId: section.id,
+                    sectionPublicId: section.publicId,
                     config: { ...config, latitude: val },
                   });
                 }
@@ -136,7 +136,7 @@ export const MapSectionCard = memo(function MapSectionCard({
                 const val = parseFloat(e.target.value);
                 if (!isNaN(val) && val !== currentLng) {
                   updateMutation.mutate({
-                    sectionId: section.id,
+                    sectionPublicId: section.publicId,
                     config: { ...config, longitude: val },
                   });
                 }
@@ -153,7 +153,7 @@ export const MapSectionCard = memo(function MapSectionCard({
             size="icon"
             className="size-8 text-muted-foreground hover:text-destructive shrink-0 cursor-pointer"
             disabled={deleteMutation.isPending}
-            onClick={() => deleteMutation.mutate(section.id)}
+            onClick={() => deleteMutation.mutate(section.publicId)}
             title="Delete section"
           >
             <Trash2Icon className="size-4" />

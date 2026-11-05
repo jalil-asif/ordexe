@@ -5,7 +5,7 @@ import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { Switch } from "@ordexe/ui/components/switch";
 import { useUpdateCheckoutField } from "@/hooks/use-website-design";
 import type { CheckoutField } from "@ordexe/shared/types/storefront";
-import { useDesignStoreId } from "../store-design-context";
+import { useDesignStorePublicId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";
 
 interface CartItemsToggleCardProps {
@@ -17,9 +17,9 @@ export function CartItemsToggleCard({
   field,
   isLoading,
 }: CartItemsToggleCardProps) {
-  const storeId = useDesignStoreId();
+  const storePublicId = useDesignStorePublicId();
 
-  const updateMutation = useUpdateCheckoutField(storeId, {
+  const updateMutation = useUpdateCheckoutField(storePublicId, {
     onSuccess: () => toast.success("Checkout field configuration saved"),
     onError: (err) =>
       toast.error(err.message || "Failed to save checkout field"),
@@ -50,7 +50,7 @@ export function CartItemsToggleCard({
             onCheckedChange={(checked) => {
               if (field) {
                 updateMutation.mutate({
-                  fieldId: field.id,
+                  fieldPublicId: field.publicId,
                   payload: { isEnabled: checked },
                 });
               }

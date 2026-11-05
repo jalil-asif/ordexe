@@ -10,55 +10,61 @@ import {
 } from "@/services/delivery-option.service";
 
 export const deliveryOptionsKeys = {
-  all: (storeId: string) => ["delivery-options", storeId] as const,
+  all: (storePublicId: string) => ["delivery-options", storePublicId] as const,
 };
 
-export function useDeliveryOptions(storeId: string) {
+export function useDeliveryOptions(storePublicId: string) {
   return useQuery({
-    queryKey: deliveryOptionsKeys.all(storeId),
-    queryFn: () => getDeliveryOptions(storeId),
-    enabled: Boolean(storeId),
+    queryKey: deliveryOptionsKeys.all(storePublicId),
+    queryFn: () => getDeliveryOptions(storePublicId),
+    enabled: Boolean(storePublicId),
   });
 }
 
-export function useCreateDeliveryOption(storeId: string) {
+export function useCreateDeliveryOption(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: Parameters<typeof createDeliveryOption>[1]) =>
-      createDeliveryOption(storeId, payload),
+      createDeliveryOption(storePublicId, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: deliveryOptionsKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: deliveryOptionsKeys.all(storePublicId) });
     },
   });
 }
 
-export function useUpdateDeliveryOption(storeId: string) {
+export function useUpdateDeliveryOption(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: Parameters<typeof updateDeliveryOption>[2] }) =>
-      updateDeliveryOption(storeId, id, payload),
+    mutationFn: ({
+      deliveryOptionPublicId,
+      payload,
+    }: {
+      deliveryOptionPublicId: string;
+      payload: Parameters<typeof updateDeliveryOption>[2];
+    }) => updateDeliveryOption(storePublicId, deliveryOptionPublicId, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: deliveryOptionsKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: deliveryOptionsKeys.all(storePublicId) });
     },
   });
 }
 
-export function useDeleteDeliveryOption(storeId: string) {
+export function useDeleteDeliveryOption(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => deleteDeliveryOption(storeId, id),
+    mutationFn: (deliveryOptionPublicId: string) =>
+      deleteDeliveryOption(storePublicId, deliveryOptionPublicId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: deliveryOptionsKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: deliveryOptionsKeys.all(storePublicId) });
     },
   });
 }
 
-export function useReorderDeliveryOptions(storeId: string) {
+export function useReorderDeliveryOptions(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (orderedIds: string[]) => reorderDeliveryOptions(storeId, orderedIds),
+    mutationFn: (orderedIds: number[]) => reorderDeliveryOptions(storePublicId, orderedIds),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: deliveryOptionsKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: deliveryOptionsKeys.all(storePublicId) });
     },
   });
 }

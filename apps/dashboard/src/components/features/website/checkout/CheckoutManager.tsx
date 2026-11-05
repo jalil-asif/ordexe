@@ -11,7 +11,7 @@ import {
 } from "@/hooks/use-website-design";
 import type { CheckoutField } from "@ordexe/shared/types/storefront";
 import { CHECKOUT_FIELD_SECTION } from "@ordexe/shared/types/storefront";
-import { useDesignStoreId } from "../store-design-context";
+import { useDesignStorePublicId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";
 import { CheckoutFieldRow } from "./CheckoutFieldRow";
 import { CartItemsToggleCard } from "./CartItemsToggleCard";
@@ -42,10 +42,10 @@ function isCustomerField(field: CheckoutField): boolean {
 }
 
 export function CheckoutManager() {
-  const storeId = useDesignStoreId();
-  const { fields, isLoading } = useCheckoutFields(storeId);
+  const storePublicId = useDesignStorePublicId();
+  const { fields, isLoading } = useCheckoutFields(storePublicId);
 
-  const seedMutation = useSeedCheckoutFields(storeId, {
+  const seedMutation = useSeedCheckoutFields(storePublicId, {
     onSuccess: () => toast.success("Default checkout fields initialized"),
     onError: (err) =>
       toast.error(err.message || "Failed to initialize checkout fields"),
@@ -121,7 +121,7 @@ export function CheckoutManager() {
 
       <CartItemsToggleCard field={showCartItemsField} isLoading={isLoading} />
 
-      <DeliveryOptionsDesignCard storeId={storeId} />
+      <DeliveryOptionsDesignCard storePublicId={storePublicId} />
 
       <WhatsAppRoutingNotice />
     </div>

@@ -24,23 +24,23 @@ export interface SelectedProductItem {
 }
 
 interface AdminProductSearchDialogProps {
-  storeId: string;
+  storePublicId: string;
   onSelect: (item: SelectedProductItem) => void;
   children: React.ReactNode;
 }
 
 export function AdminProductSearchDialog({
-  storeId,
+  storePublicId,
   onSelect,
   children,
 }: AdminProductSearchDialogProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const { store } = useStore(storeId);
+  const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
-  const { products, isLoading } = useProducts(storeId, { search, limit: 20 });
+  const { products, isLoading } = useProducts(storePublicId, { search, limit: 20 });
 
   const handleProductClick = (product: Product) => {
     if (product.variants && product.variants.length) {

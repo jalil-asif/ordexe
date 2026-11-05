@@ -13,97 +13,98 @@ import type { OrdersQuery, OrderStatus, AdminOrderPayload } from "@ordexe/shared
 import { toastMutationError } from "@/lib/mutation-errors";
 
 export const ordersKeys = {
-  all: (storeId: string) => ["orders", storeId] as const,
-  list: (storeId: string, query: OrdersQuery) =>
-    ["orders", storeId, query] as const,
-  detail: (storeId: string, id: string) => ["order", storeId, id] as const,
+  all: (storePublicId: string) => ["orders", storePublicId] as const,
+  list: (storePublicId: string, query: OrdersQuery) =>
+    ["orders", storePublicId, query] as const,
+  detail: (storePublicId: string, orderPublicId: string) =>
+    ["order", storePublicId, orderPublicId] as const,
 };
 
-export function useOrders(storeId: string, query: OrdersQuery) {
+export function useOrders(storePublicId: string, query: OrdersQuery) {
   return useQuery({
-    queryKey: ordersKeys.list(storeId, query),
-    queryFn: () => getOrders(storeId, query),
-    enabled: Boolean(storeId),
+    queryKey: ordersKeys.list(storePublicId, query),
+    queryFn: () => getOrders(storePublicId, query),
+    enabled: Boolean(storePublicId),
   });
 }
 
-export function useOrder(storeId: string, orderId: string) {
+export function useOrder(storePublicId: string, orderPublicId: string) {
   return useQuery({
-    queryKey: ordersKeys.detail(storeId, orderId),
-    queryFn: () => getOrderById(storeId, orderId),
-    enabled: Boolean(storeId) && Boolean(orderId),
+    queryKey: ordersKeys.detail(storePublicId, orderPublicId),
+    queryFn: () => getOrderById(storePublicId, orderPublicId),
+    enabled: Boolean(storePublicId) && Boolean(orderPublicId),
   });
 }
 
-export function useUpdateAdminOrder(storeId: string, orderId: string) {
+export function useUpdateAdminOrder(storePublicId: string, orderPublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: AdminOrderPayload) => updateAdminOrder(storeId, orderId, data),
+    mutationFn: (data: AdminOrderPayload) => updateAdminOrder(storePublicId, orderPublicId, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storePublicId) });
       queryClient.invalidateQueries({
-        queryKey: ordersKeys.detail(storeId, orderId),
+        queryKey: ordersKeys.detail(storePublicId, orderPublicId),
       });
     },
   });
 }
 
-export function useUpdateOrderStatus(storeId: string, orderId: string) {
+export function useUpdateOrderStatus(storePublicId: string, orderPublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (status: OrderStatus) =>
-      updateOrderStatus(storeId, orderId, status),
+      updateOrderStatus(storePublicId, orderPublicId, status),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storePublicId) });
       queryClient.invalidateQueries({
-        queryKey: ordersKeys.detail(storeId, orderId),
+        queryKey: ordersKeys.detail(storePublicId, orderPublicId),
       });
     },
     onError: toastMutationError,
   });
 }
 
-export function useUpdateOrderNote(storeId: string, orderId: string) {
+export function useUpdateOrderNote(storePublicId: string, orderPublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (note: string) => updateOrderNote(storeId, orderId, note),
+    mutationFn: (note: string) => updateOrderNote(storePublicId, orderPublicId, note),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storePublicId) });
       queryClient.invalidateQueries({
-        queryKey: ordersKeys.detail(storeId, orderId),
+        queryKey: ordersKeys.detail(storePublicId, orderPublicId),
       });
     },
     onError: toastMutationError,
   });
 }
 
-export function useCreateAdminOrder(storeId: string) {
+export function useCreateAdminOrder(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: AdminOrderPayload) => createAdminOrder(storeId, payload),
+    mutationFn: (payload: AdminOrderPayload) => createAdminOrder(storePublicId, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storePublicId) });
     },
   });
 }
 
-export function useDeleteOrder(storeId: string) {
+export function useDeleteOrder(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (orderId: string) => deleteOrder(storeId, orderId),
+    mutationFn: (orderPublicId: string) => deleteOrder(storePublicId, orderPublicId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storePublicId) });
     },
     onError: toastMutationError,
   });
 }
 
-export function useBulkDeleteOrders(storeId: string) {
+export function useBulkDeleteOrders(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (orderIds: string[]) => bulkDeleteOrders(storeId, orderIds),
+    mutationFn: (orderPublicIds: string[]) => bulkDeleteOrders(storePublicId, orderPublicIds),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: ordersKeys.all(storePublicId) });
     },
     onError: toastMutationError,
   });

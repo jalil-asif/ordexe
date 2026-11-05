@@ -24,13 +24,13 @@ import { ProductInventoryCard } from "./ProductInventoryCard";
 import { ProductTagsCard } from "./ProductTagsCard";
 
 interface ProductCreateViewProps {
-  storeId: string;
+  storePublicId: string;
 }
 
-export function ProductCreateView({ storeId }: ProductCreateViewProps) {
+export function ProductCreateView({ storePublicId }: ProductCreateViewProps) {
   const router = useRouter();
   const { mutate: createProduct, isPending } = useCreateProduct();
-  const handlePlanLimit = usePlanLimitHandler(storeId);
+  const handlePlanLimit = usePlanLimitHandler(storePublicId);
 
   const {
     register,
@@ -46,7 +46,7 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
       name: "",
       description: "",
       type: PRODUCT_TYPE.PHYSICAL,
-      categoryId: "",
+      categoryId: undefined,
       sku: "",
       weight: undefined,
       price: 0,
@@ -72,10 +72,7 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
   const onSubmit = (values: CreateProductFormValues) => {
     const cleanedValues = {
       ...values,
-      categoryId:
-        values.categoryId && values.categoryId.trim() !== ""
-          ? values.categoryId
-          : undefined,
+      categoryId: values.categoryId || undefined,
       categoryIds: values.categoryIds?.length
         ? values.categoryIds
         : values.categoryId
@@ -87,13 +84,13 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
 
     createProduct(
       {
-        storeId,
+        storePublicId,
         payload: cleanedValues as unknown as Record<string, unknown>,
       },
       {
         onSuccess: () => {
           toast.success("Product created successfully!");
-          router.push(`/admin/stores/${storeId}/products`);
+          router.push(`/admin/stores/${storePublicId}/products`);
         },
         onError: (err) => {
           if (handlePlanLimit(err)) return;
@@ -109,21 +106,21 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pb-12">
       {/* Top Header Bar */}
-      <ProductCreateHeader storeId={storeId} isSubmitting={isPending} />
+      <ProductCreateHeader storePublicId={storePublicId} isSubmitting={isPending} />
 
       {/* Main Form Grid (Mobile-first: 1 col on mobile, 3 cols on desktop) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Left Column: Core Product Details (Takes 2 columns on desktop) */}
         <div className="lg:col-span-2 space-y-6">
           <ProductBasicCard
-            storeId={storeId}
+            storePublicId={storePublicId}
             register={register}
             setValue={setValue}
             watch={watch}
             errors={errors}
           />
           <ProductPricingCard
-            storeId={storeId}
+            storePublicId={storePublicId}
             register={register}
             setValue={setValue}
             watch={watch}
@@ -134,11 +131,11 @@ export function ProductCreateView({ storeId }: ProductCreateViewProps) {
             watch={watch}
           />
           <ProductMediaCards
-            storeId={storeId}
+            storePublicId={storePublicId}
             setValue={setValue}
             watch={watch}
           />
-          <ProductVariantsCard storeId={storeId} setValue={setValue} watch={watch} />
+          <ProductVariantsCard storePublicId={storePublicId} setValue={setValue} watch={watch} />
         </div>
 
         {/* Right Column: Availability, Inventory & Tags (Takes 1 column on desktop) */}

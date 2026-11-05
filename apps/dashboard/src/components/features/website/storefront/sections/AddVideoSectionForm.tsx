@@ -6,7 +6,7 @@ import { Button } from "@ordexe/ui/components/button";
 import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
 import { useCreateStorefrontSection } from "@/hooks/use-website-design";
-import { useDesignStoreId } from "../../store-design-context";
+import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import { STOREFRONT_SECTION_TYPE } from "@ordexe/shared/types/storefront";
 
@@ -15,11 +15,11 @@ interface AddVideoSectionFormProps {
 }
 
 export function AddVideoSectionForm({ onClose }: AddVideoSectionFormProps) {
-  const storeId = useDesignStoreId();
+  const storePublicId = useDesignStorePublicId();
   const [title, setTitle] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
 
-  const createMutation = useCreateStorefrontSection(storeId, {
+  const createMutation = useCreateStorefrontSection(storePublicId, {
     onSuccess: () => {
       toast.success("Video section added to storefront");
       onClose();

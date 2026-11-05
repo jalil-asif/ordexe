@@ -5,16 +5,16 @@ import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { CustomerFormView } from "./CustomerFormView";
 
 interface CustomerEditWrapperProps {
-  storeId: string;
-  customerId: string;
+  storePublicId: string;
+  customerPublicId: string;
 }
 
 /** Loads the customer, then shows the form in edit mode. */
 export function CustomerEditWrapper({
-  storeId,
-  customerId,
+  storePublicId,
+  customerPublicId,
 }: CustomerEditWrapperProps) {
-  const { data: customer, isLoading, isError } = useCustomer(storeId, customerId);
+  const { data: customer, isLoading, isError } = useCustomer(storePublicId, customerPublicId);
 
   if (isLoading) {
     return (
@@ -33,5 +33,5 @@ export function CustomerEditWrapper({
     );
   }
 
-  return <CustomerFormView storeId={storeId} initialData={customer} />;
+  return <CustomerFormView storePublicId={storePublicId} initialData={customer} />;
 }

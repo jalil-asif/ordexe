@@ -33,9 +33,9 @@ import {
 import { AddDomainForm } from "./AddDomainForm";
 import { DnsRecordsTable } from "./DnsRecordsTable";
 
-export function CustomDomainCard({ storeId }: { storeId: string }) {
-  const featureEnabled = useFeatureEnabled(storeId, "custom-domain");
-  const { data: domain, isLoading, isError } = useStoreDomain(storeId);
+export function CustomDomainCard({ storePublicId }: { storePublicId: string }) {
+  const featureEnabled = useFeatureEnabled(storePublicId, "custom-domain");
+  const { data: domain, isLoading, isError } = useStoreDomain(storePublicId);
 
   return (
     <Card>
@@ -61,18 +61,18 @@ export function CustomDomainCard({ storeId }: { storeId: string }) {
             Domain settings could not be loaded. Please refresh the page.
           </p>
         ) : domain ? (
-          <ConnectedDomain storeId={storeId} domain={domain} />
+          <ConnectedDomain storePublicId={storePublicId} domain={domain} />
         ) : featureEnabled ? (
-          <AddDomainForm storeId={storeId} />
+          <AddDomainForm storePublicId={storePublicId} />
         ) : (
-          <UpgradePrompt storeId={storeId} />
+          <UpgradePrompt storePublicId={storePublicId} />
         )}
       </CardContent>
     </Card>
   );
 }
 
-function UpgradePrompt({ storeId }: { storeId: string }) {
+function UpgradePrompt({ storePublicId }: { storePublicId: string }) {
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-dashed border-border p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3">
@@ -82,20 +82,20 @@ function UpgradePrompt({ storeId }: { storeId: string }) {
         </p>
       </div>
       <Button asChild size="sm" variant="outline" className="shrink-0">
-        <Link href={`/admin/stores/${storeId}/settings/billing`}>See plan</Link>
+        <Link href={`/admin/stores/${storePublicId}/settings/billing`}>See plan</Link>
       </Button>
     </div>
   );
 }
 
-function ConnectedDomain({ storeId, domain }: { storeId: string; domain: StoreDomain }) {
-  const verify = useVerifyStoreDomain(storeId);
-  const remove = useRemoveStoreDomain(storeId);
-  const handlePlanLimit = usePlanLimitHandler(storeId);
+function ConnectedDomain({ storePublicId, domain }: { storePublicId: string; domain: StoreDomain }) {
+  const verify = useVerifyStoreDomain(storePublicId);
+  const remove = useRemoveStoreDomain(storePublicId);
+  const handlePlanLimit = usePlanLimitHandler(storePublicId);
   const isBusy = verify.isPending || remove.isPending;
 
   const handleVerify = () =>
-    verify.mutate(domain.id, {
+    verify.mutate(domain.publicId, {
       onSuccess: (updated) =>
         updated.status === DOMAIN_STATUS.ACTIVE
           ? toast.success(`${updated.hostname} is connected`)
@@ -114,7 +114,7 @@ function ConnectedDomain({ storeId, domain }: { storeId: string; domain: StoreDo
         ? `Disconnect ${domain.hostname}? Visitors will be sent to your Ordexe address instead.`
         : `Remove ${domain.hostname}?`;
     if (!confirm(warning)) return;
-    remove.mutate(domain.id, {
+    remove.mutate(domain.publicId, {
       onSuccess: () => toast.success("Domain removed"),
       onError: (error) => toast.error(error.message || "Could not remove the domain"),
     });
@@ -170,7 +170,7 @@ function ConnectedDomain({ storeId, domain }: { storeId: string; domain: StoreDo
             {domain.lastError ?? "Your plan no longer includes custom domains."}{" "}
             It turns back on when the store is on a plan with custom domains.{" "}
             <Link
-              href={`/admin/stores/${storeId}/settings/billing`}
+              href={`/admin/stores/${storePublicId}/settings/billing`}
               className="underline"
             >
               See plan

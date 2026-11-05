@@ -30,13 +30,13 @@ export interface CheckoutFormValues {
   customerAddress?: string;
   note?: string;
   customFields?: Record<string, string>;
-  deliveryOptionId?: string;
+  deliveryOptionId?: number;
 }
 
 /** One line of the order, from the shopper's bag or the admin's picks. */
 export interface CheckoutLineItem {
-  productId: string;
-  variantId?: string;
+  productId: number;
+  variantId?: number;
   name: string;
   variantName?: string;
   price: number;
@@ -58,11 +58,11 @@ export interface CheckoutSubmitPayload {
   customerPhone: string;
   customerEmail?: string;
   customerAddress?: string;
-  deliveryOptionId?: string;
+  deliveryOptionId?: number;
   discountCode?: string;
   note?: string;
   customerCustomFields?: Record<string, string>;
-  items: { productId: string; variantId?: string; quantity: number }[];
+  items: { productId: number; variantId?: number; quantity: number }[];
 }
 
 interface CheckoutFormProps {

@@ -1,13 +1,15 @@
 export interface UserStore {
-  id: string;
+  id: number;
+  publicId: string;
   name: string;
   slug: string;
   storeLogo: string | null;
 }
 
 export interface User {
-  id: string;
-  userId: string;
+  id: number;
+  publicId: string;
+  userId: number;
   name: string;
   email: string;
   avatar: string | null;

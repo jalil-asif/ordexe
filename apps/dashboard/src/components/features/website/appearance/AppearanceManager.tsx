@@ -8,15 +8,15 @@ import { Button } from "@ordexe/ui/components/button";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useAppearance, useUpdateAppearance } from "@/hooks/use-website-design";
 import type { StoreAppearance } from "@ordexe/shared/types/storefront";
-import { useDesignStoreId } from "../store-design-context";
+import { useDesignStorePublicId } from "../store-design-context";
 import { ProfileCard } from "./ProfileCard";
 import { BrandCard } from "./BrandCard";
 import { DEFAULT_BRAND_COLOR } from "@ordexe/shared/lib/constants";
 import { AdvancedOptionsCard } from "./AdvancedOptionsCard";
 
 export function AppearanceManager() {
-  const storeId = useDesignStoreId();
-  const { appearance, isLoading } = useAppearance(storeId);
+  const storePublicId = useDesignStorePublicId();
+  const { appearance, isLoading } = useAppearance(storePublicId);
 
   const form = useForm<StoreAppearance>();
   const { handleSubmit, reset } = form;
@@ -27,7 +27,7 @@ export function AppearanceManager() {
     }
   }, [appearance, reset]);
 
-  const updateMutation = useUpdateAppearance(storeId, {
+  const updateMutation = useUpdateAppearance(storePublicId, {
     onSuccess: () => toast.success("Appearance settings updated successfully!"),
     onError: (err) => toast.error(err.message || "Failed to update appearance"),
   });

@@ -18,7 +18,7 @@ import {
 import { ProductCategorySelect } from "./ProductCategorySelect";
 
 interface ProductBasicCardProps {
-  storeId?: string;
+  storePublicId?: string;
   register: UseFormRegister<CreateProductFormValues>;
   setValue: UseFormSetValue<CreateProductFormValues>;
   watch: UseFormWatch<CreateProductFormValues>;
@@ -39,7 +39,7 @@ const productTypes: ProductTypeOption[] = [
 ];
 
 export function ProductBasicCard({
-  storeId = "",
+  storePublicId = "",
   register,
   setValue,
   watch,
@@ -87,7 +87,7 @@ export function ProductBasicCard({
 
       {/* Category Field (Extracted Component) */}
       <ProductCategorySelect
-        storeId={storeId}
+        storePublicId={storePublicId}
         value={
           watch("categoryIds") || (categoryIdValue ? [categoryIdValue] : [])
         }

@@ -13,12 +13,12 @@ import {
 import { toast } from "sonner";
 
 interface ProductCreateHeaderProps {
-  storeId: string;
+  storePublicId: string;
   isSubmitting?: boolean;
 }
 
 export function ProductCreateHeader({
-  storeId,
+  storePublicId,
   isSubmitting,
 }: ProductCreateHeaderProps) {
   const handleShare = () => {
@@ -31,7 +31,7 @@ export function ProductCreateHeader({
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       {/* Left: Back Arrow & Title */}
       <div className="flex items-center gap-3">
-        <Link href={`/admin/stores/${storeId}/products`}>
+        <Link href={`/admin/stores/${storePublicId}/products`}>
           <Button
             type="button"
             variant="ghost"

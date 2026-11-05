@@ -28,16 +28,16 @@ export function ReceivedInvitationCard({
   const { store } = invitation;
 
   const handleAccept = () =>
-    accept.mutate(invitation.id, {
+    accept.mutate(invitation.publicId, {
       onSuccess: () => {
         toast.success(`You joined ${store.name}`);
-        router.push(`/admin/stores/${store.id}`);
+        router.push(`/admin/stores/${store.publicId}`);
       },
       onError: (error) => toast.error(error.message || "Could not join the store"),
     });
 
   const handleDecline = () =>
-    decline.mutate(invitation.id, {
+    decline.mutate(invitation.publicId, {
       onSuccess: () => {
         toast.success("Invitation declined");
         onDeclined?.();

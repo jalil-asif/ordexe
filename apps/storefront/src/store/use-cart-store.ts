@@ -10,16 +10,16 @@ const clampQuantity = (qty: number) => Math.min(MAX_CART_QUANTITY, qty);
 const isLine = (
   item: CartItem,
   storeSlug: string,
-  productId: string,
-  variantId?: string,
+  productId: number,
+  variantId?: number,
 ) =>
   item.storeSlug === storeSlug &&
   item.productId === productId &&
   item.variantId === variantId;
 
 export interface CartItem {
-  productId: string;
-  variantId?: string;
+  productId: number;
+  variantId?: number;
   name: string;
   variantName?: string;
   price: number;
@@ -31,11 +31,11 @@ export interface CartItem {
 interface CartState {
   items: CartItem[];
   addItem: (item: Omit<CartItem, "quantity">, qty?: number) => void;
-  removeItem: (storeSlug: string, productId: string, variantId?: string) => void;
+  removeItem: (storeSlug: string, productId: number, variantId?: number) => void;
   updateQuantity: (
     storeSlug: string,
-    productId: string,
-    variantId: string | undefined,
+    productId: number,
+    variantId: number | undefined,
     qty: number,
   ) => void;
   clearCart: (storeSlug?: string) => void;
@@ -112,6 +112,10 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: "ordexe-cart-storage",
+      // Version 1: product and variant ids are ints. Bags saved earlier hold
+      // the old uuid ids, which checkout would refuse, so they start empty.
+      version: 1,
+      migrate: () => ({ items: [] }),
     }
   )
 );

@@ -35,7 +35,7 @@ import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 interface DiscountsTableProps {
-  storeId: string;
+  storePublicId: string;
   discounts: Discount[];
   isLoading: boolean;
   onEdit: (discount: Discount) => void;
@@ -44,13 +44,13 @@ interface DiscountsTableProps {
 }
 
 export function DiscountsTable({
-  storeId,
+  storePublicId,
   discounts,
   isLoading,
   onEdit,
   onDelete,
 }: DiscountsTableProps) {
-  const { store } = useStore(storeId);
+  const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
   // Helper to format discount value string
   const formatDiscountDetails = (discount: Discount) => {

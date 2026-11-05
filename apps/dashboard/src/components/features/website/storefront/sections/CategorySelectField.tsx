@@ -9,11 +9,11 @@ import {
   SelectValue,
 } from "@ordexe/ui/components/select";
 import { useCategories } from "@/hooks/use-categories";
-import { useDesignStoreId } from "../../store-design-context";
+import { useDesignStorePublicId } from "../../store-design-context";
 
 interface CategorySelectFieldProps {
-  value?: string | null;
-  onChange: (categoryId: string) => void;
+  value?: number | null;
+  onChange: (categoryId: number) => void;
   disabled?: boolean;
   id?: string;
 }
@@ -24,8 +24,8 @@ export function CategorySelectField({
   disabled,
   id,
 }: CategorySelectFieldProps) {
-  const storeId = useDesignStoreId();
-  const { categories, isLoading } = useCategories(storeId);
+  const storePublicId = useDesignStorePublicId();
+  const { categories, isLoading } = useCategories(storePublicId);
 
   return (
     <div className="space-y-2">
@@ -33,8 +33,8 @@ export function CategorySelectField({
         Product Category
       </Label>
       <Select
-        value={value || ""}
-        onValueChange={onChange}
+        value={value ? String(value) : ""}
+        onValueChange={(next) => onChange(Number(next))}
         disabled={disabled || isLoading || categories.length === 0}
       >
         <SelectTrigger id={id} className="w-full">
@@ -50,7 +50,7 @@ export function CategorySelectField({
         </SelectTrigger>
         <SelectContent>
           {categories.map((cat) => (
-            <SelectItem key={cat.id} value={cat.id}>
+            <SelectItem key={cat.id} value={String(cat.id)}>
               {cat.name}
             </SelectItem>
           ))}

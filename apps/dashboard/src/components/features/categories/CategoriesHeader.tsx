@@ -6,12 +6,12 @@ import { Plus } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 
 interface CategoriesHeaderProps {
-  storeId?: string;
+  storePublicId?: string;
   onAddCategory?: () => void;
 }
 
 export function CategoriesHeader({
-  storeId,
+  storePublicId,
   onAddCategory,
 }: CategoriesHeaderProps) {
   const addButton = (
@@ -35,8 +35,8 @@ export function CategoriesHeader({
       </div>
 
       <div className="flex items-center gap-2.5 flex-wrap">
-        {storeId ? (
-          <Link href={`/admin/stores/${storeId}/categories/new`}>
+        {storePublicId ? (
+          <Link href={`/admin/stores/${storePublicId}/categories/new`}>
             {addButton}
           </Link>
         ) : (

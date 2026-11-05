@@ -39,7 +39,8 @@ export interface DnsCheck {
 }
 
 export interface StoreDomain {
-  id: string;
+  id: number;
+  publicId: string;
   hostname: string;
   status: DomainStatus;
   isPrimary: boolean;

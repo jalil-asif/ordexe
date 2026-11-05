@@ -4,9 +4,9 @@ import type { UploadUrlRequest, UploadUrlResponse } from "@/types/media";
 /**
  * Requests a presigned upload URL from the NestJS API.
  */
-export const getUploadUrl = (storeId: string, payload: UploadUrlRequest) => {
+export const getUploadUrl = (storePublicId: string, payload: UploadUrlRequest) => {
   return api.post<UploadUrlResponse>(
-    `/stores/${storeId}/media/upload-url`,
+    `/stores/${storePublicId}/media/upload-url`,
     payload,
   );
 };
@@ -35,15 +35,15 @@ export const uploadFileToR2 = async (
 /**
  * Deletes a file from R2 via the NestJS API.
  */
-export const deleteMedia = (storeId: string, url: string) => {
-  return api.delete<void>(`/stores/${storeId}/media`, { data: { url } });
+export const deleteMedia = (storePublicId: string, url: string) => {
+  return api.delete<void>(`/stores/${storePublicId}/media`, { data: { url } });
 };
 
 /**
  * Full upload flow: get presigned URL → upload to R2 → return public URL.
  */
 export const uploadImage = async (
-  storeId: string,
+  storePublicId: string,
   file: File,
   folder: string = "products",
 ): Promise<string> => {
@@ -51,7 +51,7 @@ export const uploadImage = async (
   const safeContentType = (file.type || "image/jpeg").toLowerCase();
 
   // 1. Get presigned URL from our API
-  const { uploadUrl, publicUrl } = await getUploadUrl(storeId, {
+  const { uploadUrl, publicUrl } = await getUploadUrl(storePublicId, {
     fileName: safeFileName,
     contentType: safeContentType,
     fileSize: file.size,

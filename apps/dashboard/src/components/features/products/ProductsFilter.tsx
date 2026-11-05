@@ -16,7 +16,7 @@ import { useProductFilterStore } from "@/store/use-product-filter-store";
 import { PRODUCT_TYPE, type ProductType, PRODUCT_VISIBILITY } from "@ordexe/shared/types/product";
 
 interface ProductsFilterProps {
-  storeId: string;
+  storePublicId: string;
 }
 
 function FilterSection({
@@ -49,8 +49,8 @@ function FilterSection({
   );
 }
 
-export function ProductsFilter({ storeId }: ProductsFilterProps) {
-  const { categories } = useCategories(storeId);
+export function ProductsFilter({ storePublicId }: ProductsFilterProps) {
+  const { categories } = useCategories(storePublicId);
   const {
     selectedCategories,
     selectedVisibility,
@@ -141,11 +141,11 @@ export function ProductsFilter({ storeId }: ProductsFilterProps) {
                       className="flex items-center gap-3 py-1 cursor-pointer text-sm font-medium text-foreground/90 hover:text-foreground select-none"
                     >
                       <Checkbox
-                        checked={selectedCategories.includes(cat.id)}
+                        checked={selectedCategories.includes(cat.publicId)}
                         onCheckedChange={() =>
                           toggleItem(
                             selectedCategories,
-                            cat.id,
+                            cat.publicId,
                             setSelectedCategories,
                           )
                         }

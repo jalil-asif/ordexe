@@ -10,15 +10,15 @@ import { useStore } from "@/hooks/use-stores";
 import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
 
 interface WebsitePhonePreviewProps {
-  storeId: string;
+  storePublicId: string;
 }
 
-export function WebsitePhonePreview({ storeId }: WebsitePhonePreviewProps) {
+export function WebsitePhonePreview({ storePublicId }: WebsitePhonePreviewProps) {
   const queryClient = useQueryClient();
   const pathname = usePathname();
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const { store, isLoading } = useStore(storeId);
+  const { store, isLoading } = useStore(storePublicId);
 
   const isCheckoutTab = pathname?.includes("/checkout");
   const previewPath = store
@@ -27,7 +27,7 @@ export function WebsitePhonePreview({ storeId }: WebsitePhonePreviewProps) {
 
   const handleRefresh = () => {
     queryClient.invalidateQueries({ queryKey: ["public-landing"] });
-    queryClient.invalidateQueries({ queryKey: ["store", storeId] });
+    queryClient.invalidateQueries({ queryKey: ["store", storePublicId] });
     // The preview may be on another origin (store subdomain or custom
     // domain), so reload by resetting src rather than via contentWindow.
     const iframe = iframeRef.current;

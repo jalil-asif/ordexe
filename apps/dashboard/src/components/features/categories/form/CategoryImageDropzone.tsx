@@ -16,7 +16,7 @@ import { Button } from "@ordexe/ui/components/button";
 import { useImageUpload } from "@/hooks/use-media";
 
 interface CategoryImageDropzoneProps {
-  storeId: string;
+  storePublicId: string;
   label?: string;
   value: string | undefined;
   onChange: (url: string) => void;
@@ -24,14 +24,14 @@ interface CategoryImageDropzoneProps {
 }
 
 export function CategoryImageDropzone({
-  storeId,
+  storePublicId,
   label = "Image",
   value,
   onChange,
   className,
 }: CategoryImageDropzoneProps) {
   const { upload, removeUploaded, uploadingFiles, isUploading } =
-    useImageUpload(storeId, "categories");
+    useImageUpload(storePublicId, "categories");
 
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {

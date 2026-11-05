@@ -20,22 +20,22 @@ import { Button } from "@ordexe/ui/components/button";
 import { ArrowLeft, Check } from "lucide-react";
 
 interface CustomerFormViewProps {
-  storeId: string;
+  storePublicId: string;
   initialData?: Customer | null;
 }
 
 export function CustomerFormView({
-  storeId,
+  storePublicId,
   initialData,
 }: CustomerFormViewProps) {
   const router = useRouter();
   const isEditing = Boolean(initialData);
 
   const { mutate: createCustomer, isPending: isCreating } =
-    useCreateCustomer(storeId);
+    useCreateCustomer(storePublicId);
   const { mutate: updateCustomer, isPending: isUpdating } = useUpdateCustomer(
-    storeId,
-    initialData?.id || "",
+    storePublicId,
+    initialData?.publicId ?? "",
   );
 
   const isPending = isCreating || isUpdating;
@@ -86,7 +86,7 @@ export function CustomerFormView({
       updateCustomer(payload, {
         onSuccess: () => {
           toast.success("Customer updated");
-          router.push(`/admin/stores/${storeId}/customers/${initialData?.id}`);
+          router.push(`/admin/stores/${storePublicId}/customers/${initialData?.publicId}`);
         },
         onError: (err) =>
           toast.error(err.message || "Failed to update customer"),
@@ -95,7 +95,7 @@ export function CustomerFormView({
       createCustomer(payload, {
         onSuccess: () => {
           toast.success("Customer Created");
-          router.push(`/admin/stores/${storeId}/customers`);
+          router.push(`/admin/stores/${storePublicId}/customers`);
         },
         onError: (err) =>
           toast.error(err.message || "Failed to create customer"),

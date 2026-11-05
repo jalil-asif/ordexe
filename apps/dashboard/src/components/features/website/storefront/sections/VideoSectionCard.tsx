@@ -11,7 +11,7 @@ import {
   useDeleteStorefrontSection,
 } from "@/hooks/use-website-design";
 import type { StorefrontSection, VideoConfig } from "@ordexe/shared/types/storefront";
-import { useDesignStoreId } from "../../store-design-context";
+import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import {
   ReorderButtons,
@@ -35,15 +35,15 @@ export const VideoSectionCard = memo(function VideoSectionCard({
   isReordering,
   onMove,
 }: VideoSectionCardProps) {
-  const storeId = useDesignStoreId();
+  const storePublicId = useDesignStorePublicId();
 
-  const updateMutation = useUpdateStorefrontSection(storeId, {
+  const updateMutation = useUpdateStorefrontSection(storePublicId, {
     onSuccess: () => toast.success("Video section updated"),
     onError: (err) =>
       toast.error(err.message || "Failed to update video section"),
   });
 
-  const deleteMutation = useDeleteStorefrontSection(storeId, {
+  const deleteMutation = useDeleteStorefrontSection(storePublicId, {
     onSuccess: () => toast.success("Video section deleted"),
     onError: (err) =>
       toast.error(err.message || "Failed to delete video section"),
@@ -79,7 +79,7 @@ export const VideoSectionCard = memo(function VideoSectionCard({
             onBlur={(e) => {
               const next = e.target.value.trim();
               if (next !== currentTitle) {
-                updateMutation.mutate({ sectionId: section.id, title: next });
+                updateMutation.mutate({ sectionPublicId: section.publicId, title: next });
               }
             }}
             placeholder="e.g. Product Review"
@@ -96,7 +96,7 @@ export const VideoSectionCard = memo(function VideoSectionCard({
               const next = e.target.value.trim();
               if (next !== currentVideoUrl) {
                 updateMutation.mutate({
-                  sectionId: section.id,
+                  sectionPublicId: section.publicId,
                   config: { ...(section.config || {}), videoUrl: next },
                 });
               }
@@ -116,7 +116,7 @@ export const VideoSectionCard = memo(function VideoSectionCard({
             size="icon"
             className="size-8 text-muted-foreground hover:text-destructive shrink-0 cursor-pointer"
             disabled={deleteMutation.isPending}
-            onClick={() => deleteMutation.mutate(section.id)}
+            onClick={() => deleteMutation.mutate(section.publicId)}
             title="Delete section"
           >
             <Trash2Icon className="size-4" />

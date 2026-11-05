@@ -3,14 +3,14 @@ import { getOrderSummary } from "@/services/order-summary.service";
 import type { OrderSummaryQuery } from "@ordexe/shared/types/order";
 
 export const orderSummaryKeys = {
-  all: (storeId: string) => ["order-summary", storeId] as const,
-  query: (storeId: string, query: OrderSummaryQuery) => ["order-summary", storeId, query] as const,
+  all: (storePublicId: string) => ["order-summary", storePublicId] as const,
+  query: (storePublicId: string, query: OrderSummaryQuery) => ["order-summary", storePublicId, query] as const,
 };
 
-export function useOrderSummary(storeId: string, query: OrderSummaryQuery) {
+export function useOrderSummary(storePublicId: string, query: OrderSummaryQuery) {
   return useQuery({
-    queryKey: orderSummaryKeys.query(storeId, query),
-    queryFn: () => getOrderSummary(storeId, query),
-    enabled: Boolean(storeId),
+    queryKey: orderSummaryKeys.query(storePublicId, query),
+    queryFn: () => getOrderSummary(storePublicId, query),
+    enabled: Boolean(storePublicId),
   });
 }

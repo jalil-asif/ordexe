@@ -20,8 +20,8 @@ export interface StoreAccess {
  * Mirrors `ordexe-api/src/common/rbac/role-permissions.ts`; the API is the
  * real enforcer, so keep the two in sync.
  */
-export function useStoreAccess(storeId: string | undefined): StoreAccess {
-  const { data } = useStoreMemberRole(storeId ?? "");
+export function useStoreAccess(storePublicId: string | undefined): StoreAccess {
+  const { data } = useStoreMemberRole(storePublicId ?? "");
   const isOwner = data?.isOwner ?? false;
   const isAdmin = isOwner || data?.role === STORE_ROLE.ADMIN;
   const isStaff = data?.role === STORE_ROLE.STAFF;

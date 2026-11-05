@@ -6,10 +6,10 @@ import { formatMoney } from "@ordexe/shared/lib/format";
 import type { DashboardData } from "@/types/dashboard";
 
 export function TopProductsCard({
-  storeId,
+  storePublicId,
   data,
 }: {
-  storeId: string;
+  storePublicId: string;
   data: DashboardData;
 }) {
   const top = data.topProducts;
@@ -33,7 +33,7 @@ export function TopProductsCard({
             {top.map((product, i) => (
               <li key={product.productId}>
                 <Link
-                  href={`/admin/stores/${storeId}/products/${product.productId}`}
+                  href={`/admin/stores/${storePublicId}/products/${product.productId}`}
                   className="group block space-y-1.5"
                 >
                   <div className="flex items-baseline justify-between gap-3 text-sm">

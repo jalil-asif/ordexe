@@ -16,14 +16,14 @@ import {
 import type { Discount, CreateDiscountPayload, UpdateDiscountPayload } from "@/types/discount";
 import type { ApiError } from "@ordexe/shared/lib/https";
 
-export const discountsQueryKey = (storeId: string) =>
-  ["stores", storeId, "discounts"] as const;
+export const discountsQueryKey = (storePublicId: string) =>
+  ["stores", storePublicId, "discounts"] as const;
 
-export function useDiscounts(storeId: string) {
+export function useDiscounts(storePublicId: string) {
   const { data: discounts, isLoading, isError, error } = useQuery({
-    queryKey: discountsQueryKey(storeId),
-    queryFn: () => getDiscounts(storeId),
-    enabled: Boolean(storeId),
+    queryKey: discountsQueryKey(storePublicId),
+    queryFn: () => getDiscounts(storePublicId),
+    enabled: Boolean(storePublicId),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -39,7 +39,7 @@ export function useCreateDiscount(
   options?: UseMutationOptions<
     Discount,
     ApiError,
-    { storeId: string; payload: CreateDiscountPayload }
+    { storePublicId: string; payload: CreateDiscountPayload }
   >
 ) {
   const queryClient = useQueryClient();
@@ -47,15 +47,15 @@ export function useCreateDiscount(
   return useMutation<
     Discount,
     ApiError,
-    { storeId: string; payload: CreateDiscountPayload }
+    { storePublicId: string; payload: CreateDiscountPayload }
   >({
-    mutationFn: ({ storeId, payload }) =>
-      createDiscountService(storeId, payload),
+    mutationFn: ({ storePublicId, payload }) =>
+      createDiscountService(storePublicId, payload),
     ...options,
     onSuccess: (...args) => {
       const [, variables] = args;
       queryClient.invalidateQueries({
-        queryKey: discountsQueryKey(variables.storeId),
+        queryKey: discountsQueryKey(variables.storePublicId),
       });
       options?.onSuccess?.(...args);
     },
@@ -66,7 +66,7 @@ export function useUpdateDiscount(
   options?: UseMutationOptions<
     Discount,
     ApiError,
-    { storeId: string; discountId: string; payload: UpdateDiscountPayload }
+    { storePublicId: string; discountPublicId: string; payload: UpdateDiscountPayload }
   >
 ) {
   const queryClient = useQueryClient();
@@ -74,15 +74,15 @@ export function useUpdateDiscount(
   return useMutation<
     Discount,
     ApiError,
-    { storeId: string; discountId: string; payload: UpdateDiscountPayload }
+    { storePublicId: string; discountPublicId: string; payload: UpdateDiscountPayload }
   >({
-    mutationFn: ({ storeId, discountId, payload }) =>
-      updateDiscountService(storeId, discountId, payload),
+    mutationFn: ({ storePublicId, discountPublicId, payload }) =>
+      updateDiscountService(storePublicId, discountPublicId, payload),
     ...options,
     onSuccess: (...args) => {
       const [, variables] = args;
       queryClient.invalidateQueries({
-        queryKey: discountsQueryKey(variables.storeId),
+        queryKey: discountsQueryKey(variables.storePublicId),
       });
       options?.onSuccess?.(...args);
     },
@@ -93,7 +93,7 @@ export function useDeleteDiscount(
   options?: UseMutationOptions<
     void,
     ApiError,
-    { storeId: string; discountId: string }
+    { storePublicId: string; discountPublicId: string }
   >
 ) {
   const queryClient = useQueryClient();
@@ -101,15 +101,15 @@ export function useDeleteDiscount(
   return useMutation<
     void,
     ApiError,
-    { storeId: string; discountId: string }
+    { storePublicId: string; discountPublicId: string }
   >({
-    mutationFn: ({ storeId, discountId }) =>
-      deleteDiscountService(storeId, discountId),
+    mutationFn: ({ storePublicId, discountPublicId }) =>
+      deleteDiscountService(storePublicId, discountPublicId),
     ...options,
     onSuccess: (...args) => {
       const [, variables] = args;
       queryClient.invalidateQueries({
-        queryKey: discountsQueryKey(variables.storeId),
+        queryKey: discountsQueryKey(variables.storePublicId),
       });
       options?.onSuccess?.(...args);
     },
@@ -117,10 +117,10 @@ export function useDeleteDiscount(
 }
 
 export function useGenerateDiscountCode(
-  options?: UseMutationOptions<{ code: string }, ApiError, { storeId: string }>
+  options?: UseMutationOptions<{ code: string }, ApiError, { storePublicId: string }>
 ) {
-  return useMutation<{ code: string }, ApiError, { storeId: string }>({
-    mutationFn: ({ storeId }) => generateDiscountCodeService(storeId),
+  return useMutation<{ code: string }, ApiError, { storePublicId: string }>({
+    mutationFn: ({ storePublicId }) => generateDiscountCodeService(storePublicId),
     ...options,
   });
 }

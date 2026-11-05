@@ -6,13 +6,13 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 
 interface CategoryFormHeaderProps {
-  storeId: string;
+  storePublicId: string;
   isEditing?: boolean;
   isSubmitting?: boolean;
 }
 
 export function CategoryFormHeader({
-  storeId,
+  storePublicId,
   isEditing = false,
   isSubmitting = false,
 }: CategoryFormHeaderProps) {
@@ -20,7 +20,7 @@ export function CategoryFormHeader({
     <div className="flex items-center justify-between gap-4 pb-2">
       {/* Left: Back Arrow & Title */}
       <div className="flex items-center gap-3">
-        <Link href={`/admin/stores/${storeId}/categories`}>
+        <Link href={`/admin/stores/${storePublicId}/categories`}>
           <Button
             type="button"
             variant="ghost"
@@ -38,7 +38,7 @@ export function CategoryFormHeader({
 
       {/* Right: Cancel & Save Buttons */}
       <div className="flex items-center gap-2.5">
-        <Link href={`/admin/stores/${storeId}/categories`}>
+        <Link href={`/admin/stores/${storePublicId}/categories`}>
           <Button
             type="button"
             variant="outline"

@@ -34,14 +34,14 @@ import { toast } from "sonner";
 import { OwnerBadge, ROLE_LABELS, RoleBadge } from "./role-badge";
 
 interface TeamMembersTableProps {
-  storeId: string;
+  storePublicId: string;
   members: TeamMember[];
   isLoading: boolean;
   /** Owner or store admin. */
   canManage: boolean;
   /** Whether the current user owns the store. */
   isOwner: boolean;
-  currentUserId: string | undefined;
+  currentUserId: number | undefined;
 }
 
 const ALL_ROLES: StoreRole[] = [STORE_ROLE.ADMIN, STORE_ROLE.STAFF, STORE_ROLE.VIEWER];
@@ -56,17 +56,17 @@ function getInitials(name: string) {
 }
 
 export function TeamMembersTable({
-  storeId,
+  storePublicId,
   members,
   isLoading,
   canManage,
   isOwner,
   currentUserId,
 }: TeamMembersTableProps) {
-  const removeMember = useRemoveMember(storeId);
-  const updateRole = useUpdateMemberRole(storeId);
-  const transferOwnership = useTransferOwnership(storeId);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const removeMember = useRemoveMember(storePublicId);
+  const updateRole = useUpdateMemberRole(storePublicId);
+  const transferOwnership = useTransferOwnership(storePublicId);
+  const [busyId, setBusyId] = useState<number | null>(null);
 
   // Mirrors the API: nobody manages the owner or themselves here, and only
   // the owner manages admins.
@@ -85,7 +85,7 @@ export function TeamMembersTable({
   const handleRemove = (member: TeamMember) => {
     if (!confirm(`Are you sure you want to remove ${memberLabel(member)}?`)) return;
     setBusyId(member.id);
-    removeMember.mutate(member.id, {
+    removeMember.mutate(member.publicId, {
       onSuccess: () => toast.success("Member removed"),
       onError: (err) => toast.error(err.message || "Failed to remove member"),
       onSettled: () => setBusyId(null),
@@ -96,7 +96,7 @@ export function TeamMembersTable({
     if (role === member.role) return;
     setBusyId(member.id);
     updateRole.mutate(
-      { memberId: member.id, role },
+      { memberPublicId: member.publicId, role },
       {
         onSuccess: () =>
           toast.success(`${memberLabel(member)} is now ${ROLE_LABELS[role].toLowerCase()}`),
@@ -115,6 +115,7 @@ export function TeamMembersTable({
       return;
     }
     setBusyId(member.id);
+    // The body takes the member's int user id.
     transferOwnership.mutate(member.id, {
       onSuccess: () => toast.success(`${memberLabel(member)} now owns this store`),
       onError: (err) => toast.error(err.message || "Failed to transfer ownership"),

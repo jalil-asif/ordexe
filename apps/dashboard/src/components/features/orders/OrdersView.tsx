@@ -19,10 +19,10 @@ import Link from "next/link";
 import { useExportOrders } from "@/hooks/use-csv";
 
 interface OrdersViewProps {
-  storeId: string;
+  storePublicId: string;
 }
 
-export function OrdersView({ storeId }: OrdersViewProps) {
+export function OrdersView({ storePublicId }: OrdersViewProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -118,8 +118,8 @@ export function OrdersView({ storeId }: OrdersViewProps) {
     ],
   );
 
-  const { data, isLoading, isError } = useOrders(storeId, queryParams);
-  const { mutate: exportOrders } = useExportOrders(storeId);
+  const { data, isLoading, isError } = useOrders(storePublicId, queryParams);
+  const { mutate: exportOrders } = useExportOrders(storePublicId);
 
   const handleExport = () => {
     exportOrders(queryParams);
@@ -132,7 +132,7 @@ export function OrdersView({ storeId }: OrdersViewProps) {
           <h2 className="text-2xl font-semibold tracking-tight">Orders</h2>
         </div>
         <Button size="sm" asChild>
-          <Link href={`/admin/stores/${storeId}/orders/new`}>
+          <Link href={`/admin/stores/${storePublicId}/orders/new`}>
             <Plus />
             Create order
           </Link>
@@ -140,7 +140,7 @@ export function OrdersView({ storeId }: OrdersViewProps) {
       </div>
 
       <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <OrdersToolbar storeId={storeId} onExportClick={handleExport} />
+        <OrdersToolbar storePublicId={storePublicId} onExportClick={handleExport} />
 
         {isError ? (
           <div className="p-8 text-center bg-destructive/5 text-destructive font-medium text-sm">
@@ -148,7 +148,7 @@ export function OrdersView({ storeId }: OrdersViewProps) {
           </div>
         ) : (
           <OrdersTable
-            storeId={storeId}
+            storePublicId={storePublicId}
             orders={data?.orders}
             isLoading={isLoading}
           />

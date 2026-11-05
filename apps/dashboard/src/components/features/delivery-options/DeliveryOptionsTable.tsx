@@ -15,28 +15,28 @@ import type { DeliveryOption } from "@ordexe/shared/types/storefront";
 import { DELIVERY_OPTION_TYPE } from "@ordexe/shared/types/storefront";
 
 interface DeliveryOptionsTableProps {
-  storeId: string;
+  storePublicId: string;
   options: DeliveryOption[];
   isLoading: boolean;
   onEdit: (option: DeliveryOption) => void;
 }
 
 export function DeliveryOptionsTable({
-  storeId,
+  storePublicId,
   options,
   isLoading,
   onEdit,
 }: DeliveryOptionsTableProps) {
-  const { mutateAsync: updateOption } = useUpdateDeliveryOption(storeId);
-  const { mutateAsync: deleteOption } = useDeleteDeliveryOption(storeId);
-  const { canDelete } = useStoreAccess(storeId);
+  const { mutateAsync: updateOption } = useUpdateDeliveryOption(storePublicId);
+  const { mutateAsync: deleteOption } = useDeleteDeliveryOption(storePublicId);
+  const { canDelete } = useStoreAccess(storePublicId);
 
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const toggleStatus = async (option: DeliveryOption) => {
     try {
       await updateOption({
-        id: option.id,
+        deliveryOptionPublicId: option.publicId,
         payload: { isActive: !option.isActive },
       });
       toast.success(
@@ -51,7 +51,7 @@ export function DeliveryOptionsTable({
     if (!confirm(`Are you sure you want to delete "${option.name}"?`)) return;
     try {
       setDeletingId(option.id);
-      await deleteOption(option.id);
+      await deleteOption(option.publicId);
       toast.success("Delivery Option deleted");
     } catch {
       toast.error("Failed to delete option");

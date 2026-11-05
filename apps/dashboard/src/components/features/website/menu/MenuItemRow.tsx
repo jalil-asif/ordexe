@@ -11,7 +11,7 @@ import {
   useDeleteStoreMenu,
 } from "@/hooks/use-website-design";
 import type { StoreMenu } from "@ordexe/shared/types/storefront";
-import { useDesignStoreId } from "../store-design-context";
+import { useDesignStorePublicId } from "../store-design-context";
 import {
   ReorderButtons,
   type MoveDirection,
@@ -34,14 +34,14 @@ export const MenuItemRow = memo(function MenuItemRow({
   isReordering,
   onMove,
 }: MenuItemRowProps) {
-  const storeId = useDesignStoreId();
+  const storePublicId = useDesignStorePublicId();
 
-  const updateMutation = useUpdateStoreMenu(storeId, {
+  const updateMutation = useUpdateStoreMenu(storePublicId, {
     onSuccess: () => toast.success("Menu link updated"),
     onError: (err) => toast.error(err.message || "Failed to update menu link"),
   });
 
-  const deleteMutation = useDeleteStoreMenu(storeId, {
+  const deleteMutation = useDeleteStoreMenu(storePublicId, {
     onSuccess: () => toast.success("Menu link deleted"),
     onError: (err) => toast.error(err.message || "Failed to delete menu link"),
   });
@@ -61,7 +61,7 @@ export const MenuItemRow = memo(function MenuItemRow({
             onBlur={(e) => {
               const next = e.target.value.trim();
               if (next && next !== currentLabel) {
-                updateMutation.mutate({ menuId: menu.id, label: next });
+                updateMutation.mutate({ menuPublicId: menu.publicId, label: next });
               }
             }}
           />
@@ -74,7 +74,7 @@ export const MenuItemRow = memo(function MenuItemRow({
             onBlur={(e) => {
               const next = e.target.value.trim();
               if (next && next !== currentLink) {
-                updateMutation.mutate({ menuId: menu.id, link: next });
+                updateMutation.mutate({ menuPublicId: menu.publicId, link: next });
               }
             }}
             className="font-mono text-xs bg-subtle/40"
@@ -97,7 +97,7 @@ export const MenuItemRow = memo(function MenuItemRow({
             size="icon"
             className="size-8 text-muted-foreground hover:text-destructive shrink-0 cursor-pointer ml-1"
             disabled={deleteMutation.isPending}
-            onClick={() => deleteMutation.mutate(menu.id)}
+            onClick={() => deleteMutation.mutate(menu.publicId)}
             title="Delete menu item"
           >
             <Trash2Icon className="size-4" />

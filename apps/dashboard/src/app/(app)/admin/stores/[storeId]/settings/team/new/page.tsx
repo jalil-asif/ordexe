@@ -13,12 +13,12 @@ export default async function NewTeamInvitePage({
 }: {
   params: Promise<{ storeId: string }>;
 }) {
-  const { storeId } = await params;
+  const { storeId: storePublicId } = await params;
 
   return (
     <div className="py-6">
-      <RoleGuard storeId={storeId} requiredRoles={[STORE_ROLE.ADMIN]}>
-        <InviteMemberView storeId={storeId} />
+      <RoleGuard storePublicId={storePublicId} requiredRoles={[STORE_ROLE.ADMIN]}>
+        <InviteMemberView storePublicId={storePublicId} />
       </RoleGuard>
     </div>
   );

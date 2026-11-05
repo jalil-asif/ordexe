@@ -56,7 +56,7 @@ export function StorefrontMenuBar({
                         <NavigationMenuLink asChild>
                           <Link
                             href={sp(`/categories/${
-                              category.slug || category.id
+                              category.slug || category.publicId
                             }`)}
                           >
                             <div className="text-sm font-medium leading-none">

@@ -12,13 +12,13 @@ import type { DashboardData } from "@/types/dashboard";
 import { statusLabel } from "./dashboard-format";
 
 export function RecentOrdersCard({
-  storeId,
+  storePublicId,
   data,
 }: {
-  storeId: string;
+  storePublicId: string;
   data: DashboardData;
 }) {
-  const base = `/admin/stores/${storeId}/orders`;
+  const base = `/admin/stores/${storePublicId}/orders`;
 
   return (
     <Card className="md:col-span-2 gap-4">
@@ -55,7 +55,7 @@ export function RecentOrdersCard({
             {data.recentOrders.map((order) => (
               <li key={order.id}>
                 <Link
-                  href={`${base}/${order.id}`}
+                  href={`${base}/${order.publicId}`}
                   className="flex items-center justify-between gap-3 rounded-lg px-2 py-3 hover:bg-muted/50 transition-colors"
                 >
                   <div className="min-w-0">

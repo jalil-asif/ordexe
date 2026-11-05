@@ -18,11 +18,11 @@ import { RecentOrdersCard } from "./RecentOrdersCard";
 import { SalesChart } from "./SalesChart";
 import { TopProductsCard } from "./TopProductsCard";
 
-export function StoreDashboard({ storeId }: { storeId: string }) {
+export function StoreDashboard({ storePublicId }: { storePublicId: string }) {
   const [days, setDays] = useState<DashboardRange>(30);
   const { data, isLoading, isError, isPlaceholderData, refetch } =
-    useDashboard(storeId, days);
-  const { store } = useStore(storeId);
+    useDashboard(storePublicId, days);
+  const { store } = useStore(storePublicId);
 
   if (isLoading) return <DashboardSkeleton />;
 
@@ -47,7 +47,7 @@ export function StoreDashboard({ storeId }: { storeId: string }) {
 
   return (
     <div className="space-y-6">
-      <AttentionRow storeId={storeId} data={data} />
+      <AttentionRow storePublicId={storePublicId} data={data} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold tracking-tight">Overview</h2>
@@ -75,24 +75,24 @@ export function StoreDashboard({ storeId }: { storeId: string }) {
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           <SalesChart data={data} />
-          <OpenOrdersCard storeId={storeId} data={data} />
+          <OpenOrdersCard storePublicId={storePublicId} data={data} />
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {firstOrderPending ? (
             <div className="md:col-span-2">
               <GettingStartedCard
-                storeId={storeId}
+                storePublicId={storePublicId}
                 hasProducts={data.catalog.products > 0}
                 storefrontUrl={store ? getStorefrontUrl(store) : null}
               />
             </div>
           ) : (
-            <RecentOrdersCard storeId={storeId} data={data} />
+            <RecentOrdersCard storePublicId={storePublicId} data={data} />
           )}
           <div className="space-y-6">
-            <TopProductsCard storeId={storeId} data={data} />
-            <LowStockCard storeId={storeId} data={data} />
+            <TopProductsCard storePublicId={storePublicId} data={data} />
+            <LowStockCard storePublicId={storePublicId} data={data} />
           </div>
         </div>
       </div>

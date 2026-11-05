@@ -6,7 +6,7 @@ import { Button } from "@ordexe/ui/components/button";
 import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
 import { useCreateStorefrontSection } from "@/hooks/use-website-design";
-import { useDesignStoreId } from "../../store-design-context";
+import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import { AppearanceImageDropzone } from "../../appearance/AppearanceImageDropzone";
 import { STOREFRONT_SECTION_TYPE } from "@ordexe/shared/types/storefront";
@@ -16,12 +16,12 @@ interface AddImageSectionFormProps {
 }
 
 export function AddImageSectionForm({ onClose }: AddImageSectionFormProps) {
-  const storeId = useDesignStoreId();
+  const storePublicId = useDesignStorePublicId();
   const [title, setTitle] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [link, setLink] = useState("");
 
-  const createMutation = useCreateStorefrontSection(storeId, {
+  const createMutation = useCreateStorefrontSection(storePublicId, {
     onSuccess: () => {
       toast.success("Image section added to storefront");
       onClose();

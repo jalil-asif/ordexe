@@ -8,44 +8,44 @@ import {
 import type { SubscriptionFeatureKey } from "@/types/subscription";
 
 export const billingKeys = {
-  overview: (storeId: string) =>
-    ["billing", "store", storeId, "overview"] as const,
-  entitlements: (storeId: string) =>
-    ["billing", "store", storeId, "entitlements"] as const,
+  overview: (storePublicId: string) =>
+    ["billing", "store", storePublicId, "overview"] as const,
+  entitlements: (storePublicId: string) =>
+    ["billing", "store", storePublicId, "entitlements"] as const,
 };
 
-export function useStoreBilling(storeId: string | undefined) {
+export function useStoreBilling(storePublicId: string | undefined) {
   return useQuery({
-    queryKey: billingKeys.overview(storeId ?? ""),
-    queryFn: () => getStoreBilling(storeId as string),
-    enabled: Boolean(storeId),
+    queryKey: billingKeys.overview(storePublicId ?? ""),
+    queryFn: () => getStoreBilling(storePublicId as string),
+    enabled: Boolean(storePublicId),
     staleTime: 60 * 1000,
     retry: 1,
   });
 }
 
 /** Subscribes the store to a plan; the response is the new billing overview. */
-export function useSubscribeToPlan(storeId: string) {
+export function useSubscribeToPlan(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: SubscribePayload) =>
-      subscribeToPlan(storeId, payload),
+      subscribeToPlan(storePublicId, payload),
     onSuccess: (billing) => {
-      queryClient.setQueryData(billingKeys.overview(storeId), billing);
+      queryClient.setQueryData(billingKeys.overview(storePublicId), billing);
       // Locked features and limits across the dashboard follow the new plan.
       queryClient.invalidateQueries({
-        queryKey: billingKeys.entitlements(storeId),
+        queryKey: billingKeys.entitlements(storePublicId),
       });
     },
   });
 }
 
 /** Plan features of a store; readable by every member, unlike billing. */
-export function useStoreEntitlements(storeId: string | undefined) {
+export function useStoreEntitlements(storePublicId: string | undefined) {
   return useQuery({
-    queryKey: billingKeys.entitlements(storeId ?? ""),
-    queryFn: () => getStoreEntitlements(storeId as string),
-    enabled: Boolean(storeId),
+    queryKey: billingKeys.entitlements(storePublicId ?? ""),
+    queryFn: () => getStoreEntitlements(storePublicId as string),
+    enabled: Boolean(storePublicId),
     staleTime: 5 * 60 * 1000,
   });
 }
@@ -55,10 +55,10 @@ export function useStoreEntitlements(storeId: string | undefined) {
  * loading, so callers can avoid flashing a locked state.
  */
 export function useFeatureEnabled(
-  storeId: string | undefined,
+  storePublicId: string | undefined,
   feature: SubscriptionFeatureKey,
 ): boolean | undefined {
-  const { data } = useStoreEntitlements(storeId);
+  const { data } = useStoreEntitlements(storePublicId);
   if (!data) return undefined;
   const config = data.features[feature];
   return Boolean(config && "enabled" in config && config.enabled);

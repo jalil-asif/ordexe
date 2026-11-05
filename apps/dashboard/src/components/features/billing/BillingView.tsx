@@ -11,17 +11,17 @@ import { ChangePlanCard } from "./ChangePlanCard";
 import { CurrentPlanCard } from "./CurrentPlanCard";
 import { EntitlementsCard } from "./EntitlementsCard";
 
-export function BillingView({ storeId }: { storeId: string }) {
+export function BillingView({ storePublicId }: { storePublicId: string }) {
   return (
-    <RoleGuard storeId={storeId} requiredRoles={[STORE_ROLE.ADMIN]}>
-      <BillingContent storeId={storeId} />
+    <RoleGuard storePublicId={storePublicId} requiredRoles={[STORE_ROLE.ADMIN]}>
+      <BillingContent storePublicId={storePublicId} />
     </RoleGuard>
   );
 }
 
-function BillingContent({ storeId }: { storeId: string }) {
+function BillingContent({ storePublicId }: { storePublicId: string }) {
   const { data: billing, isLoading, isError, refetch, isRefetching } =
-    useStoreBilling(storeId);
+    useStoreBilling(storePublicId);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-20">
@@ -59,7 +59,7 @@ function BillingContent({ storeId }: { storeId: string }) {
         <>
           <CurrentPlanCard subscription={billing.subscription} />
           <ChangePlanCard
-            storeId={storeId}
+            storePublicId={storePublicId}
             subscription={billing.subscription}
           />
           <EntitlementsCard

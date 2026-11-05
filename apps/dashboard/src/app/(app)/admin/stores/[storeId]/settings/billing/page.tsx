@@ -11,11 +11,11 @@ export default async function BillingPage({
 }: {
   params: Promise<{ storeId: string }>;
 }) {
-  const { storeId } = await params;
+  const { storeId: storePublicId } = await params;
 
   return (
     <div className="flex-1 space-y-4 mt-6">
-      <BillingView storeId={storeId} />
+      <BillingView storePublicId={storePublicId} />
     </div>
   );
 }

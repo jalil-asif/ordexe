@@ -43,16 +43,16 @@ import { whatsAppLink } from "@ordexe/shared/lib/whatsapp";
 const ORDER_STATUSES: OrderStatus[] = Object.values(ORDER_STATUS);
 
 interface OrderDetailViewProps {
-  storeId: string;
-  orderId: string;
+  storePublicId: string;
+  orderPublicId: string;
 }
 
-export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
+export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailViewProps) {
   const router = useRouter();
-  const { store } = useStore(storeId);
+  const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
-  const { data: order, isLoading, isError } = useOrder(storeId, orderId);
-  const updateOrderStatus = useUpdateOrderStatus(storeId, orderId);
+  const { data: order, isLoading, isError } = useOrder(storePublicId, orderPublicId);
+  const updateOrderStatus = useUpdateOrderStatus(storePublicId, orderPublicId);
 
   if (isLoading) {
     return (
@@ -135,7 +135,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                 <DropdownMenuItem
                   onClick={() =>
                     window.open(
-                      getStorefrontUrl(store, `/orders/${order.id}`),
+                      getStorefrontUrl(store, `/orders/${order.publicId}`),
                       "_blank",
                     )
                   }
@@ -269,7 +269,7 @@ export function OrderDetailView({ storeId, orderId }: OrderDetailViewProps) {
                 onClick={() => {
                   if (order.customer?.id)
                     router.push(
-                      `/admin/stores/${storeId}/customers/${order.customer.id}`,
+                      `/admin/stores/${storePublicId}/customers/${order.customer.publicId}`,
                     );
                 }}
               >

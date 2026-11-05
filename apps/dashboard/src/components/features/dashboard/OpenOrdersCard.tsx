@@ -16,10 +16,10 @@ const PIPELINE: { status: OrderStatus; label: string; dot: string }[] = [
 
 /** Orders still in progress, whenever they were placed, plus the plan cap. */
 export function OpenOrdersCard({
-  storeId,
+  storePublicId,
   data,
 }: {
-  storeId: string;
+  storePublicId: string;
   data: DashboardData;
 }) {
   const open = PIPELINE.reduce(
@@ -45,7 +45,7 @@ export function OpenOrdersCard({
           return (
             <Link
               key={step.status}
-              href={`/admin/stores/${storeId}/orders?status=${step.status}`}
+              href={`/admin/stores/${storePublicId}/orders?status=${step.status}`}
               className="group flex items-center justify-between rounded-lg px-2 py-2 -mx-2 hover:bg-muted/60 transition-colors"
             >
               <span className="flex items-center gap-2.5 text-sm">

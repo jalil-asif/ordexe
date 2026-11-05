@@ -38,20 +38,20 @@ interface CheckoutClientProps {
 /** Simulated bag contents shown when checkout renders inside the admin design preview iframe. */
 const MOCK_PREVIEW_ITEMS: CheckoutLineItem[] = [
   {
-    productId: "preview-1",
+    productId: -1,
     name: "Oversized Premium T-Shirt",
     variantName: "Color: Black / Size: L",
     price: 1250,
     quantity: 2,
-    variantId: "var-1",
+    variantId: -1,
   },
   {
-    productId: "preview-2",
+    productId: -2,
     name: "Minimalist Leather Wallet",
     variantName: "Color: Tan Brown",
     price: 850,
     quantity: 1,
-    variantId: "var-2",
+    variantId: -2,
   },
 ];
 
@@ -90,10 +90,10 @@ export function CheckoutClient({
 
       // Store the whatsappUrl in sessionStorage so the send page can use it
       if (data.whatsappUrl) {
-        sessionStorage.setItem(`waUrl_${data.order?.id}`, data.whatsappUrl);
+        sessionStorage.setItem(`waUrl_${data.order?.publicId}`, data.whatsappUrl);
       }
 
-      router.push(sp(`/orders/${data.order?.id}/send`));
+      router.push(sp(`/orders/${data.order?.publicId}/send`));
     },
     onError: (err) => {
       // The store hit its plan's monthly order cap; the API message is

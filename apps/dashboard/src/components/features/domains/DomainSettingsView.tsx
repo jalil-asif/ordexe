@@ -9,12 +9,12 @@ import { STORE_ROLE } from "@/types/team";
 import { CustomDomainCard } from "./CustomDomainCard";
 
 interface DomainSettingsViewProps {
-  storeId: string;
+  storePublicId: string;
 }
 
-export function DomainSettingsView({ storeId }: DomainSettingsViewProps) {
+export function DomainSettingsView({ storePublicId }: DomainSettingsViewProps) {
   return (
-    <RoleGuard storeId={storeId} requiredRoles={[STORE_ROLE.ADMIN]}>
+    <RoleGuard storePublicId={storePublicId} requiredRoles={[STORE_ROLE.ADMIN]}>
       <div className="max-w-2xl mx-auto space-y-6 pb-20">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Domain</h2>
@@ -22,15 +22,15 @@ export function DomainSettingsView({ storeId }: DomainSettingsViewProps) {
             Where customers find your store.
           </p>
         </div>
-        <DefaultAddressCard storeId={storeId} />
-        <CustomDomainCard storeId={storeId} />
+        <DefaultAddressCard storePublicId={storePublicId} />
+        <CustomDomainCard storePublicId={storePublicId} />
       </div>
     </RoleGuard>
   );
 }
 
-function DefaultAddressCard({ storeId }: { storeId: string }) {
-  const { store } = useStore(storeId);
+function DefaultAddressCard({ storePublicId }: { storePublicId: string }) {
+  const { store } = useStore(storePublicId);
   const address = store ? formatStoreAddress(store.slug) : "";
 
   return (

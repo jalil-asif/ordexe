@@ -28,6 +28,7 @@ function savedWhatsAppUrl(orderId: string): string | null {
 export default function OrderSendPage({
   params,
 }: {
+  /** orderId is the order's publicId. */
   params: Promise<{ storeSlug: string; orderId: string }>;
 }) {
   const sp = useStorefrontPath();

@@ -47,7 +47,7 @@ function extractFilename(
 }
 
 export const exportProducts = async (
-  storeId: string,
+  storePublicId: string,
   query?: ProductsQuery,
 ) => {
   const params = new URLSearchParams();
@@ -58,13 +58,13 @@ export const exportProducts = async (
       }
     });
   }
-  const url = `/stores/${storeId}/csv/export/products?${params.toString()}`;
+  const url = `/stores/${storePublicId}/csv/export/products?${params.toString()}`;
   const response = await apiClient.get(url, { responseType: "blob" });
   const filename = extractFilename(response.headers, "products.csv");
   downloadBlob(response.data, filename);
 };
 
-export const exportOrders = async (storeId: string, query?: OrdersQuery) => {
+export const exportOrders = async (storePublicId: string, query?: OrdersQuery) => {
   const params = new URLSearchParams();
   if (query) {
     Object.entries(query).forEach(([key, value]) => {
@@ -73,14 +73,14 @@ export const exportOrders = async (storeId: string, query?: OrdersQuery) => {
       }
     });
   }
-  const url = `/stores/${storeId}/csv/export/orders?${params.toString()}`;
+  const url = `/stores/${storePublicId}/csv/export/orders?${params.toString()}`;
   const response = await apiClient.get(url, { responseType: "blob" });
   const filename = extractFilename(response.headers, "orders.csv");
   downloadBlob(response.data, filename);
 };
 
 export const exportCustomers = async (
-  storeId: string,
+  storePublicId: string,
   query?: CustomersQuery,
 ) => {
   const params = new URLSearchParams();
@@ -91,7 +91,7 @@ export const exportCustomers = async (
       }
     });
   }
-  const url = `/stores/${storeId}/csv/export/customers?${params.toString()}`;
+  const url = `/stores/${storePublicId}/csv/export/customers?${params.toString()}`;
   const response = await apiClient.get(url, { responseType: "blob" });
   const filename = extractFilename(response.headers, "customers.csv");
   downloadBlob(response.data, filename);
@@ -101,9 +101,9 @@ export const exportCustomers = async (
 // TEMPLATES
 // ----------------------------------------------------------------------------
 
-export const downloadProductTemplate = async (storeId: string) => {
+export const downloadProductTemplate = async (storePublicId: string) => {
   const response = await apiClient.get(
-    `/stores/${storeId}/csv/template/products`,
+    `/stores/${storePublicId}/csv/template/products`,
     {
       responseType: "blob",
     },
@@ -111,9 +111,9 @@ export const downloadProductTemplate = async (storeId: string) => {
   downloadBlob(response.data, "products-template.csv");
 };
 
-export const downloadCustomerTemplate = async (storeId: string) => {
+export const downloadCustomerTemplate = async (storePublicId: string) => {
   const response = await apiClient.get(
-    `/stores/${storeId}/csv/template/customers`,
+    `/stores/${storePublicId}/csv/template/customers`,
     {
       responseType: "blob",
     },
@@ -126,26 +126,26 @@ export const downloadCustomerTemplate = async (storeId: string) => {
 // ----------------------------------------------------------------------------
 
 export const importProducts = async (
-  storeId: string,
+  storePublicId: string,
   file: File,
 ): Promise<CsvImportResult> => {
   const formData = new FormData();
   formData.append("file", file);
   const response = await apiClient.post<CsvImportResult>(
-    `/stores/${storeId}/csv/import/products`,
+    `/stores/${storePublicId}/csv/import/products`,
     formData,
   );
   return response.data;
 };
 
 export const importCustomers = async (
-  storeId: string,
+  storePublicId: string,
   file: File,
 ): Promise<CsvImportResult> => {
   const formData = new FormData();
   formData.append("file", file);
   const response = await apiClient.post<CsvImportResult>(
-    `/stores/${storeId}/csv/import/customers`,
+    `/stores/${storePublicId}/csv/import/customers`,
     formData,
   );
   return response.data;

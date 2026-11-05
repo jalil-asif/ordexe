@@ -6,13 +6,13 @@ import { AdminOrderForm } from "./AdminOrderForm";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 
 interface AdminOrderEditWrapperProps {
-  storeId: string;
-  orderId: string;
+  storePublicId: string;
+  orderPublicId: string;
 }
 
-export function AdminOrderEditWrapper({ storeId, orderId }: AdminOrderEditWrapperProps) {
-  const { store, isLoading: storeLoading, isError: storeError } = useStore(storeId);
-  const { data: order, isLoading: orderLoading, isError: orderError } = useOrder(storeId, orderId);
+export function AdminOrderEditWrapper({ storePublicId, orderPublicId }: AdminOrderEditWrapperProps) {
+  const { store, isLoading: storeLoading, isError: storeError } = useStore(storePublicId);
+  const { data: order, isLoading: orderLoading, isError: orderError } = useOrder(storePublicId, orderPublicId);
 
   if (storeLoading || orderLoading) {
     return (
@@ -32,6 +32,6 @@ export function AdminOrderEditWrapper({ storeId, orderId }: AdminOrderEditWrappe
   }
 
   return (
-    <AdminOrderForm storeId={storeId} storeSlug={store.slug} initialOrder={order} />
+    <AdminOrderForm storePublicId={storePublicId} storeSlug={store.slug} initialOrder={order} />
   );
 }

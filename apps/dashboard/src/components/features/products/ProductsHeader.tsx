@@ -6,14 +6,14 @@ import { Button } from "@ordexe/ui/components/button";
 import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
 
 interface ProductsHeaderProps {
-  storeId: string;
+  storePublicId: string;
   onAddProduct?: () => void;
   onImport?: () => void;
   onBulkEdit?: () => void;
 }
 
 export function ProductsHeader({
-  storeId,
+  storePublicId,
   onAddProduct,
   onImport,
 }: ProductsHeaderProps) {
@@ -25,7 +25,7 @@ export function ProductsHeader({
 
       <div className="flex items-center gap-2.5 flex-wrap">
         <CsvActionButton
-          storeId={storeId}
+          storePublicId={storePublicId}
           action="import"
           onClick={onImport}
           className="flex-1 sm:flex-none"

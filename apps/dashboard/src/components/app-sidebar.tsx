@@ -23,16 +23,16 @@ import {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const params = useParams();
-  const storeId = params?.storeId as string | undefined;
+  const storePublicId = params?.storeId as string | undefined;
   // Hide sections the API would refuse for this role (display only).
-  const { canViewCustomers, canViewTeam, isAdmin } = useStoreAccess(storeId);
+  const { canViewCustomers, canViewTeam, isAdmin } = useStoreAccess(storePublicId);
 
   const dynamicNavMain = [
-    ...(storeId
+    ...(storePublicId
       ? [
           {
             title: "Dashboard",
-            url: `/admin/stores/${storeId}`,
+            url: `/admin/stores/${storePublicId}`,
             icon: <PieChartIcon />,
             directLink: true,
           },
@@ -46,13 +46,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       items: [
         {
           title: "All",
-          url: storeId ? `/admin/stores/${storeId}/orders` : "/admin/stores",
+          url: storePublicId ? `/admin/stores/${storePublicId}/orders` : "/admin/stores",
           exactMatch: true,
         },
         {
           title: "Summary",
-          url: storeId
-            ? `/admin/stores/${storeId}/orders/summary`
+          url: storePublicId
+            ? `/admin/stores/${storePublicId}/orders/summary`
             : "/admin/stores",
         },
       ],
@@ -65,17 +65,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       items: [
         {
           title: "All",
-          url: storeId ? `/admin/stores/${storeId}/products` : "/admin/stores",
+          url: storePublicId ? `/admin/stores/${storePublicId}/products` : "/admin/stores",
         },
         {
           title: "Category",
-          url: storeId
-            ? `/admin/stores/${storeId}/categories`
+          url: storePublicId
+            ? `/admin/stores/${storePublicId}/categories`
             : "/admin/stores",
         },
         {
           title: "Discount",
-          url: storeId ? `/admin/stores/${storeId}/discounts` : "/admin/stores",
+          url: storePublicId ? `/admin/stores/${storePublicId}/discounts` : "/admin/stores",
         },
       ],
     },
@@ -83,7 +83,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       ? [
           {
             title: "Customers",
-            url: storeId ? `/admin/stores/${storeId}/customers` : "/admin/stores",
+            url: storePublicId ? `/admin/stores/${storePublicId}/customers` : "/admin/stores",
             icon: <UsersIcon />,
             directLink: true,
           },
@@ -96,32 +96,32 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       items: [
         {
           title: "General",
-          url: storeId
-            ? `/admin/stores/${storeId}/settings/general`
+          url: storePublicId
+            ? `/admin/stores/${storePublicId}/settings/general`
             : "/admin/stores",
         },
         ...(isAdmin
           ? [
               {
                 title: "Domain",
-                url: storeId
-                  ? `/admin/stores/${storeId}/settings/domain`
+                url: storePublicId
+                  ? `/admin/stores/${storePublicId}/settings/domain`
                   : "/admin/stores",
               },
             ]
           : []),
         {
           title: "Delivery",
-          url: storeId
-            ? `/admin/stores/${storeId}/delivery-options`
+          url: storePublicId
+            ? `/admin/stores/${storePublicId}/delivery-options`
             : "/admin/stores",
         },
         ...(canViewTeam
           ? [
               {
                 title: "Team",
-                url: storeId
-                  ? `/admin/stores/${storeId}/settings/team`
+                url: storePublicId
+                  ? `/admin/stores/${storePublicId}/settings/team`
                   : "/admin/stores",
               },
             ]
@@ -130,8 +130,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           ? [
               {
                 title: "Billing",
-                url: storeId
-                  ? `/admin/stores/${storeId}/settings/billing`
+                url: storePublicId
+                  ? `/admin/stores/${storePublicId}/settings/billing`
                   : "/admin/stores",
               },
             ]
@@ -140,7 +140,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     },
   ];
 
-  const salesChannelsNav = storeId
+  const salesChannelsNav = storePublicId
     ? [
         {
           title: "Website",
@@ -150,19 +150,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           items: [
             {
               title: "Storefront",
-              url: `/admin/stores/${storeId}/website/storefront`,
+              url: `/admin/stores/${storePublicId}/website/storefront`,
             },
             {
               title: "Checkout",
-              url: `/admin/stores/${storeId}/website/checkout`,
+              url: `/admin/stores/${storePublicId}/website/checkout`,
             },
             {
               title: "Appearance",
-              url: `/admin/stores/${storeId}/website/appearance`,
+              url: `/admin/stores/${storePublicId}/website/appearance`,
             },
             {
               title: "Menu",
-              url: `/admin/stores/${storeId}/website/menu`,
+              url: `/admin/stores/${storePublicId}/website/menu`,
             },
           ],
         },
@@ -172,7 +172,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <SidebarBrand storeId={storeId ?? ""} />
+        <SidebarBrand storePublicId={storePublicId ?? ""} />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={dynamicNavMain} />

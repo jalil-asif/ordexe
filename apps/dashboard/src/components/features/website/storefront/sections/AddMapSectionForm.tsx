@@ -6,7 +6,7 @@ import { Button } from "@ordexe/ui/components/button";
 import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
 import { useCreateStorefrontSection } from "@/hooks/use-website-design";
-import { useDesignStoreId } from "../../store-design-context";
+import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import { STOREFRONT_SECTION_TYPE } from "@ordexe/shared/types/storefront";
 
@@ -15,13 +15,13 @@ interface AddMapSectionFormProps {
 }
 
 export function AddMapSectionForm({ onClose }: AddMapSectionFormProps) {
-  const storeId = useDesignStoreId();
+  const storePublicId = useDesignStorePublicId();
   const [title, setTitle] = useState("Our Location");
   const [address, setAddress] = useState("");
   const [latitude, setLatitude] = useState("23.8103");
   const [longitude, setLongitude] = useState("90.4125");
 
-  const createMutation = useCreateStorefrontSection(storeId, {
+  const createMutation = useCreateStorefrontSection(storePublicId, {
     onSuccess: () => {
       toast.success("Map section added to storefront");
       onClose();

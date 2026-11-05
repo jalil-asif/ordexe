@@ -28,16 +28,17 @@ export const getCachedPublicLandingData = cache((storeSlug: string) =>
 
 export const getPublicProducts = (
   storeSlug: string,
-  query: { categoryId?: string; search?: string; page?: number; limit?: number } = {}
+  // categoryId: a category's id or slug
+  query: { categoryId?: number | string; search?: string; page?: number; limit?: number } = {}
 ) =>
   api.get<{ data: StorefrontProduct[]; total: number; page: number; limit: number }>(`/s/${storeSlug}/products`, {
     ...PUBLIC_REQUEST,
     params: query,
   });
 
-export const getPublicProductDetail = (storeSlug: string, productSlugOrId: string) =>
+export const getPublicProductDetail = (storeSlug: string, productSlugOrPublicId: string) =>
   api.get<StorefrontProduct>(
-    `/s/${storeSlug}/products/${productSlugOrId}`,
+    `/s/${storeSlug}/products/${productSlugOrPublicId}`,
     PUBLIC_REQUEST,
   );
 
@@ -46,7 +47,7 @@ export const getPublicProductDetail = (storeSlug: string, productSlugOrId: strin
 export const getCachedPublicProductDetail = cache(getPublicProductDetail);
 
 export const getCachedPublicCategoryProducts = cache(
-  (storeSlug: string, categoryId: string) =>
+  (storeSlug: string, categoryId: number | string) =>
     getPublicProducts(storeSlug, { categoryId })
 );
 
@@ -59,7 +60,7 @@ export const getPublicCheckoutConfig = (storeSlug: string) =>
 
 export interface DiscountQuotePayload {
   code?: string;
-  items: { productId: string; variantId?: string; quantity: number }[];
+  items: { productId: number; variantId?: number; quantity: number }[];
 }
 
 /** Prices the cart on the server; without a code, returns the automatic discount. */
@@ -81,10 +82,10 @@ export const placeCheckoutOrder = (
     customerEmail?: string;
     customerAddress?: string;
     customerCustomFields?: Record<string, unknown>;
-    deliveryOptionId?: string;
+    deliveryOptionId?: number;
     discountCode?: string;
     note?: string;
-    items: { productId: string; variantId?: string; quantity: number }[];
+    items: { productId: number; variantId?: number; quantity: number }[];
   }
 ) =>
   api.post<CheckoutOrderResponse>(
@@ -96,5 +97,6 @@ export const placeCheckoutOrder = (
 export const getPublicDeliveryOptions = (storeSlug: string) =>
   api.get<DeliveryOption[]>(`/s/${storeSlug}/delivery-options`, PUBLIC_REQUEST);
 
+/** `orderId` is the order's publicId. */
 export const getPublicOrderById = (storeSlug: string, orderId: string) =>
   api.get<PublicOrder>(`/s/${storeSlug}/orders/${orderId}`, PUBLIC_REQUEST);

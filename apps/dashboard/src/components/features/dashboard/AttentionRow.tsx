@@ -21,13 +21,13 @@ const TONES = {
 
 /** Things to act on now; hidden when there are none. */
 export function AttentionRow({
-  storeId,
+  storePublicId,
   data,
 }: {
-  storeId: string;
+  storePublicId: string;
   data: DashboardData;
 }) {
-  const base = `/admin/stores/${storeId}`;
+  const base = `/admin/stores/${storePublicId}`;
   const pending = data.openOrders.pending ?? 0;
   const { used, limit } = data.planOrders;
   const items: Item[] = [];

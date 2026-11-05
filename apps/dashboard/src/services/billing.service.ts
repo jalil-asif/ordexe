@@ -7,12 +7,12 @@ export interface SubscribePayload {
   billingCycle: BillingCycle;
 }
 
-export const getStoreBilling = (storeId: string) =>
-  api.get<StoreBilling>(`/stores/${storeId}/billing/subscription`);
+export const getStoreBilling = (storePublicId: string) =>
+  api.get<StoreBilling>(`/stores/${storePublicId}/billing/subscription`);
 
-export const getStoreEntitlements = (storeId: string) =>
-  api.get<StoreEntitlements>(`/stores/${storeId}/billing/entitlements`);
+export const getStoreEntitlements = (storePublicId: string) =>
+  api.get<StoreEntitlements>(`/stores/${storePublicId}/billing/entitlements`);
 
 /** Moves the store onto a plan right away; no payment is taken yet. */
-export const subscribeToPlan = (storeId: string, payload: SubscribePayload) =>
-  api.post<StoreBilling>(`/stores/${storeId}/billing/subscription`, payload);
+export const subscribeToPlan = (storePublicId: string, payload: SubscribePayload) =>
+  api.post<StoreBilling>(`/stores/${storePublicId}/billing/subscription`, payload);

@@ -5,7 +5,7 @@ import type {
 } from "@ordexe/shared/types/product";
 import { api } from "@ordexe/shared/lib/https";
 
-export const getProducts = (storeId: string, query?: ProductsQuery) => {
+export const getProducts = (storePublicId: string, query?: ProductsQuery) => {
   const params = new URLSearchParams();
   if (query) {
     Object.entries(query).forEach(([key, value]) => {
@@ -15,28 +15,28 @@ export const getProducts = (storeId: string, query?: ProductsQuery) => {
     });
   }
   const queryString = params.toString();
-  const url = `/stores/${storeId}/products${
+  const url = `/stores/${storePublicId}/products${
     queryString ? `?${queryString}` : ""
   }`;
   return api.get<PaginatedProductsResponse>(url);
 };
 
-export const getProductById = (storeId: string, productId: string) => {
-  return api.get<Product>(`/stores/${storeId}/products/${productId}`);
+export const getProductById = (storePublicId: string, productPublicId: string) => {
+  return api.get<Product>(`/stores/${storePublicId}/products/${productPublicId}`);
 };
 
-export const createProduct = (storeId: string, payload: Partial<Product>) => {
-  return api.post<Product>(`/stores/${storeId}/products`, payload);
+export const createProduct = (storePublicId: string, payload: Partial<Product>) => {
+  return api.post<Product>(`/stores/${storePublicId}/products`, payload);
 };
 
 export const updateProduct = (
-  storeId: string,
-  productId: string,
+  storePublicId: string,
+  productPublicId: string,
   payload: Partial<Product>
 ) => {
-  return api.patch<Product>(`/stores/${storeId}/products/${productId}`, payload);
+  return api.patch<Product>(`/stores/${storePublicId}/products/${productPublicId}`, payload);
 };
 
-export const deleteProduct = (storeId: string, productId: string) => {
-  return api.delete<void>(`/stores/${storeId}/products/${productId}`);
+export const deleteProduct = (storePublicId: string, productPublicId: string) => {
+  return api.delete<void>(`/stores/${storePublicId}/products/${productPublicId}`);
 };

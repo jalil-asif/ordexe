@@ -1,7 +1,7 @@
 import { api } from "@ordexe/shared/lib/https";
 import type { Order, OrdersQuery, PaginatedOrdersResponse, OrderStatus, AdminOrderPayload } from "@ordexe/shared/types/order";
 
-export const getOrders = async (storeId: string, query: OrdersQuery) => {
+export const getOrders = async (storePublicId: string, query: OrdersQuery) => {
   const params = new URLSearchParams();
   if (query.search) params.set("search", query.search);
   if (query.status) params.set("status", query.status);
@@ -9,7 +9,7 @@ export const getOrders = async (storeId: string, query: OrdersQuery) => {
   if (query.limit) params.set("limit", String(query.limit));
 
   const response = await api.get<PaginatedOrdersResponse>(
-    `/stores/${storeId}/orders?${params.toString()}`
+    `/stores/${storePublicId}/orders?${params.toString()}`
   );
   return {
     orders: response.data,
@@ -22,32 +22,32 @@ export const getOrders = async (storeId: string, query: OrdersQuery) => {
   };
 };
 
-export const getOrderById = async (storeId: string, orderId: string) => {
-  return api.get<Order>(`/stores/${storeId}/orders/${orderId}`);
+export const getOrderById = async (storePublicId: string, orderPublicId: string) => {
+  return api.get<Order>(`/stores/${storePublicId}/orders/${orderPublicId}`);
 };
 
-export const updateAdminOrder = async (storeId: string, orderId: string, data: AdminOrderPayload) => {
-  return api.put(`/stores/${storeId}/orders/${orderId}`, data);
+export const updateAdminOrder = async (storePublicId: string, orderPublicId: string, data: AdminOrderPayload) => {
+  return api.put(`/stores/${storePublicId}/orders/${orderPublicId}`, data);
 };
 
-export const updateOrderStatus = async (storeId: string, orderId: string, status: OrderStatus) => {
-  return api.patch<Order>(`/stores/${storeId}/orders/${orderId}/status`, { status });
+export const updateOrderStatus = async (storePublicId: string, orderPublicId: string, status: OrderStatus) => {
+  return api.patch<Order>(`/stores/${storePublicId}/orders/${orderPublicId}/status`, { status });
 };
 
-export const updateOrderNote = async (storeId: string, orderId: string, note: string) => {
-  return api.patch<Order>(`/stores/${storeId}/orders/${orderId}/note`, { note });
+export const updateOrderNote = async (storePublicId: string, orderPublicId: string, note: string) => {
+  return api.patch<Order>(`/stores/${storePublicId}/orders/${orderPublicId}/note`, { note });
 };
 
-export const createAdminOrder = async (storeId: string, payload: AdminOrderPayload) => {
-  return api.post<Order>(`/stores/${storeId}/orders`, payload);
+export const createAdminOrder = async (storePublicId: string, payload: AdminOrderPayload) => {
+  return api.post<Order>(`/stores/${storePublicId}/orders`, payload);
 };
 
-export const deleteOrder = async (storeId: string, orderId: string) => {
-  return api.delete(`/stores/${storeId}/orders/${orderId}`);
+export const deleteOrder = async (storePublicId: string, orderPublicId: string) => {
+  return api.delete(`/stores/${storePublicId}/orders/${orderPublicId}`);
 };
 
-export const bulkDeleteOrders = async (storeId: string, orderIds: string[]) => {
+export const bulkDeleteOrders = async (storePublicId: string, orderPublicIds: string[]) => {
   await Promise.all(
-    orderIds.map((id) => api.delete(`/stores/${storeId}/orders/${id}`))
+    orderPublicIds.map((orderPublicId) => api.delete(`/stores/${storePublicId}/orders/${orderPublicId}`))
   );
 };

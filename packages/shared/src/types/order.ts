@@ -31,10 +31,11 @@ export const ORDER_STATUS_COLORS: Record<OrderStatus, "default" | "secondary" | 
 };
 
 export interface OrderItem {
-  id: string;
-  orderId: string;
-  productId: string;
-  variantId?: string | null;
+  id: number;
+  publicId: string;
+  orderId: number;
+  productId: number;
+  variantId?: number | null;
   productName: string;
   variantName?: string | null;
   productImage?: string | null;
@@ -44,9 +45,10 @@ export interface OrderItem {
 }
 
 export interface Order {
-  id: string;
-  storeId: string;
-  customerId?: string | null;
+  id: number;
+  publicId: string;
+  storeId: number;
+  customerId?: number | null;
   customer?: Customer | null; // Can replace with Customer if needed
   store?: Store | null;
   orderNumber: string;
@@ -60,7 +62,7 @@ export interface Order {
   discountAmount: number;
   discountCode?: string | null;
   deliveryFee: number;
-  deliveryOptionId?: string | null;
+  deliveryOptionId?: number | null;
   deliveryOptionName?: string | null;
   deliveryOptionType?: string | null;
   total: number;
@@ -74,7 +76,8 @@ export interface Order {
 
 /** An order as the storefront sees it (GET /s/:slug/orders/:id and checkout). */
 export interface PublicOrder {
-  id: string;
+  id: number;
+  publicId: string;
   orderNumber: string;
   status: OrderStatus;
   customerName: string;
@@ -123,8 +126,8 @@ export interface PaginatedOrdersResponse {
 }
 
 export interface OrderPayloadItem {
-  productId: string;
-  variantId?: string;
+  productId: number;
+  variantId?: number;
   quantity: number;
 }
 
@@ -133,7 +136,7 @@ export interface AdminOrderPayload {
   customerPhone: string;
   customerEmail?: string;
   customerAddress?: string;
-  deliveryOptionId?: string;
+  deliveryOptionId?: number;
   discountCode?: string;
   note?: string;
   status?: OrderStatus;
@@ -155,7 +158,8 @@ export interface OrderSummaryItemQuantity {
 }
 
 export interface OrderSummaryOrder {
-  id: string;
+  id: number;
+  publicId: string;
   orderNumber: string;
   customerName: string;
   customerPhone: string | null;

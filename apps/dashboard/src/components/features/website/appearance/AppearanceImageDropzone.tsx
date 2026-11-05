@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Label } from "@ordexe/ui/components/label";
 import { useImageUpload } from "@/hooks/use-media";
-import { useDesignStoreId } from "../store-design-context";
+import { useDesignStorePublicId } from "../store-design-context";
 
 interface AppearanceImageDropzoneProps {
   label: string;
@@ -32,9 +32,9 @@ export function AppearanceImageDropzone({
   aspect = "square",
   className,
 }: AppearanceImageDropzoneProps) {
-  const storeId = useDesignStoreId();
+  const storePublicId = useDesignStorePublicId();
   const { upload, removeUploaded, uploadingFiles, isUploading } =
-    useImageUpload(storeId, "appearance");
+    useImageUpload(storePublicId, "appearance");
 
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {

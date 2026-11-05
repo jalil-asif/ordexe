@@ -5,8 +5,8 @@ import { formatMoney } from "@ordexe/shared/lib/format";
 
 interface ProductVariantSelectorProps {
   variants: StorefrontProductVariant[];
-  activeVariantId: string | undefined;
-  onSelect: (variantId: string) => void;
+  activeVariantId: number | undefined;
+  onSelect: (variantId: number) => void;
   fallbackPrice: number;
   originalPrice: number;
   brandColor: string;

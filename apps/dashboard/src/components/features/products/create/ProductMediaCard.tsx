@@ -19,20 +19,20 @@ import { Input } from "@ordexe/ui/components/input";
 import { useImageUpload } from "@/hooks/use-media";
 
 interface ProductMediaCardsProps {
-  storeId: string;
+  storePublicId: string;
   setValue: UseFormSetValue<CreateProductFormValues>;
   watch: UseFormWatch<CreateProductFormValues>;
 }
 
 export function ProductMediaCards({
-  storeId,
+  storePublicId,
   setValue,
   watch,
 }: ProductMediaCardsProps) {
   const images = watch("images") || [];
   const links = watch("links") || [];
   const { uploadMultiple, removeUploaded, uploadingFiles, isUploading } =
-    useImageUpload(storeId, "products");
+    useImageUpload(storePublicId, "products");
 
   // Handle image selection via dropzone → upload to R2
   const onDrop = useCallback(

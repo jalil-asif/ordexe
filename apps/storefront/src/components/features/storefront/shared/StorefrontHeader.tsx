@@ -81,7 +81,7 @@ export function StorefrontHeader({
     const isDefault = logoUrl === "/favicon.ico";
     const cleanUrl = isDefault
       ? "/favicon.ico"
-      : `${logoUrl.split("?")[0]}?v=${store.id}`;
+      : `${logoUrl.split("?")[0]}?v=${store.publicId}`;
 
     document.head
       .querySelectorAll("link[rel*='icon'], link[rel='apple-touch-icon']")
@@ -171,7 +171,7 @@ export function StorefrontHeader({
                           {categories.map((category) => (
                             <SheetClose asChild key={category.id}>
                               <Link
-                                href={sp(`/categories/${category.slug || category.id}`)}
+                                href={sp(`/categories/${category.slug || category.publicId}`)}
                                 className="flex items-center px-3 py-2 text-sm font-medium rounded-md hover:bg-muted transition-colors text-foreground"
                               >
                                 {category.name}

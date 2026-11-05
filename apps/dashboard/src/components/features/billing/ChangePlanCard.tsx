@@ -40,7 +40,7 @@ interface PlanChoice {
 }
 
 interface ChangePlanCardProps {
-  storeId: string;
+  storePublicId: string;
   subscription: StoreSubscriptionSummary;
 }
 
@@ -48,12 +48,12 @@ interface ChangePlanCardProps {
  * Switches the store's plan. No payment is taken yet: a paid plan starts at
  * once and lasts one billing cycle, then the store moves back to Basic.
  */
-export function ChangePlanCard({ storeId, subscription }: ChangePlanCardProps) {
+export function ChangePlanCard({ storePublicId, subscription }: ChangePlanCardProps) {
   const [cycle, setCycle] = useState<BillingCycle>(
     subscription.isFree ? "monthly" : subscription.billingCycle,
   );
   const [choice, setChoice] = useState<PlanChoice | null>(null);
-  const subscribe = useSubscribeToPlan(storeId);
+  const subscribe = useSubscribeToPlan(storePublicId);
 
   const confirmChoice = () => {
     if (!choice) return;

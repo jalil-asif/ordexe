@@ -9,15 +9,15 @@ import { cn } from "@ordexe/ui/lib/utils";
 
 /** Shown until the store's first order: the steps that lead to one. */
 export function GettingStartedCard({
-  storeId,
+  storePublicId,
   hasProducts,
   storefrontUrl,
 }: {
-  storeId: string;
+  storePublicId: string;
   hasProducts: boolean;
   storefrontUrl: string | null;
 }) {
-  const base = `/admin/stores/${storeId}`;
+  const base = `/admin/stores/${storePublicId}`;
 
   const copyLink = async () => {
     if (!storefrontUrl) return;

@@ -28,14 +28,14 @@ import { useStorefrontPath } from "@/components/features/storefront/shared/Store
 
 interface ProductDetailsClientProps {
   storeSlug: string;
-  productSlugOrId: string;
+  productSlugOrPublicId: string;
   initialLanding?: PublicLandingData | null;
   initialProduct?: StorefrontProduct | null;
 }
 
 export function ProductDetailsClient({
   storeSlug,
-  productSlugOrId,
+  productSlugOrPublicId,
   initialLanding,
   initialProduct,
 }: ProductDetailsClientProps) {
@@ -51,12 +51,12 @@ export function ProductDetailsClient({
     data: product,
     isLoading: isProductLoading,
     isError: isProductError,
-  } = usePublicProductDetail(storeSlug, productSlugOrId, {
+  } = usePublicProductDetail(storeSlug, productSlugOrPublicId, {
     initialData: initialProduct,
   });
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
-  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
+  const [selectedVariantId, setSelectedVariantId] = useState<number | null>(
     null,
   );
   const [quantity, setQuantity] = useState<number>(1);

@@ -20,19 +20,19 @@ import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 interface OrderSummaryOrdersTableProps {
-  storeId: string;
+  storePublicId: string;
   orders: OrderSummaryOrder[];
   totals?: OrderSummaryTotals;
   isLoading: boolean;
 }
 
 export function OrderSummaryOrdersTable({
-  storeId,
+  storePublicId,
   orders,
   totals,
   isLoading,
 }: OrderSummaryOrdersTableProps) {
-  const { store } = useStore(storeId);
+  const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
   return (
@@ -98,7 +98,7 @@ export function OrderSummaryOrdersTable({
               >
                 <TableCell className="py-2 px-4 text-sm">
                   <Link
-                    href={`/admin/stores/${storeId}/orders/${order.id}`}
+                    href={`/admin/stores/${storePublicId}/orders/${order.publicId}`}
                     className="font-medium text-primary hover:underline"
                   >
                     {order.orderNumber}

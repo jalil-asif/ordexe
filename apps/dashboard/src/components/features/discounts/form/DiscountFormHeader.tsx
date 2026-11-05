@@ -6,19 +6,19 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 
 interface DiscountFormHeaderProps {
-  storeId: string;
+  storePublicId: string;
   isSubmitting?: boolean;
 }
 
 export function DiscountFormHeader({
-  storeId,
+  storePublicId,
   isSubmitting = false,
 }: DiscountFormHeaderProps) {
   return (
     <div className="flex items-center justify-between gap-4 pb-2">
       {/* Left: Back Arrow & Title */}
       <div className="flex items-center gap-3">
-        <Link href={`/admin/stores/${storeId}/discounts`}>
+        <Link href={`/admin/stores/${storePublicId}/discounts`}>
           <Button
             type="button"
             variant="ghost"
@@ -36,7 +36,7 @@ export function DiscountFormHeader({
 
       {/* Right: Cancel & Save Buttons */}
       <div className="flex items-center gap-2.5">
-        <Link href={`/admin/stores/${storeId}/discounts`}>
+        <Link href={`/admin/stores/${storePublicId}/discounts`}>
           <Button type="button" variant="outline" size="sm" className="cursor-pointer">
             Cancel
           </Button>
