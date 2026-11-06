@@ -12,8 +12,6 @@ export type SubscriptionPlanKey = "basic" | "business" | "enterprise";
 export type SubscriptionFeatureKey =
   | "max-orders"
   | "max-images"
-  | "local-payments"
-  | "card-payments"
   | "custom-domain"
   | "whatsapp-automation"
   | "branding-removal"
@@ -22,10 +20,7 @@ export type SubscriptionFeatureKey =
   | "dedicated-account-manager"
   | "csv-import-export";
 
-export type SubscriptionFeatureCategory =
-  | "Store & Orders"
-  | "Payments"
-  | "Growth & Support";
+export type SubscriptionFeatureCategory = "Store & Orders" | "Growth & Support";
 
 interface SubscriptionFeatureBase {
   key: SubscriptionFeatureKey;

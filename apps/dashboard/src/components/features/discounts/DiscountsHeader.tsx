@@ -6,10 +6,10 @@ import { Plus } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 
 interface DiscountsHeaderProps {
-  storeId: string;
+  storePublicId: string;
 }
 
-export function DiscountsHeader({ storeId }: DiscountsHeaderProps) {
+export function DiscountsHeader({ storePublicId }: DiscountsHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
@@ -19,7 +19,7 @@ export function DiscountsHeader({ storeId }: DiscountsHeaderProps) {
       </div>
 
       <div className="flex items-center gap-2.5 flex-wrap">
-        <Link href={`/admin/stores/${storeId}/discounts/new`}>
+        <Link href={`/admin/stores/${storePublicId}/discounts/new`}>
           <Button
             type="button"
             size="sm"

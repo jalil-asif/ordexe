@@ -32,18 +32,18 @@ import { useStoreMemberRole } from "@/hooks/use-team";
 import { STORE_ROLE } from "@/types/team";
 import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
 
-export function SidebarBrand({ storeId }: { storeId: string }) {
+export function SidebarBrand({ storePublicId }: { storePublicId: string }) {
   const { isMobile } = useSidebar();
-  const { store } = useStore(storeId);
-  const { data: membership } = useStoreMemberRole(storeId);
+  const { store } = useStore(storePublicId);
+  const { data: membership } = useStoreMemberRole(storePublicId);
   // Billing is admin-only; don't request it for staff or viewers.
   const canManageBilling = Boolean(
     membership && (membership.isOwner || membership.role === STORE_ROLE.ADMIN),
   );
   const { data: billing } = useStoreBilling(
-    canManageBilling ? storeId : undefined,
+    canManageBilling ? storePublicId : undefined,
   );
-  const billingHref = `/admin/stores/${storeId}/settings/billing`;
+  const billingHref = `/admin/stores/${storePublicId}/settings/billing`;
 
   const brandLogo = store?.storeLogo || store?.logo;
   const safeBrandColor = getBrandColor(store?.brandColor);

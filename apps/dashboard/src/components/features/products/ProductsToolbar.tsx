@@ -7,12 +7,12 @@ import { ProductsFilter } from "./ProductsFilter";
 import { ProductsSort } from "./ProductsSort";
 
 interface ProductsToolbarProps {
-  storeId: string;
+  storePublicId: string;
   onExportClick?: () => void;
 }
 
 export function ProductsToolbar({
-  storeId,
+  storePublicId,
   onExportClick,
 }: ProductsToolbarProps) {
   return (
@@ -22,10 +22,10 @@ export function ProductsToolbar({
 
       {/* Action Controls */}
       <div className="flex items-center justify-end gap-2 shrink-0">
-        <ProductsFilter storeId={storeId} />
+        <ProductsFilter storePublicId={storePublicId} />
         <ProductsSort />
 
-        <CsvActionButton storeId={storeId} action="export" onClick={onExportClick} />
+        <CsvActionButton storePublicId={storePublicId} action="export" onClick={onExportClick} />
       </div>
     </div>
   );

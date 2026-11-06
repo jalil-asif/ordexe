@@ -12,7 +12,7 @@ import {
   useDeleteStorefrontSection,
 } from "@/hooks/use-website-design";
 import type { StorefrontSection, CountdownConfig } from "@ordexe/shared/types/storefront";
-import { useDesignStoreId } from "../../store-design-context";
+import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import {
   ReorderButtons,
@@ -50,14 +50,14 @@ export const CountdownSectionCard = memo(function CountdownSectionCard({
   isReordering,
   onMove,
 }: CountdownSectionCardProps) {
-  const storeId = useDesignStoreId();
+  const storePublicId = useDesignStorePublicId();
 
-  const updateMutation = useUpdateStorefrontSection(storeId, {
+  const updateMutation = useUpdateStorefrontSection(storePublicId, {
     onSuccess: () => toast.success("Countdown section updated"),
     onError: (err) => toast.error(err.message || "Failed to update countdown section"),
   });
 
-  const deleteMutation = useDeleteStorefrontSection(storeId, {
+  const deleteMutation = useDeleteStorefrontSection(storePublicId, {
     onSuccess: () => toast.success("Countdown section deleted"),
     onError: (err) => toast.error(err.message || "Failed to delete countdown section"),
   });
@@ -93,7 +93,7 @@ export const CountdownSectionCard = memo(function CountdownSectionCard({
             onBlur={(e) => {
               const next = e.target.value.trim();
               if (next !== currentTitle) {
-                updateMutation.mutate({ sectionId: section.id, title: next });
+                updateMutation.mutate({ sectionPublicId: section.publicId, title: next });
               }
             }}
             placeholder="e.g. Flash Sale Ends In"
@@ -113,7 +113,7 @@ export const CountdownSectionCard = memo(function CountdownSectionCard({
                 const nextIso = new Date(nextVal).toISOString();
                 if (nextIso !== currentTargetDate) {
                   updateMutation.mutate({
-                    sectionId: section.id,
+                    sectionPublicId: section.publicId,
                     config: { ...config, targetDate: nextIso },
                   });
                 }
@@ -132,7 +132,7 @@ export const CountdownSectionCard = memo(function CountdownSectionCard({
               const next = e.target.value.trim();
               if (next !== currentDescription) {
                 updateMutation.mutate({
-                  sectionId: section.id,
+                  sectionPublicId: section.publicId,
                   config: { ...config, description: next },
                 });
               }
@@ -148,7 +148,7 @@ export const CountdownSectionCard = memo(function CountdownSectionCard({
           value={currentImageUrl}
           onChange={(url) => {
             updateMutation.mutate({
-              sectionId: section.id,
+              sectionPublicId: section.publicId,
               config: { ...config, imageUrl: url },
             });
           }}
@@ -163,7 +163,7 @@ export const CountdownSectionCard = memo(function CountdownSectionCard({
             size="icon"
             className="size-8 text-muted-foreground hover:text-destructive shrink-0 cursor-pointer"
             disabled={deleteMutation.isPending}
-            onClick={() => deleteMutation.mutate(section.id)}
+            onClick={() => deleteMutation.mutate(section.publicId)}
             title="Delete section"
           >
             <Trash2Icon className="size-4" />

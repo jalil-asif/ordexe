@@ -8,7 +8,7 @@ import {
 } from "@ordexe/ui/components/popover";
 import { Calendar } from "@ordexe/ui/components/calendar";
 import { Checkbox } from "@ordexe/ui/components/checkbox";
-import { ORDER_STATUS, PAYMENT_STATUS, OrderStatus, PaymentStatus } from "@ordexe/shared/types/order";
+import { ORDER_STATUS, OrderStatus } from "@ordexe/shared/types/order";
 import { format } from "date-fns";
 import { CalendarIcon, ChevronDownIcon, ListFilterIcon } from "lucide-react";
 import { DateRange } from "react-day-picker";
@@ -19,20 +19,15 @@ interface OrderSummaryFiltersProps {
   setDateRange: (range: DateRange | undefined) => void;
   selectedStatuses: OrderStatus[];
   setSelectedStatuses: (statuses: OrderStatus[]) => void;
-  selectedPaymentStatuses: PaymentStatus[];
-  setSelectedPaymentStatuses: (statuses: PaymentStatus[]) => void;
 }
 
 const ALL_STATUSES = Object.values(ORDER_STATUS);
-const ALL_PAYMENT_STATUSES = Object.values(PAYMENT_STATUS);
 
 export function OrderSummaryFilters({
   dateRange,
   setDateRange,
   selectedStatuses,
   setSelectedStatuses,
-  selectedPaymentStatuses,
-  setSelectedPaymentStatuses,
 }: OrderSummaryFiltersProps) {
   const [dateOpen, setDateOpen] = useState(false);
 
@@ -41,14 +36,6 @@ export function OrderSummaryFilters({
       setSelectedStatuses(selectedStatuses.filter((s) => s !== status));
     } else {
       setSelectedStatuses([...selectedStatuses, status]);
-    }
-  };
-
-  const togglePaymentStatus = (status: PaymentStatus) => {
-    if (selectedPaymentStatuses.includes(status)) {
-      setSelectedPaymentStatuses(selectedPaymentStatuses.filter((s) => s !== status));
-    } else {
-      setSelectedPaymentStatuses([...selectedPaymentStatuses, status]);
     }
   };
 
@@ -117,27 +104,6 @@ export function OrderSummaryFilters({
                       className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 capitalize"
                     >
                       {status}
-                    </label>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="space-y-3">
-              <h4 className="font-medium text-xs text-muted-foreground uppercase tracking-wider">Payment status</h4>
-              <div className="space-y-2">
-                {ALL_PAYMENT_STATUSES.map((status) => (
-                  <div key={status} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={`payment-${status}`}
-                      checked={selectedPaymentStatuses.includes(status)}
-                      onCheckedChange={() => togglePaymentStatus(status)}
-                      className="h-4 w-4"
-                    />
-                    <label
-                      htmlFor={`payment-${status}`}
-                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 capitalize"
-                    >
-                      {status.replace('-', ' ')}
                     </label>
                   </div>
                 ))}

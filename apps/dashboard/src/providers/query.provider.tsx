@@ -8,30 +8,22 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { ApiError } from "@ordexe/shared/lib/https";
-import { isProtectedRoute, ROUTES } from "@/lib/auth/routes";
+import { isProtectedRoute } from "@/lib/auth/routes";
+import { signOut } from "@/lib/auth/sign-out";
 import { authQueryKey, isSignedOutError } from "@/hooks/use-auth";
 
-let redirectingToSignIn = false;
-
 /**
- * A dashboard request answered 401: the session expired or was revoked
- * (sign out everywhere, suspension). Send the user to sign in once, coming
- * back to the same page, instead of failing every click with "Unauthorized".
- * The auth query itself is left to AuthGuard.
+ * A dashboard request answered 401: the session expired, was revoked (sign
+ * out everywhere, suspension) or its user is gone. Sign out at once, coming
+ * back to the same page after signing in, instead of failing every click
+ * with "Unauthorized". The auth query itself is left to AuthGuard.
  */
 function handleSignedOut(queryClient: QueryClient, error: unknown) {
-  if (!isSignedOutError(error) || redirectingToSignIn) return;
-  if (typeof window === "undefined") return;
+  if (!isSignedOutError(error) || typeof window === "undefined") return;
   const { pathname, search } = window.location;
+  // On sign-in and public pages a 401 only means "not signed in".
   if (!isProtectedRoute(pathname)) return;
-
-  redirectingToSignIn = true;
-  queryClient.clear();
-  const callbackUrl = encodeURIComponent(`${pathname}${search}`);
-  // A full page load on purpose: it drops every in-memory state of the old
-  // session, and the proxy re-checks the cookie on the way in.
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign(`${ROUTES.SIGNIN}?callbackUrl=${callbackUrl}`);
+  void signOut(queryClient, `${pathname}${search}`);
 }
 
 /** Retry outages once; a 4xx answer will not change by asking again. */

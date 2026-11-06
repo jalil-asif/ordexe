@@ -12,13 +12,13 @@ import { useCategories } from "@/hooks/use-categories";
 import type { ProductCategory } from "@ordexe/shared/types/product";
 
 interface CategoriesViewProps {
-  storeId: string;
+  storePublicId: string;
 }
 
-export function CategoriesView({ storeId }: CategoriesViewProps) {
+export function CategoriesView({ storePublicId }: CategoriesViewProps) {
   const router = useRouter();
-  const { categories, isLoading, isError } = useCategories(storeId);
-  const { canDelete } = useStoreAccess(storeId);
+  const { categories, isLoading, isError } = useCategories(storePublicId);
+  const { canDelete } = useStoreAccess(storePublicId);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<CategoryTab>(CATEGORY_TAB.ALL);
   const [pageSize, setPageSize] = useState(50);
@@ -72,11 +72,11 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
   }, [filteredCategories, currentPage, pageSize]);
 
   const handleAddCategory = () => {
-    router.push(`/admin/stores/${storeId}/categories/new`);
+    router.push(`/admin/stores/${storePublicId}/categories/new`);
   };
 
   const handleEditCategory = (cat: ProductCategory) => {
-    router.push(`/admin/stores/${storeId}/categories/${cat.id}`);
+    router.push(`/admin/stores/${storePublicId}/categories/${cat.publicId}`);
   };
 
   const handleDeleteCategory = (cat: ProductCategory) => {
@@ -88,7 +88,7 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
     <div className="space-y-6">
       {/* Page Header */}
       <CategoriesHeader
-        storeId={storeId}
+        storePublicId={storePublicId}
         onAddCategory={handleAddCategory}
       />
 
@@ -116,7 +116,7 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
           </div>
         ) : (
           <CategoriesTable
-            storeId={storeId}
+            storePublicId={storePublicId}
             categories={paginatedCategories}
             isLoading={isLoading}
             onEdit={handleEditCategory}
@@ -138,7 +138,7 @@ export function CategoriesView({ storeId }: CategoriesViewProps) {
 
       {/* Delete Confirmation Sheet */}
       <CategoryDeleteSheet
-        storeId={storeId}
+        storePublicId={storePublicId}
         open={deleteSheetOpen}
         onOpenChange={setDeleteSheetOpen}
         category={categoryToDelete}

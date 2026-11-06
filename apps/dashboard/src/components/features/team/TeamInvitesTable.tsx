@@ -29,7 +29,7 @@ import { toast } from "sonner";
 import { RoleBadge } from "./role-badge";
 
 interface TeamInvitesTableProps {
-  storeId: string;
+  storePublicId: string;
   invites: TeamInvite[];
   isLoading: boolean;
   /** Owner or store admin. */
@@ -40,7 +40,7 @@ interface TeamInvitesTableProps {
 
 async function copyInviteLink(invite: TeamInvite) {
   try {
-    await navigator.clipboard.writeText(getInvitationUrl(invite.id));
+    await navigator.clipboard.writeText(getInvitationUrl(invite.publicId));
     toast.success("Invite link copied", {
       description: `Send it to ${invite.email}. They must sign in with this email.`,
     });
@@ -61,16 +61,16 @@ function InviteStatus({ invite }: { invite: TeamInvite }) {
 }
 
 export function TeamInvitesTable({
-  storeId,
+  storePublicId,
   invites,
   isLoading,
   canManage,
   isOwner,
 }: TeamInvitesTableProps) {
-  const revokeInvite = useRevokeInvite(storeId);
-  const renewInvite = useRenewInvite(storeId);
-  const [revokingId, setRevokingId] = useState<string | null>(null);
-  const [renewingId, setRenewingId] = useState<string | null>(null);
+  const revokeInvite = useRevokeInvite(storePublicId);
+  const renewInvite = useRenewInvite(storePublicId);
+  const [revokingId, setRevokingId] = useState<number | null>(null);
+  const [renewingId, setRenewingId] = useState<number | null>(null);
 
   const canManageInvite = (invite: TeamInvite) =>
     canManage && (isOwner || invite.role !== STORE_ROLE.ADMIN);
@@ -78,7 +78,7 @@ export function TeamInvitesTable({
   const handleRevoke = (invite: TeamInvite) => {
     if (confirm(`Revoke the invite sent to ${invite.email}?`)) {
       setRevokingId(invite.id);
-      revokeInvite.mutate(invite.id, {
+      revokeInvite.mutate(invite.publicId, {
         onSuccess: () => toast.success("Invite revoked"),
         onError: (err: Error) => toast.error(err.message || "Failed to revoke invite"),
         onSettled: () => setRevokingId(null),
@@ -88,7 +88,7 @@ export function TeamInvitesTable({
 
   const handleRenew = (invite: TeamInvite) => {
     setRenewingId(invite.id);
-    renewInvite.mutate(invite.id, {
+    renewInvite.mutate(invite.publicId, {
       onSuccess: () => toast.success("Invite renewed for 7 days"),
       onError: (err: Error) => toast.error(err.message || "Failed to renew invite"),
       onSettled: () => setRenewingId(null),

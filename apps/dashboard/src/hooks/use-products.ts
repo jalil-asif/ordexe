@@ -16,21 +16,21 @@ import {
 import type { Product, ProductsQuery } from "@ordexe/shared/types/product";
 import type { ApiError } from "@ordexe/shared/lib/https";
 
-export const productsQueryKey = (storeId: string, query?: ProductsQuery) =>
+export const productsQueryKey = (storePublicId: string, query?: ProductsQuery) =>
   query !== undefined
-    ? (["stores", storeId, "products", query] as const)
-    : (["stores", storeId, "products"] as const);
-export const productQueryKey = (storeId: string, productId: string) =>
-  ["stores", storeId, "products", productId] as const;
+    ? (["stores", storePublicId, "products", query] as const)
+    : (["stores", storePublicId, "products"] as const);
+export const productQueryKey = (storePublicId: string, productPublicId: string) =>
+  ["stores", storePublicId, "products", productPublicId] as const;
 
 /**
  * Hook to fetch products for a specific store with backend pagination, search, and sorting.
  */
-export function useProducts(storeId: string, query?: ProductsQuery) {
+export function useProducts(storePublicId: string, query?: ProductsQuery) {
   const { data, isLoading, isError, error, isFetching } = useQuery({
-    queryKey: productsQueryKey(storeId, query),
-    queryFn: () => getProducts(storeId, query),
-    enabled: Boolean(storeId),
+    queryKey: productsQueryKey(storePublicId, query),
+    queryFn: () => getProducts(storePublicId, query),
+    enabled: Boolean(storePublicId),
     placeholderData: (previousData) => previousData,
     retry: 1,
     staleTime: 60 * 1000,
@@ -47,18 +47,18 @@ export function useProducts(storeId: string, query?: ProductsQuery) {
 }
 
 /**
- * Hook to fetch a single product by storeId and productId.
+ * Hook to fetch a single product by storePublicId and productPublicId.
  */
-export function useProduct(storeId: string, productId: string) {
+export function useProduct(storePublicId: string, productPublicId: string) {
   const {
     data: product,
     isLoading,
     isError,
     error,
   } = useQuery({
-    queryKey: productQueryKey(storeId, productId),
-    queryFn: () => getProductById(storeId, productId),
-    enabled: Boolean(storeId && productId),
+    queryKey: productQueryKey(storePublicId, productPublicId),
+    queryFn: () => getProductById(storePublicId, productPublicId),
+    enabled: Boolean(storePublicId && productPublicId),
     retry: 1,
     staleTime: 5 * 60 * 1000,
   });
@@ -78,7 +78,7 @@ export function useCreateProduct(
   options?: UseMutationOptions<
     Product,
     ApiError,
-    { storeId: string; payload: Partial<Product> }
+    { storePublicId: string; payload: Partial<Product> }
   >,
 ) {
   const queryClient = useQueryClient();
@@ -86,15 +86,15 @@ export function useCreateProduct(
   return useMutation<
     Product,
     ApiError,
-    { storeId: string; payload: Partial<Product> }
+    { storePublicId: string; payload: Partial<Product> }
   >({
-    mutationFn: ({ storeId, payload }) =>
-      createProductService(storeId, payload),
+    mutationFn: ({ storePublicId, payload }) =>
+      createProductService(storePublicId, payload),
     ...options,
     onSuccess: (...args) => {
       const [, variables] = args;
       queryClient.invalidateQueries({
-        queryKey: productsQueryKey(variables.storeId),
+        queryKey: productsQueryKey(variables.storePublicId),
       });
       options?.onSuccess?.(...args);
     },
@@ -108,7 +108,7 @@ export function useUpdateProduct(
   options?: UseMutationOptions<
     Product,
     ApiError,
-    { storeId: string; productId: string; payload: Partial<Product> }
+    { storePublicId: string; productPublicId: string; payload: Partial<Product> }
   >,
 ) {
   const queryClient = useQueryClient();
@@ -116,33 +116,33 @@ export function useUpdateProduct(
   return useMutation<
     Product,
     ApiError,
-    { storeId: string; productId: string; payload: Partial<Product> }
+    { storePublicId: string; productPublicId: string; payload: Partial<Product> }
   >({
-    mutationFn: ({ storeId, productId, payload }) =>
-      updateProductService(storeId, productId, payload),
+    mutationFn: ({ storePublicId, productPublicId, payload }) =>
+      updateProductService(storePublicId, productPublicId, payload),
     ...options,
     onSuccess: (...args) => {
       const [updatedProduct, variables] = args;
       if (updatedProduct) {
         queryClient.setQueriesData<{ data: Product[]; meta: unknown } | undefined>(
-          { queryKey: productsQueryKey(variables.storeId) },
+          { queryKey: productsQueryKey(variables.storePublicId) },
           (oldData) => {
             if (!oldData?.data) return oldData;
             return {
               ...oldData,
               data: oldData.data.map((p) =>
-                p.id === variables.productId ? { ...p, ...updatedProduct } : p
+                p.publicId === variables.productPublicId ? { ...p, ...updatedProduct } : p
               ),
             };
           }
         );
       }
       queryClient.invalidateQueries({
-        queryKey: productsQueryKey(variables.storeId),
+        queryKey: productsQueryKey(variables.storePublicId),
       });
-      if (variables.productId) {
+      if (variables.productPublicId) {
         queryClient.invalidateQueries({
-          queryKey: productQueryKey(variables.storeId, variables.productId),
+          queryKey: productQueryKey(variables.storePublicId, variables.productPublicId),
         });
       }
       options?.onSuccess?.(...args);
@@ -157,23 +157,23 @@ export function useDeleteProduct(
   options?: UseMutationOptions<
     void,
     ApiError,
-    { storeId: string; productId: string }
+    { storePublicId: string; productPublicId: string }
   >,
 ) {
   const queryClient = useQueryClient();
 
-  return useMutation<void, ApiError, { storeId: string; productId: string }>({
-    mutationFn: ({ storeId, productId }) =>
-      deleteProductService(storeId, productId),
+  return useMutation<void, ApiError, { storePublicId: string; productPublicId: string }>({
+    mutationFn: ({ storePublicId, productPublicId }) =>
+      deleteProductService(storePublicId, productPublicId),
     ...options,
     onSuccess: (...args) => {
       const [, variables] = args;
       queryClient.invalidateQueries({
-        queryKey: productsQueryKey(variables.storeId),
+        queryKey: productsQueryKey(variables.storePublicId),
       });
-      if (variables.productId) {
+      if (variables.productPublicId) {
         queryClient.removeQueries({
-          queryKey: productQueryKey(variables.storeId, variables.productId),
+          queryKey: productQueryKey(variables.storePublicId, variables.productPublicId),
         });
       }
       options?.onSuccess?.(...args);

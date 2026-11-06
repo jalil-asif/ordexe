@@ -30,7 +30,7 @@ import { useUpdateCategory } from "@/hooks/use-categories";
 import type { ProductCategory } from "@ordexe/shared/types/product";
 
 interface CategoriesTableProps {
-  storeId: string;
+  storePublicId: string;
   categories: ProductCategory[];
   isLoading: boolean;
   onEdit: (category: ProductCategory) => void;
@@ -39,7 +39,7 @@ interface CategoriesTableProps {
 }
 
 export function CategoriesTable({
-  storeId,
+  storePublicId,
   categories,
   isLoading,
   onEdit,
@@ -63,8 +63,8 @@ export function CategoriesTable({
 
   const handleToggleActive = (category: ProductCategory) => {
     updateCategory({
-      storeId,
-      categoryId: category.id,
+      storePublicId,
+      categoryPublicId: category.publicId,
       payload: { isActive: !category.isActive },
     });
   };

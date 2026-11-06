@@ -5,11 +5,11 @@ export default async function DeliveryOptionsPage({
 }: {
   params: Promise<{ storeId: string }>;
 }) {
-  const { storeId } = await params;
+  const { storeId: storePublicId } = await params;
 
   return (
     <div className="py-6">
-      <DeliveryOptionsView storeId={storeId} />
+      <DeliveryOptionsView storePublicId={storePublicId} />
     </div>
   );
 }

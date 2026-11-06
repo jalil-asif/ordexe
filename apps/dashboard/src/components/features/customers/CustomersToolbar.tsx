@@ -6,13 +6,13 @@ import { Input } from "@ordexe/ui/components/input";
 import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
 
 interface CustomersToolbarProps {
-  storeId: string;
+  storePublicId: string;
   onExportClick?: () => void;
   onImportClick?: () => void;
 }
 
 export function CustomersToolbar({
-  storeId,
+  storePublicId,
   onExportClick,
   onImportClick,
 }: CustomersToolbarProps) {
@@ -42,8 +42,8 @@ export function CustomersToolbar({
           />
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <CsvActionButton storeId={storeId} action="import" onClick={onImportClick} />
-          <CsvActionButton storeId={storeId} action="export" onClick={onExportClick} />
+          <CsvActionButton storePublicId={storePublicId} action="import" onClick={onImportClick} />
+          <CsvActionButton storePublicId={storePublicId} action="export" onClick={onExportClick} />
         </div>
       </div>
 

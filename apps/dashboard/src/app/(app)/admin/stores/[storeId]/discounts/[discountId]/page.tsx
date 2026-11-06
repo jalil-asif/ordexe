@@ -5,11 +5,11 @@ export default async function EditDiscountPage({
 }: {
   params: Promise<{ storeId: string; discountId: string }>;
 }) {
-  const { storeId, discountId } = await params;
+  const { storeId: storePublicId, discountId: discountPublicId } = await params;
 
   return (
     <div className="py-6">
-      <DiscountEditView storeId={storeId} discountId={discountId} />
+      <DiscountEditView storePublicId={storePublicId} discountPublicId={discountPublicId} />
     </div>
   );
 }

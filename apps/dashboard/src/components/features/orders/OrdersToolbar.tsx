@@ -7,11 +7,11 @@ import { Input } from "@ordexe/ui/components/input";
 import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
 
 interface OrdersToolbarProps {
-  storeId: string;
+  storePublicId: string;
   onExportClick?: () => void;
 }
 
-export function OrdersToolbar({ storeId, onExportClick }: OrdersToolbarProps) {
+export function OrdersToolbar({ storePublicId, onExportClick }: OrdersToolbarProps) {
   const { searchQuery, setSearchQuery, selectedStatus, setSelectedStatus } =
     useOrderFilterStore();
 
@@ -40,7 +40,7 @@ export function OrdersToolbar({ storeId, onExportClick }: OrdersToolbarProps) {
           />
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <CsvActionButton storeId={storeId} action="export" onClick={onExportClick} />
+          <CsvActionButton storePublicId={storePublicId} action="export" onClick={onExportClick} />
         </div>
       </div>
 

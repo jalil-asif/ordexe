@@ -42,8 +42,9 @@ export type DiscountMinRequirement =
   (typeof DISCOUNT_MIN_REQUIREMENT)[keyof typeof DISCOUNT_MIN_REQUIREMENT];
 
 export interface Discount {
-  id: string;
-  storeId: string;
+  id: number;
+  publicId: string;
+  storeId: number;
   type: DiscountType;
   title: string;
   code?: string | null;
@@ -51,8 +52,8 @@ export interface Discount {
   valueType?: DiscountValueType | null;
   value?: number | null;
   appliesTo: DiscountAppliesTo;
-  productIds: string[];
-  categoryIds: string[];
+  productIds: number[];
+  categoryIds: number[];
   minimumRequirement: DiscountMinRequirement;
   minimumPurchaseAmount?: number | null;
   minimumTotalItems?: number | null;
@@ -79,8 +80,8 @@ export interface CreateDiscountPayload {
   valueType?: DiscountValueType | null;
   value?: number | null;
   appliesTo?: DiscountAppliesTo;
-  productIds?: string[];
-  categoryIds?: string[];
+  productIds?: number[];
+  categoryIds?: number[];
   minimumRequirement?: DiscountMinRequirement;
   minimumPurchaseAmount?: number | null;
   minimumTotalItems?: number | null;

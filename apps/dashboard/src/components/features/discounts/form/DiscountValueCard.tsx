@@ -19,7 +19,7 @@ import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 interface DiscountValueCardProps {
-  storeId: string;
+  storePublicId: string;
   register: UseFormRegister<DiscountFormValues>;
   setValue: UseFormSetValue<DiscountFormValues>;
   watch: UseFormWatch<DiscountFormValues>;
@@ -27,7 +27,7 @@ interface DiscountValueCardProps {
 }
 
 export function DiscountValueCard({
-  storeId,
+  storePublicId,
   register,
   setValue,
   watch,
@@ -41,14 +41,14 @@ export function DiscountValueCard({
 
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { products, isLoading: isLoadingProducts } = useProducts(storeId, {
+  const { products, isLoading: isLoadingProducts } = useProducts(storePublicId, {
     limit: 100,
   });
-  const { categories, isLoading: isLoadingCategories } = useCategories(storeId);
-  const { store } = useStore(storeId);
+  const { categories, isLoading: isLoadingCategories } = useCategories(storePublicId);
+  const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
-  const toggleProduct = (productId: string) => {
+  const toggleProduct = (productId: number) => {
     if (watchProductIds.includes(productId)) {
       setValue(
         "productIds",
@@ -59,7 +59,7 @@ export function DiscountValueCard({
     }
   };
 
-  const toggleCategory = (categoryId: string) => {
+  const toggleCategory = (categoryId: number) => {
     if (watchCategoryIds.includes(categoryId)) {
       setValue(
         "categoryIds",

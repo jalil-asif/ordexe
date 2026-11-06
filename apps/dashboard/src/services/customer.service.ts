@@ -1,7 +1,7 @@
 import { api } from "@ordexe/shared/lib/https";
 import type { Customer, CustomersQuery, PaginatedCustomersResponse } from "@ordexe/shared/types/customer";
 
-export const getCustomers = async (storeId: string, query: CustomersQuery) => {
+export const getCustomers = async (storePublicId: string, query: CustomersQuery) => {
   const params = new URLSearchParams();
   if (query.search) params.set("search", query.search);
   if (query.isWholesale !== undefined) params.set("isWholesale", String(query.isWholesale));
@@ -9,7 +9,7 @@ export const getCustomers = async (storeId: string, query: CustomersQuery) => {
   if (query.limit) params.set("limit", String(query.limit));
 
   const response = await api.get<PaginatedCustomersResponse>(
-    `/stores/${storeId}/customers?${params.toString()}`
+    `/stores/${storePublicId}/customers?${params.toString()}`
   );
   return {
     customers: response.data,
@@ -22,13 +22,13 @@ export const getCustomers = async (storeId: string, query: CustomersQuery) => {
   };
 };
 
-export const getCustomerById = async (storeId: string, customerId: string) => {
-  return api.get<Customer>(`/stores/${storeId}/customers/${customerId}`);
+export const getCustomerById = async (storePublicId: string, customerPublicId: string) => {
+  return api.get<Customer>(`/stores/${storePublicId}/customers/${customerPublicId}`);
 };
 
 export const updateCustomer = async (
-  storeId: string,
-  customerId: string,
+  storePublicId: string,
+  customerPublicId: string,
   payload: {
     name?: string;
     phone?: string;
@@ -38,11 +38,11 @@ export const updateCustomer = async (
     notes?: string;
   }
 ) => {
-  return api.patch<Customer>(`/stores/${storeId}/customers/${customerId}`, payload);
+  return api.patch<Customer>(`/stores/${storePublicId}/customers/${customerPublicId}`, payload);
 };
 
 export const createCustomer = async (
-  storeId: string,
+  storePublicId: string,
   payload: {
     name: string;
     phone?: string;
@@ -52,15 +52,15 @@ export const createCustomer = async (
     notes?: string;
   }
 ) => {
-  return api.post<Customer>(`/stores/${storeId}/customers`, payload);
+  return api.post<Customer>(`/stores/${storePublicId}/customers`, payload);
 };
 
-export const deleteCustomer = async (storeId: string, customerId: string) => {
-  return api.delete(`/stores/${storeId}/customers/${customerId}`);
+export const deleteCustomer = async (storePublicId: string, customerPublicId: string) => {
+  return api.delete(`/stores/${storePublicId}/customers/${customerPublicId}`);
 };
 
-export const bulkDeleteCustomers = async (storeId: string, customerIds: string[]) => {
+export const bulkDeleteCustomers = async (storePublicId: string, customerPublicIds: string[]) => {
   await Promise.all(
-    customerIds.map((id) => api.delete(`/stores/${storeId}/customers/${id}`))
+    customerPublicIds.map((customerPublicId) => api.delete(`/stores/${storePublicId}/customers/${customerPublicId}`))
   );
 };

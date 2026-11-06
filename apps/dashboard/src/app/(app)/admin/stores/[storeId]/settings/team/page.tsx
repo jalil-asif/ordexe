@@ -15,7 +15,7 @@ export default async function TeamPage({
 
   return (
     <div className="flex-1 space-y-4 mt-6">
-      <TeamView storeId={resolvedParams.storeId} />
+      <TeamView storePublicId={resolvedParams.storeId} />
     </div>
   );
 }

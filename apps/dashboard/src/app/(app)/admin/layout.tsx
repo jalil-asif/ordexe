@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title:
-    "Admin | Ordexe - Manage all your storefronts, orders, and payment configurations.",
+    "Admin | Ordexe - Manage all your storefronts and orders.",
   description:
-    "Manage all your storefronts, orders, and payment configurations.",
+    "Manage all your storefronts and orders.",
 };
 
 export default function AdminLayout({

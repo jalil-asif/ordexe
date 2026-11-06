@@ -6,15 +6,15 @@ import { CategoryFormView } from "./CategoryFormView";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 
 interface CategoryEditViewProps {
-  storeId: string;
-  categoryId: string;
+  storePublicId: string;
+  categoryPublicId: string;
 }
 
 export function CategoryEditView({
-  storeId,
-  categoryId,
+  storePublicId,
+  categoryPublicId,
 }: CategoryEditViewProps) {
-  const { category, isLoading, isError } = useCategory(storeId, categoryId);
+  const { category, isLoading, isError } = useCategory(storePublicId, categoryPublicId);
 
   if (isLoading) {
     return (
@@ -53,5 +53,5 @@ export function CategoryEditView({
     );
   }
 
-  return <CategoryFormView storeId={storeId} initialData={category} />;
+  return <CategoryFormView storePublicId={storePublicId} initialData={category} />;
 }

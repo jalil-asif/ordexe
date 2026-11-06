@@ -17,19 +17,19 @@ import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 interface ProductVariantsCardProps {
-  storeId: string;
+  storePublicId: string;
   setValue: UseFormSetValue<CreateProductFormValues>;
   watch: UseFormWatch<CreateProductFormValues>;
 }
 
 export function ProductVariantsCard({
-  storeId,
+  storePublicId,
   setValue,
   watch,
 }: ProductVariantsCardProps) {
   const variants = watch("variants") || [];
   const [openStates, setOpenStates] = useState<Record<number, boolean>>({});
-  const { store } = useStore(storeId);
+  const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
   const toggleOpen = (idx: number) => {

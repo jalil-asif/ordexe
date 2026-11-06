@@ -14,7 +14,7 @@ import { CategoryImageDropzone } from "./CategoryImageDropzone";
 import type { CategoryFormValues } from "./CategoryFormView";
 
 interface CategoryBasicCardProps {
-  storeId: string;
+  storePublicId: string;
   isEditing?: boolean;
   register: UseFormRegister<CategoryFormValues>;
   errors: FieldErrors<CategoryFormValues>;
@@ -23,7 +23,7 @@ interface CategoryBasicCardProps {
 }
 
 export function CategoryBasicCard({
-  storeId,
+  storePublicId,
   register,
   errors,
   watch,
@@ -78,7 +78,7 @@ export function CategoryBasicCard({
       {/* Category Image Dropzone */}
       <div className="pt-1">
         <CategoryImageDropzone
-          storeId={storeId}
+          storePublicId={storePublicId}
           label="Image"
           value={imageValue}
           onChange={(url) => setValue("image", url, { shouldDirty: true })}

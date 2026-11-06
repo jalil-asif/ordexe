@@ -1,18 +1,18 @@
 export interface StoreMeta {
-  id?: string;
-  storeId?: string;
+  id?: number;
+  publicId?: string;
+  storeId?: number;
   country?: string | null;
   city?: string | null;
   currency?: string;
   communities?: Record<string, string> | null;
   disableCheckout?: boolean;
   disableStore?: boolean;
-  /** "How to pay" note shown at checkout and in the WhatsApp message. */
-  paymentInstructions?: string | null;
 }
 
 export interface Store {
-  id: string;
+  id: number;
+  publicId: string;
   name: string;
   email?: string;
   phone: string;

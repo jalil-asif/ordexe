@@ -18,21 +18,21 @@ const DESIGN_TABS = [
 ];
 
 interface WebsiteDesignLayoutProps extends PropsWithChildren {
-  storeId: string;
+  storePublicId: string;
 }
 
 export function WebsiteDesignLayout({
-  storeId,
+  storePublicId,
   children,
 }: WebsiteDesignLayoutProps) {
   const pathname = usePathname() || "";
 
-  const { store } = useStore(storeId);
+  const { store } = useStore(storePublicId);
 
   const liveStoreUrl = store ? getStorefrontUrl(store) : "";
 
   return (
-    <StoreDesignProvider storeId={storeId}>
+    <StoreDesignProvider storePublicId={storePublicId}>
       <div className="space-y-6 pt-2 pb-16">
         {liveStoreUrl && (
           <Button
@@ -53,7 +53,7 @@ export function WebsiteDesignLayout({
           {DESIGN_TABS.map((tab) => (
             <Link
               key={tab.segment}
-              href={`/admin/stores/${storeId}/website/${tab.segment}`}
+              href={`/admin/stores/${storePublicId}/website/${tab.segment}`}
               className={`pb-3 -mb-px transition-colors whitespace-nowrap ${
                 pathname.includes(`/${tab.segment}`)
                   ? "border-b-2 border-primary text-foreground"
@@ -74,7 +74,7 @@ export function WebsiteDesignLayout({
 
           {/* Right Phone Preview Column */}
           <div className="lg:col-span-5 w-full lg:sticky lg:top-6">
-            <WebsitePhonePreview storeId={storeId} />
+            <WebsitePhonePreview storePublicId={storePublicId} />
           </div>
         </div>
       </div>

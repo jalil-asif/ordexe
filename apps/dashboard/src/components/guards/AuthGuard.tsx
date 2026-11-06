@@ -2,8 +2,10 @@
 
 import { useEffect } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
-import { ROUTES, isStorelessRoute } from "@/lib/auth/routes";
+import { isStorelessRoute } from "@/lib/auth/routes";
+import { signOut } from "@/lib/auth/sign-out";
 import { FullPageLoader } from "./FullPageLoader";
 import { ErrorState } from "@ordexe/ui/components/error-state";
 
@@ -12,13 +14,14 @@ import { ErrorState } from "@ordexe/ui/components/error-state";
  *
  * - Verifies the JWT via the useAuth hook (which calls GET /auth/user)
  * - Shows a loading skeleton while verifying
- * - Redirects to /signin if not authenticated
+ * - Signs the user out if the session is missing, expired or revoked
  * - Renders children only when auth is confirmed
  */
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading, isUnavailable, retry, user } =
     useAuth();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -26,21 +29,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     // If we've finished loading and the user is signed out (not merely
     // unable to reach the API)
     if (!isLoading && !isAuthenticated && !isUnavailable) {
-      // Preserve the intended destination in callbackUrl
-      let callbackUrl = pathname;
+      // Clears the dead cookie too, and comes back here after signing in
       const params = searchParams.toString();
-      if (params) {
-        callbackUrl += `?${params}`;
-      }
-
-      // Don't append callbackUrl if they were just trying to go to the default dashboard
-      // to keep URLs clean
-      const redirectUrl =
-        callbackUrl === ROUTES.DEFAULT_AUTHENTICATED
-          ? ROUTES.SIGNIN
-          : `${ROUTES.SIGNIN}?callbackUrl=${encodeURIComponent(callbackUrl)}`;
-
-      router.replace(redirectUrl);
+      void signOut(queryClient, params ? `${pathname}?${params}` : pathname);
     } else if (!isLoading && isAuthenticated && user) {
       // A user with no stores must onboard, unless they are opening an invitation
       const hasNoStores = !user.stores || user.stores.length === 0;
@@ -57,6 +48,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     pathname,
     searchParams,
     router,
+    queryClient,
   ]);
 
   if (!isLoading && isUnavailable) {
@@ -71,7 +63,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Show loader while checking auth, or while waiting for the router redirect to complete
+  // Show loader while checking auth, or while signing out
   if (isLoading || !isAuthenticated) {
     return <FullPageLoader />;
   }

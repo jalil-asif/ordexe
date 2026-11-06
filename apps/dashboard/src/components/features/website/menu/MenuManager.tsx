@@ -9,19 +9,19 @@ import {
   useStoreMenus,
   useReorderStoreMenus,
 } from "@/hooks/use-website-design";
-import { useDesignStoreId } from "../store-design-context";
+import { useDesignStorePublicId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";
 import type { MoveDirection } from "../shared/ReorderButtons";
 import { MenuItemRow } from "./MenuItemRow";
 import { AddMenuLinkForm } from "./AddMenuLinkForm";
 
 export function MenuManager() {
-  const storeId = useDesignStoreId();
+  const storePublicId = useDesignStorePublicId();
   const [isAdding, setIsAdding] = useState(false);
 
-  const { menus, isLoading } = useStoreMenus(storeId);
+  const { menus, isLoading } = useStoreMenus(storePublicId);
 
-  const reorderMutation = useReorderStoreMenus(storeId, {
+  const reorderMutation = useReorderStoreMenus(storePublicId, {
     onError: (err) => toast.error(err.message || "Failed to reorder menus"),
   });
 

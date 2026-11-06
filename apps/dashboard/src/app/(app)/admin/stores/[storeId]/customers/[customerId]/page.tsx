@@ -6,7 +6,7 @@ export default async function CustomerDetailPage({
 }: {
   params: Promise<{ storeId: string; customerId: string }>;
 }) {
-  const { storeId, customerId } = await params;
+  const { storeId: storePublicId, customerId: customerPublicId } = await params;
 
   return (
     <div className="py-6">
@@ -17,7 +17,7 @@ export default async function CustomerDetailPage({
           </div>
         }
       >
-        <CustomerDetailView storeId={storeId} customerId={customerId} />
+        <CustomerDetailView storePublicId={storePublicId} customerPublicId={customerPublicId} />
       </Suspense>
     </div>
   );

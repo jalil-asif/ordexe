@@ -30,11 +30,11 @@ import {
 
 export function NavUser() {
   const params = useParams();
-  const storeId = params?.storeId as string | undefined;
-  const billingHref = storeId
-    ? `/admin/stores/${storeId}/settings/billing`
+  const storePublicId = params?.storeId as string | undefined;
+  const billingHref = storePublicId
+    ? `/admin/stores/${storePublicId}/settings/billing`
     : "/admin/stores";
-  const planHref = storeId ? billingHref : "/pricing";
+  const planHref = storePublicId ? billingHref : "/pricing";
 
   const { isMobile } = useSidebar();
   const { user } = useAuth();

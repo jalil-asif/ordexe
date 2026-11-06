@@ -9,15 +9,15 @@ import { useDeliveryOptions } from "@/hooks/use-delivery-options";
 import type { DeliveryOption } from "@ordexe/shared/types/storefront";
 
 interface DeliveryOptionsViewProps {
-  storeId: string;
+  storePublicId: string;
 }
 
-export function DeliveryOptionsView({ storeId }: DeliveryOptionsViewProps) {
+export function DeliveryOptionsView({ storePublicId }: DeliveryOptionsViewProps) {
   const {
     data: options = [],
     isLoading,
     isError,
-  } = useDeliveryOptions(storeId);
+  } = useDeliveryOptions(storePublicId);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingOption, setEditingOption] = useState<
     DeliveryOption | undefined
@@ -54,7 +54,7 @@ export function DeliveryOptionsView({ storeId }: DeliveryOptionsViewProps) {
           </div>
         ) : (
           <DeliveryOptionsTable
-            storeId={storeId}
+            storePublicId={storePublicId}
             options={options}
             isLoading={isLoading}
             onEdit={handleEdit}
@@ -63,7 +63,7 @@ export function DeliveryOptionsView({ storeId }: DeliveryOptionsViewProps) {
       </div>
 
       <DeliveryOptionDialog
-        storeId={storeId}
+        storePublicId={storePublicId}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         initialData={editingOption}

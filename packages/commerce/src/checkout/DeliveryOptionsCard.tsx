@@ -12,7 +12,7 @@ interface DeliveryOptionsCardProps {
   storeSlug: string;
   brandColor: string;
   currency: string;
-  selectedOptionId?: string;
+  selectedOptionId?: number;
   onSelectOption: (option: DeliveryOption) => void;
 }
 
@@ -62,9 +62,9 @@ export function DeliveryOptionsCard({
       </div>
 
       <RadioGroup
-        value={selectedOptionId}
+        value={selectedOptionId === undefined ? undefined : String(selectedOptionId)}
         onValueChange={(val) => {
-          const opt = visibleOptions.find((o) => o.id === val);
+          const opt = visibleOptions.find((o) => String(o.id) === val);
           if (opt) onSelectOption(opt);
         }}
         className="space-y-3 pt-1"
@@ -85,7 +85,7 @@ export function DeliveryOptionsCard({
             >
               <div className="flex items-center h-5 mr-3 mt-0.5">
                 <RadioGroupItem
-                  value={opt.id}
+                  value={String(opt.id)}
                   id={`delivery-${opt.id}`}
                   style={
                     isSelected

@@ -65,7 +65,8 @@ type PublicProductsResponse = Awaited<ReturnType<typeof getPublicProducts>>;
 export function usePublicProducts(
   storeSlug: string,
   query?: {
-    categoryId?: string;
+    /** A category id or slug. */
+    categoryId?: number | string;
     search?: string;
     page?: number;
     limit?: number;
@@ -87,7 +88,8 @@ export function usePublicProducts(
  */
 export function usePublicProductPages(
   storeSlug: string,
-  categoryId: string,
+  /** A category id or slug, or "all". */
+  categoryId: number | string,
   options?: {
     initialPage?: PublicProductsResponse | null;
     /** Product name search; the query is off while it is blank. */
@@ -114,13 +116,13 @@ export function usePublicProductPages(
 
 export function usePublicProductDetail(
   storeSlug: string,
-  productSlugOrId: string,
+  productSlugOrPublicId: string,
   options?: { initialData?: StorefrontProduct | null },
 ) {
   return useQuery({
-    queryKey: ["public-product", storeSlug, productSlugOrId] as const,
-    queryFn: () => getPublicProductDetail(storeSlug, productSlugOrId),
-    enabled: Boolean(storeSlug && productSlugOrId),
+    queryKey: ["public-product", storeSlug, productSlugOrPublicId] as const,
+    queryFn: () => getPublicProductDetail(storeSlug, productSlugOrPublicId),
+    enabled: Boolean(storeSlug && productSlugOrPublicId),
     staleTime: 60 * 1000,
     initialData: options?.initialData ?? undefined,
   });
@@ -218,6 +220,7 @@ export function usePublicDeliveryOptions(storeSlug: string) {
   });
 }
 
+/** `orderId` is the order's publicId, as in its /orders/{publicId} link. */
 export const publicOrderQueryKey = (storeSlug: string, orderId: string) =>
   ["public-order", storeSlug, orderId] as const;
 

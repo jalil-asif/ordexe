@@ -14,7 +14,7 @@ export function StoreListHeader() {
           </h1>
         </div>
         <p className="text-sm text-muted-foreground mt-1">
-          Manage your storefronts, orders, and payment configurations.
+          Manage your storefronts and orders.
         </p>
       </div>
       <Link href="/onboarding">

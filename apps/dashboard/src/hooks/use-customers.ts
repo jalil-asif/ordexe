@@ -11,28 +11,29 @@ import type { CustomersQuery } from '@ordexe/shared/types/customer';
 import { toastMutationError } from "@/lib/mutation-errors";
 
 export const customersKeys = {
-  all: (storeId: string) => ['customers', storeId] as const,
-  list: (storeId: string, query: CustomersQuery) => ['customers', storeId, query] as const,
-  detail: (storeId: string, id: string) => ['customer', storeId, id] as const,
+  all: (storePublicId: string) => ['customers', storePublicId] as const,
+  list: (storePublicId: string, query: CustomersQuery) => ['customers', storePublicId, query] as const,
+  detail: (storePublicId: string, customerPublicId: string) =>
+    ['customer', storePublicId, customerPublicId] as const,
 };
 
-export function useCustomers(storeId: string, query: CustomersQuery) {
+export function useCustomers(storePublicId: string, query: CustomersQuery) {
   return useQuery({
-    queryKey: customersKeys.list(storeId, query),
-    queryFn: () => getCustomers(storeId, query),
-    enabled: Boolean(storeId),
+    queryKey: customersKeys.list(storePublicId, query),
+    queryFn: () => getCustomers(storePublicId, query),
+    enabled: Boolean(storePublicId),
   });
 }
 
-export function useCustomer(storeId: string, customerId: string) {
+export function useCustomer(storePublicId: string, customerPublicId: string) {
   return useQuery({
-    queryKey: customersKeys.detail(storeId, customerId),
-    queryFn: () => getCustomerById(storeId, customerId),
-    enabled: Boolean(storeId) && Boolean(customerId),
+    queryKey: customersKeys.detail(storePublicId, customerPublicId),
+    queryFn: () => getCustomerById(storePublicId, customerPublicId),
+    enabled: Boolean(storePublicId) && Boolean(customerPublicId),
   });
 }
 
-export function useUpdateCustomer(storeId: string, customerId: string) {
+export function useUpdateCustomer(storePublicId: string, customerPublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: {
@@ -43,15 +44,15 @@ export function useUpdateCustomer(storeId: string, customerId: string) {
       isWholesale?: boolean;
       notes?: string;
     }) =>
-      updateCustomer(storeId, customerId, payload),
+      updateCustomer(storePublicId, customerPublicId, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
-      queryClient.invalidateQueries({ queryKey: customersKeys.detail(storeId, customerId) });
+      queryClient.invalidateQueries({ queryKey: customersKeys.all(storePublicId) });
+      queryClient.invalidateQueries({ queryKey: customersKeys.detail(storePublicId, customerPublicId) });
     },
   });
 }
 
-export function useCreateCustomer(storeId: string) {
+export function useCreateCustomer(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: {
@@ -61,30 +62,30 @@ export function useCreateCustomer(storeId: string) {
       tags?: string[];
       isWholesale?: boolean;
       notes?: string;
-    }) => createCustomer(storeId, payload),
+    }) => createCustomer(storePublicId, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: customersKeys.all(storePublicId) });
     },
   });
 }
 
-export function useDeleteCustomer(storeId: string) {
+export function useDeleteCustomer(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (customerId: string) => deleteCustomer(storeId, customerId),
+    mutationFn: (customerPublicId: string) => deleteCustomer(storePublicId, customerPublicId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: customersKeys.all(storePublicId) });
     },
     onError: toastMutationError,
   });
 }
 
-export function useBulkDeleteCustomers(storeId: string) {
+export function useBulkDeleteCustomers(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (customerIds: string[]) => bulkDeleteCustomers(storeId, customerIds),
+    mutationFn: (customerPublicIds: string[]) => bulkDeleteCustomers(storePublicId, customerPublicIds),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: customersKeys.all(storePublicId) });
     },
     onError: toastMutationError,
   });

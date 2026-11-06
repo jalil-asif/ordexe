@@ -11,17 +11,17 @@ import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useProducts } from "@/hooks/use-products";
 
 interface CategoryProductsCardProps {
-  storeId: string;
-  selectedIds: string[];
-  onChange: (ids: string[]) => void;
+  storePublicId: string;
+  selectedIds: number[];
+  onChange: (ids: number[]) => void;
 }
 
 export function CategoryProductsCard({
-  storeId,
+  storePublicId,
   selectedIds = [],
   onChange,
 }: CategoryProductsCardProps) {
-  const { products, isLoading } = useProducts(storeId, { limit: 1000 });
+  const { products, isLoading } = useProducts(storePublicId, { limit: 1000 });
   const [search, setSearch] = useState("");
 
   const filteredProducts = useMemo(() => {
@@ -34,7 +34,7 @@ export function CategoryProductsCard({
     });
   }, [products, search]);
 
-  const handleToggle = (id: string, checked: boolean) => {
+  const handleToggle = (id: number, checked: boolean) => {
     if (checked) {
       if (!selectedIds.includes(id)) {
         onChange([...selectedIds, id]);

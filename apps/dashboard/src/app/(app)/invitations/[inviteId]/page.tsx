@@ -12,12 +12,12 @@ export default async function InvitationPage({
 }: {
   params: Promise<{ inviteId: string }>;
 }) {
-  const { inviteId } = await params;
+  const { inviteId: invitePublicId } = await params;
 
   return (
     <>
       <StorePortalNavbar />
-      <InvitationView inviteId={inviteId} />
+      <InvitationView invitePublicId={invitePublicId} />
     </>
   );
 }

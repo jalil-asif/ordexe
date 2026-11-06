@@ -22,9 +22,9 @@ import {
   type DomainFormValues,
 } from "@/schemas/domain.schema";
 
-export function AddDomainForm({ storeId }: { storeId: string }) {
-  const addDomain = useAddStoreDomain(storeId);
-  const handlePlanLimit = usePlanLimitHandler(storeId);
+export function AddDomainForm({ storePublicId }: { storePublicId: string }) {
+  const addDomain = useAddStoreDomain(storePublicId);
+  const handlePlanLimit = usePlanLimitHandler(storePublicId);
   const {
     register,
     handleSubmit,

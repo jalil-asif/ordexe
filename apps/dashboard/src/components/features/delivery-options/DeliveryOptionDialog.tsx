@@ -32,7 +32,7 @@ import {
 } from "@ordexe/shared/types/storefront";
 
 interface DeliveryOptionDialogProps {
-  storeId: string;
+  storePublicId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialData?: DeliveryOption;
@@ -46,16 +46,16 @@ interface FormValues {
 }
 
 export function DeliveryOptionDialog({
-  storeId,
+  storePublicId,
   open,
   onOpenChange,
   initialData,
 }: DeliveryOptionDialogProps) {
   const isEditing = !!initialData;
   const { mutateAsync: createOption, isPending: isCreating } =
-    useCreateDeliveryOption(storeId);
+    useCreateDeliveryOption(storePublicId);
   const { mutateAsync: updateOption, isPending: isUpdating } =
-    useUpdateDeliveryOption(storeId);
+    useUpdateDeliveryOption(storePublicId);
 
   const {
     register,
@@ -96,7 +96,7 @@ export function DeliveryOptionDialog({
     try {
       if (isEditing) {
         await updateOption({
-          id: initialData.id,
+          deliveryOptionPublicId: initialData.publicId,
           payload: {
             ...values,
             instructions: values.instructions || undefined,

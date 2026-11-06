@@ -5,7 +5,7 @@ import { useStoreMemberRole } from "@/hooks/use-team";
 import { STORE_ROLE, type StoreRole } from "@/types/team";
 
 interface RoleGuardProps {
-  storeId: string;
+  storePublicId: string;
   requiredRoles: StoreRole[];
   children: ReactNode;
   fallback?: ReactNode;
@@ -17,12 +17,12 @@ interface RoleGuardProps {
  * Owners are treated as ADMIN for UI purposes.
  */
 export function RoleGuard({
-  storeId,
+  storePublicId,
   requiredRoles,
   children,
   fallback,
 }: RoleGuardProps) {
-  const { data, isLoading, isError } = useStoreMemberRole(storeId);
+  const { data, isLoading, isError } = useStoreMemberRole(storePublicId);
 
   if (isLoading) {
     return (

@@ -15,7 +15,7 @@ export default async function GeneralSettingsPage({
 
   return (
     <div className="flex-1 space-y-4 mt-6">
-      <SettingsManager storeId={resolvedParams.storeId} />
+      <SettingsManager storePublicId={resolvedParams.storeId} />
     </div>
   );
 }

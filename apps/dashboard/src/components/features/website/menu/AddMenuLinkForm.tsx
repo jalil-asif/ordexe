@@ -7,18 +7,18 @@ import { Button } from "@ordexe/ui/components/button";
 import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
 import { useCreateStoreMenu } from "@/hooks/use-website-design";
-import { useDesignStoreId } from "../store-design-context";
+import { useDesignStorePublicId } from "../store-design-context";
 
 interface AddMenuLinkFormProps {
   onClose: () => void;
 }
 
 export function AddMenuLinkForm({ onClose }: AddMenuLinkFormProps) {
-  const storeId = useDesignStoreId();
+  const storePublicId = useDesignStorePublicId();
   const [label, setLabel] = useState("");
   const [link, setLink] = useState("");
 
-  const createMutation = useCreateStoreMenu(storeId, {
+  const createMutation = useCreateStoreMenu(storePublicId, {
     onSuccess: () => {
       toast.success("Navigation menu added!");
       onClose();

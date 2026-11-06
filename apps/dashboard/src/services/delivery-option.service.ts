@@ -16,19 +16,19 @@ export interface UpdateDeliveryOptionPayload {
   isActive?: boolean;
 }
 
-export const getDeliveryOptions = (storeId: string) =>
-  api.get<DeliveryOption[]>(`/stores/${storeId}/delivery-options`);
+export const getDeliveryOptions = (storePublicId: string) =>
+  api.get<DeliveryOption[]>(`/stores/${storePublicId}/delivery-options`);
 
-export const createDeliveryOption = (storeId: string, payload: CreateDeliveryOptionPayload) =>
-  api.post<DeliveryOption>(`/stores/${storeId}/delivery-options`, payload);
+export const createDeliveryOption = (storePublicId: string, payload: CreateDeliveryOptionPayload) =>
+  api.post<DeliveryOption>(`/stores/${storePublicId}/delivery-options`, payload);
 
-export const updateDeliveryOption = (storeId: string, id: string, payload: UpdateDeliveryOptionPayload) =>
-  api.patch<DeliveryOption>(`/stores/${storeId}/delivery-options/${id}`, payload);
+export const updateDeliveryOption = (storePublicId: string, deliveryOptionPublicId: string, payload: UpdateDeliveryOptionPayload) =>
+  api.patch<DeliveryOption>(`/stores/${storePublicId}/delivery-options/${deliveryOptionPublicId}`, payload);
 
-export const deleteDeliveryOption = (storeId: string, id: string) =>
-  api.delete<{ success: boolean; message: string }>(`/stores/${storeId}/delivery-options/${id}`);
+export const deleteDeliveryOption = (storePublicId: string, deliveryOptionPublicId: string) =>
+  api.delete<{ success: boolean; message: string }>(`/stores/${storePublicId}/delivery-options/${deliveryOptionPublicId}`);
 
-export const reorderDeliveryOptions = (storeId: string, orderedIds: string[]) =>
-  api.put<DeliveryOption[]>(`/stores/${storeId}/delivery-options/reorder`, {
+export const reorderDeliveryOptions = (storePublicId: string, orderedIds: number[]) =>
+  api.put<DeliveryOption[]>(`/stores/${storePublicId}/delivery-options/reorder`, {
     items: orderedIds.map((id, index) => ({ id, sortOrder: index })),
   });

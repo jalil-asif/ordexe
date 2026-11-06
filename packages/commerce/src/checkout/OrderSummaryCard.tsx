@@ -8,8 +8,8 @@ import { formatMoney } from "@ordexe/shared/lib/format";
 import type { AppliedDiscount } from "./DiscountCodeCard";
 
 interface SummaryItem {
-  productId: string;
-  variantId?: string;
+  productId: number;
+  variantId?: number;
   name: string;
   variantName?: string;
   price: number;

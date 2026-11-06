@@ -20,8 +20,8 @@ import {
   Currency,
 } from "@/schemas/settings.schema";
 
-export function SettingsManager({ storeId }: { storeId: string }) {
-  const { store, isLoading, error } = useStore(storeId);
+export function SettingsManager({ storePublicId }: { storePublicId: string }) {
+  const { store, isLoading, error } = useStore(storePublicId);
   const updateStore = useUpdateStore();
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsSchema),
@@ -91,7 +91,7 @@ export function SettingsManager({ storeId }: { storeId: string }) {
 
     updateStore.mutate(
       {
-        storeId,
+        storePublicId,
         payload,
       },
       {

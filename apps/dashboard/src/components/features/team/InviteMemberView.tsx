@@ -19,7 +19,7 @@ import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { STORE_ROLE, type StoreRole } from "@/types/team";
 
 interface InviteMemberViewProps {
-  storeId: string;
+  storePublicId: string;
 }
 
 interface FormValues {
@@ -49,11 +49,11 @@ const ROLE_OPTIONS: {
   },
 ];
 
-export function InviteMemberView({ storeId }: InviteMemberViewProps) {
+export function InviteMemberView({ storePublicId }: InviteMemberViewProps) {
   const router = useRouter();
-  const { mutateAsync: inviteMember, isPending } = useInviteMember(storeId);
-  const { data: membership } = useStoreMemberRole(storeId);
-  const handlePlanLimit = usePlanLimitHandler(storeId);
+  const { mutateAsync: inviteMember, isPending } = useInviteMember(storePublicId);
+  const { data: membership } = useStoreMemberRole(storePublicId);
+  const handlePlanLimit = usePlanLimitHandler(storePublicId);
   // Only the owner can invite admins; the API enforces the same rule.
   const roleOptions = membership?.isOwner
     ? ROLE_OPTIONS
@@ -71,7 +71,7 @@ export function InviteMemberView({ storeId }: InviteMemberViewProps) {
   const onSubmit = async (values: FormValues) => {
     try {
       const invite = await inviteMember({ email: values.email, role: values.role });
-      const inviteUrl = getInvitationUrl(invite.id);
+      const inviteUrl = getInvitationUrl(invite.publicId);
       // No email delivery yet: the inviter shares the link themselves.
       toast.success("Invitation created", {
         description: `Share the invite link with ${invite.email}. It expires in 7 days.`,
@@ -86,7 +86,7 @@ export function InviteMemberView({ storeId }: InviteMemberViewProps) {
           },
         },
       });
-      router.push(`/admin/stores/${storeId}/settings/team`);
+      router.push(`/admin/stores/${storePublicId}/settings/team`);
     } catch (err) {
       if (handlePlanLimit(err)) return;
       toast.error(
@@ -99,7 +99,7 @@ export function InviteMemberView({ storeId }: InviteMemberViewProps) {
     <div className="max-w-2xl mx-auto">
       <div className="flex items-center gap-3 mb-6">
         <Button variant="ghost" size="icon" asChild>
-          <Link href={`/admin/stores/${storeId}/settings/team`}>
+          <Link href={`/admin/stores/${storePublicId}/settings/team`}>
             <ArrowLeft />
           </Link>
         </Button>
@@ -178,7 +178,7 @@ export function InviteMemberView({ storeId }: InviteMemberViewProps) {
 
         <div className="flex items-center justify-end gap-2">
           <Button type="button" variant="outline" asChild>
-            <Link href={`/admin/stores/${storeId}/settings/team`}>
+            <Link href={`/admin/stores/${storePublicId}/settings/team`}>
               Cancel
             </Link>
           </Button>

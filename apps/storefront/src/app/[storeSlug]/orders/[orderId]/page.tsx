@@ -8,6 +8,7 @@ import { usePublicOrder } from "@ordexe/shared/storefront-api/hooks";
 export default function PublicInvoicePage({
   params,
 }: {
+  /** orderId is the order's publicId. */
   params: Promise<{ storeSlug: string; orderId: string }>;
 }) {
   const sp = useStorefrontPath();

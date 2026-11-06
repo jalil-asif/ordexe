@@ -18,7 +18,7 @@ import type { ApiError } from "@ordexe/shared/lib/https";
 import { authQueryKey } from "./use-auth";
 
 export const storesQueryKey = ["stores"] as const;
-export const storeQueryKey = (storeId: string) => ["stores", storeId] as const;
+export const storeQueryKey = (storePublicId: string) => ["stores", storePublicId] as const;
 
 /**
  * Single source of truth for stores list against the authenticated user, backed by TanStack Query cache.
@@ -40,14 +40,14 @@ export function useStores() {
 }
 
 /**
- * Hook to fetch and cache a single store by storeId.
+ * Hook to fetch and cache a single store by storePublicId.
  */
-export function useStore(storeId: string) {
+export function useStore(storePublicId: string) {
   const { data: store, isLoading, isError, error } = useQuery({
-    queryKey: storeQueryKey(storeId),
-    queryFn: () => getStoreById(storeId),
+    queryKey: storeQueryKey(storePublicId),
+    queryFn: () => getStoreById(storePublicId),
     retry: 1,
-    enabled: !!storeId,
+    enabled: !!storePublicId,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -82,19 +82,19 @@ export function useCreateStore(
  * Hook to update an existing storefront and automatically invalidate cached store lists and details.
  */
 export function useUpdateStore(
-  options?: UseMutationOptions<Store, ApiError, { storeId: string; payload: UpdateStorePayload }>
+  options?: UseMutationOptions<Store, ApiError, { storePublicId: string; payload: UpdateStorePayload }>
 ) {
   const queryClient = useQueryClient();
 
-  return useMutation<Store, ApiError, { storeId: string; payload: UpdateStorePayload }>({
-    mutationFn: ({ storeId, payload }) => updateStoreService(storeId, payload),
+  return useMutation<Store, ApiError, { storePublicId: string; payload: UpdateStorePayload }>({
+    mutationFn: ({ storePublicId, payload }) => updateStoreService(storePublicId, payload),
     ...options,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: storesQueryKey });
       queryClient.invalidateQueries({ queryKey: authQueryKey });
       const [, variables] = args;
-      if (variables?.storeId) {
-        queryClient.invalidateQueries({ queryKey: storeQueryKey(variables.storeId) });
+      if (variables?.storePublicId) {
+        queryClient.invalidateQueries({ queryKey: storeQueryKey(variables.storePublicId) });
       }
       options?.onSuccess?.(...args);
     },
@@ -110,14 +110,14 @@ export function useDeleteStore(
   const queryClient = useQueryClient();
 
   return useMutation<void, ApiError, string>({
-    mutationFn: (storeId) => deleteStoreService(storeId),
+    mutationFn: (storePublicId) => deleteStoreService(storePublicId),
     ...options,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: storesQueryKey });
       queryClient.invalidateQueries({ queryKey: authQueryKey });
-      const [, storeId] = args;
-      if (storeId) {
-        queryClient.removeQueries({ queryKey: storeQueryKey(storeId) });
+      const [, storePublicId] = args;
+      if (storePublicId) {
+        queryClient.removeQueries({ queryKey: storeQueryKey(storePublicId) });
       }
       options?.onSuccess?.(...args);
     },
@@ -135,8 +135,8 @@ export function useStoresActions() {
     queryClient.invalidateQueries({ queryKey: authQueryKey });
   };
 
-  const invalidateStore = (storeId: string) => {
-    queryClient.invalidateQueries({ queryKey: storeQueryKey(storeId) });
+  const invalidateStore = (storePublicId: string) => {
+    queryClient.invalidateQueries({ queryKey: storeQueryKey(storePublicId) });
   };
 
   return { invalidateStores, invalidateStore };

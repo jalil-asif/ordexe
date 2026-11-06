@@ -15,7 +15,7 @@ interface UploadingFile {
  * Hook for uploading images to Cloudflare R2 via presigned URLs.
  * Provides upload state, progress tracking, and cleanup.
  */
-export function useImageUpload(storeId: string, folder: string = "products") {
+export function useImageUpload(storePublicId: string, folder: string = "products") {
   const [uploadingFiles, setUploadingFiles] = useState<UploadingFile[]>([]);
 
   const upload = useCallback(
@@ -30,7 +30,7 @@ export function useImageUpload(storeId: string, folder: string = "products") {
       ]);
 
       try {
-        const publicUrl = await uploadImage(storeId, file, folder);
+        const publicUrl = await uploadImage(storePublicId, file, folder);
 
         // Mark as done
         setUploadingFiles((prev) =>
@@ -63,7 +63,7 @@ export function useImageUpload(storeId: string, folder: string = "products") {
         return null;
       }
     },
-    [storeId, folder],
+    [storePublicId, folder],
   );
 
   const uploadMultiple = useCallback(
@@ -83,14 +83,14 @@ export function useImageUpload(storeId: string, folder: string = "products") {
   const removeUploaded = useCallback(
     async (url: string): Promise<boolean> => {
       try {
-        await deleteMedia(storeId, url);
+        await deleteMedia(storePublicId, url);
         return true;
       } catch {
         toast.error("Failed to delete image");
         return false;
       }
     },
-    [storeId],
+    [storePublicId],
   );
 
   return {

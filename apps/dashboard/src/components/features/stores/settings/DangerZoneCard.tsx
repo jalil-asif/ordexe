@@ -20,7 +20,7 @@ export function DangerZoneCard({ store }: DangerZoneCardProps) {
   const { control } = useFormContext();
   const [confirmText, setConfirmText] = useState("");
   const router = useRouter();
-  const { data: membership } = useStoreMemberRole(store.id);
+  const { data: membership } = useStoreMemberRole(store.publicId);
   const isOwner = membership?.isOwner ?? false;
 
   const { mutate: deleteStore, isPending } = useDeleteStore({
@@ -39,7 +39,7 @@ export function DangerZoneCard({ store }: DangerZoneCardProps) {
 
   const handleDelete = () => {
     if (confirmText !== store.slug) return;
-    deleteStore(store.id);
+    deleteStore(store.publicId);
   };
   return (
     <Card>

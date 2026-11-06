@@ -7,19 +7,14 @@ import { OrderSummaryFilters } from "./OrderSummaryFilters";
 import { OrderSummaryItemsTable } from "./OrderSummaryItemsTable";
 import { OrderSummaryOrdersTable } from "./OrderSummaryOrdersTable";
 import { useOrderSummary } from "@/hooks/use-order-summary";
-import {
-  ORDER_STATUS,
-  PAYMENT_STATUS,
-  OrderStatus,
-  PaymentStatus,
-} from "@ordexe/shared/types/order";
+import { ORDER_STATUS, OrderStatus } from "@ordexe/shared/types/order";
 import { Tabs, TabsList, TabsTrigger } from "@ordexe/ui/components/tabs";
 
 interface OrderSummaryViewProps {
-  storeId: string;
+  storePublicId: string;
 }
 
-export function OrderSummaryView({ storeId }: OrderSummaryViewProps) {
+export function OrderSummaryView({ storePublicId }: OrderSummaryViewProps) {
   // Filters state
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: new Date(),
@@ -30,9 +25,6 @@ export function OrderSummaryView({ storeId }: OrderSummaryViewProps) {
   const [selectedStatuses, setSelectedStatuses] = useState<OrderStatus[]>(
     Object.values(ORDER_STATUS),
   );
-  const [selectedPaymentStatuses, setSelectedPaymentStatuses] = useState<
-    PaymentStatus[]
-  >(Object.values(PAYMENT_STATUS));
 
   // Query preparation
   const queryOptions = {
@@ -42,10 +34,9 @@ export function OrderSummaryView({ storeId }: OrderSummaryViewProps) {
     dateTo: dateRange?.to ? format(dateRange.to, "yyyy-MM-dd") : undefined,
     // If all are selected, we don't strictly need to send them, but sending them is fine
     statuses: selectedStatuses,
-    paymentStatuses: selectedPaymentStatuses,
   };
 
-  const { data, isLoading, isError } = useOrderSummary(storeId, queryOptions);
+  const { data, isLoading, isError } = useOrderSummary(storePublicId, queryOptions);
 
   return (
     <div>
@@ -71,13 +62,6 @@ export function OrderSummaryView({ storeId }: OrderSummaryViewProps) {
                 className="text-xs px-3 py-1"
               >
                 Delivery date
-              </TabsTrigger>
-              <TabsTrigger
-                value="payment-date"
-                disabled
-                className="text-xs px-3 py-1"
-              >
-                Payment date
               </TabsTrigger> */}
             </TabsList>
           </Tabs>
@@ -87,8 +71,6 @@ export function OrderSummaryView({ storeId }: OrderSummaryViewProps) {
             setDateRange={setDateRange}
             selectedStatuses={selectedStatuses}
             setSelectedStatuses={setSelectedStatuses}
-            selectedPaymentStatuses={selectedPaymentStatuses}
-            setSelectedPaymentStatuses={setSelectedPaymentStatuses}
           />
         </div>
 
@@ -104,7 +86,7 @@ export function OrderSummaryView({ storeId }: OrderSummaryViewProps) {
             />
 
             <OrderSummaryOrdersTable
-              storeId={storeId}
+              storePublicId={storePublicId}
               orders={data?.orders || []}
               totals={data?.totals}
               isLoading={isLoading}

@@ -41,7 +41,7 @@ async function storeEntries(
         limit: PAGE_SIZE,
       });
       for (const product of data) {
-        entries.push({ url: `${origin}/products/${product.slug ?? product.id}` });
+        entries.push({ url: `${origin}/products/${product.slug ?? product.publicId}` });
       }
       if (page * PAGE_SIZE >= total || data.length === 0) break;
     }

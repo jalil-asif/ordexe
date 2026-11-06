@@ -11,7 +11,7 @@ import {
   useDeleteStorefrontSection,
 } from "@/hooks/use-website-design";
 import type { StorefrontSection, ImageConfig } from "@ordexe/shared/types/storefront";
-import { useDesignStoreId } from "../../store-design-context";
+import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import {
   ReorderButtons,
@@ -36,14 +36,14 @@ export const ImageSectionCard = memo(function ImageSectionCard({
   isReordering,
   onMove,
 }: ImageSectionCardProps) {
-  const storeId = useDesignStoreId();
+  const storePublicId = useDesignStorePublicId();
 
-  const updateMutation = useUpdateStorefrontSection(storeId, {
+  const updateMutation = useUpdateStorefrontSection(storePublicId, {
     onSuccess: () => toast.success("Image section updated"),
     onError: (err) => toast.error(err.message || "Failed to update image section"),
   });
 
-  const deleteMutation = useDeleteStorefrontSection(storeId, {
+  const deleteMutation = useDeleteStorefrontSection(storePublicId, {
     onSuccess: () => toast.success("Image section deleted"),
     onError: (err) => toast.error(err.message || "Failed to delete image section"),
   });
@@ -80,7 +80,7 @@ export const ImageSectionCard = memo(function ImageSectionCard({
             onBlur={(e) => {
               const next = e.target.value.trim();
               if (next !== currentTitle) {
-                updateMutation.mutate({ sectionId: section.id, title: next });
+                updateMutation.mutate({ sectionPublicId: section.publicId, title: next });
               }
             }}
             placeholder="e.g. Special Promotion"
@@ -93,7 +93,7 @@ export const ImageSectionCard = memo(function ImageSectionCard({
           value={currentImageUrl}
           onChange={(url) => {
             updateMutation.mutate({
-              sectionId: section.id,
+              sectionPublicId: section.publicId,
               config: { ...(section.config || {}), imageUrl: url },
             });
           }}
@@ -110,7 +110,7 @@ export const ImageSectionCard = memo(function ImageSectionCard({
               const next = e.target.value.trim();
               if (next !== currentLink) {
                 updateMutation.mutate({
-                  sectionId: section.id,
+                  sectionPublicId: section.publicId,
                   config: { ...(section.config || {}), link: next },
                 });
               }
@@ -128,7 +128,7 @@ export const ImageSectionCard = memo(function ImageSectionCard({
             size="icon"
             className="size-8 text-muted-foreground hover:text-destructive shrink-0 cursor-pointer"
             disabled={deleteMutation.isPending}
-            onClick={() => deleteMutation.mutate(section.id)}
+            onClick={() => deleteMutation.mutate(section.publicId)}
             title="Delete section"
           >
             <Trash2Icon className="size-4" />

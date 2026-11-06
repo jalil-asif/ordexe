@@ -13,7 +13,6 @@ import {
   OrderSummaryOrder,
   OrderSummaryTotals,
   ORDER_STATUS_COLORS,
-  PAYMENT_STATUS_COLORS,
 } from "@ordexe/shared/types/order";
 import { format } from "date-fns";
 import Link from "next/link";
@@ -21,19 +20,19 @@ import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 interface OrderSummaryOrdersTableProps {
-  storeId: string;
+  storePublicId: string;
   orders: OrderSummaryOrder[];
   totals?: OrderSummaryTotals;
   isLoading: boolean;
 }
 
 export function OrderSummaryOrdersTable({
-  storeId,
+  storePublicId,
   orders,
   totals,
   isLoading,
 }: OrderSummaryOrdersTableProps) {
-  const { store } = useStore(storeId);
+  const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
   return (
@@ -89,9 +88,6 @@ export function OrderSummaryOrdersTable({
               <TableHead className="font-heading font-semibold text-xs text-muted-foreground h-auto py-2.5 px-4">
                 Order status
               </TableHead>
-              <TableHead className="font-heading font-semibold text-xs text-muted-foreground h-auto py-2.5 px-4">
-                Payment status
-              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -102,7 +98,7 @@ export function OrderSummaryOrdersTable({
               >
                 <TableCell className="py-2 px-4 text-sm">
                   <Link
-                    href={`/admin/stores/${storeId}/orders/${order.id}`}
+                    href={`/admin/stores/${storePublicId}/orders/${order.publicId}`}
                     className="font-medium text-primary hover:underline"
                   >
                     {order.orderNumber}
@@ -132,14 +128,6 @@ export function OrderSummaryOrdersTable({
                     className="capitalize px-2 py-0 text-[11px]"
                   >
                     {order.status}
-                  </Badge>
-                </TableCell>
-                <TableCell className="py-2 px-4">
-                  <Badge
-                    variant={PAYMENT_STATUS_COLORS[order.paymentStatus]}
-                    className="capitalize px-2 py-0 text-[11px]"
-                  >
-                    {order.paymentStatus.replace("-", " ")}
                   </Badge>
                 </TableCell>
               </TableRow>

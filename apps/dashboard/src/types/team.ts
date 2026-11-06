@@ -16,8 +16,9 @@ export interface StoreMembership {
 }
 
 export interface TeamMember {
-  id: string;
-  userId: string;
+  id: number;
+  publicId: string;
+  userId: number;
   name: string;
   email: string;
   avatarUrl: string | null;
@@ -32,7 +33,8 @@ export interface TeamMember {
  * outstanding. Expired invites stay listed so they can be renewed.
  */
 export interface TeamInvite {
-  id: string;
+  id: number;
+  publicId: string;
   email: string;
   role: StoreRole;
   createdAt: string;
@@ -42,11 +44,18 @@ export interface TeamInvite {
 
 /** An invitation addressed to the signed-in user. */
 export interface ReceivedInvitation {
-  id: string;
+  id: number;
+  publicId: string;
   role: StoreRole;
   createdAt: string;
   expiresAt: string;
-  store: { id: string; name: string; slug: string; storeLogo: string | null };
+  store: {
+    id: number;
+    publicId: string;
+    name: string;
+    slug: string;
+    storeLogo: string | null;
+  };
   invitedBy: { name: string } | null;
 }
 

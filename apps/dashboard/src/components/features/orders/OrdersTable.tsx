@@ -2,16 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Plus, CreditCard } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { format } from "date-fns";
 import {
   ORDER_STATUS,
-  PAYMENT_STATUS,
   type Order,
   type OrderStatus,
-  type PaymentStatus,
   ORDER_STATUS_COLORS,
-  PAYMENT_STATUS_COLORS,
 } from "@ordexe/shared/types/order";
 import { Checkbox } from "@ordexe/ui/components/checkbox";
 import { Badge } from "@ordexe/ui/components/badge";
@@ -30,7 +27,6 @@ import { Textarea } from "@ordexe/ui/components/textarea";
 import { Button } from "@ordexe/ui/components/button";
 import {
   useUpdateOrderStatus,
-  useUpdatePaymentStatus,
   useUpdateOrderNote,
   useBulkDeleteOrders,
 } from "@/hooks/use-orders";
@@ -46,19 +42,19 @@ import {
 } from "@ordexe/ui/components/table";
 
 interface OrdersTableProps {
-  storeId: string;
+  storePublicId: string;
   orders?: Order[];
   isLoading: boolean;
 }
 
 function OrderStatusCell({
   order,
-  storeId,
+  storePublicId,
 }: {
   order: Order;
-  storeId: string;
+  storePublicId: string;
 }) {
-  const updateStatus = useUpdateOrderStatus(storeId, order.id);
+  const updateStatus = useUpdateOrderStatus(storePublicId, order.publicId);
 
   return (
     <div onClick={(e) => e.stopPropagation()}>
@@ -88,53 +84,14 @@ function OrderStatusCell({
   );
 }
 
-function PaymentStatusCell({
-  order,
-  storeId,
-}: {
-  order: Order;
-  storeId: string;
-}) {
-  const updatePaymentStatus = useUpdatePaymentStatus(storeId, order.id);
-
-  return (
-    <div onClick={(e) => e.stopPropagation()}>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Badge
-            variant={PAYMENT_STATUS_COLORS[order.paymentStatus]}
-            className="uppercase text-[10px] font-bold cursor-pointer hover:opacity-80 transition-opacity gap-1 flex items-center"
-          >
-            {order.paymentStatus}
-            <ChevronDown className="h-3 w-3" />
-          </Badge>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {Object.values(PAYMENT_STATUS).map((status) => (
-            <DropdownMenuItem
-              key={status}
-              onClick={() =>
-                updatePaymentStatus.mutate(status as PaymentStatus)
-              }
-            >
-              {status.replace(/_/g, " ").charAt(0).toUpperCase() +
-                status.replace(/_/g, " ").slice(1).toLowerCase()}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
-}
-
 function InternalNoteCell({
   order,
-  storeId,
+  storePublicId,
 }: {
   order: Order;
-  storeId: string;
+  storePublicId: string;
 }) {
-  const updateNote = useUpdateOrderNote(storeId, order.id);
+  const updateNote = useUpdateOrderNote(storePublicId, order.publicId);
   const [note, setNote] = useState(order.note || "");
   const [isOpen, setIsOpen] = useState(false);
 
@@ -189,20 +146,20 @@ function InternalNoteCell({
 }
 
 export function OrdersTable({
-  storeId,
+  storePublicId,
   orders = [],
   isLoading,
 }: OrdersTableProps) {
   const router = useRouter();
-  const { store } = useStore(storeId);
+  const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const bulkDelete = useBulkDeleteOrders(storeId);
+  const [selectedPublicIds, setSelectedPublicIds] = useState<string[]>([]);
+  const bulkDelete = useBulkDeleteOrders(storePublicId);
 
   const handleBulkDelete = () => {
     if (confirm("Are you sure you want to delete the selected orders?")) {
-      bulkDelete.mutate(selectedIds, {
-        onSuccess: () => setSelectedIds([]),
+      bulkDelete.mutate(selectedPublicIds, {
+        onSuccess: () => setSelectedPublicIds([]),
       });
     }
   };
@@ -231,27 +188,27 @@ export function OrdersTable({
           <div className="flex items-center gap-3">
             <Checkbox
               checked={
-                selectedIds.length === orders.length && orders.length
+                selectedPublicIds.length === orders.length && orders.length
                   ? true
-                  : selectedIds.length
+                  : selectedPublicIds.length
                     ? "indeterminate"
                     : false
               }
               onCheckedChange={(checked) => {
                 if (checked) {
-                  setSelectedIds(orders.map((o) => o.id));
+                  setSelectedPublicIds(orders.map((o) => o.publicId));
                 } else {
-                  setSelectedIds([]);
+                  setSelectedPublicIds([]);
                 }
               }}
             />
             <span className="text-sm font-medium">
-              {selectedIds.length
-                ? `${selectedIds.length} selected`
+              {selectedPublicIds.length
+                ? `${selectedPublicIds.length} selected`
                 : "Select all"}
             </span>
           </div>
-          {selectedIds.length && (
+          {selectedPublicIds.length && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
@@ -274,19 +231,19 @@ export function OrdersTable({
           <div
             key={order.id}
             onClick={() =>
-              router.push(`/admin/stores/${storeId}/orders/${order.id}`)
+              router.push(`/admin/stores/${storePublicId}/orders/${order.publicId}`)
             }
             className="flex items-start gap-4 p-4 border-b border-border last:border-0 hover:bg-subtle/30 cursor-pointer"
           >
             <div className="pt-1" onClick={(e) => e.stopPropagation()}>
               <Checkbox
-                checked={selectedIds.includes(order.id)}
+                checked={selectedPublicIds.includes(order.publicId)}
                 onCheckedChange={(checked) => {
                   if (checked) {
-                    setSelectedIds((prev) => [...prev, order.id]);
+                    setSelectedPublicIds((prev) => [...prev, order.publicId]);
                   } else {
-                    setSelectedIds((prev) =>
-                      prev.filter((id) => id !== order.id),
+                    setSelectedPublicIds((prev) =>
+                      prev.filter((id) => id !== order.publicId),
                     );
                   }
                 }}
@@ -321,23 +278,6 @@ export function OrdersTable({
                 >
                   {order.status}
                 </Badge>
-                <Badge
-                  variant={
-                    order.paymentStatus === PAYMENT_STATUS.PAID
-                      ? "success"
-                      : "outline"
-                  }
-                  className={`uppercase text-[10px] font-bold gap-1 ${
-                    order.paymentStatus === PAYMENT_STATUS.PAID
-                      ? "bg-green-50 text-green-700 border-green-200"
-                      : ""
-                  }`}
-                >
-                  {order.paymentStatus === PAYMENT_STATUS.PAID && (
-                    <CreditCard className="h-3 w-3" />
-                  )}
-                  {order.paymentStatus}
-                </Badge>
                 {order.deliveryOptionName && (
                   <Badge
                     variant="outline"
@@ -360,28 +300,28 @@ export function OrdersTable({
               <TableHead className="w-12 pl-4">
                 <Checkbox
                   checked={
-                    selectedIds.length === orders.length && orders.length
+                    selectedPublicIds.length === orders.length && orders.length
                       ? true
-                      : selectedIds.length
+                      : selectedPublicIds.length
                         ? "indeterminate"
                         : false
                   }
                   onCheckedChange={(checked) => {
                     if (checked) {
-                      setSelectedIds(orders.map((o) => o.id));
+                      setSelectedPublicIds(orders.map((o) => o.publicId));
                     } else {
-                      setSelectedIds([]);
+                      setSelectedPublicIds([]);
                     }
                   }}
                   aria-label="Select all"
                 />
               </TableHead>
               <TableHead>
-                {selectedIds.length ? (
+                {selectedPublicIds.length ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="outline" size="sm" className="-ml-3">
-                        {selectedIds.length} selected{" "}
+                        {selectedPublicIds.length} selected{" "}
                         <ChevronDown className="ml-2 h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -402,7 +342,6 @@ export function OrdersTable({
               <TableHead>Customer</TableHead>
               <TableHead>Total</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Payment</TableHead>
               <TableHead>Items</TableHead>
               <TableHead>Internal note</TableHead>
               <TableHead className="pr-4">Delivery</TableHead>
@@ -414,7 +353,7 @@ export function OrdersTable({
                 key={order.id}
                 className="cursor-pointer border-border hover:bg-subtle/30 transition-colors group"
                 onClick={() =>
-                  router.push(`/admin/stores/${storeId}/orders/${order.id}`)
+                  router.push(`/admin/stores/${storePublicId}/orders/${order.publicId}`)
                 }
               >
                 <TableCell
@@ -422,13 +361,13 @@ export function OrdersTable({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <Checkbox
-                    checked={selectedIds.includes(order.id)}
+                    checked={selectedPublicIds.includes(order.publicId)}
                     onCheckedChange={(checked) => {
                       if (checked) {
-                        setSelectedIds((prev) => [...prev, order.id]);
+                        setSelectedPublicIds((prev) => [...prev, order.publicId]);
                       } else {
-                        setSelectedIds((prev) =>
-                          prev.filter((id) => id !== order.id),
+                        setSelectedPublicIds((prev) =>
+                          prev.filter((id) => id !== order.publicId),
                         );
                       }
                     }}
@@ -443,17 +382,14 @@ export function OrdersTable({
                   {Number(order.total).toFixed(2)}
                 </TableCell>
                 <TableCell onClick={(e) => e.stopPropagation()}>
-                  <OrderStatusCell order={order} storeId={storeId} />
-                </TableCell>
-                <TableCell onClick={(e) => e.stopPropagation()}>
-                  <PaymentStatusCell order={order} storeId={storeId} />
+                  <OrderStatusCell order={order} storePublicId={storePublicId} />
                 </TableCell>
                 <TableCell>{order.items?.length || 0}</TableCell>
                 <TableCell
                   className="max-w-37.5"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <InternalNoteCell order={order} storeId={storeId} />
+                  <InternalNoteCell order={order} storePublicId={storePublicId} />
                 </TableCell>
                 <TableCell className="pr-4">
                   {order.deliveryOptionName || ""}

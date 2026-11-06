@@ -95,7 +95,7 @@ export function ProductCard({
   if (layout === STOREFRONT_SECTION_LAYOUT.LIST) {
     return (
       <Link
-        href={sp(`/products/${product.slug || product.id}`)}
+        href={sp(`/products/${product.slug || product.publicId}`)}
         className="flex items-center justify-between gap-3 border-b border-border pb-4 mb-4 last:border-0"
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -173,7 +173,7 @@ export function ProductCard({
   // GRID View
   return (
     <Link
-      href={sp(`/products/${product.slug || product.id}`)}
+      href={sp(`/products/${product.slug || product.publicId}`)}
       className="rounded-2xl overflow-hidden h-full block"
     >
       {/* Image Header */}

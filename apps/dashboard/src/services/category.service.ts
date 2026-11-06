@@ -1,12 +1,12 @@
 import type { ProductCategory } from "@ordexe/shared/types/product";
 import { api } from "@ordexe/shared/lib/https";
 
-export const getCategories = (storeId: string) => {
-  return api.get<ProductCategory[]>(`/stores/${storeId}/categories`);
+export const getCategories = (storePublicId: string) => {
+  return api.get<ProductCategory[]>(`/stores/${storePublicId}/categories`);
 };
 
-export const getCategoryById = (storeId: string, categoryId: string) => {
-  return api.get<ProductCategory>(`/stores/${storeId}/categories/${categoryId}`);
+export const getCategoryById = (storePublicId: string, categoryPublicId: string) => {
+  return api.get<ProductCategory>(`/stores/${storePublicId}/categories/${categoryPublicId}`);
 };
 
 export interface CreateCategoryPayload {
@@ -14,7 +14,7 @@ export interface CreateCategoryPayload {
   description?: string;
   image?: string;
   isActive?: boolean;
-  productIds?: string[];
+  productIds?: number[];
 }
 
 export interface UpdateCategoryPayload {
@@ -22,27 +22,27 @@ export interface UpdateCategoryPayload {
   description?: string;
   image?: string;
   isActive?: boolean;
-  productIds?: string[];
+  productIds?: number[];
 }
 
 export const createCategory = (
-  storeId: string,
+  storePublicId: string,
   payload: CreateCategoryPayload
 ) => {
-  return api.post<ProductCategory>(`/stores/${storeId}/categories`, payload);
+  return api.post<ProductCategory>(`/stores/${storePublicId}/categories`, payload);
 };
 
 export const updateCategory = (
-  storeId: string,
-  categoryId: string,
+  storePublicId: string,
+  categoryPublicId: string,
   payload: UpdateCategoryPayload
 ) => {
   return api.patch<ProductCategory>(
-    `/stores/${storeId}/categories/${categoryId}`,
+    `/stores/${storePublicId}/categories/${categoryPublicId}`,
     payload
   );
 };
 
-export const deleteCategory = (storeId: string, categoryId: string) => {
-  return api.delete<void>(`/stores/${storeId}/categories/${categoryId}`);
+export const deleteCategory = (storePublicId: string, categoryPublicId: string) => {
+  return api.delete<void>(`/stores/${storePublicId}/categories/${categoryPublicId}`);
 };

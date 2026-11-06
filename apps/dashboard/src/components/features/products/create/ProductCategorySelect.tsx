@@ -16,21 +16,21 @@ import { Plus, Loader2, Check, ChevronsUpDown, X } from "lucide-react";
 import { toast } from "sonner";
 
 interface ProductCategorySelectProps {
-  storeId: string;
-  value?: string | string[];
-  onValueChange?: (value: string) => void;
-  onValuesChange?: (values: string[]) => void;
+  storePublicId: string;
+  value?: number | number[];
+  onValueChange?: (value: number | undefined) => void;
+  onValuesChange?: (values: number[]) => void;
   error?: string;
 }
 
 export function ProductCategorySelect({
-  storeId,
+  storePublicId,
   value = [],
   onValueChange,
   onValuesChange,
   error,
 }: ProductCategorySelectProps) {
-  const { categories, isLoading: isCategoriesLoading } = useCategories(storeId);
+  const { categories, isLoading: isCategoriesLoading } = useCategories(storePublicId);
   const { mutate: createCategory, isPending: isCreatingCategory } =
     useCreateCategory();
 
@@ -40,11 +40,11 @@ export function ProductCategorySelect({
 
   const selectedIds = Array.isArray(value)
     ? value
-    : typeof value === "string" && value
+    : typeof value === "number"
       ? [value]
       : [];
 
-  const handleToggle = (categoryId: string) => {
+  const handleToggle = (categoryId: number) => {
     const nextIds = selectedIds.includes(categoryId)
       ? selectedIds.filter((id) => id !== categoryId)
       : [...selectedIds, categoryId];
@@ -53,21 +53,21 @@ export function ProductCategorySelect({
       onValuesChange(nextIds);
     }
     if (onValueChange) {
-      onValueChange(nextIds.length ? nextIds[0] : "");
+      onValueChange(nextIds[0]);
     }
   };
 
-  const handleRemoveBadge = (e: React.MouseEvent, categoryId: string) => {
+  const handleRemoveBadge = (e: React.MouseEvent, categoryId: number) => {
     e.stopPropagation();
     handleToggle(categoryId);
   };
 
   const handleCreateCategory = () => {
-    if (!newCategoryName.trim() || !storeId) return;
+    if (!newCategoryName.trim() || !storePublicId) return;
 
     createCategory(
       {
-        storeId,
+        storePublicId,
         payload: { name: newCategoryName.trim() },
       },
       {
@@ -78,7 +78,7 @@ export function ProductCategorySelect({
             onValuesChange(nextIds);
           }
           if (onValueChange) {
-            onValueChange(nextIds[0] || "");
+            onValueChange(nextIds[0]);
           }
           setNewCategoryName("");
           setIsAddingCategory(false);
@@ -103,7 +103,7 @@ export function ProductCategorySelect({
         >
           Categories
         </Label>
-        {storeId && !isAddingCategory && (
+        {storePublicId && !isAddingCategory && (
           <button
             type="button"
             onClick={() => setIsAddingCategory(true)}

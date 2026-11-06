@@ -21,86 +21,86 @@ import type { ApiError } from "@ordexe/shared/lib/https";
 import type { InviteMemberPayload, StoreRole } from "@/types/team";
 
 export const teamKeys = {
-  all: (storeId: string) => ["team", storeId] as const,
-  me: (storeId: string) => ["team", storeId, "me"] as const,
-  members: (storeId: string) => ["team", storeId, "members"] as const,
-  invites: (storeId: string) => ["team", storeId, "invites"] as const,
+  all: (storePublicId: string) => ["team", storePublicId] as const,
+  me: (storePublicId: string) => ["team", storePublicId, "me"] as const,
+  members: (storePublicId: string) => ["team", storePublicId, "members"] as const,
+  invites: (storePublicId: string) => ["team", storePublicId, "invites"] as const,
 };
 
 export const receivedInvitationKeys = {
   all: ["invitations"] as const,
-  detail: (inviteId: string) => ["invitations", inviteId] as const,
+  detail: (invitePublicId: string) => ["invitations", invitePublicId] as const,
 };
 
 /**
  * Cached per-store membership for the current user. Fetched once and reused
  * across the app — the backend remains the real-time enforcer on every request.
  */
-export function useStoreMemberRole(storeId: string) {
+export function useStoreMemberRole(storePublicId: string) {
   return useQuery({
-    queryKey: teamKeys.me(storeId),
-    queryFn: () => getMyMembership(storeId),
-    enabled: Boolean(storeId),
+    queryKey: teamKeys.me(storePublicId),
+    queryFn: () => getMyMembership(storePublicId),
+    enabled: Boolean(storePublicId),
     retry: false,
     staleTime: 5 * 60 * 1000,
     gcTime: Infinity,
   });
 }
 
-export function useTeamMembers(storeId: string) {
+export function useTeamMembers(storePublicId: string) {
   return useQuery({
-    queryKey: teamKeys.members(storeId),
-    queryFn: () => getTeamMembers(storeId),
-    enabled: Boolean(storeId),
+    queryKey: teamKeys.members(storePublicId),
+    queryFn: () => getTeamMembers(storePublicId),
+    enabled: Boolean(storePublicId),
   });
 }
 
-export function useTeamInvites(storeId: string) {
+export function useTeamInvites(storePublicId: string) {
   return useQuery({
-    queryKey: teamKeys.invites(storeId),
-    queryFn: () => getTeamInvites(storeId),
-    enabled: Boolean(storeId),
+    queryKey: teamKeys.invites(storePublicId),
+    queryFn: () => getTeamInvites(storePublicId),
+    enabled: Boolean(storePublicId),
   });
 }
 
-export function useRemoveMember(storeId: string) {
+export function useRemoveMember(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (memberId: string) => removeMember(storeId, memberId),
+    mutationFn: (memberPublicId: string) => removeMember(storePublicId, memberPublicId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: teamKeys.members(storeId) });
-      queryClient.invalidateQueries({ queryKey: teamKeys.me(storeId) });
+      queryClient.invalidateQueries({ queryKey: teamKeys.members(storePublicId) });
+      queryClient.invalidateQueries({ queryKey: teamKeys.me(storePublicId) });
     },
   });
 }
 
-export function useUpdateMemberRole(storeId: string) {
+export function useUpdateMemberRole(storePublicId: string) {
   const queryClient = useQueryClient();
-  return useMutation<unknown, ApiError, { memberId: string; role: StoreRole }>({
-    mutationFn: ({ memberId, role }) => updateMemberRole(storeId, memberId, role),
+  return useMutation<unknown, ApiError, { memberPublicId: string; role: StoreRole }>({
+    mutationFn: ({ memberPublicId, role }) => updateMemberRole(storePublicId, memberPublicId, role),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: teamKeys.members(storeId) });
+      queryClient.invalidateQueries({ queryKey: teamKeys.members(storePublicId) });
     },
   });
 }
 
-export function useTransferOwnership(storeId: string) {
+export function useTransferOwnership(storePublicId: string) {
   const queryClient = useQueryClient();
-  return useMutation<unknown, ApiError, string>({
-    mutationFn: (userId) => transferOwnership(storeId, userId),
+  return useMutation<unknown, ApiError, number>({
+    mutationFn: (userId) => transferOwnership(storePublicId, userId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: teamKeys.all(storeId) });
+      queryClient.invalidateQueries({ queryKey: teamKeys.all(storePublicId) });
       queryClient.invalidateQueries({ queryKey: storesQueryKey });
     },
   });
 }
 
-export function useLeaveStore(storeId: string) {
+export function useLeaveStore(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation<unknown, ApiError, void>({
-    mutationFn: () => leaveStore(storeId),
+    mutationFn: () => leaveStore(storePublicId),
     onSuccess: async () => {
-      queryClient.removeQueries({ queryKey: teamKeys.all(storeId) });
+      queryClient.removeQueries({ queryKey: teamKeys.all(storePublicId) });
       await Promise.all([
         queryClient.refetchQueries({ queryKey: authQueryKey }),
         queryClient.invalidateQueries({ queryKey: storesQueryKey }),
@@ -109,40 +109,40 @@ export function useLeaveStore(storeId: string) {
   });
 }
 
-export function useInviteMember(storeId: string) {
+export function useInviteMember(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: InviteMemberPayload) => inviteMember(storeId, payload),
+    mutationFn: (payload: InviteMemberPayload) => inviteMember(storePublicId, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: teamKeys.invites(storeId) });
+      queryClient.invalidateQueries({ queryKey: teamKeys.invites(storePublicId) });
     },
   });
 }
 
-export function useRevokeInvite(storeId: string) {
+export function useRevokeInvite(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (inviteId: string) => revokeInvite(storeId, inviteId),
+    mutationFn: (invitePublicId: string) => revokeInvite(storePublicId, invitePublicId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: teamKeys.invites(storeId) });
+      queryClient.invalidateQueries({ queryKey: teamKeys.invites(storePublicId) });
     },
   });
 }
 
-export function useRenewInvite(storeId: string) {
+export function useRenewInvite(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (inviteId: string) => renewInvite(storeId, inviteId),
+    mutationFn: (invitePublicId: string) => renewInvite(storePublicId, invitePublicId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: teamKeys.invites(storeId) });
+      queryClient.invalidateQueries({ queryKey: teamKeys.invites(storePublicId) });
     },
   });
 }
 
 /** Builds the link an invitee opens to accept (shared manually for now). */
-export function getInvitationUrl(inviteId: string): string {
+export function getInvitationUrl(invitePublicId: string): string {
   const origin = typeof window === "undefined" ? "" : window.location.origin;
-  return `${origin}/invitations/${inviteId}`;
+  return `${origin}/invitations/${invitePublicId}`;
 }
 
 /* Invitations received by the signed-in user */
@@ -155,10 +155,10 @@ export function useMyInvitations() {
   });
 }
 
-export function useInvitation(inviteId: string) {
+export function useInvitation(invitePublicId: string) {
   return useQuery<Awaited<ReturnType<typeof getInvitation>>, ApiError>({
-    queryKey: receivedInvitationKeys.detail(inviteId),
-    queryFn: () => getInvitation(inviteId),
+    queryKey: receivedInvitationKeys.detail(invitePublicId),
+    queryFn: () => getInvitation(invitePublicId),
     retry: false,
   });
 }

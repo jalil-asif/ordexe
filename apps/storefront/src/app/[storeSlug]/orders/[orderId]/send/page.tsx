@@ -14,7 +14,7 @@ import {
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 import { usePublicOrder } from "@ordexe/shared/storefront-api/hooks";
 import { formatMoney } from "@ordexe/shared/lib/format";
-import { PAYMENT_METHOD_LABELS } from "@ordexe/shared/types/order";
+import { CASH_ON_DELIVERY_LABEL } from "@ordexe/shared/types/order";
 
 /** The link saved at checkout, if this tab still has it. */
 function savedWhatsAppUrl(orderId: string): string | null {
@@ -28,6 +28,7 @@ function savedWhatsAppUrl(orderId: string): string | null {
 export default function OrderSendPage({
   params,
 }: {
+  /** orderId is the order's publicId. */
   params: Promise<{ storeSlug: string; orderId: string }>;
 }) {
   const sp = useStorefrontPath();
@@ -78,15 +79,7 @@ export default function OrderSendPage({
                 <p className="text-xs font-medium text-muted-foreground">
                   Payment
                 </p>
-                <p className="text-foreground">
-                  {PAYMENT_METHOD_LABELS[order.paymentMethod] ??
-                    "Cash on delivery"}
-                </p>
-                {order.store.paymentInstructions && (
-                  <p className="text-muted-foreground whitespace-pre-line">
-                    {order.store.paymentInstructions}
-                  </p>
-                )}
+                <p className="text-foreground">{CASH_ON_DELIVERY_LABEL}</p>
               </div>
             </div>
           )}

@@ -67,22 +67,6 @@ export const SUBSCRIPTION_FEATURES: SubscriptionFeature[] = [
     description: "Hide the \"Powered by Ordexe\" badge from your storefront.",
   },
   {
-    key: "local-payments",
-    name: "Local payment methods",
-    category: "Payments",
-    type: "toggle",
-    description:
-      "Customers pay you directly by bKash, Nagad or cash on delivery; you mark orders paid.",
-  },
-  {
-    key: "card-payments",
-    name: "Card payments",
-    category: "Payments",
-    type: "toggle",
-    description: "Accept Visa, Mastercard and other card payments online.",
-    comingSoon: true,
-  },
-  {
     key: "csv-import-export",
     name: "CSV import & export",
     category: "Store & Orders",
@@ -115,8 +99,6 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     features: {
       "max-orders": { limit: 50 },
       "max-images": { limit: 20 },
-      "local-payments": { enabled: true },
-      "card-payments": { enabled: false },
       "custom-domain": { enabled: false },
       "whatsapp-automation": { enabled: false },
       "branding-removal": { enabled: false },
@@ -138,8 +120,6 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     features: {
       "max-orders": { limit: UNLIMITED_LIMIT },
       "max-images": { limit: UNLIMITED_LIMIT },
-      "local-payments": { enabled: true },
-      "card-payments": { enabled: true },
       "custom-domain": { enabled: true },
       "whatsapp-automation": { enabled: true },
       "branding-removal": { enabled: true },
@@ -159,8 +139,6 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     features: {
       "max-orders": { limit: UNLIMITED_LIMIT },
       "max-images": { limit: UNLIMITED_LIMIT },
-      "local-payments": { enabled: true },
-      "card-payments": { enabled: true },
       "custom-domain": { enabled: true },
       "whatsapp-automation": { enabled: true },
       "branding-removal": { enabled: true },

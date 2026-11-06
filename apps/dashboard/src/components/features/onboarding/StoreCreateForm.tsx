@@ -31,9 +31,9 @@ export function StoreCreateForm() {
 
   const [createdStore, setCreatedStore] = useState<StoreType | null>(null);
 
-  // useImageUpload uses the storeId from createdStore if available
+  // useImageUpload uses the storePublicId from createdStore if available
   const { upload, isUploading, uploadingFiles } = useImageUpload(
-    createdStore?.id || "",
+    createdStore?.publicId ?? "",
     "avatar",
   );
 
@@ -91,33 +91,33 @@ export function StoreCreateForm() {
 
   // Onboarding ends here: clear its state and open the new store.
   const finish = useCallback(
-    (storeId: string) => {
+    (storePublicId: string) => {
       reset();
-      router.push(`/admin/stores/${storeId}`);
+      router.push(`/admin/stores/${storePublicId}`);
     },
     [reset, router],
   );
 
   useEffect(() => {
-    // If the store was created and we have a logo, upload it now using the newly available storeId
+    // If the store was created and we have a logo, upload it now using the newly available storePublicId
     if (createdStore && logoFile) {
       upload(logoFile).then(async (url: string | null) => {
         if (url) {
           await updateStore({
-            storeId: createdStore.id,
+            storePublicId: createdStore.publicId,
             payload: { storeLogo: url },
           });
         }
         toast.success("Storefront created!", {
           description: `Ordexe environment for "${createdStore.name}" has been provisioned.`,
         });
-        finish(createdStore.id);
+        finish(createdStore.publicId);
       });
     } else if (createdStore && !logoFile) {
       toast.success("Storefront created!", {
         description: `Ordexe environment for "${createdStore.name}" has been provisioned.`,
       });
-      finish(createdStore.id);
+      finish(createdStore.publicId);
     }
   }, [createdStore, logoFile, upload, updateStore, finish]);
 

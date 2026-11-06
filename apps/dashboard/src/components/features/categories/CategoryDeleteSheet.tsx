@@ -18,14 +18,14 @@ import { useDeleteCategory } from "@/hooks/use-categories";
 import type { ProductCategory } from "@ordexe/shared/types/product";
 
 interface CategoryDeleteSheetProps {
-  storeId: string;
+  storePublicId: string;
   category: ProductCategory | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function CategoryDeleteSheet({
-  storeId,
+  storePublicId,
   category,
   open,
   onOpenChange,
@@ -51,7 +51,7 @@ export function CategoryDeleteSheet({
 
   const handleDelete = () => {
     if (confirmText !== category.name) return;
-    deleteCategory({ storeId, categoryId: category.id });
+    deleteCategory({ storePublicId, categoryPublicId: category.publicId });
   };
 
   return (

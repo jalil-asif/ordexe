@@ -21,7 +21,7 @@ import {
 import { toast } from "sonner";
 
 interface ProductEditHeaderProps {
-  storeId: string;
+  storePublicId: string;
   isSubmitting?: boolean;
   isDeleting?: boolean;
   /** Omit to hide the delete action (e.g. roles that cannot delete). */
@@ -29,7 +29,7 @@ interface ProductEditHeaderProps {
 }
 
 export function ProductEditHeader({
-  storeId,
+  storePublicId,
   isSubmitting,
   isDeleting,
   onDelete,
@@ -44,7 +44,7 @@ export function ProductEditHeader({
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border/60">
       {/* Left: Back Arrow & Title */}
       <div className="flex items-center gap-3">
-        <Link href={`/admin/stores/${storeId}/products`}>
+        <Link href={`/admin/stores/${storePublicId}/products`}>
           <Button
             type="button"
             variant="outline"
