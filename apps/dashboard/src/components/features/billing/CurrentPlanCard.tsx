@@ -3,7 +3,7 @@ import { format } from "date-fns";
 import { Badge } from "@ordexe/ui/components/badge";
 import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent } from "@ordexe/ui/components/card";
-import { formatAmount, formatBillingCycle } from "@/lib/subscription";
+import { formatBillingCycle } from "@/lib/subscription";
 import {
   SUBSCRIPTION_STATUS_COLORS,
   type StoreSubscriptionSummary,
@@ -20,7 +20,6 @@ export function CurrentPlanCard({ subscription }: CurrentPlanCardProps) {
     ? [["Price", "Free"]]
     : [
         ["Billing cycle", formatBillingCycle(subscription.billingCycle)],
-        ["Price", formatAmount(subscription.unitPrice)],
         ["Active until", format(new Date(subscription.cycleEndsAt), "dd MMM yyyy")],
       ];
 
@@ -32,8 +31,8 @@ export function CurrentPlanCard({ subscription }: CurrentPlanCardProps) {
             <h3 className="text-base font-semibold text-foreground">Current plan</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
               {subscription.isFree
-                ? "Free forever. Paid plans are coming soon."
-                : "Your plan stays active until the date below."}
+                ? "Free forever."
+                : "Active until the date below, then your store moves back to Basic."}
             </p>
           </div>
           <Badge
@@ -59,13 +58,10 @@ export function CurrentPlanCard({ subscription }: CurrentPlanCardProps) {
             </dl>
           </div>
 
-          {isEnterprise ? (
+          {isEnterprise && (
             <Button variant="outline" asChild>
               <Link href="/contact">Contact your account manager</Link>
             </Button>
-          ) : (
-            // Paid plans can't be bought yet.
-            <Button disabled>Upgrade: coming soon</Button>
           )}
         </div>
       </CardContent>

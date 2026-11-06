@@ -37,15 +37,14 @@ import { useStore } from "@/hooks/use-stores";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import {
   ORDER_STATUS_COLORS,
-  PAYMENT_STATUS_COLORS,
   type Order,
 } from "@ordexe/shared/types/order";
 import { lastDeliveryAddress, sortOrdersNewestFirst } from "./customer-orders";
 import { whatsAppLink } from "@ordexe/shared/lib/whatsapp";
 
 interface CustomerDetailViewProps {
-  storeId: string;
-  customerId: string;
+  storePublicId: string;
+  customerPublicId: string;
 }
 
 /** "partially-paid" -> "Partially paid". */
@@ -64,18 +63,18 @@ async function copyText(text: string, what: string) {
 }
 
 export function CustomerDetailView({
-  storeId,
-  customerId,
+  storePublicId,
+  customerPublicId,
 }: CustomerDetailViewProps) {
   const router = useRouter();
-  const { store } = useStore(storeId);
+  const { store } = useStore(storePublicId);
   const currency = store?.meta?.currency;
   const {
     data: customer,
     isLoading,
     isError,
-  } = useCustomer(storeId, customerId);
-  const deleteCustomer = useDeleteCustomer(storeId);
+  } = useCustomer(storePublicId, customerPublicId);
+  const deleteCustomer = useDeleteCustomer(storePublicId);
 
   if (isLoading) {
     return (
@@ -93,7 +92,7 @@ export function CustomerDetailView({
     );
   }
 
-  const base = `/admin/stores/${storeId}`;
+  const base = `/admin/stores/${storePublicId}`;
   const orders = sortOrdersNewestFirst(customer.orders);
   const address = lastDeliveryAddress(customer.orders);
   const cleanPhone = customer.phone?.replace(/[^0-9]/g, "") ?? "";
@@ -123,7 +122,7 @@ export function CustomerDetailView({
     ) {
       return;
     }
-    deleteCustomer.mutate(customerId, {
+    deleteCustomer.mutate(customerPublicId, {
       onSuccess: () => {
         toast.success("Customer deleted");
         router.push(`${base}/customers`);
@@ -131,8 +130,8 @@ export function CustomerDetailView({
     });
   };
 
-  const createOrderHref = `${base}/orders/new?customerId=${customerId}`;
-  const editHref = `${base}/customers/${customerId}/edit`;
+  const createOrderHref = `${base}/orders/new?customerPublicId=${customerPublicId}`;
+  const editHref = `${base}/customers/${customerPublicId}/edit`;
 
   return (
     <div>
@@ -330,7 +329,7 @@ export function CustomerDetailView({
                   {orders.map((order: Order) => (
                     <Link
                       key={order.id}
-                      href={`${base}/orders/${order.id}`}
+                      href={`${base}/orders/${order.publicId}`}
                       className="p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-muted/30"
                     >
                       <div>
@@ -343,14 +342,6 @@ export function CustomerDetailView({
                             className="text-[10px]"
                           >
                             {statusLabel(order.status)}
-                          </Badge>
-                          <Badge
-                            variant={
-                              PAYMENT_STATUS_COLORS[order.paymentStatus] ?? "outline"
-                            }
-                            className="text-[10px]"
-                          >
-                            {statusLabel(order.paymentStatus)}
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground">

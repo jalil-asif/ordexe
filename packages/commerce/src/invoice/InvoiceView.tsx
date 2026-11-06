@@ -2,10 +2,8 @@
 
 import { format } from "date-fns";
 import {
+  CASH_ON_DELIVERY_LABEL,
   ORDER_STATUS_COLORS,
-  PAYMENT_METHOD_LABELS,
-  PAYMENT_STATUS,
-  PAYMENT_STATUS_COLORS,
   type PublicOrder,
 } from "@ordexe/shared/types/order";
 import Image from "next/image";
@@ -25,7 +23,7 @@ interface InvoiceViewProps {
   backHref?: string;
 }
 
-/** "partially-paid" -> "Partially paid". */
+/** "processing" -> "Processing". */
 function statusLabel(status: string): string {
   const text = status.replace(/-/g, " ");
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -49,17 +47,6 @@ export function InvoiceView({ order, backHref }: InvoiceViewProps) {
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={ORDER_STATUS_COLORS[order.status] ?? "secondary"}>
               {statusLabel(order.status)}
-            </Badge>
-            <Badge
-              variant={
-                order.paymentStatus === PAYMENT_STATUS.UNPAID
-                  ? "outline"
-                  : (PAYMENT_STATUS_COLORS[order.paymentStatus] ?? "outline")
-              }
-            >
-              {order.paymentStatus === PAYMENT_STATUS.UNPAID
-                ? "Not paid yet"
-                : statusLabel(order.paymentStatus)}
             </Badge>
           </div>
 
@@ -214,13 +201,8 @@ export function InvoiceView({ order, backHref }: InvoiceViewProps) {
           )}
           <div className="text-muted-foreground mt-4 mb-1">Payment</div>
           <div className="font-medium text-foreground">
-            {PAYMENT_METHOD_LABELS[order.paymentMethod] ?? "Cash on delivery"}
+            {CASH_ON_DELIVERY_LABEL}
           </div>
-          {order.store.paymentInstructions && (
-            <div className="text-muted-foreground whitespace-pre-line mt-1">
-              {order.store.paymentInstructions}
-            </div>
-          )}
         </div>
       </CardContent>
     </Card>

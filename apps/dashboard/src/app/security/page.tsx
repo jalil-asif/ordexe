@@ -82,8 +82,8 @@ export default function SecurityPage() {
                 4. Payments
               </h2>
               <p className="leading-relaxed">
-                Ordexe does not handle card or wallet credentials. Every store
-                is on the free plan for now; paid plans are coming soon.
+                Ordexe does not handle card or wallet credentials. Plans need
+                no payment for now, and shoppers pay stores cash on delivery.
               </p>
             </section>
 

@@ -6,12 +6,12 @@ export default async function StoreDetailPage({
 }: {
   params: Promise<{ storeId: string }>;
 }) {
-  const { storeId } = await params;
+  const { storeId: storePublicId } = await params;
 
   return (
     <div className="space-y-6 py-6">
-      <StoreHeader storeId={storeId} />
-      <StoreDashboard storeId={storeId} />
+      <StoreHeader storePublicId={storePublicId} />
+      <StoreDashboard storePublicId={storePublicId} />
     </div>
   );
 }

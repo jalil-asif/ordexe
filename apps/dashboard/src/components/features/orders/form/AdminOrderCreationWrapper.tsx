@@ -7,23 +7,23 @@ import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { lastDeliveryAddress } from "@/components/features/customers/customer-orders";
 
 interface AdminOrderCreationWrapperProps {
-  storeId: string;
+  storePublicId: string;
   /** Start the form with this customer's details filled in. */
-  customerId?: string;
+  customerPublicId?: string;
 }
 
 export function AdminOrderCreationWrapper({
-  storeId,
-  customerId,
+  storePublicId,
+  customerPublicId,
 }: AdminOrderCreationWrapperProps) {
-  const { store, isLoading, isError } = useStore(storeId);
+  const { store, isLoading, isError } = useStore(storePublicId);
   const { data: customer, isLoading: isCustomerLoading } = useCustomer(
-    storeId,
-    customerId ?? "",
+    storePublicId,
+    customerPublicId ?? "",
   );
 
   // The form reads its starting values once, so wait for the customer too.
-  if (isLoading || (customerId && isCustomerLoading)) {
+  if (isLoading || (customerPublicId && isCustomerLoading)) {
     return (
       <div className="space-y-6">
         <Skeleton className="h-16 w-full rounded-2xl" />
@@ -42,7 +42,7 @@ export function AdminOrderCreationWrapper({
 
   return (
     <AdminOrderForm
-      storeId={storeId}
+      storePublicId={storePublicId}
       storeSlug={store.slug}
       prefillCustomer={
         customer

@@ -4,7 +4,6 @@ import { create } from 'zustand';
 export interface OrderFilterState {
   searchQuery: string;
   selectedStatus: string[]; // 'pending', 'confirmed', etc.
-  selectedPaymentStatus: string[]; // 'paid', 'unpaid', etc.
   pageSize: number;
   currentPage: number;
 }
@@ -12,7 +11,6 @@ export interface OrderFilterState {
 interface OrderFilterStore extends OrderFilterState {
   setSearchQuery: (searchQuery: string) => void;
   setSelectedStatus: (status: string[]) => void;
-  setSelectedPaymentStatus: (paymentStatus: string[]) => void;
   setPageSize: (pageSize: number) => void;
   setCurrentPage: (currentPage: number) => void;
   setAllFilters: (filters: Partial<OrderFilterState>) => void;
@@ -22,7 +20,6 @@ interface OrderFilterStore extends OrderFilterState {
 const initialState: OrderFilterState = {
   searchQuery: '',
   selectedStatus: [],
-  selectedPaymentStatus: [],
   pageSize: 50,
   currentPage: 1,
 };
@@ -32,8 +29,6 @@ export const useOrderFilterStore = create<OrderFilterStore>((set) => ({
   setSearchQuery: (searchQuery) => set({ searchQuery, currentPage: 1 }),
   setSelectedStatus: (selectedStatus) =>
     set({ selectedStatus, currentPage: 1 }),
-  setSelectedPaymentStatus: (selectedPaymentStatus) =>
-    set({ selectedPaymentStatus, currentPage: 1 }),
   setPageSize: (pageSize) => set({ pageSize, currentPage: 1 }),
   setCurrentPage: (currentPage) => set({ currentPage }),
   setAllFilters: (filters) => set((state) => ({ ...state, ...filters })),
@@ -46,16 +41,10 @@ export function parseOrderFiltersFromURL(
   searchParams: ReadonlyURLSearchParams | URLSearchParams,
 ): Partial<OrderFilterState> {
   const status = searchParams.get('status')?.split(',').filter(Boolean);
-  const paymentStatus = searchParams
-    .get('paymentStatus')
-    ?.split(',')
-    .filter(Boolean);
 
   return {
     searchQuery: searchParams.get('search') || '',
     selectedStatus: status && status.length ? status : EMPTY_ARRAY,
-    selectedPaymentStatus:
-      paymentStatus && paymentStatus.length ? paymentStatus : EMPTY_ARRAY,
     currentPage: parseInt(searchParams.get('page') || '1', 10) || 1,
     pageSize: parseInt(searchParams.get('limit') || '50', 10) || 50,
   };
@@ -64,7 +53,6 @@ export function parseOrderFiltersFromURL(
 export function serializeOrderFiltersToURL(state: {
   searchQuery?: string;
   selectedStatus?: string[];
-  selectedPaymentStatus?: string[];
   currentPage?: number;
   pageSize?: number;
 }): string {
@@ -72,8 +60,6 @@ export function serializeOrderFiltersToURL(state: {
   if (state.searchQuery) params.set('search', state.searchQuery);
   if (state.selectedStatus && state.selectedStatus.length)
     params.set('status', state.selectedStatus.join(','));
-  if (state.selectedPaymentStatus && state.selectedPaymentStatus.length)
-    params.set('paymentStatus', state.selectedPaymentStatus.join(','));
   if (state.currentPage && state.currentPage > 1)
     params.set('page', String(state.currentPage));
   if (state.pageSize && state.pageSize !== 50)

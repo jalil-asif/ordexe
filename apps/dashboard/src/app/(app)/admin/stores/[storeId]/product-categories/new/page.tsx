@@ -5,11 +5,11 @@ export default async function NewProductCategoryPage({
 }: {
   params: Promise<{ storeId: string }>;
 }) {
-  const { storeId } = await params;
+  const { storeId: storePublicId } = await params;
 
   return (
     <div className="py-6">
-      <CategoryFormView storeId={storeId} />
+      <CategoryFormView storePublicId={storePublicId} />
     </div>
   );
 }

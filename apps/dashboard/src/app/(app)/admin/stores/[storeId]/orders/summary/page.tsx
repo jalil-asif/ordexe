@@ -9,11 +9,11 @@ export default async function OrderSummaryPage({
 }: {
   params: Promise<{ storeId: string }>;
 }) {
-  const { storeId } = await params;
+  const { storeId: storePublicId } = await params;
 
   return (
     <div className="py-6">
-      <OrderSummaryView storeId={storeId} />
+      <OrderSummaryView storePublicId={storePublicId} />
     </div>
   );
 }

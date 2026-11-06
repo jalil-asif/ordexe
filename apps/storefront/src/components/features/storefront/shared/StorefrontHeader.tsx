@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -74,25 +74,6 @@ export function StorefrontHeader({
   // "Home" and "Category" are seeded as system menus by the API and are
   // rendered explicitly below, so only merchant-added links go in the loop.
   const customMenus = menus.filter((menu) => !menu.isSystem);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !store) return;
-    const logoUrl = store.storeLogo || "/favicon.ico";
-    const isDefault = logoUrl === "/favicon.ico";
-    const cleanUrl = isDefault
-      ? "/favicon.ico"
-      : `${logoUrl.split("?")[0]}?v=${store.id}`;
-
-    document.head
-      .querySelectorAll("link[rel*='icon'], link[rel='apple-touch-icon']")
-      .forEach((el) => el.remove());
-
-    const link = document.createElement("link");
-    link.rel = "icon";
-    link.type = isDefault ? "image/x-icon" : "image/png";
-    link.href = cleanUrl;
-    document.head.appendChild(link);
-  }, [store]);
 
   if (!store) {
     return (
@@ -171,7 +152,7 @@ export function StorefrontHeader({
                           {categories.map((category) => (
                             <SheetClose asChild key={category.id}>
                               <Link
-                                href={sp(`/categories/${category.slug || category.id}`)}
+                                href={sp(`/categories/${category.slug || category.publicId}`)}
                                 className="flex items-center px-3 py-2 text-sm font-medium rounded-md hover:bg-muted transition-colors text-foreground"
                               >
                                 {category.name}

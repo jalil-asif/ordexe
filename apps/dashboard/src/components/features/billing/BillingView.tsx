@@ -7,20 +7,21 @@ import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { useStoreBilling } from "@/hooks/use-billing";
 import { STORE_ROLE } from "@/types/team";
+import { ChangePlanCard } from "./ChangePlanCard";
 import { CurrentPlanCard } from "./CurrentPlanCard";
 import { EntitlementsCard } from "./EntitlementsCard";
 
-export function BillingView({ storeId }: { storeId: string }) {
+export function BillingView({ storePublicId }: { storePublicId: string }) {
   return (
-    <RoleGuard storeId={storeId} requiredRoles={[STORE_ROLE.ADMIN]}>
-      <BillingContent storeId={storeId} />
+    <RoleGuard storePublicId={storePublicId} requiredRoles={[STORE_ROLE.ADMIN]}>
+      <BillingContent storePublicId={storePublicId} />
     </RoleGuard>
   );
 }
 
-function BillingContent({ storeId }: { storeId: string }) {
+function BillingContent({ storePublicId }: { storePublicId: string }) {
   const { data: billing, isLoading, isError, refetch, isRefetching } =
-    useStoreBilling(storeId);
+    useStoreBilling(storePublicId);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-20">
@@ -57,6 +58,10 @@ function BillingContent({ storeId }: { storeId: string }) {
       ) : (
         <>
           <CurrentPlanCard subscription={billing.subscription} />
+          <ChangePlanCard
+            storePublicId={storePublicId}
+            subscription={billing.subscription}
+          />
           <EntitlementsCard
             entitlements={billing.entitlements}
             usage={billing.usage}

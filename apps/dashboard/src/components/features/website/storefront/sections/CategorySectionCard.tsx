@@ -14,7 +14,7 @@ import type {
   StorefrontSection,
   ProductCategoryConfig,
 } from "@ordexe/shared/types/storefront";
-import { useDesignStoreId } from "../../store-design-context";
+import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import { LayoutStyleToggle } from "../../shared/LayoutStyleToggle";
 import {
@@ -40,14 +40,14 @@ export const CategorySectionCard = memo(function CategorySectionCard({
   isReordering,
   onMove,
 }: CategorySectionCardProps) {
-  const storeId = useDesignStoreId();
+  const storePublicId = useDesignStorePublicId();
 
-  const updateMutation = useUpdateStorefrontSection(storeId, {
+  const updateMutation = useUpdateStorefrontSection(storePublicId, {
     onSuccess: () => toast.success("Section updated"),
     onError: (err) => toast.error(err.message || "Failed to update section"),
   });
 
-  const deleteMutation = useDeleteStorefrontSection(storeId, {
+  const deleteMutation = useDeleteStorefrontSection(storePublicId, {
     onSuccess: () => toast.success("Section removed"),
     onError: (err) => toast.error(err.message || "Failed to remove section"),
   });
@@ -75,9 +75,9 @@ export const CategorySectionCard = memo(function CategorySectionCard({
 
       <div className="space-y-4">
         <CategorySelectField
-          value={section.categoryId || ""}
+          value={section.categoryId ?? null}
           onChange={(categoryId) =>
-            updateMutation.mutate({ sectionId: section.id, categoryId })
+            updateMutation.mutate({ sectionPublicId: section.publicId, categoryId })
           }
           disabled={updateMutation.isPending}
         />
@@ -85,7 +85,7 @@ export const CategorySectionCard = memo(function CategorySectionCard({
         <LayoutStyleToggle
           value={section.layout}
           onChange={(layout) =>
-            updateMutation.mutate({ sectionId: section.id, layout })
+            updateMutation.mutate({ sectionPublicId: section.publicId, layout })
           }
         />
 
@@ -100,7 +100,7 @@ export const CategorySectionCard = memo(function CategorySectionCard({
               )}
               onCheckedChange={(checked) =>
                 updateMutation.mutate({
-                  sectionId: section.id,
+                  sectionPublicId: section.publicId,
                   featureProducts: checked,
                   config: {
                     ...(section.config || {}),
@@ -121,7 +121,7 @@ export const CategorySectionCard = memo(function CategorySectionCard({
             type="button"
             variant="destructive"
             size="icon"
-            onClick={() => deleteMutation.mutate(section.id)}
+            onClick={() => deleteMutation.mutate(section.publicId)}
             disabled={deleteMutation.isPending}
             title="Delete section"
           >

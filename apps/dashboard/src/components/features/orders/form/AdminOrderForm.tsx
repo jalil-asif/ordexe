@@ -8,7 +8,6 @@ import { Button } from "@ordexe/ui/components/button";
 import { useCreateAdminOrder, useUpdateAdminOrder } from "@/hooks/use-orders";
 import {
   ORDER_STATUS,
-  PAYMENT_STATUS,
   type Order,
 } from "@ordexe/shared/types/order";
 import { DELIVERY_OPTION_TYPE, type DeliveryOption } from "@ordexe/shared/types/storefront";
@@ -24,7 +23,7 @@ import {
 } from "./AdminProductSearchDialog";
 
 interface AdminOrderFormProps {
-  storeId: string;
+  storePublicId: string;
   storeSlug: string;
   /** Edit this order; without it the form creates a new one. */
   initialOrder?: Order;
@@ -60,7 +59,7 @@ function orderDelivery(order?: Order): DeliveryOption | null {
 
 /** The dashboard's create and edit order form, on top of the shared checkout form. */
 export function AdminOrderForm({
-  storeId,
+  storePublicId,
   storeSlug,
   initialOrder,
   prefillCustomer,
@@ -70,8 +69,8 @@ export function AdminOrderForm({
     orderItems(initialOrder),
   );
 
-  const createOrder = useCreateAdminOrder(storeId);
-  const updateOrder = useUpdateAdminOrder(storeId, initialOrder?.id || "");
+  const createOrder = useCreateAdminOrder(storePublicId);
+  const updateOrder = useUpdateAdminOrder(storePublicId, initialOrder?.publicId ?? "");
 
   const addItem = (selected: SelectedProductItem) => {
     setItems((prev) => {
@@ -106,14 +105,13 @@ export function AdminOrderForm({
     const payload = {
       ...form,
       status: initialOrder?.status || ORDER_STATUS.PENDING,
-      paymentStatus: initialOrder?.paymentStatus || PAYMENT_STATUS.UNPAID,
     };
 
     if (initialOrder) {
       updateOrder.mutate(payload, {
         onSuccess: () => {
           toast.success("Order updated successfully");
-          router.push(`/admin/stores/${storeId}/orders/${initialOrder.id}`);
+          router.push(`/admin/stores/${storePublicId}/orders/${initialOrder.publicId}`);
         },
         onError: (err) => {
           toast.error(err.message || "Failed to update order");
@@ -123,7 +121,7 @@ export function AdminOrderForm({
       createOrder.mutate(payload, {
         onSuccess: () => {
           toast.success("Order Created successfully");
-          router.push(`/admin/stores/${storeId}/orders`);
+          router.push(`/admin/stores/${storePublicId}/orders`);
         },
         onError: (err) => {
           toast.error(err.message || "Failed to create order");
@@ -163,7 +161,6 @@ export function AdminOrderForm({
           (initialOrder?.customerCustomFields as Record<string, string>) ||
           undefined,
       }}
-      initialPaymentMethod={initialOrder?.paymentMethod}
       initialDelivery={orderDelivery(initialOrder)}
       orderDiscount={
         initialOrder
@@ -191,7 +188,7 @@ export function AdminOrderForm({
             </h1>
           </div>
 
-          <AdminProductSearchDialog storeId={storeId} onSelect={addItem}>
+          <AdminProductSearchDialog storePublicId={storePublicId} onSelect={addItem}>
             <Button
               type="button"
               size="sm"
@@ -206,7 +203,7 @@ export function AdminOrderForm({
       emptyItems={
         <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
           <p className="mb-4">No items added to the order yet.</p>
-          <AdminProductSearchDialog storeId={storeId} onSelect={addItem}>
+          <AdminProductSearchDialog storePublicId={storePublicId} onSelect={addItem}>
             <Button type="button" variant="secondary">
               Browse Products
             </Button>

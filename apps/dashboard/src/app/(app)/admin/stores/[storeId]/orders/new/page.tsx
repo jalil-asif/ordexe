@@ -7,13 +7,14 @@ export default async function NewOrderPage({
   params: Promise<{ storeId: string }>;
   searchParams: Promise<{ customerId?: string }>;
 }) {
-  const { storeId } = await params;
+  const { storeId: storePublicId } = await params;
   // From a customer's page: the form starts with their details filled in.
-  const { customerId } = await searchParams;
+  // ?customerId= carries the customer's publicId.
+  const { customerId: customerPublicId } = await searchParams;
 
   return (
     <div className="py-6">
-      <AdminOrderCreationWrapper storeId={storeId} customerId={customerId} />
+      <AdminOrderCreationWrapper storePublicId={storePublicId} customerPublicId={customerPublicId} />
     </div>
   );
 }

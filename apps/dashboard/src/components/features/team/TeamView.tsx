@@ -19,29 +19,29 @@ import { TeamMembersTable } from "./TeamMembersTable";
 import { TeamInvitesTable } from "./TeamInvitesTable";
 
 interface TeamViewProps {
-  storeId: string;
+  storePublicId: string;
 }
 
-export function TeamView({ storeId }: TeamViewProps) {
+export function TeamView({ storePublicId }: TeamViewProps) {
   const router = useRouter();
   const { user } = useAuth();
-  const leaveStore = useLeaveStore(storeId);
+  const leaveStore = useLeaveStore(storePublicId);
   const {
     data: membersData,
     isLoading: isLoadingMembers,
     isError: isErrorMembers,
     refetch: refetchMembers,
     isRefetching: isRefetchingMembers,
-  } = useTeamMembers(storeId);
+  } = useTeamMembers(storePublicId);
   const {
     data: invitesData,
     isLoading: isLoadingInvites,
     isError: isErrorInvites,
     refetch: refetchInvites,
     isRefetching: isRefetchingInvites,
-  } = useTeamInvites(storeId);
+  } = useTeamInvites(storePublicId);
   const { data: myMembership, isPending: isLoadingMembership } =
-    useStoreMemberRole(storeId);
+    useStoreMemberRole(storePublicId);
 
   const canManageMembers =
     !isLoadingMembership &&
@@ -100,12 +100,12 @@ export function TeamView({ storeId }: TeamViewProps) {
             </Button>
           )}
           <RoleGuard
-            storeId={storeId}
+            storePublicId={storePublicId}
             requiredRoles={[STORE_ROLE.ADMIN]}
             fallback={null}
           >
             <Button size="sm" className="gap-2" asChild>
-              <Link href={`/admin/stores/${storeId}/settings/team/new`}>
+              <Link href={`/admin/stores/${storePublicId}/settings/team/new`}>
                 <PlusIcon className="size-4" />
                 <span>Invite member</span>
               </Link>
@@ -121,7 +121,7 @@ export function TeamView({ storeId }: TeamViewProps) {
           </div>
         ) : (
           <TeamMembersTable
-            storeId={storeId}
+            storePublicId={storePublicId}
             members={members}
             isLoading={isLoadingMembers}
             canManage={canManageMembers}
@@ -153,7 +153,7 @@ export function TeamView({ storeId }: TeamViewProps) {
           </div>
         ) : (
           <TeamInvitesTable
-            storeId={storeId}
+            storePublicId={storePublicId}
             invites={invites}
             isLoading={isLoadingInvites}
             canManage={canManageMembers}

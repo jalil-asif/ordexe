@@ -11,11 +11,10 @@ import {
 } from "@/hooks/use-website-design";
 import type { CheckoutField } from "@ordexe/shared/types/storefront";
 import { CHECKOUT_FIELD_SECTION } from "@ordexe/shared/types/storefront";
-import { useDesignStoreId } from "../store-design-context";
+import { useDesignStorePublicId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";
 import { CheckoutFieldRow } from "./CheckoutFieldRow";
 import { CartItemsToggleCard } from "./CartItemsToggleCard";
-import { PaymentInstructionsCard } from "./PaymentInstructionsCard";
 import { WhatsAppRoutingNotice } from "./WhatsAppRoutingNotice";
 import { DeliveryOptionsDesignCard } from "./DeliveryOptionsDesignCard";
 
@@ -38,16 +37,15 @@ function isCustomerField(field: CheckoutField): boolean {
     field.section === CHECKOUT_FIELD_SECTION.CUSTOMER ||
     CUSTOMER_FIELD_KEYS.includes(field.fieldKey || field.fieldType) ||
     (field.section !== CHECKOUT_FIELD_SECTION.ITEMS &&
-      field.section !== CHECKOUT_FIELD_SECTION.DELIVERY &&
-      field.section !== CHECKOUT_FIELD_SECTION.PAYMENT)
+      field.section !== CHECKOUT_FIELD_SECTION.DELIVERY)
   );
 }
 
 export function CheckoutManager() {
-  const storeId = useDesignStoreId();
-  const { fields, isLoading } = useCheckoutFields(storeId);
+  const storePublicId = useDesignStorePublicId();
+  const { fields, isLoading } = useCheckoutFields(storePublicId);
 
-  const seedMutation = useSeedCheckoutFields(storeId, {
+  const seedMutation = useSeedCheckoutFields(storePublicId, {
     onSuccess: () => toast.success("Default checkout fields initialized"),
     onError: (err) =>
       toast.error(err.message || "Failed to initialize checkout fields"),
@@ -123,9 +121,7 @@ export function CheckoutManager() {
 
       <CartItemsToggleCard field={showCartItemsField} isLoading={isLoading} />
 
-      <PaymentInstructionsCard />
-
-      <DeliveryOptionsDesignCard storeId={storeId} />
+      <DeliveryOptionsDesignCard storePublicId={storePublicId} />
 
       <WhatsAppRoutingNotice />
     </div>

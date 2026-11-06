@@ -7,7 +7,7 @@ import { Footer } from "@/components/layouts/Footer";
 export const metadata: Metadata = {
   title: "Pricing - Ordexe",
   description:
-    "Start free with 50 orders a month. Paid plans with unlimited orders, your own domain and a bigger team are coming soon.",
+    "Start free with 50 orders a month. Business adds unlimited orders, your own domain and a bigger team.",
 };
 
 export default function PricingPage() {

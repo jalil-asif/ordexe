@@ -18,10 +18,10 @@ import { ApiError } from '@ordexe/shared/lib/https';
 import { usePlanLimitHandler } from '@/hooks/use-plan-limit-handler';
 import { storefrontSectionsQueryKey } from '@/lib/query-keys';
 
-export function useExportProducts(storeId: string) {
-  const handlePlanLimit = usePlanLimitHandler(storeId);
+export function useExportProducts(storePublicId: string) {
+  const handlePlanLimit = usePlanLimitHandler(storePublicId);
   return useMutation({
-    mutationFn: (query?: ProductsQuery) => exportProducts(storeId, query),
+    mutationFn: (query?: ProductsQuery) => exportProducts(storePublicId, query),
     onMutate: () => {
       toast.loading('Exporting products...', { id: 'export-products' });
     },
@@ -38,10 +38,10 @@ export function useExportProducts(storeId: string) {
   });
 }
 
-export function useExportOrders(storeId: string) {
-  const handlePlanLimit = usePlanLimitHandler(storeId);
+export function useExportOrders(storePublicId: string) {
+  const handlePlanLimit = usePlanLimitHandler(storePublicId);
   return useMutation({
-    mutationFn: (query?: OrdersQuery) => exportOrders(storeId, query),
+    mutationFn: (query?: OrdersQuery) => exportOrders(storePublicId, query),
     onMutate: () => {
       toast.loading('Exporting orders...', { id: 'export-orders' });
     },
@@ -58,10 +58,10 @@ export function useExportOrders(storeId: string) {
   });
 }
 
-export function useExportCustomers(storeId: string) {
-  const handlePlanLimit = usePlanLimitHandler(storeId);
+export function useExportCustomers(storePublicId: string) {
+  const handlePlanLimit = usePlanLimitHandler(storePublicId);
   return useMutation({
-    mutationFn: (query?: CustomersQuery) => exportCustomers(storeId, query),
+    mutationFn: (query?: CustomersQuery) => exportCustomers(storePublicId, query),
     onMutate: () => {
       toast.loading('Exporting customers...', { id: 'export-customers' });
     },
@@ -78,44 +78,44 @@ export function useExportCustomers(storeId: string) {
   });
 }
 
-export function useImportProducts(storeId: string) {
+export function useImportProducts(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation<CsvImportResult, ApiError, File>({
-    mutationFn: (file: File) => importProducts(storeId, file),
+    mutationFn: (file: File) => importProducts(storePublicId, file),
     onSuccess: (data) => {
       if (data.success) {
-        queryClient.invalidateQueries({ queryKey: ["stores", storeId, "products"] });
+        queryClient.invalidateQueries({ queryKey: ["stores", storePublicId, "products"] });
         // New categories from the file are added to the storefront too.
-        queryClient.invalidateQueries({ queryKey: storefrontSectionsQueryKey(storeId) });
+        queryClient.invalidateQueries({ queryKey: storefrontSectionsQueryKey(storePublicId) });
       }
     },
   });
 }
 
-export function useImportCustomers(storeId: string) {
+export function useImportCustomers(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation<CsvImportResult, ApiError, File>({
-    mutationFn: (file: File) => importCustomers(storeId, file),
+    mutationFn: (file: File) => importCustomers(storePublicId, file),
     onSuccess: (data) => {
       if (data.success) {
-        queryClient.invalidateQueries({ queryKey: customersKeys.all(storeId) });
+        queryClient.invalidateQueries({ queryKey: customersKeys.all(storePublicId) });
       }
     },
   });
 }
 
-export function useDownloadProductTemplate(storeId: string) {
+export function useDownloadProductTemplate(storePublicId: string) {
   return useMutation({
-    mutationFn: () => downloadProductTemplate(storeId),
+    mutationFn: () => downloadProductTemplate(storePublicId),
     onError: (error: ApiError) => {
       toast.error(error.message || 'Failed to download template');
     },
   });
 }
 
-export function useDownloadCustomerTemplate(storeId: string) {
+export function useDownloadCustomerTemplate(storePublicId: string) {
   return useMutation({
-    mutationFn: () => downloadCustomerTemplate(storeId),
+    mutationFn: () => downloadCustomerTemplate(storePublicId),
     onError: (error: ApiError) => {
       toast.error(error.message || 'Failed to download template');
     },

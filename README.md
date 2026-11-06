@@ -143,6 +143,19 @@ The dashboard's order form and the storefront's checkout are the same
 `CheckoutForm` (`@ordexe/commerce`): the storefront supplies the shopper's
 bag, the dashboard a product picker and its own save calls.
 
+## Ids in URLs
+
+Every row has an int `id` and a `publicId` (uuid). Addresses only ever carry
+the publicId: `/admin/stores/<publicId>/products/<publicId>`, the API paths
+the dashboard calls, invitation links and the storefront's order page.
+Request bodies send int ids, and responses include both.
+
+The route folders keep short names (`[storeId]`, `[orderId]`), but their
+values are publicIds. Code says which one it holds: pages read
+`const { storeId: storePublicId } = await params`, and services, hooks and
+props take `storePublicId: string` for a publicId and `storeId: number` for
+an int id. Store links take the publicId, e.g. `` `/admin/stores/${store.publicId}` ``.
+
 ## Auth in the browser
 
 The API sets an httpOnly `accessToken` cookie after Google sign-in, and the

@@ -24,7 +24,7 @@ export function StoreCard({ store }: StoreCardProps) {
 
   return (
     <Link
-      href={`/admin/stores/${store.id}`}
+      href={`/admin/stores/${store.publicId}`}
       className="group flex items-center justify-between p-4 rounded-xl border border-border/60 bg-card hover:border-primary/40 hover:shadow-sm hover:bg-muted/20 transition-all duration-200 cursor-pointer"
     >
       <div className="flex items-center gap-4 min-w-0">

@@ -18,14 +18,14 @@ import { useDeleteProduct } from "@/hooks/use-products";
 import type { Product } from "@ordexe/shared/types/product";
 
 interface ProductDeleteSheetProps {
-  storeId: string;
+  storePublicId: string;
   product: Product | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function ProductDeleteSheet({
-  storeId,
+  storePublicId,
   product,
   open,
   onOpenChange,
@@ -51,7 +51,7 @@ export function ProductDeleteSheet({
 
   const handleDelete = () => {
     if (confirmText !== product.name) return;
-    deleteProduct({ storeId, productId: product.id });
+    deleteProduct({ storePublicId, productPublicId: product.publicId });
   };
 
   return (

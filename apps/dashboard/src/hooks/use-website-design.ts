@@ -22,14 +22,14 @@ import { storefrontSectionsQueryKey } from "@/lib/query-keys";
 
 export { storefrontSectionsQueryKey };
 
-export const checkoutFieldsQueryKey = (storeId: string) =>
-  ["checkout-fields", storeId] as const;
+export const checkoutFieldsQueryKey = (storePublicId: string) =>
+  ["checkout-fields", storePublicId] as const;
 
-export const appearanceQueryKey = (storeId: string) =>
-  ["appearance", storeId] as const;
+export const appearanceQueryKey = (storePublicId: string) =>
+  ["appearance", storePublicId] as const;
 
-export const storeMenusQueryKey = (storeId: string) =>
-  ["store-menus", storeId] as const;
+export const storeMenusQueryKey = (storePublicId: string) =>
+  ["store-menus", storePublicId] as const;
 
 const STALE_TIME = 5 * 60 * 1000;
 
@@ -40,32 +40,32 @@ const STALE_TIME = 5 * 60 * 1000;
  * across the admin UI.
  */
 function useInvalidateDesign(
-  storeId: string,
+  storePublicId: string,
   scope: "sections" | "checkout" | "appearance" | "menus",
 ) {
   const queryClient = useQueryClient();
   return () => {
     const scopedKey = {
-      sections: storefrontSectionsQueryKey(storeId),
-      checkout: checkoutFieldsQueryKey(storeId),
-      appearance: appearanceQueryKey(storeId),
-      menus: storeMenusQueryKey(storeId),
+      sections: storefrontSectionsQueryKey(storePublicId),
+      checkout: checkoutFieldsQueryKey(storePublicId),
+      appearance: appearanceQueryKey(storePublicId),
+      menus: storeMenusQueryKey(storePublicId),
     }[scope];
     queryClient.invalidateQueries({ queryKey: scopedKey });
     queryClient.invalidateQueries({ queryKey: ["public-landing"] });
     if (scope === "appearance") {
-      queryClient.invalidateQueries({ queryKey: ["store", storeId] });
+      queryClient.invalidateQueries({ queryKey: ["store", storePublicId] });
     }
   };
 }
 
 // ── Sections Hooks ──
 
-export function useStorefrontSections(storeId: string) {
+export function useStorefrontSections(storePublicId: string) {
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: storefrontSectionsQueryKey(storeId),
-    queryFn: () => getStorefrontSections(storeId),
-    enabled: Boolean(storeId),
+    queryKey: storefrontSectionsQueryKey(storePublicId),
+    queryFn: () => getStorefrontSections(storePublicId),
+    enabled: Boolean(storePublicId),
     staleTime: STALE_TIME,
   });
 
@@ -78,16 +78,16 @@ export function useStorefrontSections(storeId: string) {
 }
 
 export function useCreateStorefrontSection(
-  storeId: string,
+  storePublicId: string,
   options?: UseMutationOptions<
     StorefrontSection,
     ApiError,
     CreateSectionPayload
   >,
 ) {
-  const invalidate = useInvalidateDesign(storeId, "sections");
+  const invalidate = useInvalidateDesign(storePublicId, "sections");
   return useMutation({
-    mutationFn: (payload) => createStorefrontSection(storeId, payload),
+    mutationFn: (payload) => createStorefrontSection(storePublicId, payload),
     ...options,
     onSuccess: (...args) => {
       invalidate();
@@ -97,13 +97,13 @@ export function useCreateStorefrontSection(
 }
 
 type UpdateSectionVariables = UpdateSectionPayload & {
-  sectionId: string;
+  sectionPublicId: string;
 };
 
 type SectionsSnapshot = { previous?: StorefrontSection[] };
 
 export function useUpdateStorefrontSection(
-  storeId: string,
+  storePublicId: string,
   options?: UseMutationOptions<
     StorefrontSection,
     ApiError,
@@ -112,27 +112,27 @@ export function useUpdateStorefrontSection(
   >,
 ) {
   const queryClient = useQueryClient();
-  const invalidate = useInvalidateDesign(storeId, "sections");
+  const invalidate = useInvalidateDesign(storePublicId, "sections");
   return useMutation({
-    mutationFn: ({ sectionId, ...payload }) =>
-      updateStorefrontSection(storeId, sectionId, payload),
+    mutationFn: ({ sectionPublicId, ...payload }) =>
+      updateStorefrontSection(storePublicId, sectionPublicId, payload),
     ...options,
     // Optimistically apply the patch so layout/feature toggles respond
     // instantly; rolled back on error, reconciled on settle.
-    onMutate: async ({ sectionId, ...patch }) => {
-      const queryKey = storefrontSectionsQueryKey(storeId);
+    onMutate: async ({ sectionPublicId, ...patch }) => {
+      const queryKey = storefrontSectionsQueryKey(storePublicId);
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData<StorefrontSection[]>(queryKey);
 
       if (previous) {
         const categories =
           queryClient.getQueryData<ProductCategory[]>(
-            categoriesQueryKey(storeId),
+            categoriesQueryKey(storePublicId),
           ) ?? [];
         queryClient.setQueryData<StorefrontSection[]>(
           queryKey,
           previous.map((section) => {
-            if (section.id !== sectionId) return section;
+            if (section.publicId !== sectionPublicId) return section;
             const nextCategory = patch.categoryId
               ? (categories.find((c) => c.id === patch.categoryId) ??
                 section.category)
@@ -156,7 +156,7 @@ export function useUpdateStorefrontSection(
     onError: (err, variables, onMutateResult, context) => {
       if (onMutateResult?.previous) {
         queryClient.setQueryData(
-          storefrontSectionsQueryKey(storeId),
+          storefrontSectionsQueryKey(storePublicId),
           onMutateResult.previous,
         );
       }
@@ -170,12 +170,12 @@ export function useUpdateStorefrontSection(
 }
 
 export function useDeleteStorefrontSection(
-  storeId: string,
+  storePublicId: string,
   options?: UseMutationOptions<void, ApiError, string>,
 ) {
-  const invalidate = useInvalidateDesign(storeId, "sections");
+  const invalidate = useInvalidateDesign(storePublicId, "sections");
   return useMutation({
-    mutationFn: (sectionId) => deleteStorefrontSection(storeId, sectionId),
+    mutationFn: (sectionPublicId) => deleteStorefrontSection(storePublicId, sectionPublicId),
     ...options,
     onSuccess: (...args) => {
       invalidate();
@@ -185,23 +185,23 @@ export function useDeleteStorefrontSection(
 }
 
 export function useReorderStorefrontSections(
-  storeId: string,
+  storePublicId: string,
   options?: UseMutationOptions<
     StorefrontSection[],
     ApiError,
-    string[],
+    number[],
     SectionsSnapshot
   >,
 ) {
   const queryClient = useQueryClient();
-  const invalidate = useInvalidateDesign(storeId, "sections");
+  const invalidate = useInvalidateDesign(storePublicId, "sections");
   return useMutation({
-    mutationFn: (orderedIds) => reorderStorefrontSections(storeId, orderedIds),
+    mutationFn: (orderedIds) => reorderStorefrontSections(storePublicId, orderedIds),
     ...options,
     // Optimistic reorder: the list re-sorts immediately instead of waiting
     // for the server roundtrip.
     onMutate: async (orderedIds) => {
-      const queryKey = storefrontSectionsQueryKey(storeId);
+      const queryKey = storefrontSectionsQueryKey(storePublicId);
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData<StorefrontSection[]>(queryKey);
 
@@ -219,7 +219,7 @@ export function useReorderStorefrontSections(
     onError: (err, variables, onMutateResult, context) => {
       if (onMutateResult?.previous) {
         queryClient.setQueryData(
-          storefrontSectionsQueryKey(storeId),
+          storefrontSectionsQueryKey(storePublicId),
           onMutateResult.previous,
         );
       }
@@ -234,11 +234,11 @@ export function useReorderStorefrontSections(
 
 // ── Checkout Fields Hooks ──
 
-export function useCheckoutFields(storeId: string) {
+export function useCheckoutFields(storePublicId: string) {
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: checkoutFieldsQueryKey(storeId),
-    queryFn: () => getCheckoutFields(storeId),
-    enabled: Boolean(storeId),
+    queryKey: checkoutFieldsQueryKey(storePublicId),
+    queryFn: () => getCheckoutFields(storePublicId),
+    enabled: Boolean(storePublicId),
     staleTime: STALE_TIME,
   });
 
@@ -253,23 +253,23 @@ export function useCheckoutFields(storeId: string) {
 type CheckoutFieldsSnapshot = { previous?: CheckoutField[] };
 
 export function useUpdateCheckoutField(
-  storeId: string,
+  storePublicId: string,
   options?: UseMutationOptions<
     CheckoutField,
     ApiError,
-    { fieldId: string; payload: Partial<CheckoutField> },
+    { fieldPublicId: string; payload: Partial<CheckoutField> },
     CheckoutFieldsSnapshot
   >,
 ) {
   const queryClient = useQueryClient();
-  const invalidate = useInvalidateDesign(storeId, "checkout");
+  const invalidate = useInvalidateDesign(storePublicId, "checkout");
   return useMutation({
-    mutationFn: ({ fieldId, payload }) =>
-      updateCheckoutField(storeId, fieldId, payload),
+    mutationFn: ({ fieldPublicId, payload }) =>
+      updateCheckoutField(storePublicId, fieldPublicId, payload),
     ...options,
     // Optimistic patch so enable/require switches flip instantly.
-    onMutate: async ({ fieldId, payload }) => {
-      const queryKey = checkoutFieldsQueryKey(storeId);
+    onMutate: async ({ fieldPublicId, payload }) => {
+      const queryKey = checkoutFieldsQueryKey(storePublicId);
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData<CheckoutField[]>(queryKey);
 
@@ -277,7 +277,7 @@ export function useUpdateCheckoutField(
         queryClient.setQueryData<CheckoutField[]>(
           queryKey,
           previous.map((field) =>
-            field.id === fieldId ? { ...field, ...payload } : field,
+            field.publicId === fieldPublicId ? { ...field, ...payload } : field,
           ),
         );
       }
@@ -286,7 +286,7 @@ export function useUpdateCheckoutField(
     onError: (err, variables, onMutateResult, context) => {
       if (onMutateResult?.previous) {
         queryClient.setQueryData(
-          checkoutFieldsQueryKey(storeId),
+          checkoutFieldsQueryKey(storePublicId),
           onMutateResult.previous,
         );
       }
@@ -300,12 +300,12 @@ export function useUpdateCheckoutField(
 }
 
 export function useSeedCheckoutFields(
-  storeId: string,
+  storePublicId: string,
   options?: UseMutationOptions<CheckoutField[], ApiError, void>,
 ) {
-  const invalidate = useInvalidateDesign(storeId, "checkout");
+  const invalidate = useInvalidateDesign(storePublicId, "checkout");
   return useMutation({
-    mutationFn: () => seedCheckoutFields(storeId),
+    mutationFn: () => seedCheckoutFields(storePublicId),
     ...options,
     onSuccess: (...args) => {
       invalidate();
@@ -316,11 +316,11 @@ export function useSeedCheckoutFields(
 
 // ── Appearance Hooks ──
 
-export function useAppearance(storeId: string) {
+export function useAppearance(storePublicId: string) {
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: appearanceQueryKey(storeId),
-    queryFn: () => getAppearance(storeId),
-    enabled: Boolean(storeId),
+    queryKey: appearanceQueryKey(storePublicId),
+    queryFn: () => getAppearance(storePublicId),
+    enabled: Boolean(storePublicId),
     staleTime: STALE_TIME,
   });
 
@@ -333,16 +333,16 @@ export function useAppearance(storeId: string) {
 }
 
 export function useUpdateAppearance(
-  storeId: string,
+  storePublicId: string,
   options?: UseMutationOptions<
     StoreAppearance,
     ApiError,
     Partial<StoreAppearance>
   >,
 ) {
-  const invalidate = useInvalidateDesign(storeId, "appearance");
+  const invalidate = useInvalidateDesign(storePublicId, "appearance");
   return useMutation({
-    mutationFn: (payload) => updateAppearance(storeId, payload),
+    mutationFn: (payload) => updateAppearance(storePublicId, payload),
     ...options,
     onSuccess: (...args) => {
       invalidate();
@@ -353,11 +353,11 @@ export function useUpdateAppearance(
 
 // ── Menus Hooks ──
 
-export function useStoreMenus(storeId: string) {
+export function useStoreMenus(storePublicId: string) {
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: storeMenusQueryKey(storeId),
-    queryFn: () => getStoreMenus(storeId),
-    enabled: Boolean(storeId),
+    queryKey: storeMenusQueryKey(storePublicId),
+    queryFn: () => getStoreMenus(storePublicId),
+    enabled: Boolean(storePublicId),
     staleTime: STALE_TIME,
   });
 
@@ -370,16 +370,16 @@ export function useStoreMenus(storeId: string) {
 }
 
 export function useCreateStoreMenu(
-  storeId: string,
+  storePublicId: string,
   options?: UseMutationOptions<
     StoreMenu,
     ApiError,
     { label: string; link: string }
   >,
 ) {
-  const invalidate = useInvalidateDesign(storeId, "menus");
+  const invalidate = useInvalidateDesign(storePublicId, "menus");
   return useMutation({
-    mutationFn: (payload) => createStoreMenu(storeId, payload),
+    mutationFn: (payload) => createStoreMenu(storePublicId, payload),
     ...options,
     onSuccess: (...args) => {
       invalidate();
@@ -389,17 +389,17 @@ export function useCreateStoreMenu(
 }
 
 export function useUpdateStoreMenu(
-  storeId: string,
+  storePublicId: string,
   options?: UseMutationOptions<
     StoreMenu,
     ApiError,
-    { menuId: string; label?: string; link?: string }
+    { menuPublicId: string; label?: string; link?: string }
   >,
 ) {
-  const invalidate = useInvalidateDesign(storeId, "menus");
+  const invalidate = useInvalidateDesign(storePublicId, "menus");
   return useMutation({
-    mutationFn: ({ menuId, ...payload }) =>
-      updateStoreMenu(storeId, menuId, payload),
+    mutationFn: ({ menuPublicId, ...payload }) =>
+      updateStoreMenu(storePublicId, menuPublicId, payload),
     ...options,
     onSuccess: (...args) => {
       invalidate();
@@ -409,12 +409,12 @@ export function useUpdateStoreMenu(
 }
 
 export function useDeleteStoreMenu(
-  storeId: string,
+  storePublicId: string,
   options?: UseMutationOptions<void, ApiError, string>,
 ) {
-  const invalidate = useInvalidateDesign(storeId, "menus");
+  const invalidate = useInvalidateDesign(storePublicId, "menus");
   return useMutation({
-    mutationFn: (menuId) => deleteStoreMenu(storeId, menuId),
+    mutationFn: (menuPublicId) => deleteStoreMenu(storePublicId, menuPublicId),
     ...options,
     onSuccess: (...args) => {
       invalidate();
@@ -426,17 +426,17 @@ export function useDeleteStoreMenu(
 type MenusSnapshot = { previous?: StoreMenu[] };
 
 export function useReorderStoreMenus(
-  storeId: string,
-  options?: UseMutationOptions<StoreMenu[], ApiError, string[], MenusSnapshot>,
+  storePublicId: string,
+  options?: UseMutationOptions<StoreMenu[], ApiError, number[], MenusSnapshot>,
 ) {
   const queryClient = useQueryClient();
-  const invalidate = useInvalidateDesign(storeId, "menus");
+  const invalidate = useInvalidateDesign(storePublicId, "menus");
   return useMutation({
-    mutationFn: (orderedIds) => reorderStoreMenus(storeId, orderedIds),
+    mutationFn: (orderedIds) => reorderStoreMenus(storePublicId, orderedIds),
     ...options,
     // Optimistic reorder, mirroring useReorderStorefrontSections.
     onMutate: async (orderedIds) => {
-      const queryKey = storeMenusQueryKey(storeId);
+      const queryKey = storeMenusQueryKey(storePublicId);
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData<StoreMenu[]>(queryKey);
 
@@ -454,7 +454,7 @@ export function useReorderStoreMenus(
     onError: (err, variables, onMutateResult, context) => {
       if (onMutateResult?.previous) {
         queryClient.setQueryData(
-          storeMenusQueryKey(storeId),
+          storeMenusQueryKey(storePublicId),
           onMutateResult.previous,
         );
       }

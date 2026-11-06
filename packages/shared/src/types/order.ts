@@ -15,23 +15,8 @@ export const ORDER_STATUS = {
 
 export type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 
-export const PAYMENT_STATUS = {
-  UNPAID: 'unpaid',
-  PAID: 'paid',
-  PARTIALLY_PAID: 'partially-paid',
-  REFUNDED: 'refunded',
-} as const;
-
-/** How the shopper pays; cash on delivery is the only method for now. */
-export const PAYMENT_METHODS = ["cash-on-delivery"] as const;
-export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
-export const DEFAULT_PAYMENT_METHOD: PaymentMethod = "cash-on-delivery";
-export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  "cash-on-delivery": "Cash on delivery",
-};
-
-export type PaymentStatus =
-  (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS];
+/** How shoppers pay: cash on delivery is the only way for now. */
+export const CASH_ON_DELIVERY_LABEL = "Cash on delivery";
 
 export const ORDER_STATUS_COLORS: Record<OrderStatus, "default" | "secondary" | "destructive" | "warning" | "success" | "outline"> = {
   [ORDER_STATUS.PENDING]: 'secondary',
@@ -45,18 +30,12 @@ export const ORDER_STATUS_COLORS: Record<OrderStatus, "default" | "secondary" | 
   [ORDER_STATUS.DRAFT]: 'outline',
 };
 
-export const PAYMENT_STATUS_COLORS: Record<PaymentStatus, "default" | "secondary" | "destructive" | "warning" | "success" | "outline"> = {
-  [PAYMENT_STATUS.UNPAID]: 'destructive',
-  [PAYMENT_STATUS.PAID]: 'success',
-  [PAYMENT_STATUS.PARTIALLY_PAID]: 'warning',
-  [PAYMENT_STATUS.REFUNDED]: 'secondary',
-};
-
 export interface OrderItem {
-  id: string;
-  orderId: string;
-  productId: string;
-  variantId?: string | null;
+  id: number;
+  publicId: string;
+  orderId: number;
+  productId: number;
+  variantId?: number | null;
   productName: string;
   variantName?: string | null;
   productImage?: string | null;
@@ -66,9 +45,10 @@ export interface OrderItem {
 }
 
 export interface Order {
-  id: string;
-  storeId: string;
-  customerId?: string | null;
+  id: number;
+  publicId: string;
+  storeId: number;
+  customerId?: number | null;
   customer?: Customer | null; // Can replace with Customer if needed
   store?: Store | null;
   orderNumber: string;
@@ -82,13 +62,11 @@ export interface Order {
   discountAmount: number;
   discountCode?: string | null;
   deliveryFee: number;
-  deliveryOptionId?: string | null;
+  deliveryOptionId?: number | null;
   deliveryOptionName?: string | null;
   deliveryOptionType?: string | null;
   total: number;
   status: OrderStatus;
-  paymentStatus: PaymentStatus;
-  paymentMethod?: PaymentMethod;
   note?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -98,11 +76,10 @@ export interface Order {
 
 /** An order as the storefront sees it (GET /s/:slug/orders/:id and checkout). */
 export interface PublicOrder {
-  id: string;
+  id: number;
+  publicId: string;
   orderNumber: string;
   status: OrderStatus;
-  paymentStatus: PaymentStatus;
-  paymentMethod: PaymentMethod;
   customerName: string;
   customerPhone: string | null;
   customerAddress: string | null;
@@ -129,7 +106,6 @@ export interface PublicOrder {
     storeLogo: string | null;
     phone: string | null;
     currency: string | null;
-    paymentInstructions: string | null;
   };
   /** GET only: sends the order to the store on WhatsApp; '' without a phone. */
   whatsappUrl?: string;
@@ -138,7 +114,6 @@ export interface PublicOrder {
 export interface OrdersQuery {
   search?: string;
   status?: OrderStatus;
-  paymentStatus?: PaymentStatus;
   page?: number;
   limit?: number;
 }
@@ -151,8 +126,8 @@ export interface PaginatedOrdersResponse {
 }
 
 export interface OrderPayloadItem {
-  productId: string;
-  variantId?: string;
+  productId: number;
+  variantId?: number;
   quantity: number;
 }
 
@@ -161,12 +136,10 @@ export interface AdminOrderPayload {
   customerPhone: string;
   customerEmail?: string;
   customerAddress?: string;
-  deliveryOptionId?: string;
+  deliveryOptionId?: number;
   discountCode?: string;
   note?: string;
   status?: OrderStatus;
-  paymentStatus?: PaymentStatus;
-  paymentMethod?: PaymentMethod;
   customerCustomFields?: Record<string, unknown> | null;
   items: OrderPayloadItem[];
 }
@@ -175,7 +148,6 @@ export interface OrderSummaryQuery {
   dateFrom?: string;
   dateTo?: string;
   statuses?: OrderStatus[];
-  paymentStatuses?: PaymentStatus[];
 }
 
 export interface OrderSummaryItemQuantity {
@@ -186,14 +158,14 @@ export interface OrderSummaryItemQuantity {
 }
 
 export interface OrderSummaryOrder {
-  id: string;
+  id: number;
+  publicId: string;
   orderNumber: string;
   customerName: string;
   customerPhone: string | null;
   deliveryOptionName: string | null;
   total: number;
   status: OrderStatus;
-  paymentStatus: PaymentStatus;
   createdAt: string;
 }
 

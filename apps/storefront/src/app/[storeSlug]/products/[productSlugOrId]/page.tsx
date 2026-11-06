@@ -17,16 +17,16 @@ interface PageProps {
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
-  const { storeSlug, productSlugOrId } = await params;
+  const { storeSlug, productSlugOrId: productSlugOrPublicId } = await params;
   const base = await getStorefrontBase(storeSlug);
   try {
     const product = await getCachedPublicProductDetail(
       storeSlug,
-      productSlugOrId,
+      productSlugOrPublicId,
     );
     const canonical = storefrontPath(
       base,
-      `/products/${product.slug ?? productSlugOrId}`,
+      `/products/${product.slug ?? productSlugOrPublicId}`,
     );
     // Link previews (WhatsApp, Facebook) show the product's first photo.
     const firstImage = product.images?.[0];
@@ -53,20 +53,20 @@ export async function generateMetadata({
 export default async function StorefrontProductsDetailPage({
   params,
 }: PageProps) {
-  const { storeSlug, productSlugOrId } = await params;
+  const { storeSlug, productSlugOrId: productSlugOrPublicId } = await params;
 
   // Both fetches are per-request deduped: the product with generateMetadata,
   // the landing data with the storefront layout. Hydrating the client queries
   // means the page renders with content immediately instead of skeletons.
   const [initialProduct, initialLanding] = await Promise.all([
-    orNotFound(getCachedPublicProductDetail(storeSlug, productSlugOrId)),
+    orNotFound(getCachedPublicProductDetail(storeSlug, productSlugOrPublicId)),
     getCachedPublicLandingData(storeSlug).catch(() => null),
   ]);
 
   const base = await getStorefrontBase(storeSlug);
   const url =
     storefrontOrigin(base) +
-    storefrontPath(base, `/products/${initialProduct.slug ?? productSlugOrId}`);
+    storefrontPath(base, `/products/${initialProduct.slug ?? productSlugOrPublicId}`);
   const variantPrices = (initialProduct.variants ?? [])
     .map((v) => Number(v.price))
     .filter((price) => Number.isFinite(price) && price > 0);
@@ -110,7 +110,7 @@ export default async function StorefrontProductsDetailPage({
       />
       <ProductDetailsClient
         storeSlug={storeSlug}
-        productSlugOrId={productSlugOrId}
+        productSlugOrPublicId={productSlugOrPublicId}
         initialProduct={initialProduct}
         initialLanding={initialLanding}
       />

@@ -19,13 +19,13 @@ import {
  * A toast (not a dialog) is used because these errors surface mid-form and a
  * modal would get in the way of unsaved work.
  *
- * @param storeId Store whose plan to show. Defaults to the user's first store, which
+ * @param storePublicId Store whose plan to show. Defaults to the user's first store, which
  *   covers creating an additional store.
  */
-export function usePlanLimitHandler(storeId?: string) {
+export function usePlanLimitHandler(storePublicId?: string) {
   const router = useRouter();
   const { user } = useAuth();
-  const targetStoreId = storeId ?? user?.stores?.[0]?.id;
+  const targetStorePublicId = storePublicId ?? user?.stores?.[0]?.publicId;
 
   return useCallback(
     (error: unknown): boolean => {
@@ -38,16 +38,16 @@ export function usePlanLimitHandler(storeId?: string) {
           ? formatPlanLimitMessage(details)
           : formatFeatureUnavailableMessage(unavailableFeature!),
         duration: 8000,
-        action: targetStoreId
+        action: targetStorePublicId
           ? {
               label: "See plan",
               onClick: () =>
-                router.push(`/admin/stores/${targetStoreId}/settings/billing`),
+                router.push(`/admin/stores/${targetStorePublicId}/settings/billing`),
             }
           : undefined,
       });
       return true;
     },
-    [router, targetStoreId],
+    [router, targetStorePublicId],
   );
 }

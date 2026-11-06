@@ -16,15 +16,15 @@ import { DELIVERY_OPTION_TYPE } from "@ordexe/shared/types/storefront";
 import { MOVE_DIRECTION, type MoveDirection } from "../shared/ReorderButtons";
 
 interface DeliveryOptionsDesignCardProps {
-  storeId: string;
+  storePublicId: string;
 }
 
 export function DeliveryOptionsDesignCard({
-  storeId,
+  storePublicId,
 }: DeliveryOptionsDesignCardProps) {
-  const { data: options, isLoading } = useDeliveryOptions(storeId);
-  const { mutateAsync: updateOption } = useUpdateDeliveryOption(storeId);
-  const { mutateAsync: reorderOptions } = useReorderDeliveryOptions(storeId);
+  const { data: options, isLoading } = useDeliveryOptions(storePublicId);
+  const { mutateAsync: updateOption } = useUpdateDeliveryOption(storePublicId);
+  const { mutateAsync: reorderOptions } = useReorderDeliveryOptions(storePublicId);
 
   const [prevOptions, setPrevOptions] = useState<DeliveryOption[] | undefined>(
     undefined,
@@ -52,7 +52,7 @@ export function DeliveryOptionsDesignCard({
 
     try {
       await updateOption({
-        id: option.id,
+        deliveryOptionPublicId: option.publicId,
         payload: { isActive: newIsActive },
       });
       toast.success(

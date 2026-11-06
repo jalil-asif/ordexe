@@ -28,7 +28,7 @@ const faqItems = [
   {
     question: "Do you take a commission on my sales?",
     answer:
-      "No. Ordexe charges no commission or transaction fees. Your customers pay you directly, for example cash on delivery or bKash, and you mark orders as paid in your dashboard.",
+      "No. Ordexe charges no commission or transaction fees. Your customers pay you cash on delivery.",
   },
   {
     question: "Can I use my own domain?",

@@ -7,7 +7,11 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { Ban, ShoppingBag } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
-import { useCartStore, useStoreCartItems } from "@/store/use-cart-store";
+import {
+  useCartHydrated,
+  useCartStore,
+  useStoreCartItems,
+} from "@/store/use-cart-store";
 import {
   discountQuoteQueryKey,
   usePlaceCheckoutOrder,
@@ -38,20 +42,20 @@ interface CheckoutClientProps {
 /** Simulated bag contents shown when checkout renders inside the admin design preview iframe. */
 const MOCK_PREVIEW_ITEMS: CheckoutLineItem[] = [
   {
-    productId: "preview-1",
+    productId: -1,
     name: "Oversized Premium T-Shirt",
     variantName: "Color: Black / Size: L",
     price: 1250,
     quantity: 2,
-    variantId: "var-1",
+    variantId: -1,
   },
   {
-    productId: "preview-2",
+    productId: -2,
     name: "Minimalist Leather Wallet",
     variantName: "Color: Tan Brown",
     price: 850,
     quantity: 1,
-    variantId: "var-2",
+    variantId: -2,
   },
 ];
 
@@ -67,6 +71,7 @@ export function CheckoutClient({
   const [isSuccessRedirecting, setIsSuccessRedirecting] = useState(false);
 
   const items = useStoreCartItems(storeSlug);
+  const cartHydrated = useCartHydrated();
   const clearCart = useCartStore((state) => state.clearCart);
 
   const { store, brandColor, isLoading } = usePublicLanding(storeSlug, {
@@ -90,10 +95,10 @@ export function CheckoutClient({
 
       // Store the whatsappUrl in sessionStorage so the send page can use it
       if (data.whatsappUrl) {
-        sessionStorage.setItem(`waUrl_${data.order?.id}`, data.whatsappUrl);
+        sessionStorage.setItem(`waUrl_${data.order?.publicId}`, data.whatsappUrl);
       }
 
-      router.push(sp(`/orders/${data.order?.id}/send`));
+      router.push(sp(`/orders/${data.order?.publicId}/send`));
     },
     onError: (err) => {
       // The store hit its plan's monthly order cap; the API message is
@@ -140,7 +145,8 @@ export function CheckoutClient({
     });
   };
 
-  if (isLoading || isSuccessRedirecting) {
+  // Not "No Items to Checkout" before the bag is read.
+  if (isLoading || isSuccessRedirecting || !cartHydrated) {
     return <CheckoutSkeleton />;
   }
 
@@ -204,7 +210,6 @@ export function CheckoutClient({
       initialLanding={initialLanding}
       initialCheckoutConfig={initialCheckoutConfig}
       items={displayItems}
-      showPaymentInstructions
       cartHref={sp(`/cart`)}
       rememberedCustomer={remembered}
       onForgetCustomer={() => forgetRememberedCustomer(storeSlug)}

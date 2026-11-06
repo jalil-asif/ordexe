@@ -8,7 +8,7 @@ import { Label } from "@ordexe/ui/components/label";
 import { Switch } from "@ordexe/ui/components/switch";
 import { useUpdateCheckoutField } from "@/hooks/use-website-design";
 import type { CheckoutField } from "@ordexe/shared/types/storefront";
-import { useDesignStoreId } from "../store-design-context";
+import { useDesignStorePublicId } from "../store-design-context";
 
 interface CheckoutFieldRowProps {
   field: CheckoutField;
@@ -17,16 +17,16 @@ interface CheckoutFieldRowProps {
 export const CheckoutFieldRow = memo(function CheckoutFieldRow({
   field,
 }: CheckoutFieldRowProps) {
-  const storeId = useDesignStoreId();
+  const storePublicId = useDesignStorePublicId();
 
-  const updateMutation = useUpdateCheckoutField(storeId, {
+  const updateMutation = useUpdateCheckoutField(storePublicId, {
     onSuccess: () => toast.success("Checkout field configuration saved"),
     onError: (err) =>
       toast.error(err.message || "Failed to save checkout field"),
   });
 
   const patch = (payload: Partial<CheckoutField>) =>
-    updateMutation.mutate({ fieldId: field.id, payload });
+    updateMutation.mutate({ fieldPublicId: field.publicId, payload });
 
   return (
     <div className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -26,7 +26,7 @@ export async function generateMetadata({
     const landing = await getCachedPublicLandingData(storeSlug);
     storeName = landing.store?.name || storeName;
     const category = landing.categories.find(
-      (c) => c.slug === categorySlug || c.id === categorySlug,
+      (c) => c.slug === categorySlug || c.publicId === categorySlug,
     );
     categoryName = category?.name || fallbackName;
   } catch {
@@ -54,7 +54,7 @@ export default async function StorefrontCategoriesPage({ params }: PageProps) {
   const exists =
     categorySlug === "all" ||
     initialLanding.categories.some(
-      (c) => c.slug === categorySlug || c.id === categorySlug,
+      (c) => c.slug === categorySlug || c.publicId === categorySlug,
     );
   if (!exists) notFound();
 

@@ -15,20 +15,20 @@ import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 interface DiscountRequirementsCardProps {
-  storeId: string;
+  storePublicId: string;
   register: UseFormRegister<DiscountFormValues>;
   setValue: UseFormSetValue<DiscountFormValues>;
   watch: UseFormWatch<DiscountFormValues>;
 }
 
 export function DiscountRequirementsCard({
-  storeId,
+  storePublicId,
   register,
   setValue,
   watch,
 }: DiscountRequirementsCardProps) {
   const watchMinRequirement = watch("minimumRequirement") as DiscountMinRequirement;
-  const { store } = useStore(storeId);
+  const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
   return (

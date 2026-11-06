@@ -21,7 +21,7 @@ import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 interface ProductPricingCardProps {
-  storeId: string;
+  storePublicId: string;
   register: UseFormRegister<CreateProductFormValues>;
   setValue: UseFormSetValue<CreateProductFormValues>;
   watch: UseFormWatch<CreateProductFormValues>;
@@ -29,7 +29,7 @@ interface ProductPricingCardProps {
 }
 
 export function ProductPricingCard({
-  storeId,
+  storePublicId,
   register,
   setValue,
   watch,
@@ -37,7 +37,7 @@ export function ProductPricingCard({
 }: ProductPricingCardProps) {
   const [isOpen, setIsOpen] = useState(false);
   const displayEstimated = watch("displayAsEstimatedPrice");
-  const { store } = useStore(storeId);
+  const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
   return (

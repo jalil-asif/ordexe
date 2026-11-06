@@ -9,14 +9,14 @@ export const getStores = () => {
   return api.get<Store[]>("/stores");
 };
 
-export const getStoreById = (storeId: string) => {
-  return api.get<Store>(`/stores/${storeId}`);
+export const getStoreById = (storePublicId: string) => {
+  return api.get<Store>(`/stores/${storePublicId}`);
 };
 
-export const updateStore = (storeId: string, payload: UpdateStorePayload) => {
-  return api.patch<Store>(`/stores/${storeId}`, payload);
+export const updateStore = (storePublicId: string, payload: UpdateStorePayload) => {
+  return api.patch<Store>(`/stores/${storePublicId}`, payload);
 };
 
-export const deleteStore = (storeId: string) => {
-  return api.delete<void>(`/stores/${storeId}`);
+export const deleteStore = (storePublicId: string) => {
+  return api.delete<void>(`/stores/${storePublicId}`);
 };

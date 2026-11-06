@@ -24,10 +24,10 @@ import Link from "next/link";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 
 interface CustomersViewProps {
-  storeId: string;
+  storePublicId: string;
 }
 
-export function CustomersView({ storeId }: CustomersViewProps) {
+export function CustomersView({ storePublicId }: CustomersViewProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -108,11 +108,11 @@ export function CustomersView({ storeId }: CustomersViewProps) {
     [debouncedSearch, isWholesale, currentPage, pageSize],
   );
 
-  const { data, isLoading, isError } = useCustomers(storeId, queryParams);
+  const { data, isLoading, isError } = useCustomers(storePublicId, queryParams);
   
-  const { mutate: exportCustomers } = useExportCustomers(storeId);
-  const { mutateAsync: importCustomersAsync, isPending: isImporting } = useImportCustomers(storeId);
-  const handlePlanLimit = usePlanLimitHandler(storeId);
+  const { mutate: exportCustomers } = useExportCustomers(storePublicId);
+  const { mutateAsync: importCustomersAsync, isPending: isImporting } = useImportCustomers(storePublicId);
+  const handlePlanLimit = usePlanLimitHandler(storePublicId);
 
   // The dialog shows the error inline; a plan restriction also offers an upgrade.
   const handleImportFile = async (file: File) => {
@@ -123,7 +123,7 @@ export function CustomersView({ storeId }: CustomersViewProps) {
       throw error;
     }
   };
-  const { mutate: downloadTemplate } = useDownloadCustomerTemplate(storeId);
+  const { mutate: downloadTemplate } = useDownloadCustomerTemplate(storePublicId);
 
   const handleExport = () => {
     exportCustomers(queryParams);
@@ -140,7 +140,7 @@ export function CustomersView({ storeId }: CustomersViewProps) {
           <h2 className="text-2xl font-semibold tracking-tight">Customers</h2>
         </div>
         <Button size="sm" asChild>
-          <Link href={`/admin/stores/${storeId}/customers/new`}>
+          <Link href={`/admin/stores/${storePublicId}/customers/new`}>
             <Plus />
             Add customer
           </Link>
@@ -148,7 +148,7 @@ export function CustomersView({ storeId }: CustomersViewProps) {
       </div>
 
       <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-        <CustomersToolbar storeId={storeId} onExportClick={handleExport} onImportClick={handleImport} />
+        <CustomersToolbar storePublicId={storePublicId} onExportClick={handleExport} onImportClick={handleImport} />
 
         {isError ? (
           <div className="p-8 text-center bg-destructive/5 text-destructive font-medium text-sm">
@@ -157,7 +157,7 @@ export function CustomersView({ storeId }: CustomersViewProps) {
           </div>
         ) : (
           <CustomersTable
-            storeId={storeId}
+            storePublicId={storePublicId}
             customers={data?.customers}
             isLoading={isLoading}
           />

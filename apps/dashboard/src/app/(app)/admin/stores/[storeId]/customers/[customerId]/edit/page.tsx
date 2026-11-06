@@ -5,11 +5,11 @@ export default async function EditCustomerPage({
 }: {
   params: Promise<{ storeId: string; customerId: string }>;
 }) {
-  const { storeId, customerId } = await params;
+  const { storeId: storePublicId, customerId: customerPublicId } = await params;
 
   return (
     <div className="py-6">
-      <CustomerEditWrapper storeId={storeId} customerId={customerId} />
+      <CustomerEditWrapper storePublicId={storePublicId} customerPublicId={customerPublicId} />
     </div>
   );
 }

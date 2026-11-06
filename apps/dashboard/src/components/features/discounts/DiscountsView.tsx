@@ -17,13 +17,13 @@ import type { Discount } from "@/types/discount";
 import { DISCOUNT_FILTER_STATUS } from "@/types/discount";
 
 interface DiscountsViewProps {
-  storeId: string;
+  storePublicId: string;
 }
 
-export function DiscountsView({ storeId }: DiscountsViewProps) {
+export function DiscountsView({ storePublicId }: DiscountsViewProps) {
   const router = useRouter();
-  const { discounts, isLoading, isError } = useDiscounts(storeId);
-  const { canDelete } = useStoreAccess(storeId);
+  const { discounts, isLoading, isError } = useDiscounts(storePublicId);
+  const { canDelete } = useStoreAccess(storePublicId);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState<DiscountFilters>({
@@ -86,12 +86,12 @@ export function DiscountsView({ storeId }: DiscountsViewProps) {
 
 
   const handleEditDiscount = (disc: Discount) => {
-    router.push(`/admin/stores/${storeId}/discounts/${disc.id}`);
+    router.push(`/admin/stores/${storePublicId}/discounts/${disc.publicId}`);
   };
 
   const handleDeleteSingleDiscount = async (disc: Discount) => {
     try {
-      await deleteDiscountAsync({ storeId, discountId: disc.id });
+      await deleteDiscountAsync({ storePublicId, discountPublicId: disc.publicId });
       toast.success("Discount Deleted", {
         description: `"${disc.title}" has been permanently removed.`,
       });
@@ -105,7 +105,7 @@ export function DiscountsView({ storeId }: DiscountsViewProps) {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <DiscountsHeader storeId={storeId} />
+      <DiscountsHeader storePublicId={storePublicId} />
 
       {/* Main Table Card Container */}
       <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
@@ -126,7 +126,7 @@ export function DiscountsView({ storeId }: DiscountsViewProps) {
           </div>
         ) : (
           <DiscountsTable
-            storeId={storeId}
+            storePublicId={storePublicId}
             discounts={paginatedDiscounts}
             isLoading={isLoading}
             onEdit={handleEditDiscount}

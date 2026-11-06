@@ -11,13 +11,13 @@ import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { UpdateDiscountPayload } from "@/types/discount";
 
 interface DiscountEditViewProps {
-  storeId: string;
-  discountId: string;
+  storePublicId: string;
+  discountPublicId: string;
 }
 
 export function DiscountEditView({
-  storeId,
-  discountId,
+  storePublicId,
+  discountPublicId,
 }: DiscountEditViewProps) {
   const router = useRouter();
   const {
@@ -25,9 +25,9 @@ export function DiscountEditView({
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["stores", storeId, "discounts", discountId],
-    queryFn: () => getDiscountById(storeId, discountId),
-    enabled: Boolean(storeId && discountId),
+    queryKey: ["stores", storePublicId, "discounts", discountPublicId],
+    queryFn: () => getDiscountById(storePublicId, discountPublicId),
+    enabled: Boolean(storePublicId && discountPublicId),
   });
 
   const { mutate: updateDiscount, isPending: isUpdating } = useUpdateDiscount({
@@ -35,7 +35,7 @@ export function DiscountEditView({
       toast.success("Discount Updated", {
         description: `"${updatedDisc.title}" has been updated successfully.`,
       });
-      router.push(`/admin/stores/${storeId}/discounts`);
+      router.push(`/admin/stores/${storePublicId}/discounts`);
     },
     onError: (error) => {
       const detailsMsg =
@@ -52,8 +52,8 @@ export function DiscountEditView({
     const { type: _type, ...updatePayload } =
       rawPayload as UpdateDiscountPayload & { type?: unknown };
     updateDiscount({
-      storeId,
-      discountId,
+      storePublicId,
+      discountPublicId,
       payload: updatePayload as UpdateDiscountPayload,
     });
   };
@@ -100,7 +100,7 @@ export function DiscountEditView({
 
   return (
     <DiscountFormView
-      storeId={storeId}
+      storePublicId={storePublicId}
       initialData={discount}
       onSubmit={handleUpdate}
       isSubmitting={isUpdating}

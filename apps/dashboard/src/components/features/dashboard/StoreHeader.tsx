@@ -14,11 +14,11 @@ import {
 } from "@ordexe/shared/lib/storefront-url";
 
 interface StoreHeaderProps {
-  storeId: string;
+  storePublicId: string;
 }
 
-export function StoreHeader({ storeId }: StoreHeaderProps) {
-  const { store, isLoading } = useStore(storeId);
+export function StoreHeader({ storePublicId }: StoreHeaderProps) {
+  const { store, isLoading } = useStore(storePublicId);
 
   if (isLoading) {
     return (
@@ -101,7 +101,7 @@ export function StoreHeader({ storeId }: StoreHeaderProps) {
           </Button>
         )}
         <Button asChild className="gap-2">
-          <Link href={`/admin/stores/${storeId}/orders/new`}>
+          <Link href={`/admin/stores/${storePublicId}/orders/new`}>
             <Plus className="size-4" />
             <span>Create order</span>
           </Link>

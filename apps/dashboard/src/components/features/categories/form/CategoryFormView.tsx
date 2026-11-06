@@ -20,20 +20,20 @@ export const categoryFormSchema = z.object({
   description: z.string().optional().default(""),
   image: z.string().url("Must be a valid URL").optional().or(z.literal("")),
   isActive: z.boolean().default(true),
-  productIds: z.array(z.string()).default([]),
+  productIds: z.array(z.number()).default([]),
 });
 
 export type CategoryFormValues = z.infer<typeof categoryFormSchema>;
 
 interface CategoryFormViewProps {
-  storeId: string;
+  storePublicId: string;
   initialData?: ProductCategory | null;
   onSubmit?: (payload: CreateCategoryPayload) => void;
   isSubmitting?: boolean;
 }
 
 export function CategoryFormView({
-  storeId,
+  storePublicId,
   initialData,
   onSubmit: externalOnSubmit,
   isSubmitting: externalIsSubmitting,
@@ -46,7 +46,7 @@ export function CategoryFormView({
       toast.success("Category Created", {
         description: `"${newCat.name}" has been added to your catalog.`,
       });
-      router.push(`/admin/stores/${storeId}/categories`);
+      router.push(`/admin/stores/${storePublicId}/categories`);
     },
     onError: (error) => {
       toast.error("Creation Failed", {
@@ -60,7 +60,7 @@ export function CategoryFormView({
       toast.success("Category Saved", {
         description: `"${updatedCat.name}" updates have been saved successfully.`,
       });
-      router.push(`/admin/stores/${storeId}/categories`);
+      router.push(`/admin/stores/${storePublicId}/categories`);
     },
     onError: (error) => {
       toast.error("Save Failed", {
@@ -94,8 +94,8 @@ export function CategoryFormView({
     if (initialData) {
       // If backend returned products relation, extract product ids
       const assignedIds =
-        initialData.products?.map((p: Product | string) =>
-          typeof p === "string" ? p : p.id
+        initialData.products?.map((p: Product | number) =>
+          typeof p === "number" ? p : p.id
         ) || [];
 
       reset({
@@ -122,13 +122,13 @@ export function CategoryFormView({
       externalOnSubmit(payload);
     } else if (isEditing && initialData) {
       updateCategory({
-        storeId,
-        categoryId: initialData.id,
+        storePublicId,
+        categoryPublicId: initialData.publicId,
         payload,
       });
     } else {
       createCategory({
-        storeId,
+        storePublicId,
         payload,
       });
     }
@@ -141,7 +141,7 @@ export function CategoryFormView({
     >
       {/* Top Header Bar */}
       <CategoryFormHeader
-        storeId={storeId}
+        storePublicId={storePublicId}
         isEditing={isEditing}
         isSubmitting={isPending}
       />
@@ -152,7 +152,7 @@ export function CategoryFormView({
       {/* Main Single-Column Stacked Cards */}
       <div className="space-y-6">
         <CategoryBasicCard
-          storeId={storeId}
+          storePublicId={storePublicId}
           isEditing={isEditing}
           register={register}
           setValue={setValue}
@@ -160,7 +160,7 @@ export function CategoryFormView({
           errors={errors}
         />
         <CategoryProductsCard
-          storeId={storeId}
+          storePublicId={storePublicId}
           selectedIds={watch("productIds") || []}
           onChange={(ids) => setValue("productIds", ids, { shouldDirty: true })}
         />

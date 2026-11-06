@@ -7,10 +7,10 @@ import type { DashboardData } from "@/types/dashboard";
 
 /** Tracked stock at 5 or fewer; hidden when nothing is low. */
 export function LowStockCard({
-  storeId,
+  storePublicId,
   data,
 }: {
-  storeId: string;
+  storePublicId: string;
   data: DashboardData;
 }) {
   const { count, items } = data.lowStock;
@@ -31,7 +31,7 @@ export function LowStockCard({
           {items.map((item) => (
             <li key={`${item.productId}-${item.variantName ?? ""}`}>
               <Link
-                href={`/admin/stores/${storeId}/products/${item.productId}`}
+                href={`/admin/stores/${storePublicId}/products/${item.productId}`}
                 className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-muted/50 transition-colors"
               >
                 <span className="min-w-0 truncate text-sm text-foreground">

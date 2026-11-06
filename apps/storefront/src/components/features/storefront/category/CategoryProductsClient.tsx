@@ -61,7 +61,7 @@ export function CategoryProductsClient({
 
   // Find the category info from landing categories if available
   const currentCategory = categories.find(
-    (c) => c.slug === categorySlug || c.id === categorySlug,
+    (c) => c.slug === categorySlug || c.publicId === categorySlug,
   );
   const categoryName = currentCategory?.name || categorySlug.replace(/-/g, " ");
 

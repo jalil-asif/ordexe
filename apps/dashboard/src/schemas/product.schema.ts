@@ -32,8 +32,8 @@ export const createProductSchema = z.object({
       PRODUCT_TYPE.OTHERS,
     ])
     .default(PRODUCT_TYPE.PHYSICAL),
-  categoryId: z.string().optional(),
-  categoryIds: z.array(z.string()).optional(),
+  categoryId: z.number().optional(),
+  categoryIds: z.array(z.number()).optional(),
   sku: z.string().optional(),
   weight: z.coerce.number().min(0).optional(),
 

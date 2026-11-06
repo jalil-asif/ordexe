@@ -35,7 +35,7 @@ import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 interface ProductsTableProps {
-  storeId: string;
+  storePublicId: string;
   products: Product[];
   isLoading: boolean;
   onEdit: (product: Product) => void;
@@ -44,13 +44,13 @@ interface ProductsTableProps {
 }
 
 export function ProductsTable({
-  storeId,
+  storePublicId,
   products,
   isLoading,
   onEdit,
   onDelete,
 }: ProductsTableProps) {
-  const { store } = useStore(storeId);
+  const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
   const { mutate: updateProduct, isPending } = useUpdateProduct({
     onSuccess: (updated) => {
@@ -70,8 +70,8 @@ export function ProductsTable({
 
   const handleToggleSoldOut = (product: Product) => {
     updateProduct({
-      storeId,
-      productId: product.id,
+      storePublicId,
+      productPublicId: product.publicId,
       payload: { isSoldOut: !product.isSoldOut },
     });
   };
@@ -148,7 +148,7 @@ export function ProductsTable({
                   {/* Name + Thumbnail */}
                   <TableCell className="pl-6 py-3.5">
                     <Link
-                      href={`/admin/stores/${storeId}/products/${product.id}`}
+                      href={`/admin/stores/${storePublicId}/products/${product.publicId}`}
                       className="flex items-center gap-3.5 min-w-0 group/link"
                     >
                       <div className="size-10 rounded-full bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0 shadow-2xs group-hover/link:scale-105 transition-transform overflow-hidden">
@@ -271,7 +271,7 @@ export function ProductsTable({
             >
               <div className="flex items-start justify-between gap-3">
                 <Link
-                  href={`/admin/stores/${storeId}/products/${product.id}`}
+                  href={`/admin/stores/${storePublicId}/products/${product.publicId}`}
                   className="flex items-center gap-3.5 min-w-0 flex-1 group/link"
                 >
                   <div className="size-11 rounded-full bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0 shadow-2xs overflow-hidden group-hover/link:scale-105 transition-transform">

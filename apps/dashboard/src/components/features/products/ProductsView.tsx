@@ -24,10 +24,10 @@ import {
 import type { ProductsQuery, Product } from "@ordexe/shared/types/product";
 
 interface ProductsViewProps {
-  storeId: string;
+  storePublicId: string;
 }
 
-export function ProductsView({ storeId }: ProductsViewProps) {
+export function ProductsView({ storePublicId }: ProductsViewProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -172,16 +172,16 @@ export function ProductsView({ storeId }: ProductsViewProps) {
   );
 
   const { products, meta, isLoading, isError } = useProducts(
-    storeId,
+    storePublicId,
     queryParams,
   );
 
-  const { mutate: exportProducts } = useExportProducts(storeId);
+  const { mutate: exportProducts } = useExportProducts(storePublicId);
   const { mutateAsync: importProductsAsync, isPending: isImporting } =
-    useImportProducts(storeId);
-  const { mutate: downloadTemplate } = useDownloadProductTemplate(storeId);
-  const handlePlanLimit = usePlanLimitHandler(storeId);
-  const { canDelete } = useStoreAccess(storeId);
+    useImportProducts(storePublicId);
+  const { mutate: downloadTemplate } = useDownloadProductTemplate(storePublicId);
+  const handlePlanLimit = usePlanLimitHandler(storePublicId);
+  const { canDelete } = useStoreAccess(storePublicId);
 
   // The dialog shows the error inline; a plan limit also offers an upgrade.
   const handleImportFile = async (file: File) => {
@@ -194,11 +194,11 @@ export function ProductsView({ storeId }: ProductsViewProps) {
   };
 
   const handleAddProduct = () => {
-    router.push(`/admin/stores/${storeId}/products/new`);
+    router.push(`/admin/stores/${storePublicId}/products/new`);
   };
 
   const handleEditProduct = (prod: Product) => {
-    router.push(`/admin/stores/${storeId}/products/${prod.id}`);
+    router.push(`/admin/stores/${storePublicId}/products/${prod.publicId}`);
   };
 
   const handleDeleteProduct = (prod: Product) => {
@@ -217,11 +217,11 @@ export function ProductsView({ storeId }: ProductsViewProps) {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <ProductsHeader storeId={storeId} onAddProduct={handleAddProduct} onImport={handleImport} />
+      <ProductsHeader storePublicId={storePublicId} onAddProduct={handleAddProduct} onImport={handleImport} />
 
       {/* Main Table Card Container */}
       <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
-        <ProductsToolbar storeId={storeId} onExportClick={handleExport} />
+        <ProductsToolbar storePublicId={storePublicId} onExportClick={handleExport} />
 
         {isError ? (
           <div className="p-8 text-center bg-destructive/5 text-destructive font-medium text-sm">
@@ -229,7 +229,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
           </div>
         ) : (
           <ProductsTable
-            storeId={storeId}
+            storePublicId={storePublicId}
             products={products}
             isLoading={isLoading}
             onEdit={handleEditProduct}
@@ -242,7 +242,7 @@ export function ProductsView({ storeId }: ProductsViewProps) {
 
       {/* Delete Confirmation Sheet */}
       <ProductDeleteSheet
-        storeId={storeId}
+        storePublicId={storePublicId}
         product={productToDelete}
         open={deleteSheetOpen}
         onOpenChange={setDeleteSheetOpen}

@@ -27,7 +27,7 @@ import {
 } from "@/types/discount";
 
 interface DiscountBasicCardProps {
-  storeId: string;
+  storePublicId: string;
   isEditing?: boolean;
   register: UseFormRegister<DiscountFormValues>;
   setValue: UseFormSetValue<DiscountFormValues>;
@@ -36,7 +36,7 @@ interface DiscountBasicCardProps {
 }
 
 export function DiscountBasicCard({
-  storeId,
+  storePublicId,
   isEditing = false,
   register,
   setValue,
@@ -154,7 +154,7 @@ export function DiscountBasicCard({
             </Label>
             <button
               type="button"
-              onClick={() => generateCode({ storeId })}
+              onClick={() => generateCode({ storePublicId })}
               disabled={isGenerating}
               className="text-xs text-primary font-medium inline-flex items-center gap-1.5 cursor-pointer"
             >

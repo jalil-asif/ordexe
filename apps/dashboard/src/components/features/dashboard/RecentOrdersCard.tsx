@@ -7,18 +7,18 @@ import { Badge } from "@ordexe/ui/components/badge";
 import { Button } from "@ordexe/ui/components/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
 import { formatMoney } from "@ordexe/shared/lib/format";
-import { ORDER_STATUS_COLORS, PAYMENT_STATUS_COLORS } from "@ordexe/shared/types/order";
+import { ORDER_STATUS_COLORS } from "@ordexe/shared/types/order";
 import type { DashboardData } from "@/types/dashboard";
 import { statusLabel } from "./dashboard-format";
 
 export function RecentOrdersCard({
-  storeId,
+  storePublicId,
   data,
 }: {
-  storeId: string;
+  storePublicId: string;
   data: DashboardData;
 }) {
-  const base = `/admin/stores/${storeId}/orders`;
+  const base = `/admin/stores/${storePublicId}/orders`;
 
   return (
     <Card className="md:col-span-2 gap-4">
@@ -55,7 +55,7 @@ export function RecentOrdersCard({
             {data.recentOrders.map((order) => (
               <li key={order.id}>
                 <Link
-                  href={`${base}/${order.id}`}
+                  href={`${base}/${order.publicId}`}
                   className="flex items-center justify-between gap-3 rounded-lg px-2 py-3 hover:bg-muted/50 transition-colors"
                 >
                   <div className="min-w-0">
@@ -75,12 +75,6 @@ export function RecentOrdersCard({
                       className="hidden sm:inline-flex text-[10px]"
                     >
                       {statusLabel(order.status)}
-                    </Badge>
-                    <Badge
-                      variant={PAYMENT_STATUS_COLORS[order.paymentStatus] ?? "outline"}
-                      className="hidden sm:inline-flex text-[10px]"
-                    >
-                      {statusLabel(order.paymentStatus)}
                     </Badge>
                     <span className="w-20 text-right text-sm font-semibold tabular-nums">
                       {formatMoney(order.total, data.currency)}

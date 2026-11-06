@@ -11,7 +11,7 @@ import {
   STOREFRONT_SECTION_TYPE,
   type StorefrontSectionLayout,
 } from "@ordexe/shared/types/storefront";
-import { useDesignStoreId } from "../../store-design-context";
+import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import { LayoutStyleToggle } from "../../shared/LayoutStyleToggle";
 import { CategorySelectField } from "./CategorySelectField";
@@ -23,12 +23,12 @@ interface AddCategorySectionFormProps {
 export function AddCategorySectionForm({
   onClose,
 }: AddCategorySectionFormProps) {
-  const storeId = useDesignStoreId();
-  const [categoryId, setCategoryId] = useState("");
+  const storePublicId = useDesignStorePublicId();
+  const [categoryId, setCategoryId] = useState<number | null>(null);
   const [layout, setLayout] = useState<StorefrontSectionLayout>(STOREFRONT_SECTION_LAYOUT.GRID);
   const [featureProducts, setFeatureProducts] = useState(false);
 
-  const createMutation = useCreateStorefrontSection(storeId, {
+  const createMutation = useCreateStorefrontSection(storePublicId, {
     onSuccess: () => {
       toast.success("Section added to storefront");
       onClose();
@@ -75,7 +75,7 @@ export function AddCategorySectionForm({
             onClick={() =>
               createMutation.mutate({
                 type: STOREFRONT_SECTION_TYPE.PRODUCT_CATEGORY,
-                categoryId,
+                categoryId: categoryId ?? undefined,
                 layout,
                 featureProducts,
                 config: { featureProducts },

@@ -31,14 +31,14 @@ import {
 export type { DiscountFormValues };
 
 interface DiscountFormViewProps {
-  storeId: string;
+  storePublicId: string;
   initialData?: Discount | null;
   onSubmit?: (payload: CreateDiscountPayload) => void;
   isSubmitting?: boolean;
 }
 
 export function DiscountFormView({
-  storeId,
+  storePublicId,
   initialData,
   onSubmit: externalOnSubmit,
   isSubmitting: externalIsSubmitting,
@@ -51,7 +51,7 @@ export function DiscountFormView({
       toast.success("Discount Created", {
         description: `"${newDisc.title}" has been successfully added.`,
       });
-      router.push(`/admin/stores/${storeId}/discounts`);
+      router.push(`/admin/stores/${storePublicId}/discounts`);
     },
     onError: (error) => {
       toast.error("Creation Failed", {
@@ -185,7 +185,7 @@ export function DiscountFormView({
       externalOnSubmit(payload);
     } else {
       createDiscount({
-        storeId,
+        storePublicId,
         payload,
       });
     }
@@ -197,7 +197,7 @@ export function DiscountFormView({
       className="max-w-2xl mx-auto space-y-6 pb-20"
     >
       {/* Top Header Bar */}
-      <DiscountFormHeader storeId={storeId} isSubmitting={isPending} />
+      <DiscountFormHeader storePublicId={storePublicId} isSubmitting={isPending} />
 
       {/* Inline Active Switch matching exact UI screenshot */}
       <DiscountStatusCard setValue={setValue} watch={watch} />
@@ -205,7 +205,7 @@ export function DiscountFormView({
       {/* Main Single-Column Stacked Cards */}
       <div className="space-y-6">
         <DiscountBasicCard
-          storeId={storeId}
+          storePublicId={storePublicId}
           isEditing={isEditing}
           register={register}
           setValue={setValue}
@@ -213,14 +213,14 @@ export function DiscountFormView({
           errors={errors}
         />
         <DiscountValueCard
-          storeId={storeId}
+          storePublicId={storePublicId}
           register={register}
           setValue={setValue}
           watch={watch}
           errors={errors}
         />
         <DiscountRequirementsCard
-          storeId={storeId}
+          storePublicId={storePublicId}
           register={register}
           setValue={setValue}
           watch={watch}

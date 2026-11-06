@@ -7,7 +7,7 @@ import {
   useStorefrontSections,
   useReorderStorefrontSections,
 } from "@/hooks/use-website-design";
-import { useDesignStoreId } from "../store-design-context";
+import { useDesignStorePublicId } from "../store-design-context";
 import { STOREFRONT_SECTION_TYPE } from "@ordexe/shared/types/storefront";
 import type { MoveDirection } from "../shared/ReorderButtons";
 import { AddSectionControl } from "./AddSectionControl";
@@ -22,10 +22,10 @@ import {
 } from "./sections";
 
 export function StorefrontManager() {
-  const storeId = useDesignStoreId();
-  const { sections, isLoading } = useStorefrontSections(storeId);
+  const storePublicId = useDesignStorePublicId();
+  const { sections, isLoading } = useStorefrontSections(storePublicId);
 
-  const reorderMutation = useReorderStorefrontSections(storeId, {
+  const reorderMutation = useReorderStorefrontSections(storePublicId, {
     onError: (err) => toast.error(err.message || "Failed to reorder sections"),
   });
 

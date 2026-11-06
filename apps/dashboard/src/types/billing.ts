@@ -37,7 +37,8 @@ export const SUBSCRIPTION_STATUS_COLORS: Record<SubscriptionStatus, BadgeVariant
 };
 
 export interface StoreSubscriptionSummary {
-  id: string;
+  id: number;
+  publicId: string;
   status: SubscriptionStatus;
   planKey: SubscriptionPlanKey;
   planName: string;

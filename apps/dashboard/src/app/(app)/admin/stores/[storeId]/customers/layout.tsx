@@ -10,10 +10,10 @@ export default async function CustomersLayout({
   children: ReactNode;
   params: Promise<{ storeId: string }>;
 }) {
-  const { storeId } = await params;
+  const { storeId: storePublicId } = await params;
 
   return (
-    <RoleGuard storeId={storeId} requiredRoles={[STORE_ROLE.ADMIN, STORE_ROLE.STAFF]}>
+    <RoleGuard storePublicId={storePublicId} requiredRoles={[STORE_ROLE.ADMIN, STORE_ROLE.STAFF]}>
       {children}
     </RoleGuard>
   );

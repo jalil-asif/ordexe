@@ -8,6 +8,7 @@ import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { Trash2Icon, PlusIcon, MinusIcon, ArrowRightIcon } from "lucide-react";
 import {
   MAX_CART_QUANTITY,
+  useCartHydrated,
   useCartStore,
   useStoreCartItems,
   useStoreCartTotalPrice,
@@ -26,6 +27,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
   const sp = useStorefrontPath();
   const router = useRouter();
   const items = useStoreCartItems(storeSlug);
+  const cartHydrated = useCartHydrated();
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const totalPrice = useStoreCartTotalPrice(storeSlug);
 
@@ -33,7 +35,8 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
     initialData: initialLanding,
   });
 
-  if (isLoading) {
+  // Not "Your shopping bag is empty" before the bag is read.
+  if (isLoading || !cartHydrated) {
     return (
       <div className="min-h-screen bg-background max-w-2xl mx-auto px-4 py-8 space-y-6">
         <Skeleton className="h-16 w-full rounded-2xl" />

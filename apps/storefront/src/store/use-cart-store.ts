@@ -10,16 +10,16 @@ const clampQuantity = (qty: number) => Math.min(MAX_CART_QUANTITY, qty);
 const isLine = (
   item: CartItem,
   storeSlug: string,
-  productId: string,
-  variantId?: string,
+  productId: number,
+  variantId?: number,
 ) =>
   item.storeSlug === storeSlug &&
   item.productId === productId &&
   item.variantId === variantId;
 
 export interface CartItem {
-  productId: string;
-  variantId?: string;
+  productId: number;
+  variantId?: number;
   name: string;
   variantName?: string;
   price: number;
@@ -31,11 +31,11 @@ export interface CartItem {
 interface CartState {
   items: CartItem[];
   addItem: (item: Omit<CartItem, "quantity">, qty?: number) => void;
-  removeItem: (storeSlug: string, productId: string, variantId?: string) => void;
+  removeItem: (storeSlug: string, productId: number, variantId?: number) => void;
   updateQuantity: (
     storeSlug: string,
-    productId: string,
-    variantId: string | undefined,
+    productId: number,
+    variantId: number | undefined,
     qty: number,
   ) => void;
   clearCart: (storeSlug?: string) => void;
@@ -112,20 +112,42 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: "ordexe-cart-storage",
+      // Version 1: product and variant ids are ints. Bags saved earlier hold
+      // the old uuid ids, which checkout would refuse, so they start empty.
+      version: 1,
+      migrate: () => ({ items: [] }),
     }
   )
 );
 
 /**
+ * Whether the bag has been read from this browser's storage. Always false on
+ * the server and in the first client render, so hydration matches: the
+ * server can't see the bag.
+ */
+export function useCartHydrated(): boolean {
+  return React.useSyncExternalStore(
+    (onChange) => useCartStore.persist.onFinishHydration(onChange),
+    () => useCartStore.persist.hasHydrated(),
+    () => false,
+  );
+}
+
+const NO_ITEMS: CartItem[] = [];
+
+/**
  * Memoized Reactive Hooks for React components
  * These prevent Next.js / React 18+ `getSnapshot` infinite loop errors
  * by subscribing only to the stable `state.items` reference.
+ * Empty until the bag is read (see `useCartHydrated`).
  */
 export function useStoreCartItems(storeSlug: string): CartItem[] {
+  const hydrated = useCartHydrated();
   const allItems = useCartStore((state) => state.items);
   return React.useMemo(
-    () => allItems.filter((i) => i.storeSlug === storeSlug),
-    [allItems, storeSlug]
+    () =>
+      hydrated ? allItems.filter((i) => i.storeSlug === storeSlug) : NO_ITEMS,
+    [hydrated, allItems, storeSlug]
   );
 }
 

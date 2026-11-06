@@ -5,26 +5,26 @@ import { createContext, useContext, type PropsWithChildren } from "react";
 const StoreDesignContext = createContext<string | null>(null);
 
 interface StoreDesignProviderProps extends PropsWithChildren {
-  storeId: string;
+  storePublicId: string;
 }
 
 export function StoreDesignProvider({
-  storeId,
+  storePublicId,
   children,
 }: StoreDesignProviderProps) {
   return (
-    <StoreDesignContext.Provider value={storeId}>
+    <StoreDesignContext.Provider value={storePublicId}>
       {children}
     </StoreDesignContext.Provider>
   );
 }
 
-export function useDesignStoreId(): string {
-  const storeId = useContext(StoreDesignContext);
-  if (!storeId) {
+export function useDesignStorePublicId(): string {
+  const storePublicId = useContext(StoreDesignContext);
+  if (!storePublicId) {
     throw new Error(
-      "useDesignStoreId must be used inside <StoreDesignProvider> (rendered by WebsiteDesignLayout)",
+      "useDesignStorePublicId must be used inside <StoreDesignProvider> (rendered by WebsiteDesignLayout)",
     );
   }
-  return storeId;
+  return storePublicId;
 }

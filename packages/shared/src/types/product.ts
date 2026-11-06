@@ -19,6 +19,7 @@ export type ProductType = (typeof PRODUCT_TYPE)[keyof typeof PRODUCT_TYPE];
 
 export interface ProductsQuery {
   search?: string;
+  /** Category ids, comma-separated; "uncategorized" matches none. */
   categoryId?: string;
   visibility?: string;
   type?: string;
@@ -50,8 +51,9 @@ export interface ProductLink {
 }
 
 export interface ProductCategory {
-  id: string;
-  storeId: string;
+  id: number;
+  publicId: string;
+  storeId: number;
   name: string;
   slug: string;
   description?: string;
@@ -61,8 +63,9 @@ export interface ProductCategory {
 }
 
 export interface ProductVariant {
-  id: string;
-  productId: string;
+  id: number;
+  publicId: string;
+  productId: number;
   name: string;
   price: number;
   originalPrice?: number | null;
@@ -74,11 +77,12 @@ export interface ProductVariant {
 }
 
 export interface Product {
-  id: string;
-  storeId: string;
-  categoryId?: string | null;
+  id: number;
+  publicId: string;
+  storeId: number;
+  categoryId?: number | null;
   category?: ProductCategory | null;
-  categoryIds?: string[];
+  categoryIds?: number[];
   categories?: ProductCategory[];
   name: string;
   slug: string;
