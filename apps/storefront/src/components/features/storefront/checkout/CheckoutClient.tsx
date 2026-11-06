@@ -7,7 +7,11 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { Ban, ShoppingBag } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
-import { useCartStore, useStoreCartItems } from "@/store/use-cart-store";
+import {
+  useCartHydrated,
+  useCartStore,
+  useStoreCartItems,
+} from "@/store/use-cart-store";
 import {
   discountQuoteQueryKey,
   usePlaceCheckoutOrder,
@@ -67,6 +71,7 @@ export function CheckoutClient({
   const [isSuccessRedirecting, setIsSuccessRedirecting] = useState(false);
 
   const items = useStoreCartItems(storeSlug);
+  const cartHydrated = useCartHydrated();
   const clearCart = useCartStore((state) => state.clearCart);
 
   const { store, brandColor, isLoading } = usePublicLanding(storeSlug, {
@@ -140,7 +145,8 @@ export function CheckoutClient({
     });
   };
 
-  if (isLoading || isSuccessRedirecting) {
+  // Not "No Items to Checkout" before the bag is read.
+  if (isLoading || isSuccessRedirecting || !cartHydrated) {
     return <CheckoutSkeleton />;
   }
 

@@ -121,15 +121,33 @@ export const useCartStore = create<CartState>()(
 );
 
 /**
+ * Whether the bag has been read from this browser's storage. Always false on
+ * the server and in the first client render, so hydration matches: the
+ * server can't see the bag.
+ */
+export function useCartHydrated(): boolean {
+  return React.useSyncExternalStore(
+    (onChange) => useCartStore.persist.onFinishHydration(onChange),
+    () => useCartStore.persist.hasHydrated(),
+    () => false,
+  );
+}
+
+const NO_ITEMS: CartItem[] = [];
+
+/**
  * Memoized Reactive Hooks for React components
  * These prevent Next.js / React 18+ `getSnapshot` infinite loop errors
  * by subscribing only to the stable `state.items` reference.
+ * Empty until the bag is read (see `useCartHydrated`).
  */
 export function useStoreCartItems(storeSlug: string): CartItem[] {
+  const hydrated = useCartHydrated();
   const allItems = useCartStore((state) => state.items);
   return React.useMemo(
-    () => allItems.filter((i) => i.storeSlug === storeSlug),
-    [allItems, storeSlug]
+    () =>
+      hydrated ? allItems.filter((i) => i.storeSlug === storeSlug) : NO_ITEMS,
+    [hydrated, allItems, storeSlug]
   );
 }
 
