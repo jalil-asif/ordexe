@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { format } from "date-fns";
+import moment from "moment";
 import { useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import type { Customer } from "@ordexe/shared/types/customer";
@@ -266,7 +266,7 @@ export function CustomersTable({
                 <TableCell>{currencySymbol}{Number(customer.totalSpent).toFixed(2)}</TableCell>
                 <TableCell className="text-muted-foreground text-sm text-right pr-4">
                   {customer.lastOrderDate
-                    ? format(new Date(customer.lastOrderDate), "dd MMM yyyy")
+                    ? moment(customer.lastOrderDate).format("DD MMM YYYY")
                     : "Never"}
                 </TableCell>
               </TableRow>

@@ -19,6 +19,7 @@ import {
   PopoverTrigger,
 } from "@ordexe/ui/components/popover";
 import type { DiscountFormValues } from "./DiscountFormView";
+import moment from "moment";
 
 interface DiscountValidityCardProps {
   register?: UseFormRegister<DiscountFormValues>;
@@ -34,13 +35,9 @@ interface DateTimePickerFieldProps {
   hasError?: boolean;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-export const formatLocalIso = (d: Date) =>
-  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-
-const formatTime = (d: Date) =>
-  `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+/** The local date and time, as the form keeps it (no time zone). */
+export const formatLocalIso = (d: moment.MomentInput) =>
+  moment(d).format("YYYY-MM-DDTHH:mm:ss");
 
 function DateTimePickerField({
   value,
@@ -48,22 +45,19 @@ function DateTimePickerField({
   placeholder,
   hasError,
 }: DateTimePickerFieldProps) {
-  const parsedDate = value ? new Date(value) : undefined;
-  const isValidDate = parsedDate && !isNaN(parsedDate.getTime());
-  const displayDate = isValidDate ? parsedDate : undefined;
+  const parsedDate = value ? moment(value) : undefined;
+  const displayDate = parsedDate?.isValid() ? parsedDate : undefined;
 
-  const timeString = displayDate ? formatTime(displayDate) : "12:00:00";
+  const timeString = displayDate ? displayDate.format("HH:mm:ss") : "12:00:00";
 
-  const applyTimeToDate = (baseDate: Date, timeStr: string) => {
+  const applyTimeToDate = (baseDate: moment.MomentInput, timeStr: string) => {
     const [hours, mins, secs = 0] = timeStr.split(":").map(Number);
-    const result = new Date(baseDate);
-    result.setHours(
-      isNaN(hours) ? 12 : hours,
-      isNaN(mins) ? 0 : mins,
-      isNaN(secs) ? 0 : secs,
-      0,
-    );
-    return result;
+    return moment(baseDate).set({
+      hour: isNaN(hours) ? 12 : hours,
+      minute: isNaN(mins) ? 0 : mins,
+      second: isNaN(secs) ? 0 : secs,
+      millisecond: 0,
+    });
   };
 
   const handleDaySelect = (day: Date | undefined) => {
@@ -75,7 +69,7 @@ function DateTimePickerField({
   const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newTime = e.target.value;
     if (newTime) {
-      const baseDate = displayDate || new Date();
+      const baseDate = displayDate ?? moment();
       onChange(formatLocalIso(applyTimeToDate(baseDate, newTime)));
     }
   };
@@ -93,17 +87,8 @@ function DateTimePickerField({
           <CalendarIcon className="mr-2.5 size-4 text-muted-foreground shrink-0" />
           {displayDate ? (
             <span>
-              {displayDate.toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}{" "}
-              at{" "}
-              {displayDate.toLocaleTimeString("en-US", {
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit",
-              })}
+              {displayDate.format("MMM D, YYYY")} at{" "}
+              {displayDate.format("hh:mm:ss A")}
             </span>
           ) : (
             <span>{placeholder || "Pick date and time"}</span>
@@ -116,7 +101,7 @@ function DateTimePickerField({
       >
         <Calendar
           mode="single"
-          selected={displayDate}
+          selected={displayDate?.toDate()}
           onSelect={handleDaySelect}
         />
         <div className="p-3 border-t border-border flex items-center justify-between gap-3 bg-muted/20 rounded-b-2xl">

@@ -27,6 +27,7 @@ import {
   DISCOUNT_MIN_REQUIREMENT,
   DISCOUNT_APPLIES_TO,
 } from "@/types/discount";
+import moment from "moment";
 
 export type { DiscountFormValues };
 
@@ -88,7 +89,7 @@ export function DiscountFormView({
       maxTotalUses: 0,
       limitPerCustomer: false,
       maxUsesPerCustomer: 0,
-      startDate: formatLocalIso(new Date()),
+      startDate: formatLocalIso(moment()),
       hasEndDate: false,
       endDate: "",
     },
@@ -116,11 +117,11 @@ export function DiscountFormView({
         limitPerCustomer: initialData.limitPerCustomer ?? false,
         maxUsesPerCustomer: initialData.maxUsesPerCustomer ?? 0,
         startDate: initialData.startDate
-          ? formatLocalIso(new Date(initialData.startDate))
-          : formatLocalIso(new Date()),
+          ? formatLocalIso(initialData.startDate)
+          : formatLocalIso(moment()),
         hasEndDate: initialData.hasEndDate ?? false,
         endDate: initialData.endDate
-          ? formatLocalIso(new Date(initialData.endDate))
+          ? formatLocalIso(initialData.endDate)
           : "",
       });
     }
@@ -173,11 +174,11 @@ export function DiscountFormView({
       maxUsesPerCustomer: data.limitPerCustomer
         ? data.maxUsesPerCustomer
         : null,
-      startDate: new Date(data.startDate).toISOString(),
+      startDate: moment(data.startDate).toISOString(),
       hasEndDate: data.hasEndDate,
       endDate:
         data.hasEndDate && data.endDate
-          ? new Date(data.endDate).toISOString()
+          ? moment(data.endDate).toISOString()
           : null,
     };
 

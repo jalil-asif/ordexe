@@ -1,6 +1,6 @@
 "use client";
 
-import { format } from "date-fns";
+import moment from "moment";
 import {
   CASH_ON_DELIVERY_LABEL,
   ORDER_STATUS_COLORS,
@@ -108,7 +108,7 @@ export function InvoiceView({ order, backHref }: InvoiceViewProps) {
           </div>
           <div className="text-muted-foreground">Order date</div>
           <div className="font-medium text-foreground">
-            {format(new Date(order.createdAt), "dd MMM yyyy HH:mm")}
+            {moment(order.createdAt).format("DD MMM YYYY HH:mm")}
           </div>
         </div>
 

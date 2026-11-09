@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { format } from "date-fns";
+import moment from "moment";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -153,7 +153,7 @@ export function CustomerDetailView({
           </div>
           <p className="text-sm text-muted-foreground mt-1 ml-10">
             {customer.lastOrderDate
-              ? `Last order ${format(new Date(customer.lastOrderDate), "dd MMM yyyy")}`
+              ? `Last order ${moment(customer.lastOrderDate).format("DD MMM YYYY")}`
               : "No orders yet"}
           </p>
         </div>
@@ -301,7 +301,7 @@ export function CustomerDetailView({
                     Customer since
                   </dt>
                   <dd className="text-lg font-semibold">
-                    {format(new Date(customer.createdAt), "dd MMM yyyy")}
+                    {moment(customer.createdAt).format("DD MMM YYYY")}
                   </dd>
                 </div>
               </dl>
@@ -345,7 +345,7 @@ export function CustomerDetailView({
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          {format(new Date(order.createdAt), "dd MMM yyyy HH:mm")}
+                          {moment(order.createdAt).format("DD MMM YYYY HH:mm")}
                         </p>
                       </div>
                       <div className="font-medium self-start sm:self-auto">

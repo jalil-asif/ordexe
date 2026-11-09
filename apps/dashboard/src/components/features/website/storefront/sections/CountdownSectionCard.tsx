@@ -19,6 +19,7 @@ import {
   type MoveDirection,
 } from "../../shared/ReorderButtons";
 import { AppearanceImageDropzone } from "../../appearance/AppearanceImageDropzone";
+import moment from "moment";
 
 interface CountdownSectionCardProps {
   section: StorefrontSection;
@@ -29,17 +30,10 @@ interface CountdownSectionCardProps {
   onMove: (index: number, direction: MoveDirection) => void;
 }
 
+/** YYYY-MM-DDTHH:mm in local time, as the datetime-local input takes it. */
 function formatForDatetimeLocal(isoString?: string) {
-  if (!isoString) return "";
-  try {
-    const d = new Date(isoString);
-    if (isNaN(d.getTime())) return "";
-    // format as YYYY-MM-DDTHH:mm in local time
-    const pad = (n: number) => n.toString().padStart(2, "0");
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  } catch {
-    return "";
-  }
+  const d = moment(isoString);
+  return isoString && d.isValid() ? d.format("YYYY-MM-DDTHH:mm") : "";
 }
 
 export const CountdownSectionCard = memo(function CountdownSectionCard({
@@ -110,7 +104,7 @@ export const CountdownSectionCard = memo(function CountdownSectionCard({
             onBlur={(e) => {
               const nextVal = e.target.value;
               if (nextVal) {
-                const nextIso = new Date(nextVal).toISOString();
+                const nextIso = moment(nextVal).toISOString();
                 if (nextIso !== currentTargetDate) {
                   updateMutation.mutate({
                     sectionPublicId: section.publicId,

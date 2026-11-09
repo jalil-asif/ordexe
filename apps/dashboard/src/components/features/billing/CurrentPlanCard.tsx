@@ -1,7 +1,5 @@
-import Link from "next/link";
-import { format } from "date-fns";
+import moment from "moment";
 import { Badge } from "@ordexe/ui/components/badge";
-import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent } from "@ordexe/ui/components/card";
 import { formatBillingCycle } from "@/lib/subscription";
 import {
@@ -14,13 +12,11 @@ interface CurrentPlanCardProps {
 }
 
 export function CurrentPlanCard({ subscription }: CurrentPlanCardProps) {
-  const isEnterprise = subscription.planKey === "enterprise";
-
   const rows: [string, string][] = subscription.isFree
     ? [["Price", "Free"]]
     : [
         ["Billing cycle", formatBillingCycle(subscription.billingCycle)],
-        ["Active until", format(new Date(subscription.cycleEndsAt), "dd MMM yyyy")],
+        ["Active until", moment(subscription.cycleEndsAt).format("DD MMM YYYY")],
       ];
 
   return (
@@ -57,12 +53,6 @@ export function CurrentPlanCard({ subscription }: CurrentPlanCardProps) {
               ))}
             </dl>
           </div>
-
-          {isEnterprise && (
-            <Button variant="outline" asChild>
-              <Link href="/contact">Contact your account manager</Link>
-            </Button>
-          )}
         </div>
       </CardContent>
     </Card>

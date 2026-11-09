@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { formatDistanceToNow } from "date-fns";
+import moment from "moment";
 import {
   CheckCircle2,
   ExternalLink,
@@ -214,7 +214,7 @@ function DomainCheckStatus({ domain }: { domain: StoreDomain }) {
           <p className="mt-1">
             We check automatically every few minutes
             {domain.lastCheckedAt &&
-              ` (last checked ${formatDistanceToNow(new Date(domain.lastCheckedAt), { addSuffix: true })})`}
+              ` (last checked ${moment(domain.lastCheckedAt).fromNow()})`}
             . This page updates on its own.
           </p>
         )}

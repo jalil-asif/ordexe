@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { toast } from "sonner";
 import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent } from "@ordexe/ui/components/card";
@@ -21,7 +20,6 @@ import {
   formatCurrency,
   getMaxYearlySavingsPercent,
   getPlanPrice,
-  hasCustomPricing,
   isFreePlan,
 } from "@/lib/subscription";
 import type { StoreSubscriptionSummary } from "@/types/billing";
@@ -152,11 +150,11 @@ function PlanRow({ plan, cycle, subscription, onChoose }: PlanRowProps) {
     plan.key === subscription.planKey &&
     (isFreePlan(plan) || price?.billingCycle === subscription.billingCycle);
 
-  let priceLabel = "Custom pricing";
-  if (isFreePlan(plan)) priceLabel = "Free";
-  else if (price && price.unitPrice !== null) {
+  let priceLabel = "";
+  if (price && price.unitPrice !== null) {
     priceLabel = `${formatCurrency(price.unitPrice)} a ${CYCLE_UNITS[price.billingCycle]}`;
   }
+  if (isFreePlan(plan)) priceLabel = "Free";
 
   return (
     <li className="flex items-center justify-between gap-4 py-4">
@@ -165,11 +163,7 @@ function PlanRow({ plan, cycle, subscription, onChoose }: PlanRowProps) {
         <p className="text-sm text-muted-foreground">{priceLabel}</p>
       </div>
 
-      {hasCustomPricing(plan) ? (
-        <Button variant="outline" size="sm" asChild>
-          <Link href={plan.cta.href}>{plan.cta.label}</Link>
-        </Button>
-      ) : isCurrent ? (
+      {isCurrent ? (
         <Button variant="outline" size="sm" disabled>
           Current plan
         </Button>

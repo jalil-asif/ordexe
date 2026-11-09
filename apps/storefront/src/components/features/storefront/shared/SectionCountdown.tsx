@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { TimerIcon } from "lucide-react";
+import moment from "moment";
 
 interface SectionCountdownProps {
   title?: string | null;
@@ -27,21 +28,23 @@ export function SectionCountdown({
 
   useEffect(() => {
     if (!targetDate) return;
-    const target = new Date(targetDate).getTime();
-    if (isNaN(target)) return;
+    const target = moment(targetDate);
+    if (!target.isValid()) return;
 
     const updateTimer = () => {
-      const now = Date.now();
-      const diff = target - now;
+      const diff = target.diff(moment());
       if (diff <= 0) {
         setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, expired: true });
         return;
       }
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / 1000 / 60) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-      setTimeLeft({ days, hours, minutes, seconds, expired: false });
+      const left = moment.duration(diff);
+      setTimeLeft({
+        days: Math.floor(left.asDays()),
+        hours: left.hours(),
+        minutes: left.minutes(),
+        seconds: left.seconds(),
+        expired: false,
+      });
     };
 
     updateTimer();

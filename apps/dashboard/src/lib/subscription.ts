@@ -39,10 +39,6 @@ export function getPlanPrice(plan: SubscriptionPlan, cycle: BillingCycle) {
   );
 }
 
-export function hasCustomPricing(plan: SubscriptionPlan): boolean {
-  return plan.prices.every((price) => price.unitPrice === null);
-}
-
 export function isFreePlan(plan: SubscriptionPlan): boolean {
   return plan.prices.every((price) => price.unitPrice === 0);
 }

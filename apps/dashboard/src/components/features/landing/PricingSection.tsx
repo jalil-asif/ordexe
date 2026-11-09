@@ -12,7 +12,6 @@ import {
   CardFooter,
 } from "@ordexe/ui/components/card";
 import { Badge } from "@ordexe/ui/components/badge";
-import { cn } from "@ordexe/ui/lib/utils";
 import { BillingCycleToggle } from "./BillingCycleToggle";
 import { ComingSoonBadge } from "@/components/common/coming-soon-badge";
 import { SUBSCRIPTION_PLANS } from "@/data/subscription-plans";
@@ -22,7 +21,6 @@ import {
   getMonthlyEquivalent,
   getPlanHighlights,
   getPlanPrice,
-  hasCustomPricing,
   isFreePlan,
 } from "@/lib/subscription";
 import type { BillingCycle, SubscriptionPlan } from "@/types/subscription";
@@ -54,7 +52,7 @@ export function PricingSection() {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start max-w-3xl mx-auto">
           {SUBSCRIPTION_PLANS.map((plan, index) => (
             <PricingCard
               key={plan.key}
@@ -76,19 +74,10 @@ interface PricingCardProps {
 }
 
 function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
-  const isEnterprise = hasCustomPricing(plan);
   const highlights = getPlanHighlights(plan, previousPlan);
 
   return (
-    <Card
-      className={cn(
-        "flex flex-col h-full",
-        isEnterprise && "bg-zinc-950/80 text-zinc-50 border-zinc-800/60",
-      )}
-    >
-      {isEnterprise && (
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-size-[40px_40px] mask-[radial-gradient(ellipse_at_center,black_30%,transparent_80%)] pointer-events-none" />
-      )}
+    <Card className="flex flex-col h-full">
 
       <CardHeader className="relative z-10">
         <div className="flex items-center gap-3">
@@ -110,12 +99,7 @@ function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
         <p className="text-sm font-semibold mb-5">{plan.description}</p>
 
         {previousPlan && (
-          <p
-            className={cn(
-              "text-sm font-medium mb-3",
-              isEnterprise ? "text-zinc-300" : "text-foreground",
-            )}
-          >
+          <p className="text-sm font-medium mb-3 text-foreground">
             Everything in {previousPlan.name}, plus:
           </p>
         )}
@@ -124,23 +108,10 @@ function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
           {highlights.map(({ label, comingSoon }) => (
             <li
               key={label}
-              className={cn(
-                "flex items-start gap-3 text-sm",
-                isEnterprise ? "text-zinc-300" : "text-muted-foreground",
-              )}
+              className="flex items-start gap-3 text-sm text-muted-foreground"
             >
-              <div
-                className={cn(
-                  "h-4 w-4 rounded-full flex items-center justify-center shrink-0 mt-0.5",
-                  isEnterprise ? "bg-zinc-50" : "bg-green-500",
-                )}
-              >
-                <Check
-                  className={cn(
-                    "h-2.5 w-2.5 stroke-3",
-                    isEnterprise ? "text-zinc-950" : "text-white",
-                  )}
-                />
+              <div className="h-4 w-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-green-500">
+                <Check className="h-2.5 w-2.5 stroke-3 text-white" />
               </div>
               <span>
                 {label}
@@ -152,14 +123,7 @@ function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
       </CardContent>
 
       <CardFooter className="mt-6 relative z-10">
-        <Button
-          asChild
-          variant={isEnterprise ? "default" : "outline"}
-          className={cn(
-            "w-full h-11",
-            isEnterprise && "bg-zinc-50 text-zinc-950 hover:bg-zinc-200",
-          )}
-        >
+        <Button asChild variant="outline" className="w-full h-11">
           <Link href={plan.cta.href}>{plan.cta.label}</Link>
         </Button>
       </CardFooter>
@@ -173,22 +137,7 @@ interface PlanPriceProps {
 }
 
 function PlanPrice({ plan, billingCycle }: PlanPriceProps) {
-  const isEnterprise = hasCustomPricing(plan);
-  const captionClass = cn(
-    "text-xs mt-2",
-    isEnterprise ? "text-zinc-400" : "text-muted-foreground",
-  );
-
-  if (isEnterprise) {
-    return (
-      <>
-        <div className="mt-4 flex items-baseline text-5xl font-semibold tracking-tight">
-          Custom
-        </div>
-        <p className={captionClass}>Tailored pricing for your business</p>
-      </>
-    );
-  }
+  const captionClass = "text-xs mt-2 text-muted-foreground";
 
   if (isFreePlan(plan)) {
     return (

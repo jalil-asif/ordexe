@@ -191,9 +191,6 @@ catalogs:
     clsx:
       specifier: ^2.1.1
       version: 2.1.1
-    date-fns:
-      specifier: ^4.4.0
-      version: 4.4.0
     eslint:
       specifier: ^9
       version: 9.39.4
@@ -209,6 +206,9 @@ catalogs:
     lucide-react:
       specifier: ^1.8.0
       version: 1.8.0
+    moment:
+      specifier: ^2.31.0
+      version: 2.31.0
     next:
       specifier: 16.3.8
       version: 16.3.8
@@ -326,15 +326,15 @@ importers:
       clsx:
         specifier: 'catalog:'
         version: 2.1.1
-      date-fns:
-        specifier: 'catalog:'
-        version: 4.4.0
       isomorphic-dompurify:
         specifier: 'catalog:'
         version: 4.5.0(@noble/hashes@1.8.0)
       lucide-react:
         specifier: 'catalog:'
         version: 1.8.0(react@19.2.4)
+      moment:
+        specifier: 'catalog:'
+        version: 2.31.0
       next:
         specifier: 'catalog:'
         version: 16.3.8(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@20.19.39)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -420,6 +420,9 @@ importers:
       lucide-react:
         specifier: 'catalog:'
         version: 1.8.0(react@19.2.4)
+      moment:
+        specifier: 'catalog:'
+        version: 2.31.0
       next:
         specifier: 'catalog:'
         version: 16.3.8(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@20.19.39)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -469,12 +472,12 @@ importers:
       '@ordexe/ui':
         specifier: workspace:*
         version: link:../ui
-      date-fns:
-        specifier: 'catalog:'
-        version: 4.4.0
       lucide-react:
         specifier: 'catalog:'
         version: 1.8.0(react@19.2.4)
+      moment:
+        specifier: 'catalog:'
+        version: 2.31.0
       sonner:
         specifier: 'catalog:'
         version: 2.0.7(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -4112,6 +4115,9 @@ packages:
 
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
+
+  moment@2.31.0:
+    resolution: {integrity: sha512-0acOTfMiWOheYS4eoWb80yYMb/JLvVv9SHbs2PehaDzfUG0Bw855SKyk0IKTnPGa5+U2bmi3W68l1+sGLX/pvw==}
 
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
@@ -8871,6 +8877,8 @@ snapshots:
       brace-expansion: 1.1.14
 
   minimist@1.2.8: {}
+
+  moment@2.31.0: {}
 
   ms@2.1.3: {}
 

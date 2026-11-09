@@ -1,9 +1,10 @@
 import type { Order } from "@ordexe/shared/types/order";
+import moment from "moment";
 
 /** A customer's orders, newest first (the API returns them unsorted). */
 export function sortOrdersNewestFirst(orders: Order[] | undefined): Order[] {
   return [...(orders ?? [])].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    (a, b) => moment(b.createdAt).diff(a.createdAt),
   );
 }
 

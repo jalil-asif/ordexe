@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { format } from "date-fns";
+import moment from "moment";
 import {
   ArrowLeft,
   MessageCircle,
@@ -119,7 +119,7 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
             </h1>
           </div>
           <p className="text-sm text-muted-foreground ml-12">
-            {format(new Date(order.createdAt), "dd MMM yyyy HH:mm:ss")}
+            {moment(order.createdAt).format("DD MMM YYYY HH:mm:ss")}
           </p>
         </div>
 
@@ -304,10 +304,7 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
                   <span className="text-muted-foreground">Since</span>
                   <span>
                     {order.customer?.createdAt
-                      ? format(
-                          new Date(order.customer.createdAt),
-                          "dd MMM yyyy HH:mm",
-                        )
+                      ? moment(order.customer.createdAt).format("DD MMM YYYY HH:mm")
                       : "-"}
                   </span>
                 </div>

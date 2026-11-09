@@ -8,6 +8,7 @@ import type { StoreAppearance } from "@ordexe/shared/types/storefront";
 import Image from "next/image";
 import { APP_URL } from "@ordexe/shared/lib/constants";
 import { StoreSocialLinks } from "./StoreSocialLinks";
+import moment from "moment";
 
 // Absolute: the storefront may be on a store subdomain or custom domain.
 const SIGNUP_URL = `${APP_URL || "https://ordexe.app"}/signup`;
@@ -53,7 +54,7 @@ export function StorefrontFooter({
         storeName={store.name}
       />
       <p className="font-semibold text-foreground">
-        &copy; {new Date().getFullYear()} - {store.name}
+        &copy; {moment().year()} - {store.name}
       </p>
       {store.showPoweredBy !== false && (
         <a

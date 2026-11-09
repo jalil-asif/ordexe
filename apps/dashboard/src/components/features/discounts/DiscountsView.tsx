@@ -15,6 +15,7 @@ import { useStoreAccess } from "@/hooks/use-store-access";
 import { toast } from "sonner";
 import type { Discount } from "@/types/discount";
 import { DISCOUNT_FILTER_STATUS } from "@/types/discount";
+import moment from "moment";
 
 interface DiscountsViewProps {
   storePublicId: string;
@@ -39,15 +40,15 @@ export function DiscountsView({ storePublicId }: DiscountsViewProps) {
   const { mutateAsync: deleteDiscountAsync } = useDeleteDiscount();
 
   const filteredDiscounts = useMemo(() => {
-    const now = new Date();
+    const now = moment();
 
     const result = discounts.filter((d) => {
-      const startDate = new Date(d.startDate);
-      const endDate = d.endDate ? new Date(d.endDate) : null;
+      const startDate = moment(d.startDate);
+      const endDate = d.endDate ? moment(d.endDate) : null;
       const isCurActive =
         d.isActive &&
-        startDate <= now &&
-        (!d.hasEndDate || !endDate || endDate >= now);
+        startDate.isSameOrBefore(now) &&
+        (!d.hasEndDate || !endDate || endDate.isSameOrAfter(now));
 
       // Status filter
       if (filters.status === DISCOUNT_FILTER_STATUS.ACTIVE) {

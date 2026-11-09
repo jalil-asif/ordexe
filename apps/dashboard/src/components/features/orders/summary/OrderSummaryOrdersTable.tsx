@@ -14,7 +14,7 @@ import {
   OrderSummaryTotals,
   ORDER_STATUS_COLORS,
 } from "@ordexe/shared/types/order";
-import { format } from "date-fns";
+import moment from "moment";
 import Link from "next/link";
 import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
@@ -105,7 +105,7 @@ export function OrderSummaryOrdersTable({
                   </Link>
                 </TableCell>
                 <TableCell className="text-muted-foreground whitespace-nowrap py-2 px-4 text-sm">
-                  {format(new Date(order.createdAt), "MMM d, yyyy")}
+                  {moment(order.createdAt).format("MMM D, YYYY")}
                 </TableCell>
                 <TableCell className="py-2 px-4 text-sm">
                   <div className="font-medium">{order.customerName}</div>

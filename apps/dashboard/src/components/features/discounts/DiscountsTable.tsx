@@ -33,6 +33,7 @@ import {
 } from "@/types/discount";
 import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
+import moment from "moment";
 
 interface DiscountsTableProps {
   storePublicId: string;
@@ -102,9 +103,9 @@ export function DiscountsTable({
 
   // Helper to determine status and render badge
   const renderStatusBadge = (discount: Discount) => {
-    const now = new Date();
-    const startDate = new Date(discount.startDate);
-    const endDate = discount.endDate ? new Date(discount.endDate) : null;
+    const now = moment();
+    const startDate = moment(discount.startDate);
+    const endDate = discount.endDate ? moment(discount.endDate) : null;
 
     if (!discount.isActive) {
       return (
@@ -117,7 +118,7 @@ export function DiscountsTable({
       );
     }
 
-    if (startDate > now) {
+    if (startDate.isAfter(now)) {
       return (
         <Badge
           variant="outline"
@@ -128,7 +129,7 @@ export function DiscountsTable({
       );
     }
 
-    if (discount.hasEndDate && endDate && endDate < now) {
+    if (discount.hasEndDate && endDate && endDate.isBefore(now)) {
       return (
         <Badge
           variant="outline"

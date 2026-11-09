@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Plus } from "lucide-react";
-import { format } from "date-fns";
+import moment from "moment";
 import {
   ORDER_STATUS,
   type Order,
@@ -262,7 +262,7 @@ export function OrdersTable({
                 {currencySymbol}
                 {Number(order.total).toFixed(2)}{" "}
                 {order.createdAt
-                  ? format(new Date(order.createdAt), "dd MMM yyyy HH:mm")
+                  ? moment(order.createdAt).format("DD MMM YYYY HH:mm")
                   : ""}
               </div>
               <div className="flex items-center gap-2 mt-1 flex-wrap">
