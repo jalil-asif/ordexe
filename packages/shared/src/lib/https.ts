@@ -5,53 +5,51 @@ import axios, {
 } from "axios";
 import { internalApiHeaders } from "./internal-api";
 
-export interface ApiErrorDetail {
-  field: string;
-  message: string;
-}
+/** One message per input, e.g. `{ slug: "This slug is taken" }`. */
+export type ApiFieldErrors = Record<string, string>;
 
+/** The API's error body: `{ success: false, message, code }`. */
 export interface ApiErrorPayload {
   success?: boolean;
   code?: string;
-  message?: string;
-  error?: string;
-  detail?: string;
-  status?: number;
-  timestamp?: string;
-  details?: ApiErrorDetail[];
-  [key: string]: unknown;
+  /** A sentence, or one message per field for input errors. */
+  message?: string | ApiFieldErrors;
+  /** Data some errors carry, e.g. a plan limit's numbers. */
+  details?: unknown;
 }
 
-export class ApiError extends Error implements ApiErrorPayload {
-  readonly success?: boolean;
+export class ApiError extends Error {
   readonly code?: string;
   readonly status: number;
-  readonly timestamp?: string;
-  readonly details?: ApiErrorDetail[];
+  /** Set when the API rejected specific fields. */
+  readonly fields?: ApiFieldErrors;
   readonly data?: ApiErrorPayload;
-  [key: string]: unknown;
 
   constructor(payload: ApiErrorPayload = {}, status = 500) {
-    super(payload.message ?? payload.error ?? payload.detail ?? "Unknown Error");
+    const fields = typeof payload.message === "object" ? payload.message : undefined;
+    super(
+      fields
+        ? (Object.values(fields)[0] ?? "The provided data is invalid")
+        : (payload.message as string | undefined) ?? "Unknown Error",
+    );
     this.name = "ApiError";
-    this.status = payload.status ?? status;
-    this.success = payload.success;
+    this.status = status;
     this.code = payload.code;
-    this.timestamp = payload.timestamp;
-    this.details = payload.details;
+    this.fields = fields;
     this.data = payload;
   }
 }
 
 /**
- * Field-level validation messages from the API, one per line, for toast
- * descriptions. Returns undefined when the error carries no details.
+ * The API's field messages, one per line, for toast descriptions. Undefined
+ * for a single field: the error's message already says it.
  */
 export function formatApiErrorDetails(error: unknown): string | undefined {
-  if (!(error instanceof ApiError) || !error.details?.length) return undefined;
+  const fields = error instanceof ApiError ? error.fields : undefined;
+  if (!fields || Object.keys(fields).length < 2) return undefined;
 
-  return error.details
-    .map(({ field, message }) => (field ? `${field}: ${message}` : message))
+  return Object.entries(fields)
+    .map(([field, message]) => (field ? `${field}: ${message}` : message))
     .join("\n");
 }
 
@@ -99,7 +97,7 @@ apiClient.interceptors.response.use(
   async (error: AxiosError<ApiErrorPayload | Blob>) => {
     if (!error.response) {
       return Promise.reject(
-        new ApiError({ message: "Network Error", status: 0 }, 0),
+        new ApiError({ message: "Network Error" }, 0),
       );
     }
 
@@ -115,13 +113,14 @@ apiClient.interceptors.response.use(
 );
 
 /**
- * Generic request function
+ * Generic request function. The API sends `{ success, message, data }`;
+ * this returns `data`. File downloads (blobs) come as they are.
  */
 export async function apiFetch<T>(
   url: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  const response = await apiClient.request<T>({
+  const response = await apiClient.request<{ data: T } | T>({
     url,
     ...options,
   });
@@ -129,8 +128,11 @@ export async function apiFetch<T>(
   if (response.status === 204) {
     return undefined as T;
   }
+  if (options.responseType === "blob") {
+    return response.data as T;
+  }
 
-  return response.data;
+  return (response.data as { data: T }).data;
 }
 
 /**

@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { DiscountFormView } from "./DiscountFormView";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { UpdateDiscountPayload } from "@/types/discount";
+import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
 
 interface DiscountEditViewProps {
   storePublicId: string;
@@ -39,9 +40,7 @@ export function DiscountEditView({
     },
     onError: (error) => {
       const detailsMsg =
-        error.details && error.details.length
-          ? error.details.map((d) => `${d.field}: ${d.message}`).join(", ")
-          : error.message || "Could not update discount.";
+        formatApiErrorDetails(error) ?? (error.message || "Could not update discount.");
       toast.error("Update Failed", {
         description: detailsMsg,
       });

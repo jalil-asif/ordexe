@@ -71,9 +71,9 @@ function DetailsFields({
     save.mutate(details, {
       onSuccess: () => toast.success("Billing details saved"),
       onError: (error) => {
-        const fields = error instanceof ApiError ? error.details : undefined;
-        if (!fields?.length) return toastMutationError(error);
-        setErrors(Object.fromEntries(fields.map((f) => [f.field, f.message])));
+        const fields = error instanceof ApiError ? error.fields : undefined;
+        if (!fields) return toastMutationError(error);
+        setErrors(fields);
       },
     });
   };

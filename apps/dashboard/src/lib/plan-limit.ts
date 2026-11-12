@@ -6,11 +6,7 @@ import type { SubscriptionFeatureKey } from "@/types/subscription";
 
 export { isPlanLimitError };
 
-/**
- * Reads the structured details of a PLAN_LIMIT_REACHED error. They come
- * through the raw payload because `ApiError.details` is typed as a list of
- * field errors.
- */
+/** Reads the structured details of a PLAN_LIMIT_REACHED error. */
 export function getPlanLimitDetails(
   error: unknown,
 ): PlanLimitErrorDetails | null {
