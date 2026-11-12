@@ -16,7 +16,7 @@ import { Button } from "@ordexe/ui/components/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
-import { useExportOrders } from "@/hooks/use-csv";
+import { useExportCsv } from "@/hooks/use-csv";
 
 interface OrdersViewProps {
   storePublicId: string;
@@ -119,10 +119,10 @@ export function OrdersView({ storePublicId }: OrdersViewProps) {
   );
 
   const { data, isLoading, isError } = useOrders(storePublicId, queryParams);
-  const { mutate: exportOrders } = useExportOrders(storePublicId);
+  const { mutate: exportOrders } = useExportCsv(storePublicId, "orders");
 
   const handleExport = () => {
-    exportOrders(queryParams);
+    exportOrders();
   };
 
   return (

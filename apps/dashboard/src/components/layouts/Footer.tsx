@@ -41,6 +41,7 @@ const FOOTER_LINK_GROUPS: FooterLinkGroup[] = [
 const LEGAL_LINKS: FooterLink[] = [
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
+  { label: "Refund Policy", href: "/refund" },
   { label: "Security", href: "/security" },
 ];
 

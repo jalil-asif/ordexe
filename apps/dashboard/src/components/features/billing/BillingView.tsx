@@ -1,15 +1,23 @@
 "use client";
 
+import { Suspense } from "react";
+import moment from "moment";
 import { AlertCircle, RefreshCwIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@ordexe/ui/components/alert";
 import { Button } from "@ordexe/ui/components/button";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { RoleGuard } from "@/components/guards/RoleGuard";
-import { useStoreBilling } from "@/hooks/use-billing";
+import { useRefreshBilling, useStoreBilling } from "@/hooks/use-billing";
+import { useStore } from "@/hooks/use-stores";
 import { STORE_ROLE } from "@/types/team";
+import { BillingDetailsCard } from "./BillingDetailsCard";
 import { ChangePlanCard } from "./ChangePlanCard";
 import { CurrentPlanCard } from "./CurrentPlanCard";
 import { EntitlementsCard } from "./EntitlementsCard";
+import { InvoicesCard } from "./InvoicesCard";
+import { OpenInvoiceCard } from "./OpenInvoiceCard";
+import { PaymentReturnNotice } from "./PaymentReturnNotice";
+import { WalletCard } from "./WalletCard";
 
 export function BillingView({ storePublicId }: { storePublicId: string }) {
   return (
@@ -20,8 +28,9 @@ export function BillingView({ storePublicId }: { storePublicId: string }) {
 }
 
 function BillingContent({ storePublicId }: { storePublicId: string }) {
-  const { data: billing, isLoading, isError, refetch, isRefetching } =
-    useStoreBilling(storePublicId);
+  const { data: billing, isLoading, isRefetching } = useStoreBilling(storePublicId);
+  const refresh = useRefreshBilling(storePublicId);
+  const { store } = useStore(storePublicId);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-20">
@@ -29,14 +38,14 @@ function BillingContent({ storePublicId }: { storePublicId: string }) {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Billing</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Your plan and usage.
+            Your plan, payments and wallet.
           </p>
         </div>
         <Button
           variant="outline"
           size="sm"
           className="gap-2 self-start sm:self-auto"
-          onClick={() => refetch()}
+          onClick={() => refresh()}
           disabled={isRefetching}
         >
           <RefreshCwIcon className={`size-4 ${isRefetching ? "animate-spin" : ""}`} />
@@ -44,12 +53,18 @@ function BillingContent({ storePublicId }: { storePublicId: string }) {
         </Button>
       </div>
 
+      {/* useSearchParams needs a Suspense boundary. */}
+      <Suspense>
+        <PaymentReturnNotice storePublicId={storePublicId} />
+      </Suspense>
+
       {isLoading ? (
         <div className="space-y-6">
           <Skeleton className="h-48 rounded-2xl" />
           <Skeleton className="h-75 rounded-2xl" />
         </div>
-      ) : isError || !billing ? (
+      ) : !billing ? (
+        // Only with nothing to show: a failed refresh keeps the last data.
         <Alert variant="destructive">
           <AlertCircle />
           <AlertTitle>Billing details could not be loaded</AlertTitle>
@@ -57,17 +72,31 @@ function BillingContent({ storePublicId }: { storePublicId: string }) {
         </Alert>
       ) : (
         <>
-          <CurrentPlanCard subscription={billing.subscription} />
+          <CurrentPlanCard
+            storePublicId={storePublicId}
+            billing={billing}
+            locked={Boolean(store?.deleteAt)}
+          />
+          {billing.openInvoice && (
+            <OpenInvoiceCard storePublicId={storePublicId} invoice={billing.openInvoice} />
+          )}
           <ChangePlanCard
             storePublicId={storePublicId}
-            subscription={billing.subscription}
+            billing={billing}
+            lockedReason={lockedReason(store?.deleteAt ?? null)}
           />
-          <EntitlementsCard
-            entitlements={billing.entitlements}
-            usage={billing.usage}
-          />
+          <WalletCard storePublicId={storePublicId} />
+          <InvoicesCard storePublicId={storePublicId} />
+          <BillingDetailsCard storePublicId={storePublicId} />
+          <EntitlementsCard entitlements={billing.entitlements} usage={billing.usage} />
         </>
       )}
     </div>
   );
+}
+
+/** Mirrors the API: only a scheduled deletion stops plan changes. */
+function lockedReason(deleteAt: string | null): string | null {
+  if (!deleteAt) return null;
+  return `This store is scheduled for deletion on ${moment(deleteAt).format("D MMM YYYY")}. Undo the deletion in Settings to change your plan.`;
 }

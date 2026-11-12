@@ -10,10 +10,8 @@ import { ProductDeleteSheet } from "./ProductDeleteSheet";
 import { CsvImportDialog } from "../csv/CsvImportDialog";
 import { useProducts } from "@/hooks/use-products";
 import { useStoreAccess } from "@/hooks/use-store-access";
-import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import {
-  useExportProducts,
-  useImportProducts,
+  useExportCsv,
   useDownloadProductTemplate,
 } from "@/hooks/use-csv";
 import {
@@ -176,22 +174,9 @@ export function ProductsView({ storePublicId }: ProductsViewProps) {
     queryParams,
   );
 
-  const { mutate: exportProducts } = useExportProducts(storePublicId);
-  const { mutateAsync: importProductsAsync, isPending: isImporting } =
-    useImportProducts(storePublicId);
+  const { mutate: exportProducts } = useExportCsv(storePublicId, "products");
   const { mutate: downloadTemplate } = useDownloadProductTemplate(storePublicId);
-  const handlePlanLimit = usePlanLimitHandler(storePublicId);
   const { canDelete } = useStoreAccess(storePublicId);
-
-  // The dialog shows the error inline; a plan limit also offers an upgrade.
-  const handleImportFile = async (file: File) => {
-    try {
-      return await importProductsAsync(file);
-    } catch (error) {
-      handlePlanLimit(error);
-      throw error;
-    }
-  };
 
   const handleAddProduct = () => {
     router.push(`/admin/stores/${storePublicId}/products/new`);
@@ -211,7 +196,7 @@ export function ProductsView({ storePublicId }: ProductsViewProps) {
   };
 
   const handleExport = () => {
-    exportProducts(queryParams);
+    exportProducts();
   };
 
   return (
@@ -250,14 +235,14 @@ export function ProductsView({ storePublicId }: ProductsViewProps) {
 
       {/* CSV Import Dialog */}
       <CsvImportDialog
+        storePublicId={storePublicId}
+        type="products"
         open={importDialogOpen}
         onOpenChange={setImportDialogOpen}
         title="Import Products"
         description="Upload a CSV file to import products and variants."
-        templateFileName="products-template.csv"
+        templateFileName="products-example.csv"
         onDownloadTemplate={() => downloadTemplate()}
-        onImport={handleImportFile}
-        isPending={isImporting}
       />
     </div>
   );

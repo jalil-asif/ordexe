@@ -83,7 +83,7 @@ function handleApex(pathname: string, search: string, method: string) {
     const rest = pathname.slice(first.length + 1) || "/";
     return redirectTo(storeOrigin(`${first}.${ROOT_DOMAIN}`), rest, search, method);
   }
-  return redirectTo(new URL(APP_URL || "http://localhost:3000").origin, pathname, search, method);
+  return redirectTo(new URL(APP_URL).origin, pathname, search, method);
 }
 
 /** Store hosts are HTTPS in production; in development keep this app's port. */

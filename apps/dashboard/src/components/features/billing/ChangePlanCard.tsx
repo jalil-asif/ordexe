@@ -1,71 +1,48 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent } from "@ordexe/ui/components/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@ordexe/ui/components/dialog";
 import { BillingCycleToggle } from "@/components/features/landing/BillingCycleToggle";
 import { SUBSCRIPTION_PLANS } from "@/data/subscription-plans";
-import { useSubscribeToPlan } from "@/hooks/use-billing";
-import { toastMutationError } from "@/lib/mutation-errors";
 import {
+  BILLING_PERIODS,
   formatCurrency,
   getMaxYearlySavingsPercent,
   getPlanPrice,
   isFreePlan,
 } from "@/lib/subscription";
-import type { StoreSubscriptionSummary } from "@/types/billing";
+import type { PlanChoicePayload } from "@/services/billing.service";
+import type { StoreBilling } from "@/types/billing";
 import type { BillingCycle, SubscriptionPlan } from "@/types/subscription";
+import { MoveToBasicDialog } from "./MoveToBasicDialog";
+import { PlanChangeDialog } from "./PlanChangeDialog";
 
 const MAX_YEARLY_SAVINGS = getMaxYearlySavingsPercent(SUBSCRIPTION_PLANS);
 
 const CYCLE_UNITS: Record<BillingCycle, string> = {
-  monthly: "month",
-  yearly: "year",
+  monthly: `month (${BILLING_PERIODS.monthly})`,
+  yearly: `year (${BILLING_PERIODS.yearly})`,
 };
-
-interface PlanChoice {
-  plan: SubscriptionPlan;
-  cycle: BillingCycle;
-}
 
 interface ChangePlanCardProps {
   storePublicId: string;
-  subscription: StoreSubscriptionSummary;
+  billing: StoreBilling;
+  /** Why plan changes are blocked now, if they are. */
+  lockedReason: string | null;
 }
 
 /**
- * Switches the store's plan. No payment is taken yet: a paid plan starts at
- * once and lasts one billing cycle, then the store moves back to Basic.
+ * Buys, renews, upgrades or downgrades: the dialog shows the API's price for
+ * the change, then pays it. Choosing Basic moves there now, with credit.
  */
-export function ChangePlanCard({ storePublicId, subscription }: ChangePlanCardProps) {
+export function ChangePlanCard({ storePublicId, billing, lockedReason }: ChangePlanCardProps) {
+  const { subscription } = billing;
   const [cycle, setCycle] = useState<BillingCycle>(
     subscription.isFree ? "monthly" : subscription.billingCycle,
   );
-  const [choice, setChoice] = useState<PlanChoice | null>(null);
-  const subscribe = useSubscribeToPlan(storePublicId);
-
-  const confirmChoice = () => {
-    if (!choice) return;
-    subscribe.mutate(
-      { planKey: choice.plan.key, billingCycle: choice.cycle },
-      {
-        onSuccess: () => {
-          toast.success(`Your store is on ${choice.plan.name}`);
-          setChoice(null);
-        },
-        onError: toastMutationError,
-      },
-    );
-  };
+  const [choice, setChoice] = useState<PlanChoicePayload | null>(null);
+  const [movingToBasic, setMovingToBasic] = useState(false);
 
   return (
     <Card>
@@ -74,8 +51,8 @@ export function ChangePlanCard({ storePublicId, subscription }: ChangePlanCardPr
           <div>
             <h3 className="text-base font-semibold text-foreground">Change plan</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              No payment is needed for now. A paid plan lasts one billing
-              cycle, then your store moves back to Basic.
+              {lockedReason ??
+                "Your wallet credit is used first. Renewing early adds time after your current period."}
             </p>
           </div>
           <BillingCycleToggle
@@ -92,46 +69,29 @@ export function ChangePlanCard({ storePublicId, subscription }: ChangePlanCardPr
               key={plan.key}
               plan={plan}
               cycle={cycle}
-              subscription={subscription}
-              onChoose={(planCycle) => setChoice({ plan, cycle: planCycle })}
+              billing={billing}
+              disabled={lockedReason !== null}
+              onChoose={(planCycle) =>
+                isFreePlan(plan)
+                  ? setMovingToBasic(true)
+                  : setChoice({ planKey: plan.key, billingCycle: planCycle })
+              }
             />
           ))}
         </ul>
       </CardContent>
 
-      <Dialog
-        open={choice !== null}
-        onOpenChange={(open) => {
-          if (!open && !subscribe.isPending) setChoice(null);
-        }}
-      >
-        <DialogContent className="sm:max-w-md">
-          {choice && (
-            <>
-              <DialogHeader>
-                <DialogTitle>Switch to {choice.plan.name}?</DialogTitle>
-                <DialogDescription>
-                  {describeChoice(choice, subscription)}
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onClick={() => setChoice(null)}
-                  disabled={subscribe.isPending}
-                >
-                  Cancel
-                </Button>
-                <Button onClick={confirmChoice} disabled={subscribe.isPending}>
-                  {subscribe.isPending
-                    ? "Switching..."
-                    : `Switch to ${choice.plan.name}`}
-                </Button>
-              </DialogFooter>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      <PlanChangeDialog
+        storePublicId={storePublicId}
+        choice={choice}
+        onClose={() => setChoice(null)}
+      />
+      <MoveToBasicDialog
+        storePublicId={storePublicId}
+        planName={subscription.planName}
+        open={movingToBasic}
+        onClose={() => setMovingToBasic(false)}
+      />
     </Card>
   );
 }
@@ -139,11 +99,13 @@ export function ChangePlanCard({ storePublicId, subscription }: ChangePlanCardPr
 interface PlanRowProps {
   plan: SubscriptionPlan;
   cycle: BillingCycle;
-  subscription: StoreSubscriptionSummary;
+  billing: StoreBilling;
+  disabled: boolean;
   onChoose: (cycle: BillingCycle) => void;
 }
 
-function PlanRow({ plan, cycle, subscription, onChoose }: PlanRowProps) {
+function PlanRow({ plan, cycle, billing, disabled, onChoose }: PlanRowProps) {
+  const { subscription } = billing;
   // Plans without a yearly price (Basic) fall back to monthly.
   const price = getPlanPrice(plan, cycle);
   const isCurrent =
@@ -156,36 +118,29 @@ function PlanRow({ plan, cycle, subscription, onChoose }: PlanRowProps) {
   }
   if (isFreePlan(plan)) priceLabel = "Free";
 
+  let action = "Choose";
+  if (isCurrent) action = "Renew early";
+  if (isFreePlan(plan)) action = "Move to Basic";
+
   return (
     <li className="flex items-center justify-between gap-4 py-4">
       <div className="min-w-0">
-        <p className="font-medium text-foreground">{plan.name}</p>
+        <p className="font-medium text-foreground">
+          {plan.name}
+          {isCurrent && <span className="ml-2 text-xs text-muted-foreground">Current plan</span>}
+        </p>
         <p className="text-sm text-muted-foreground">{priceLabel}</p>
       </div>
-
-      {isCurrent ? (
-        <Button variant="outline" size="sm" disabled>
-          Current plan
-        </Button>
-      ) : (
-        <Button size="sm" onClick={() => price && onChoose(price.billingCycle)}>
-          Switch
+      {!(isCurrent && isFreePlan(plan)) && (
+        <Button
+          size="sm"
+          variant={isCurrent || isFreePlan(plan) ? "outline" : "default"}
+          disabled={disabled || (isFreePlan(plan) && subscription.isFree)}
+          onClick={() => price && onChoose(price.billingCycle)}
+        >
+          {action}
         </Button>
       )}
     </li>
   );
-}
-
-function describeChoice(
-  { plan, cycle }: PlanChoice,
-  subscription: StoreSubscriptionSummary,
-): string {
-  if (isFreePlan(plan)) {
-    return "Your store moves to Basic now, and the features and limits of your current plan end right away.";
-  }
-  const unit = CYCLE_UNITS[cycle];
-  if (plan.key === subscription.planKey) {
-    return `Your ${plan.name} plan is extended by one ${unit} from its current end date. No payment is needed.`;
-  }
-  return `Your store moves to ${plan.name} now, for one ${unit}. No payment is needed.`;
 }

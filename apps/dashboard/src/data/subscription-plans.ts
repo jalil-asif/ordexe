@@ -131,4 +131,25 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     isPopular: true,
     cta: { label: "Get started with Business", href: "/signup" },
   },
+  {
+    key: "ultimate",
+    name: "Ultimate",
+    description: "For larger teams that want a dedicated account manager",
+    prices: [
+      { billingCycle: "monthly", unitPrice: 3999 },
+      { billingCycle: "yearly", unitPrice: 35988 },
+    ],
+    features: {
+      "max-orders": { limit: UNLIMITED_LIMIT },
+      "max-images": { limit: UNLIMITED_LIMIT },
+      "custom-domain": { enabled: true },
+      "whatsapp-automation": { enabled: true },
+      "branding-removal": { enabled: true },
+      "multiple-stores": { enabled: true },
+      "max-staff-accounts": { limit: 20 },
+      "dedicated-account-manager": { enabled: true },
+      "csv-import-export": { enabled: true },
+    },
+    cta: { label: "Get started with Ultimate", href: "/signup" },
+  },
 ];

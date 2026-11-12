@@ -126,6 +126,7 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
         sortOrder: product.sortOrder ?? 0,
         variants:
           product.variants?.map((v) => ({
+            id: v.id,
             name: v.name,
             price: Number(v.price) || 0,
             originalPrice: v.originalPrice ? Number(v.originalPrice) : null,

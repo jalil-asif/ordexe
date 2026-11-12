@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
 import { cn } from "@ordexe/ui/lib/utils";
+import { formatNumber } from "@ordexe/shared/lib/format";
 import { ORDER_STATUS, type OrderStatus } from "@ordexe/shared/types/order";
 import type { DashboardData } from "@/types/dashboard";
 
@@ -64,8 +65,8 @@ export function OpenOrdersCard({
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">Orders this month</span>
             <span className="font-medium tabular-nums">
-              {used.toLocaleString("en-US")}
-              {limit !== null && ` / ${limit.toLocaleString("en-US")}`}
+              {formatNumber(used)}
+              {limit !== null && ` / ${formatNumber(limit)}`}
             </span>
           </div>
           {limit !== null ? (

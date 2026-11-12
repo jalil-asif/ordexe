@@ -14,6 +14,7 @@ import {
   SidebarTrigger,
 } from "@ordexe/ui/components/sidebar";
 import { PropsWithChildren } from "react";
+import { StoreBanners } from "@/components/features/billing/StoreBanners";
 
 export default function StoreDashboardLayout({ children }: PropsWithChildren) {
   return (
@@ -40,7 +41,10 @@ export default function StoreDashboardLayout({ children }: PropsWithChildren) {
             </Breadcrumb>
           </div>
         </header>
-        <div className="px-6 pb-12 max-w-6xl w-full mx-auto">{children}</div>
+        <div className="px-6 pb-12 max-w-6xl w-full mx-auto">
+          <StoreBanners />
+          {children}
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );

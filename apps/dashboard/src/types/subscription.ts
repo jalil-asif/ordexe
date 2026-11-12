@@ -7,7 +7,7 @@
 
 export type BillingCycle = "monthly" | "yearly";
 
-export type SubscriptionPlanKey = "basic" | "business";
+export type SubscriptionPlanKey = "basic" | "business" | "ultimate";
 
 export type SubscriptionFeatureKey =
   | "max-orders"

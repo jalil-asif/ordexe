@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter, DM_Sans } from "next/font/google";
 import "./globals.css";
+import { APP_URL } from "@ordexe/shared/lib/constants";
 import { cn } from "@ordexe/ui/lib/utils";
 import { Toaster } from "@ordexe/ui/components/sonner";
 import { TooltipProvider } from "@ordexe/ui/components/tooltip";
@@ -31,7 +32,7 @@ const previewImage = {
 
 // Store pages set their own openGraph, which replaces this one.
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  metadataBase: new URL(APP_URL),
   title,
   description,
   icons: {

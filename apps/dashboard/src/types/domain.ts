@@ -27,7 +27,7 @@ export const DOMAIN_STATUS_COLORS: Record<
 
 export interface DnsRecordInstruction {
   type: "CNAME" | "TXT";
-  /** Host/name field at the DNS provider ("www", "@", "_cf-custom-hostname.www"). */
+  /** Host/name field at the DNS provider ("www", "@", "_ordexe-verification.www"). */
   name: string;
   value: string;
   purpose: "routing" | "ownership";

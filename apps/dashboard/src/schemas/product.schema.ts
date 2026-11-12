@@ -12,6 +12,8 @@ export const productLinkSchema = z.object({
 });
 
 export const productVariantSchema = z.object({
+  /** A saved variant's id: the API keeps the variants that send one, creates the rest. */
+  id: z.number().int().optional(),
   name: z.string().min(1, "Variant name is required"),
   price: z.coerce.number().min(0, "Price must be at least 0"),
   originalPrice: z.coerce.number().min(0).optional().nullable(),

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
 import { cn } from "@ordexe/ui/lib/utils";
-import { formatMoney } from "@ordexe/shared/lib/format";
+import { formatMoney, formatNumber } from "@ordexe/shared/lib/format";
 import type { DashboardData } from "@/types/dashboard";
 import { shortDay, weekday } from "./dashboard-format";
 
@@ -42,7 +42,7 @@ export function SalesChart({ data }: { data: DashboardData }) {
           ) : (
             <>
               {shortDay(data.from)} – {shortDay(data.to)} ·{" "}
-              {itemsSold.toLocaleString("en-US")}{" "}
+              {formatNumber(itemsSold)}{" "}
               {itemsSold === 1 ? "item" : "items"} sold
             </>
           )}

@@ -52,7 +52,7 @@ export function PricingSection() {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start max-w-3xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start max-w-5xl mx-auto">
           {SUBSCRIPTION_PLANS.map((plan, index) => (
             <PricingCard
               key={plan.key}
@@ -62,6 +62,15 @@ export function PricingSection() {
             />
           ))}
         </div>
+
+        <p className="mt-8 max-w-3xl mx-auto text-center text-xs leading-relaxed text-muted-foreground">
+          Monthly = 30 days, yearly = 365 days. A 2–3.3% processing charge is
+          added on the payment page, depending on the method. No automatic
+          renewals: we email an invoice before your plan ends.{" "}
+          <Link href="/refund" className="underline hover:text-foreground">
+            Refund policy
+          </Link>
+        </p>
       </div>
     </>
   );

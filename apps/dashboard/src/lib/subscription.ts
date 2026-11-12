@@ -1,3 +1,4 @@
+import { formatNumber } from "@ordexe/shared/lib/format";
 import {
   SUBSCRIPTION_CURRENCY,
   SUBSCRIPTION_FEATURES,
@@ -13,12 +14,9 @@ import type {
 
 const MONTHS_PER_YEAR = 12;
 
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  maximumFractionDigits: 0,
-});
-
+/** Plan prices, in whole taka: 1999 → "৳1,999". Invoice amounts use formatMoney (@ordexe/shared). */
 export function formatCurrency(amount: number): string {
-  return `${SUBSCRIPTION_CURRENCY.symbol}${currencyFormatter.format(amount)}`;
+  return `${SUBSCRIPTION_CURRENCY.symbol}${formatNumber(Math.round(amount))}`;
 }
 
 export function isUnlimited(limit: number): boolean {
@@ -84,7 +82,7 @@ function formatCountLimit(
   if (isUnlimited(limit)) return `Unlimited ${feature.unit.plural}`;
 
   const unit = limit === 1 ? feature.unit.singular : feature.unit.plural;
-  return `${currencyFormatter.format(limit)} ${unit}`;
+  return `${formatNumber(limit)} ${unit}`;
 }
 
 /**
@@ -113,7 +111,7 @@ export function getComparisonValue(
   if (isLimitConfig(config)) {
     return isUnlimited(config.limit)
       ? "Unlimited"
-      : currencyFormatter.format(config.limit);
+      : formatNumber(config.limit);
   }
 
   return config.enabled;
@@ -172,8 +170,9 @@ export function formatBillingCycle(cycle: BillingCycle): string {
   return BILLING_CYCLE_LABELS[cycle] ?? cycle;
 }
 
-/** Formats an API decimal string such as "1999.00". */
-export function formatAmount(amount: string | number | null): string {
-  if (amount === null) return "Custom";
-  return formatCurrency(Number(amount));
-}
+/** A billing period's length: fixed days, not calendar months or years. */
+export const BILLING_PERIODS: Record<BillingCycle, string> = {
+  monthly: "30 days",
+  yearly: "365 days",
+};
+

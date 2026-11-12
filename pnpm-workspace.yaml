@@ -33,6 +33,7 @@ catalog:
   shadcn: ^4.2.0
   "@tailwindcss/typography": ^0.5.20
   moment: ^2.31.0
+  numbro: ^2.5.0
   eslint: ^9
   eslint-config-next: 16.3.8
   eslint-plugin-unused-imports: ^4.4.1

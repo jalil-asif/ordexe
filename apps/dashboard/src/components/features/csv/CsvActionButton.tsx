@@ -1,8 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, Lock, Upload } from "lucide-react";
+import { Download, History, Lock, Upload } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ordexe/ui/components/tooltip";
 import { useFeatureEnabled } from "@/hooks/use-billing";
@@ -10,7 +11,7 @@ import { useStoreMemberRole } from "@/hooks/use-team";
 import { cn } from "@ordexe/ui/lib/utils";
 import { STORE_ROLE } from "@/types/team";
 
-type CsvAction = "import" | "export";
+type CsvAction = "import" | "export" | "history";
 
 interface CsvActionButtonProps {
   storePublicId: string;
@@ -22,11 +23,12 @@ interface CsvActionButtonProps {
 const LABELS: Record<CsvAction, { label: string; icon: ReactNode }> = {
   import: { label: "Import", icon: <Upload className="size-3.5" /> },
   export: { label: "Export", icon: <Download className="size-3.5" /> },
+  history: { label: "History", icon: <History className="size-3.5" /> },
 };
 
 /**
- * Import/Export button gated like the API: exports are admin-only, imports
- * admin or staff, and both need a plan with CSV import & export. Hidden for
+ * Import/Export button (or the History link) gated like the API: exports are
+ * admin-only, imports and history admin or staff, and both need a plan with CSV import & export. Hidden for
  * roles without access; locked on plans without it (admins can open the plan).
  */
 export function CsvActionButton({
@@ -46,6 +48,18 @@ export function CsvActionButton({
   if (!allowedByRole) return null;
 
   const { label, icon } = LABELS[action];
+
+  // The last 7 days' imports and exports; open on any plan.
+  if (action === "history") {
+    return (
+      <Button variant="ghost" size="sm" asChild className={cn("gap-1.5", className)}>
+        <Link href={`/admin/stores/${storePublicId}/imports`}>
+          {icon}
+          <span>{label}</span>
+        </Link>
+      </Button>
+    );
+  }
 
   // Enabled while entitlements load; the API enforces the plan either way.
   if (csvEnabled !== false) {
