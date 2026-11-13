@@ -12,7 +12,12 @@ import { useStoreAccess } from "@/hooks/use-store-access";
 import { useAuth } from "@/hooks/use-auth";
 import { useMakeStoreLive, useStore, useStoreDeletionActions } from "@/hooks/use-stores";
 import { toastMutationError } from "@/lib/mutation-errors";
-import { daysLeft as daysUntil, describePauses, URGENT_DAYS } from "@/lib/subscription";
+import {
+  daysLeft as daysUntil,
+  describePauses,
+  RENEWAL_DAYS,
+  URGENT_DAYS,
+} from "@/lib/subscription";
 import type { UserStore } from "@/types/user";
 
 /** Shown on every page of a store: deletion, pause or plan-ending notice, in that order. */
@@ -118,7 +123,8 @@ function RenewalBanner({ storePublicId }: { storePublicId: string }) {
   const { data } = useStoreEntitlements(storePublicId);
   const { isOwner } = useStoreAccess(storePublicId);
   const plan = data?.plan;
-  if (!plan?.endsAt || !(plan.renewalDue || plan.pauses)) return null;
+  // A paid plan in its last days, renewed or cancelled.
+  if (!plan?.endsAt || daysUntil(plan.endsAt) > RENEWAL_DAYS) return null;
 
   const endsAt = moment(plan.endsAt);
   const daysLeft = daysUntil(plan.endsAt);
@@ -140,7 +146,7 @@ function RenewalBanner({ storePublicId }: { storePublicId: string }) {
       <AlertDescription>
         <p>
           {message}
-          {plan.pauses && ` ${describePauses(plan.pauses, "then")}`}
+          {` ${describePauses(plan.pauses, "then")}`}
         </p>
         {isOwner && (
           <Button size="sm" className="mt-3" asChild>

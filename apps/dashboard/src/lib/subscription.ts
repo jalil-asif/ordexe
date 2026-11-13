@@ -87,21 +87,16 @@ export function groupFeaturesByCategory(features: SubscriptionFeature[]) {
 /*                         Catalog, checkout & plan intent                    */
 /* -------------------------------------------------------------------------- */
 
-/** e.g. "2 team members will be paused then. 1 other store will be paused on 22 Nov 2026." */
-export function describePauses(pauses: PlanPauses, when: string) {
-  const notes: string[] = [];
+/** e.g. "Anything beyond the Basic plan will be paused then. 1 other store will be paused on 25 Nov 2026." */
+export function describePauses(pauses: PlanPauses | null, when: string) {
+  let text = `Anything beyond the Basic plan will be paused ${when}.`;
 
-  if (pauses.members > 0) {
-    const members = pauses.members === 1 ? "1 team member" : `${pauses.members} team members`;
-    notes.push(`${members} will be paused ${when}.`);
-  }
-
-  if (pauses.stores > 0) {
+  if (pauses && pauses.stores > 0) {
     const stores = pauses.stores === 1 ? "1 other store" : `${pauses.stores} other stores`;
-    notes.push(`${stores} will be paused on ${moment(pauses.storesOn).format("D MMM YYYY")}.`);
+    text += ` ${stores} will be paused on ${moment(pauses.storesOn).format("D MMM YYYY")}.`;
   }
 
-  return notes.join(" ");
+  return text;
 }
 
 /** A billing period's length: fixed days, not calendar months or years. */
