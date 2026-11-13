@@ -38,7 +38,7 @@ export const updateCustomer = async (
     notes?: string;
   }
 ) => {
-  return api.patch<Customer>(`/stores/${storePublicId}/customers/${customerPublicId}`, payload);
+  return api.patch(`/stores/${storePublicId}/customers/${customerPublicId}`, payload);
 };
 
 export const createCustomer = async (

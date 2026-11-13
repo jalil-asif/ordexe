@@ -23,7 +23,7 @@ import {
   useStoreDomain,
   useVerifyStoreDomain,
 } from "@/hooks/use-domains";
-import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
+import { usePlanLimitHandler, useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 import {
   DOMAIN_STATUS,
   DOMAIN_STATUS_COLORS,
@@ -73,6 +73,7 @@ export function CustomDomainCard({ storePublicId }: { storePublicId: string }) {
 }
 
 function UpgradePrompt({ storePublicId }: { storePublicId: string }) {
+  const showUpgrade = useUpgradePrompt(storePublicId);
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-dashed border-border p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3">
@@ -81,8 +82,16 @@ function UpgradePrompt({ storePublicId }: { storePublicId: string }) {
           Custom domains are on the Business plan.
         </p>
       </div>
-      <Button asChild size="sm" variant="outline" className="shrink-0">
-        <Link href={`/admin/stores/${storePublicId}/settings/billing`}>See plan</Link>
+      <Button
+        size="sm"
+        variant="outline"
+        className="shrink-0"
+        onClick={() =>
+          showUpgrade("Not on your plan", "Custom domain isn't included in your current plan.")
+        }
+      >
+        <Lock className="size-3.5" />
+        Connect a domain
       </Button>
     </div>
   );

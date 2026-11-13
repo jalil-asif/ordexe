@@ -31,11 +31,11 @@ export const updateAdminOrder = async (storePublicId: string, orderPublicId: str
 };
 
 export const updateOrderStatus = async (storePublicId: string, orderPublicId: string, status: OrderStatus) => {
-  return api.patch<Order>(`/stores/${storePublicId}/orders/${orderPublicId}/status`, { status });
+  return api.patch(`/stores/${storePublicId}/orders/${orderPublicId}/status`, { status });
 };
 
 export const updateOrderNote = async (storePublicId: string, orderPublicId: string, note: string) => {
-  return api.patch<Order>(`/stores/${storePublicId}/orders/${orderPublicId}/note`, { note });
+  return api.patch(`/stores/${storePublicId}/orders/${orderPublicId}/note`, { note });
 };
 
 export const createAdminOrder = async (storePublicId: string, payload: AdminOrderPayload) => {

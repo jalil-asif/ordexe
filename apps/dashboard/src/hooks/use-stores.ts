@@ -1,11 +1,13 @@
 "use client";
 
+import { useCallback } from "react";
 import {
   useQuery,
   useMutation,
   useQueryClient,
   type UseMutationOptions,
 } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import {
   getStores,
   getStoreById,
@@ -17,8 +19,9 @@ import {
 } from "@/services/store.service";
 import type { CreateStorePayload, Store, UpdateStorePayload } from "@ordexe/shared/types/store";
 import type { ApiError } from "@ordexe/shared/lib/https";
-import { authQueryKey } from "./use-auth";
+import { authQueryKey, useAuth } from "./use-auth";
 import { useRefreshBilling } from "./use-billing";
+import { useUpgradePrompt } from "./use-plan-limit-handler";
 
 export const storesQueryKey = ["stores"] as const;
 export const storeQueryKey = (storePublicId: string) => ["stores", storePublicId] as const;
@@ -40,6 +43,33 @@ export function useStores() {
     isError,
     error,
   };
+}
+
+/**
+ * Creating a store: a first one is always allowed, another only when a
+ * store the user owns has Multiple stores (the API enforces the same).
+ * When `locked`, `start` opens the upgrade dialog instead of the form.
+ */
+export function useStoreCreation() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const owned = user?.stores.filter((store) => store.isOwner) ?? [];
+  const locked =
+    owned.length > 0 &&
+    !owned.some((store) => {
+      const config = store.plan?.features["multiple-stores"];
+      return Boolean(config && "enabled" in config && config.enabled);
+    });
+  const showUpgrade = useUpgradePrompt(owned[0]?.publicId);
+
+  const start = useCallback(() => {
+    if (locked) {
+      showUpgrade("Plan limit reached", "Stores: your plan allows 1. Upgrade your plan to add more.");
+      return;
+    }
+    router.push("/onboarding");
+  }, [locked, showUpgrade, router]);
+  return { locked, start };
 }
 
 /**

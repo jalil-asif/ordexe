@@ -26,7 +26,7 @@ export const updateDeliveryOption = (storePublicId: string, deliveryOptionPublic
   api.patch<DeliveryOption>(`/stores/${storePublicId}/delivery-options/${deliveryOptionPublicId}`, payload);
 
 export const deleteDeliveryOption = (storePublicId: string, deliveryOptionPublicId: string) =>
-  api.delete<{ success: boolean; message: string }>(`/stores/${storePublicId}/delivery-options/${deliveryOptionPublicId}`);
+  api.delete<void>(`/stores/${storePublicId}/delivery-options/${deliveryOptionPublicId}`);
 
 export const reorderDeliveryOptions = (storePublicId: string, orderedIds: number[]) =>
   api.put<DeliveryOption[]>(`/stores/${storePublicId}/delivery-options/reorder`, {

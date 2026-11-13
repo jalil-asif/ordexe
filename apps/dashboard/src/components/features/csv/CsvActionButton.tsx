@@ -2,11 +2,10 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Download, History, Lock, Upload } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@ordexe/ui/components/tooltip";
 import { useFeatureEnabled } from "@/hooks/use-billing";
+import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 import { useStoreMemberRole } from "@/hooks/use-team";
 import { cn } from "@ordexe/ui/lib/utils";
 import { STORE_ROLE } from "@/types/team";
@@ -29,7 +28,7 @@ const LABELS: Record<CsvAction, { label: string; icon: ReactNode }> = {
 /**
  * Import/Export button (or the History link) gated like the API: exports are
  * admin-only, imports and history admin or staff, and both need a plan with CSV import & export. Hidden for
- * roles without access; locked on plans without it (admins can open the plan).
+ * roles without access; locked on plans without it, opening the upgrade dialog.
  */
 export function CsvActionButton({
   storePublicId,
@@ -37,8 +36,8 @@ export function CsvActionButton({
   onClick,
   className,
 }: CsvActionButtonProps) {
-  const router = useRouter();
   const { data: membership } = useStoreMemberRole(storePublicId);
+  const showUpgrade = useUpgradePrompt(storePublicId);
   const csvEnabled = useFeatureEnabled(storePublicId, "csv-import-export");
 
   if (!membership) return null;
@@ -77,31 +76,18 @@ export function CsvActionButton({
     );
   }
 
-  // Only admins can see the plan (billing is admin-only).
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span className={cn("inline-flex", className)} tabIndex={isAdmin ? undefined : 0}>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="gap-1.5 w-full text-muted-foreground"
-            disabled={!isAdmin}
-            onClick={() =>
-              router.push(`/admin/stores/${storePublicId}/settings/billing`)
-            }
-          >
-            <Lock className="size-3.5" />
-            <span>{label}</span>
-          </Button>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>
-        {isAdmin
-          ? "CSV import & export is on the Business plan. Click to see your plan."
-          : "CSV import & export is on the Business plan."}
-      </TooltipContent>
-    </Tooltip>
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className={cn("gap-1.5 text-muted-foreground", className)}
+      onClick={() =>
+        showUpgrade("Not on your plan", "CSV import & export isn't included in your current plan.")
+      }
+    >
+      <Lock className="size-3.5" />
+      <span>{label}</span>
+    </Button>
   );
 }

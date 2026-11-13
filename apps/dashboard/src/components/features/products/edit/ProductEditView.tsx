@@ -151,7 +151,9 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
           ? [values.categoryId]
           : [],
       sku: values.sku && values.sku.trim() !== "" ? values.sku : undefined,
-      variants: cleanProductVariants(values.variants),
+      // Sales take stock while the form is open: send it only if edited.
+      stock: values.stock === product?.stock ? undefined : values.stock,
+      variants: cleanProductVariants(values.variants, product?.variants),
     };
 
     updateProduct(

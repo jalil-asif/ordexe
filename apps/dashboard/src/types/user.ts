@@ -1,9 +1,20 @@
+import type { SubscriptionFeatureConfig, SubscriptionFeatureKey } from "@/types/subscription";
+
+/** A store's current plan, sent with the signed-in user so the dashboard can tell what it allows. */
+export interface StorePlan {
+  name: string;
+  features: Partial<Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>>;
+}
+
 export interface UserStore {
   id: number;
   publicId: string;
   name: string;
   slug: string;
   storeLogo: string | null;
+  isOwner: boolean;
+  /** Null only for a store without a plan yet; the API gives it Basic on first use. */
+  plan: StorePlan | null;
 }
 
 export interface User {

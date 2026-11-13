@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
@@ -10,12 +11,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/
 import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
 import { RadioGroup, RadioGroupItem } from "@ordexe/ui/components/radio-group";
-import {
-  getInvitationUrl,
-  useInviteMember,
-  useStoreMemberRole,
-} from "@/hooks/use-team";
-import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
+import { getInvitationUrl, useInviteMember, useStoreMemberRole, useStaffSeats } from "@/hooks/use-team";
+import { usePlanLimitHandler, useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 import { STORE_ROLE, type StoreRole } from "@/types/team";
 
 interface InviteMemberViewProps {
@@ -54,6 +51,18 @@ export function InviteMemberView({ storePublicId }: InviteMemberViewProps) {
   const { mutateAsync: inviteMember, isPending } = useInviteMember(storePublicId);
   const { data: membership } = useStoreMemberRole(storePublicId);
   const handlePlanLimit = usePlanLimitHandler(storePublicId);
+  const seats = useStaffSeats(storePublicId);
+  const showUpgrade = useUpgradePrompt(storePublicId);
+
+  // Opened by URL with every seat taken: back to the team, with the reason.
+  useEffect(() => {
+    if (!seats.full) return;
+    showUpgrade(
+      "Plan limit reached",
+      `Staff accounts: your plan allows ${seats.limit}. Upgrade your plan to add more.`,
+    );
+    router.replace(`/admin/stores/${storePublicId}/settings/team`);
+  }, [seats.full, seats.limit, showUpgrade, router, storePublicId]);
   // Only the owner can invite admins; the API enforces the same rule.
   const roleOptions = membership?.isOwner
     ? ROLE_OPTIONS
@@ -94,6 +103,8 @@ export function InviteMemberView({ storePublicId }: InviteMemberViewProps) {
       );
     }
   };
+
+  if (seats.full) return null;
 
   return (
     <div className="max-w-2xl mx-auto">

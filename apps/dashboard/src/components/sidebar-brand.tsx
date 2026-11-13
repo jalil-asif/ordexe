@@ -10,6 +10,7 @@ import {
   ExternalLink,
   ListCheck,
   Plus,
+  Lock,
   LogOutIcon,
   BadgeCheckIcon,
   CreditCardIcon,
@@ -25,7 +26,7 @@ import {
 } from "@ordexe/ui/components/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@ordexe/ui/components/avatar";
 import { ChevronsUpDownIcon } from "lucide-react";
-import { useStore } from "@/hooks/use-stores";
+import { useStoreCreation, useStore } from "@/hooks/use-stores";
 import { getBrandColor } from "@ordexe/shared/lib/format";
 import { useStoreBilling } from "@/hooks/use-billing";
 import { useStoreMemberRole } from "@/hooks/use-team";
@@ -35,6 +36,7 @@ import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
 export function SidebarBrand({ storePublicId }: { storePublicId: string }) {
   const { isMobile } = useSidebar();
   const { store } = useStore(storePublicId);
+  const storeCreation = useStoreCreation();
   const { data: membership } = useStoreMemberRole(storePublicId);
   // Billing is admin-only; don't request it for staff or viewers.
   const canManageBilling = Boolean(
@@ -110,11 +112,9 @@ export function SidebarBrand({ storePublicId }: { storePublicId: string }) {
                   All Stores
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/onboarding" className="w-full cursor-pointer">
-                  <Plus />
-                  Create New Store
-                </Link>
+              <DropdownMenuItem className="cursor-pointer" onSelect={storeCreation.start}>
+                {storeCreation.locked ? <Lock /> : <Plus />}
+                Create New Store
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

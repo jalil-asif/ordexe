@@ -14,8 +14,6 @@ export interface ApiErrorPayload {
   code?: string;
   /** A sentence, or one message per field for input errors. */
   message?: string | ApiFieldErrors;
-  /** Data some errors carry, e.g. a plan limit's numbers. */
-  details?: unknown;
 }
 
 export class ApiError extends Error {

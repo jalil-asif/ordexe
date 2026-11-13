@@ -234,8 +234,6 @@ export interface StoreDeletion {
 /*                                 Plan limits                                */
 /* -------------------------------------------------------------------------- */
 
-export { PLAN_LIMIT_REACHED, FEATURE_NOT_AVAILABLE } from "@ordexe/shared/lib/api-errors";
-
 /** `GET /stores/:storeId/billing/entitlements`, readable by every member. */
 export interface StoreEntitlements {
   features: Partial<Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>>;
@@ -247,10 +245,4 @@ export interface StoreEntitlements {
     /** Ends within 7 days and is renewed only if paid. */
     renewalDue: boolean;
   };
-}
-
-export interface PlanLimitErrorDetails {
-  feature: SubscriptionFeatureKey;
-  limit: number;
-  current: number;
 }

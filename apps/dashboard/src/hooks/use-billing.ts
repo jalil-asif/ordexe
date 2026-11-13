@@ -23,6 +23,7 @@ import {
 } from "@/services/billing.service";
 import type { BillingDetails, PayResult } from "@/types/billing";
 import type { SubscriptionFeatureKey } from "@/types/subscription";
+import { authQueryKey, useAuth } from "./use-auth";
 
 export const billingKeys = {
   all: (storePublicId: string) => ["billing", "store", storePublicId] as const,
@@ -75,10 +76,14 @@ export function useRefreshBilling(storePublicId: string) {
   const queryClient = useQueryClient();
   return useCallback(
     () =>
-      queryClient.invalidateQueries({
-        queryKey: billingKeys.all(storePublicId),
-        predicate: (query) => !PREVIEWS.includes(query.queryKey[3]),
-      }),
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: billingKeys.all(storePublicId),
+          predicate: (query) => !PREVIEWS.includes(query.queryKey[3]),
+        }),
+        // The signed-in user carries each store's plan, which may have changed.
+        queryClient.invalidateQueries({ queryKey: authQueryKey }),
+      ]),
     [queryClient, storePublicId],
   );
 }
@@ -234,17 +239,36 @@ export function useStoreEntitlements(storePublicId: string | undefined) {
 }
 
 /**
- * Whether the store's plan includes a toggle feature. `undefined` while
- * loading, so callers can avoid flashing a locked state.
+ * Whether the store's plan includes a toggle feature, from the plan sent
+ * with the signed-in user (no request of its own). `undefined` while that
+ * loads, so callers can avoid flashing a locked state. The API still
+ * enforces it.
  */
 export function useFeatureEnabled(
   storePublicId: string | undefined,
   feature: SubscriptionFeatureKey,
 ): boolean | undefined {
-  const { data } = useStoreEntitlements(storePublicId);
-  if (!data) return undefined;
-  const config = data.features[feature];
+  const { user } = useAuth();
+  if (!user) return undefined;
+  const config = user.stores.find((store) => store.publicId === storePublicId)?.plan
+    ?.features[feature];
   return Boolean(config && "enabled" in config && config.enabled);
+}
+
+/**
+ * A counted feature's limit from the signed-in user's store plan: a number,
+ * `null` when unlimited, `undefined` while that loads.
+ */
+export function useFeatureLimit(
+  storePublicId: string | undefined,
+  feature: SubscriptionFeatureKey,
+): number | null | undefined {
+  const { user } = useAuth();
+  if (!user) return undefined;
+  const config = user.stores.find((store) => store.publicId === storePublicId)?.plan
+    ?.features[feature];
+  if (!config || !("limit" in config) || config.limit === -1) return null;
+  return config.limit;
 }
 
 /* Public: an invoice opened from its emailed link, without signing in. */

@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Lock, Plus } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
+import { useStoreCreation } from "@/hooks/use-stores";
 
 export function StoreListHeader() {
+  const { locked, start } = useStoreCreation();
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
@@ -17,12 +18,13 @@ export function StoreListHeader() {
           Manage your storefronts and orders.
         </p>
       </div>
-      <Link href="/onboarding">
-        <Button className="gap-2 shrink-0 cursor-pointer shadow-sm">
-          <Plus className="size-4" />
-          <span>Create store</span>
-        </Button>
-      </Link>
+      <Button
+        className="gap-2 shrink-0 cursor-pointer shadow-sm"
+        onClick={start}
+      >
+        {locked ? <Lock className="size-4" /> : <Plus className="size-4" />}
+        <span>Create store</span>
+      </Button>
     </div>
   );
 }

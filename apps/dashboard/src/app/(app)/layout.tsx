@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AuthGuard } from "@/components/guards/AuthGuard";
 import { FullPageLoader } from "@/components/guards/FullPageLoader";
+import { UpgradeDialog } from "@/components/features/billing/UpgradeDialog";
 
 /**
  * Protects all routes under the (app) route group,
@@ -15,7 +16,10 @@ export default function AppLayout({
 }) {
   return (
     <Suspense fallback={<FullPageLoader />}>
-      <AuthGuard>{children}</AuthGuard>
+      <AuthGuard>
+        {children}
+        <UpgradeDialog />
+      </AuthGuard>
     </Suspense>
   );
 }

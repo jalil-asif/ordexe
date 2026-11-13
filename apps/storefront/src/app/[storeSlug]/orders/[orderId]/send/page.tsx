@@ -65,16 +65,6 @@ export default function OrderSendPage({
 
           {order && (
             <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3 text-sm">
-              {order.customerAddress && (
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Delivering to
-                  </p>
-                  <p className="text-foreground whitespace-pre-line">
-                    {order.customerAddress}
-                  </p>
-                </div>
-              )}
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
                   Payment

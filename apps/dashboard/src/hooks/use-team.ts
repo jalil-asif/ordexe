@@ -17,6 +17,7 @@ import {
 } from "@/services/team.service";
 import { authQueryKey } from "@/hooks/use-auth";
 import { storesQueryKey } from "@/hooks/use-stores";
+import { useFeatureLimit } from "@/hooks/use-billing";
 import type { ApiError } from "@ordexe/shared/lib/https";
 import type { InviteMemberPayload, StoreRole } from "@/types/team";
 
@@ -61,6 +62,20 @@ export function useTeamInvites(storePublicId: string) {
     queryFn: () => getTeamInvites(storePublicId),
     enabled: Boolean(storePublicId),
   });
+}
+
+/**
+ * Staff seats as the API counts them: members other than the owner, and
+ * invites that haven't expired, against the plan's limit (null = unlimited).
+ */
+export function useStaffSeats(storePublicId: string) {
+  const { data: members } = useTeamMembers(storePublicId);
+  const { data: invites } = useTeamInvites(storePublicId);
+  const limit = useFeatureLimit(storePublicId, "max-staff-accounts");
+  const used =
+    (members?.data ?? []).filter((member) => !member.isOwner).length +
+    (invites?.data ?? []).filter((invite) => !invite.isExpired).length;
+  return { limit, full: typeof limit === "number" && used >= limit };
 }
 
 export function useRemoveMember(storePublicId: string) {
