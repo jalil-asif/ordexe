@@ -25,7 +25,7 @@ export interface TeamMember {
   role: StoreRole;
   /** The store owner (creator); cannot be removed or changed here. */
   isOwner: boolean;
-  /** Suspended: paused by plan limits, over the plan's seats. */
+  /** "suspended" = paused because the plan has no free seat. */
   status: "active" | "suspended";
   createdAt: string;
 }

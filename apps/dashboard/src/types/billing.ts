@@ -191,17 +191,16 @@ export interface CancellationPreview {
   endsAt: string;
 }
 
-/** Moving to Basic now: wallet credit for the paid plan's unused months. */
-/** What Basic pauses: the members over its staff accounts at once, the owner's other stores on `storesOn`. */
+/** What moving to Basic pauses: members right away, other stores on `storesOn`. */
 export interface PlanPauses {
   stores: number;
   storesOn: string;
   members: number;
 }
 
+/** Moving to Basic now: wallet credit for the paid plan's unused months. */
 export interface MoveToBasicPreview {
   credit: number;
-  /** Paused the moment the store moves to Basic. */
   pauses: PlanPauses;
 }
 
@@ -253,7 +252,7 @@ export interface StoreEntitlements {
     endsAt: string | null;
     /** Ends within 7 days and is renewed only if paid. */
     renewalDue: boolean;
-    /** In those last 7 days: what Basic pauses once the plan ends, if anything. */
+    /** In the last 7 days: what ending the plan will pause. */
     pauses: PlanPauses | null;
   };
 }

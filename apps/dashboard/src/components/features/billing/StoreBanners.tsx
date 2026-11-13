@@ -15,11 +15,7 @@ import { toastMutationError } from "@/lib/mutation-errors";
 import { daysLeft as daysUntil, describePauses, URGENT_DAYS } from "@/lib/subscription";
 import type { UserStore } from "@/types/user";
 
-/**
- * Shown on every page of a store, to every member: a scheduled deletion,
- * else a pause by plan limits, else a paid plan in its last 7 days that
- * isn't renewed yet or would pause stores or members when it ends.
- */
+/** Shown on every page of a store: deletion, pause or plan-ending notice, in that order. */
 export function StoreBanners() {
   const { storeId } = useParams<{ storeId: string }>();
   const { store } = useStore(storeId);
@@ -33,24 +29,33 @@ export function StoreBanners() {
 
 function PauseBanner({ store }: { store: UserStore }) {
   const makeLive = useMakeStoreLive(store.publicId);
-  const paused = Boolean(store.pausedAt);
+  const isPaused = Boolean(store.pausedAt);
+
+  const title = isPaused
+    ? "This store is paused"
+    : `This store will be paused on ${moment(store.pausesOn).format("D MMM YYYY, h:mm A")}`;
+
+  const message = isPaused
+    ? "Your plan allows only one store, so its storefront is offline and the dashboard is read-only."
+    : "Your plan allows only one store. On that day its storefront goes offline and the dashboard becomes read-only.";
+
+  const handleKeepStore = () => {
+    makeLive.mutate(undefined, {
+      onSuccess: () => toast.success("This store is live. Your other store is paused instead."),
+      onError: toastMutationError,
+    });
+  };
 
   return (
-    <Alert variant={paused ? "destructive" : "warning"} className="mb-6">
+    <Alert variant={isPaused ? "destructive" : "warning"} className="mb-6">
       <CirclePause />
-      <AlertTitle>
-        {paused
-          ? "This store is paused"
-          : `This store will be paused on ${moment(store.pausesOn).format("D MMM YYYY, h:mm A")}`}
-      </AlertTitle>
+      <AlertTitle>{title}</AlertTitle>
       <AlertDescription>
         <p>
-          {paused
-            ? "Your plan allows one store, so its storefront is offline and the dashboard is read-only."
-            : "Your plan allows one store. Its storefront will go offline then, and the dashboard will be read-only."}
+          {message}
           {store.isOwner
-            ? " Buy a plan with multiple stores to keep them all, or keep this store instead of your other one."
-            : " Only the store owner can keep it."}
+            ? " Upgrade to keep all your stores, or keep this one instead of the other."
+            : " Only the store owner can change this."}
         </p>
         {store.isOwner && (
           <div className="mt-3 flex flex-wrap gap-2">
@@ -61,13 +66,7 @@ function PauseBanner({ store }: { store: UserStore }) {
               size="sm"
               variant="outline"
               disabled={makeLive.isPending}
-              onClick={() =>
-                makeLive.mutate(undefined, {
-                  onSuccess: () =>
-                    toast.success("This store stays live. Your other store pauses in its place."),
-                  onError: toastMutationError,
-                })
-              }
+              onClick={handleKeepStore}
             >
               Keep this store instead
             </Button>
@@ -125,6 +124,13 @@ function RenewalBanner({ storePublicId }: { storePublicId: string }) {
   const daysLeft = daysUntil(plan.endsAt);
   const when = daysLeft === 0 ? "today" : `in ${daysLeft} day${daysLeft === 1 ? "" : "s"}`;
 
+  let message = "Pay the renewal invoice to keep it; otherwise the store moves to the free Basic plan.";
+  if (!plan.renewalDue) {
+    message = "It was cancelled, so the store then moves to the free Basic plan.";
+  } else if (!isOwner) {
+    message = "Ask the store owner to renew it; otherwise the store moves to the free Basic plan.";
+  }
+
   return (
     <Alert variant={daysLeft <= URGENT_DAYS ? "destructive" : "warning"} className="mb-6">
       <CalendarClock />
@@ -133,11 +139,7 @@ function RenewalBanner({ storePublicId }: { storePublicId: string }) {
       </AlertTitle>
       <AlertDescription>
         <p>
-          {!plan.renewalDue
-            ? "It was cancelled, so the store then moves to the free Basic plan."
-            : isOwner
-              ? "Pay the renewal invoice to keep it; otherwise the store moves to the free Basic plan."
-              : "Ask the store owner to renew it; otherwise the store moves to the free Basic plan."}
+          {message}
           {plan.pauses && ` ${describePauses(plan.pauses, "then")}`}
         </p>
         {isOwner && (

@@ -17,9 +17,9 @@ export interface UserStore {
   isOwner: boolean;
   /** Null only for a store without a plan yet; the API gives it Basic on first use. */
   plan: StorePlan | null;
-  /** Paused by plan limits since then: storefront offline, dashboard read-only. */
+  /** Paused by plan limits. */
   pausedAt: string | null;
-  /** Will be paused then: 7 days after its owner's last plan with multiple stores ended. */
+  /** Will be paused then (the 7 days' grace). */
   pausesOn: string | null;
 }
 

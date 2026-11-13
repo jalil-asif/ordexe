@@ -173,7 +173,6 @@ export function useStoreDeletionActions(storePublicId: string) {
   };
 }
 
-/** Keeps this store live; the owner's other stores pause in its place. */
 export function useMakeStoreLive(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation<User, ApiError>({

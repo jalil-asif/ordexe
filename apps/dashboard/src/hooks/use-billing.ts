@@ -67,12 +67,10 @@ export function useStoreBilling(storePublicId: string | undefined) {
 const PREVIEWS: readonly unknown[] = ["quote", "cancellation", "move-to-basic"];
 
 /**
- * Every cached query, after the plan or the money changed: the plan decides
- * more than billing (paused members and stores, a custom domain, limits).
- * What's on screen refetches now; the rest on its next visit. Billing
- * previews are left alone: asking "what would cancelling do" again right
- * after cancelling only gets "already set to end". Stable, so effects can
- * depend on it.
+ * Call after a payment or plan change. A plan change touches more than
+ * billing (team, paused stores, domains), so every query is marked stale.
+ * Billing previews are skipped: re-asking right after the change only gets
+ * "already done".
  */
 export function useRefreshBilling() {
   const queryClient = useQueryClient();

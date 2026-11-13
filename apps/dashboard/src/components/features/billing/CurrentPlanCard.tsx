@@ -11,7 +11,6 @@ import { Card, CardContent } from "@ordexe/ui/components/card";
 import { useKeepPlan } from "@/hooks/use-billing";
 import { useStoreAccess } from "@/hooks/use-store-access";
 import { toastMutationError } from "@/lib/mutation-errors";
-import { formatBillingCycle } from "@/lib/subscription";
 import { SUBSCRIPTION_STATUS_COLORS, type StoreBilling } from "@/types/billing";
 import { CancelPlanDialog } from "./CancelPlanDialog";
 
@@ -33,7 +32,7 @@ export function CurrentPlanCard({ storePublicId, billing, locked }: CurrentPlanC
   const rows: [string, string][] = subscription.isFree
     ? [["Price", "Free"]]
     : [
-        ["Billing cycle", formatBillingCycle(subscription.billingCycle)],
+        ["Billing cycle", subscription.billingCycle === "yearly" ? "Yearly" : "Monthly"],
         ["Paid until", moment(subscription.cycleEndsAt).format("D MMM YYYY, h:mm A")],
       ];
   const canCancel = isOwner && !subscription.isFree && !subscription.cancelAt && !locked;

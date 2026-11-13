@@ -33,7 +33,7 @@ export const undoStoreDeletion = (storePublicId: string) => {
   return api.delete<StoreDeletion>(`/stores/${storePublicId}/deletion`);
 };
 
-/** Keeps this store live, pausing the owner's others in its place; owner only. Answers the signed-in user. */
+/** Owner only. Returns the signed-in user. */
 export const makeStoreLive = (storePublicId: string) => {
   return api.post<User>(`/stores/${storePublicId}/make-live`);
 };

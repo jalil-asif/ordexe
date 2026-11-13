@@ -49,7 +49,6 @@ interface TeamMembersTableProps {
 
 const ALL_ROLES: StoreRole[] = [STORE_ROLE.ADMIN, STORE_ROLE.STAFF, STORE_ROLE.VIEWER];
 
-/** Paused: over the plan's staff accounts since it ended; a plan with a seat brings them back. */
 function MemberStatus({ member }: { member: TeamMember }) {
   if (member.status === "suspended") {
     return <Badge variant="destructive">Paused</Badge>;
@@ -132,41 +131,42 @@ export function TeamMembersTable({
     });
   };
 
+  const handleUpgrade = (member: TeamMember) => {
+    showUpgrade(
+      "Member paused",
+      `${memberLabel(member)} is paused because your plan has no free seat. Upgrade your plan to give them access again.`,
+    );
+  };
+
   const renderActions = (member: TeamMember) => {
-    // A paused member: back at once while a staff account is free, else after an upgrade.
-    if (member.status === "suspended") {
-      if (!canManageMember(member)) return null;
-      if (!seats.full) {
-        return (
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            disabled={busyId === member.id}
-            onClick={() => handleActivate(member)}
-          >
-            <UserCheck className="size-4" />
-            Make active
-          </Button>
-        );
-      }
+    if (!canManageMember(member)) return null;
+
+    // A paused member comes back right away if there's a free seat.
+    if (member.status === "suspended" && !seats.full) {
       return (
         <Button
+          variant="outline"
           size="sm"
           className="gap-2"
-          onClick={() =>
-            showUpgrade(
-              "Member paused",
-              `${memberLabel(member)} is paused: your plan has no staff account left for them. Upgrade your plan to give them access again.`,
-            )
-          }
+          disabled={busyId === member.id}
+          onClick={() => handleActivate(member)}
         >
+          <UserCheck className="size-4" />
+          Make active
+        </Button>
+      );
+    }
+
+    if (member.status === "suspended") {
+      return (
+        <Button size="sm" className="gap-2" onClick={() => handleUpgrade(member)}>
           <Lock className="size-4" />
           Upgrade
         </Button>
       );
     }
-    return canManageMember(member) && (
+
+    return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button

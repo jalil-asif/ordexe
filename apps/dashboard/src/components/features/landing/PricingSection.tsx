@@ -14,16 +14,22 @@ import {
 import { Badge } from "@ordexe/ui/components/badge";
 import { BillingCycleToggle } from "./BillingCycleToggle";
 import { ComingSoonBadge } from "@/components/common/coming-soon-badge";
-import { SUBSCRIPTION_PLANS } from "@/data/subscription-plans";
+import { formatNumber } from "@ordexe/shared/lib/format";
+import { SUBSCRIPTION_FEATURES, SUBSCRIPTION_PLANS } from "@/data/subscription-plans";
 import {
   formatCurrency,
   getMaxYearlySavingsPercent,
-  getMonthlyEquivalent,
-  getPlanHighlights,
   getPlanPrice,
   isFreePlan,
+  isLimitConfig,
+  isUnlimited,
 } from "@/lib/subscription";
-import type { BillingCycle, SubscriptionPlan } from "@/types/subscription";
+import type {
+  BillingCycle,
+  SubscriptionFeature,
+  SubscriptionFeatureConfig,
+  SubscriptionPlan,
+} from "@/types/subscription";
 
 const MAX_YEARLY_SAVINGS = getMaxYearlySavingsPercent(SUBSCRIPTION_PLANS);
 
@@ -82,8 +88,29 @@ interface PricingCardProps {
   billingCycle: BillingCycle;
 }
 
+/** A feature's bullet on a pricing card, or null when the plan doesn't include it. */
+function featureLabel(feature: SubscriptionFeature, config: SubscriptionFeatureConfig) {
+  if (feature.type !== "count") {
+    return !isLimitConfig(config) && config.enabled ? feature.name : null;
+  }
+  if (!isLimitConfig(config)) return null;
+  if (isUnlimited(config.limit)) return `Unlimited ${feature.unit.plural}`;
+
+  const unit = config.limit === 1 ? feature.unit.singular : feature.unit.plural;
+  return `${formatNumber(config.limit)} ${unit}`;
+}
+
 function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
-  const highlights = getPlanHighlights(plan, previousPlan);
+  // Only what's new or better than the tier before ("Everything in X, plus").
+  const highlights = SUBSCRIPTION_FEATURES.flatMap((feature) => {
+    const label = featureLabel(feature, plan.features[feature.key]);
+    const previousLabel = previousPlan
+      ? featureLabel(feature, previousPlan.features[feature.key])
+      : null;
+    if (label === null || label === previousLabel) return [];
+
+    return [{ label, comingSoon: feature.comingSoon === true }];
+  });
 
   return (
     <Card className="flex flex-col h-full">
@@ -160,7 +187,11 @@ function PlanPrice({ plan, billingCycle }: PlanPriceProps) {
   }
 
   const price = getPlanPrice(plan, billingCycle);
-  const monthlyEquivalent = getMonthlyEquivalent(plan, billingCycle);
+  let monthlyEquivalent: number | null = null;
+  if (price && price.unitPrice !== null) {
+    monthlyEquivalent =
+      price.billingCycle === "yearly" ? Math.round(price.unitPrice / 12) : price.unitPrice;
+  }
   const yearlyTotal =
     price?.billingCycle === "yearly" ? price.unitPrice : null;
 
