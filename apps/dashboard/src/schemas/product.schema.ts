@@ -61,7 +61,8 @@ export const createProductSchema = z.object({
   stock: z.coerce.number().int().min(0).optional(),
   dailyCapacity: z.coerce.number().int().min(1).optional().nullable(),
   maxOrderQuantity: z.coerce.number().int().min(1).optional().nullable(),
-  minOrderQuantity: z.coerce.number().int().min(1).optional().nullable(),
+  // The storefront takes at most 20 of an item per order (the API's limit).
+  minOrderQuantity: z.coerce.number().int().min(1).max(20, "Can be at most 20").optional().nullable(),
 
   // Ordering & Variants
   sortOrder: z.coerce.number().int().default(0),
