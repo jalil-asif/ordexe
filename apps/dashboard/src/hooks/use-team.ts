@@ -3,9 +3,9 @@ import {
   getMyMembership,
   getTeamMembers,
   removeMember,
+  activateMember,
   updateMemberRole,
   leaveStore,
-  transferOwnership,
   getTeamInvites,
   inviteMember,
   revokeInvite,
@@ -73,7 +73,7 @@ export function useStaffSeats(storePublicId: string) {
   const { data: invites } = useTeamInvites(storePublicId);
   const limit = useFeatureLimit(storePublicId, "max-staff-accounts");
   const used =
-    (members?.data ?? []).filter((member) => !member.isOwner).length +
+    (members?.data ?? []).filter((member) => !member.isOwner && member.status === "active").length +
     (invites?.data ?? []).filter((invite) => !invite.isExpired).length;
   return { limit, full: typeof limit === "number" && used >= limit };
 }
@@ -89,23 +89,22 @@ export function useRemoveMember(storePublicId: string) {
   });
 }
 
-export function useUpdateMemberRole(storePublicId: string) {
+export function useActivateMember(storePublicId: string) {
   const queryClient = useQueryClient();
-  return useMutation<unknown, ApiError, { memberPublicId: string; role: StoreRole }>({
-    mutationFn: ({ memberPublicId, role }) => updateMemberRole(storePublicId, memberPublicId, role),
+  return useMutation<unknown, ApiError, string>({
+    mutationFn: (memberPublicId) => activateMember(storePublicId, memberPublicId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: teamKeys.members(storePublicId) });
     },
   });
 }
 
-export function useTransferOwnership(storePublicId: string) {
+export function useUpdateMemberRole(storePublicId: string) {
   const queryClient = useQueryClient();
-  return useMutation<unknown, ApiError, number>({
-    mutationFn: (userId) => transferOwnership(storePublicId, userId),
+  return useMutation<unknown, ApiError, { memberPublicId: string; role: StoreRole }>({
+    mutationFn: ({ memberPublicId, role }) => updateMemberRole(storePublicId, memberPublicId, role),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: teamKeys.all(storePublicId) });
-      queryClient.invalidateQueries({ queryKey: storesQueryKey });
+      queryClient.invalidateQueries({ queryKey: teamKeys.members(storePublicId) });
     },
   });
 }

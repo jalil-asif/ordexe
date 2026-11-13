@@ -9,6 +9,7 @@ import { Badge } from "@ordexe/ui/components/badge";
 import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent } from "@ordexe/ui/components/card";
 import { useKeepPlan } from "@/hooks/use-billing";
+import { useStoreAccess } from "@/hooks/use-store-access";
 import { toastMutationError } from "@/lib/mutation-errors";
 import { formatBillingCycle } from "@/lib/subscription";
 import { SUBSCRIPTION_STATUS_COLORS, type StoreBilling } from "@/types/billing";
@@ -27,6 +28,7 @@ export function CurrentPlanCard({ storePublicId, billing, locked }: CurrentPlanC
   const { subscription } = billing;
   const [cancelling, setCancelling] = useState(false);
   const keep = useKeepPlan(storePublicId);
+  const { isOwner } = useStoreAccess(storePublicId);
 
   const rows: [string, string][] = subscription.isFree
     ? [["Price", "Free"]]
@@ -34,7 +36,7 @@ export function CurrentPlanCard({ storePublicId, billing, locked }: CurrentPlanC
         ["Billing cycle", formatBillingCycle(subscription.billingCycle)],
         ["Paid until", moment(subscription.cycleEndsAt).format("D MMM YYYY, h:mm A")],
       ];
-  const canCancel = !subscription.isFree && !subscription.cancelAt && !locked;
+  const canCancel = isOwner && !subscription.isFree && !subscription.cancelAt && !locked;
 
   return (
     <Card>
@@ -81,21 +83,23 @@ export function CurrentPlanCard({ storePublicId, billing, locked }: CurrentPlanC
                 Then your store moves to Basic. Choosing another plan below
                 replaces the cancellation.
               </p>
-              <Button
-                size="sm"
-                variant="outline"
-                className="mt-3 gap-2"
-                disabled={keep.isPending}
-                onClick={() =>
-                  keep.mutate(undefined, {
-                    onSuccess: () => toast.success(`You're keeping ${subscription.planName}`),
-                    onError: toastMutationError,
-                  })
-                }
-              >
-                <Undo2 className="size-4" />
-                Keep my plan
-              </Button>
+              {isOwner && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="mt-3 gap-2"
+                  disabled={keep.isPending}
+                  onClick={() =>
+                    keep.mutate(undefined, {
+                      onSuccess: () => toast.success(`You're keeping ${subscription.planName}`),
+                      onError: toastMutationError,
+                    })
+                  }
+                >
+                  <Undo2 className="size-4" />
+                  Keep my plan
+                </Button>
+              )}
             </AlertDescription>
           </Alert>
         )}

@@ -6,6 +6,7 @@ import moment from "moment";
 import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent } from "@ordexe/ui/components/card";
 import type { Invoice } from "@/types/billing";
+import { useStoreAccess } from "@/hooks/use-store-access";
 import { AmountSummary } from "./AmountSummary";
 import { PayInvoiceDialog } from "./PayInvoiceDialog";
 
@@ -24,6 +25,7 @@ interface OpenInvoiceCardProps {
 /** The store's unpaid invoice (one at most), e.g. the renewal emailed 7 days ahead. */
 export function OpenInvoiceCard({ storePublicId, invoice }: OpenInvoiceCardProps) {
   const [paying, setPaying] = useState<Invoice | null>(null);
+  const { isOwner } = useStoreAccess(storePublicId);
 
   return (
     <Card className="border-warning/40">
@@ -44,9 +46,11 @@ export function OpenInvoiceCard({ storePublicId, invoice }: OpenInvoiceCardProps
                 View
               </Link>
             </Button>
-            <Button size="sm" onClick={() => setPaying(invoice)}>
-              Pay now
-            </Button>
+            {isOwner && (
+              <Button size="sm" onClick={() => setPaying(invoice)}>
+                Pay now
+              </Button>
+            )}
           </div>
         </div>
         <AmountSummary {...invoice} />

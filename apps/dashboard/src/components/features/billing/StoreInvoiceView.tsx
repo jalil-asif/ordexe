@@ -9,6 +9,7 @@ import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { useInvoice } from "@/hooks/use-billing";
 import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
+import { useStoreAccess } from "@/hooks/use-store-access";
 import { STORE_ROLE } from "@/types/team";
 import type { Invoice } from "@/types/billing";
 import { InvoiceDocument } from "./InvoiceDocument";
@@ -30,6 +31,7 @@ export function StoreInvoiceView(props: StoreInvoiceViewProps) {
 function InvoiceContent({ storePublicId, invoicePublicId }: StoreInvoiceViewProps) {
   const { data: invoice, isLoading, isError, error } = useInvoice(storePublicId, invoicePublicId);
   const [paying, setPaying] = useState<Invoice | null>(null);
+  const { isOwner } = useStoreAccess(storePublicId);
   const notFound = useRedirectWhenMissing(
     error,
     `/admin/stores/${storePublicId}/settings/billing`,
@@ -63,7 +65,8 @@ function InvoiceContent({ storePublicId, invoicePublicId }: StoreInvoiceViewProp
         <InvoiceDocument
           invoice={invoice}
           actions={
-            invoice.status === "open" && (
+            invoice.status === "open" &&
+            isOwner && (
               <Button onClick={() => setPaying(invoice)}>Pay this invoice</Button>
             )
           }

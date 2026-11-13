@@ -32,7 +32,7 @@ export function PaymentReturnNotice({ storePublicId }: { storePublicId: string }
   const pathname = usePathname();
   const paymentId = params.get("payment");
   const { data: payment, isError } = usePayment(storePublicId, paymentId);
-  const refresh = useRefreshBilling(storePublicId);
+  const refresh = useRefreshBilling();
 
   // The plan, wallet and invoices change once the payment counts.
   useEffect(() => {

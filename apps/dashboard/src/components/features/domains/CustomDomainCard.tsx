@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import moment from "moment";
 import {
@@ -36,6 +37,17 @@ import { DnsRecordsTable } from "./DnsRecordsTable";
 export function CustomDomainCard({ storePublicId }: { storePublicId: string }) {
   const featureEnabled = useFeatureEnabled(storePublicId, "custom-domain");
   const { data: domain, isLoading, isError } = useStoreDomain(storePublicId);
+  const verify = useVerifyStoreDomain(storePublicId);
+  const { mutate: verifyDomain } = verify;
+  const loadedRef = useRef(false);
+
+  // A domain pending when the page opens is checked once, quietly. Not one
+  // added here: adding already checked it.
+  useEffect(() => {
+    if (domain === undefined || loadedRef.current) return;
+    loadedRef.current = true;
+    if (domain?.status === DOMAIN_STATUS.PENDING) verifyDomain(domain.publicId);
+  }, [domain, verifyDomain]);
 
   return (
     <Card>
@@ -61,7 +73,7 @@ export function CustomDomainCard({ storePublicId }: { storePublicId: string }) {
             Domain settings could not be loaded. Please refresh the page.
           </p>
         ) : domain ? (
-          <ConnectedDomain storePublicId={storePublicId} domain={domain} />
+          <ConnectedDomain storePublicId={storePublicId} domain={domain} verify={verify} />
         ) : featureEnabled ? (
           <AddDomainForm storePublicId={storePublicId} />
         ) : (
@@ -97,8 +109,15 @@ function UpgradePrompt({ storePublicId }: { storePublicId: string }) {
   );
 }
 
-function ConnectedDomain({ storePublicId, domain }: { storePublicId: string; domain: StoreDomain }) {
-  const verify = useVerifyStoreDomain(storePublicId);
+function ConnectedDomain({
+  storePublicId,
+  domain,
+  verify,
+}: {
+  storePublicId: string;
+  domain: StoreDomain;
+  verify: ReturnType<typeof useVerifyStoreDomain>;
+}) {
   const remove = useRemoveStoreDomain(storePublicId);
   const handlePlanLimit = usePlanLimitHandler(storePublicId);
   const isBusy = verify.isPending || remove.isPending;
@@ -109,7 +128,7 @@ function ConnectedDomain({ storePublicId, domain }: { storePublicId: string; dom
         updated.status === DOMAIN_STATUS.ACTIVE
           ? toast.success(`${updated.hostname} is connected`)
           : toast.info("Not ready yet", {
-              description: updated.lastError ?? "We'll keep checking automatically.",
+              description: updated.lastError ?? "We'll check again every 12 hours.",
             }),
       onError: (error) => {
         if (handlePlanLimit(error)) return;
@@ -221,10 +240,10 @@ function DomainCheckStatus({ domain }: { domain: StoreDomain }) {
         <p>{domain.lastError ?? "DNS changes can take up to 24 hours to spread."}</p>
         {!failed && (
           <p className="mt-1">
-            We check automatically every few minutes
+            We check when you open this page and every 12 hours
             {domain.lastCheckedAt &&
               ` (last checked ${moment(domain.lastCheckedAt).fromNow()})`}
-            . This page updates on its own.
+            .
           </p>
         )}
       </AlertDescription>

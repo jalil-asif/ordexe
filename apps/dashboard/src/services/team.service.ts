@@ -18,14 +18,15 @@ export const getTeamMembers = (storePublicId: string) =>
 export const removeMember = (storePublicId: string, memberPublicId: string) =>
   api.delete(`/stores/${storePublicId}/members/${memberPublicId}`);
 
+/** A member paused by plan limits, back while the plan has a staff account free. */
+export const activateMember = (storePublicId: string, memberPublicId: string) =>
+  api.post(`/stores/${storePublicId}/members/${memberPublicId}/activate`);
+
 export const updateMemberRole = (storePublicId: string, memberPublicId: string, role: StoreRole) =>
   api.patch(`/stores/${storePublicId}/members/${memberPublicId}`, { role });
 
 export const leaveStore = (storePublicId: string) =>
   api.delete(`/stores/${storePublicId}/members/me`);
-
-export const transferOwnership = (storePublicId: string, userId: number) =>
-  api.post<{ ownerId: number }>(`/stores/${storePublicId}/transfer-ownership`, { userId });
 
 export const getTeamInvites = (storePublicId: string) =>
   api.get<TeamInvitesResponse>(`/stores/${storePublicId}/invites`);

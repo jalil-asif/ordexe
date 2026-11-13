@@ -13,16 +13,13 @@ import {
 } from "@ordexe/ui/components/dialog";
 import { useStoreMemberRole } from "@/hooks/use-team";
 import { useUpgradeDialogStore } from "@/store/use-upgrade-dialog-store";
-import { STORE_ROLE } from "@/types/team";
 
 /** Mounted once; shows what the plan doesn't allow and where to upgrade it. */
 export function UpgradeDialog() {
   const { request, close } = useUpgradeDialogStore();
   const { data: membership } = useStoreMemberRole(request?.storePublicId ?? "");
-  // Only the owner and admins can open billing.
-  const canSeePlans = Boolean(
-    membership && (membership.isOwner || membership.role === STORE_ROLE.ADMIN),
-  );
+  // Only the owner changes the plan.
+  const canSeePlans = Boolean(membership?.isOwner);
 
   return (
     <Dialog open={request !== null} onOpenChange={(open) => !open && close()}>

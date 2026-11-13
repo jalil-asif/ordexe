@@ -16,7 +16,9 @@ import {
   getStoreDeletion,
   scheduleStoreDeletion,
   undoStoreDeletion,
+  makeStoreLive,
 } from "@/services/store.service";
+import type { User } from "@/types/user";
 import type { CreateStorePayload, Store, UpdateStorePayload } from "@ordexe/shared/types/store";
 import type { ApiError } from "@ordexe/shared/lib/https";
 import { authQueryKey, useAuth } from "./use-auth";
@@ -152,7 +154,7 @@ export function useStoreDeletion(storePublicId: string, enabled = true) {
  */
 export function useStoreDeletionActions(storePublicId: string) {
   const queryClient = useQueryClient();
-  const refreshBilling = useRefreshBilling(storePublicId);
+  const refreshBilling = useRefreshBilling();
   const onSuccess = () => {
     queryClient.invalidateQueries({ queryKey: storeQueryKey(storePublicId) });
     queryClient.invalidateQueries({ queryKey: storeDeletionQueryKey(storePublicId) });
@@ -169,6 +171,15 @@ export function useStoreDeletionActions(storePublicId: string) {
       onSuccess,
     }),
   };
+}
+
+/** Keeps this store live; the owner's other stores pause in its place. */
+export function useMakeStoreLive(storePublicId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<User, ApiError>({
+    mutationFn: () => makeStoreLive(storePublicId),
+    onSuccess: (user) => queryClient.setQueryData(authQueryKey, user),
+  });
 }
 
 /**

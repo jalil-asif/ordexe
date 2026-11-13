@@ -23,7 +23,7 @@ import {
 } from "@/services/billing.service";
 import type { BillingDetails, PayResult } from "@/types/billing";
 import type { SubscriptionFeatureKey } from "@/types/subscription";
-import { authQueryKey, useAuth } from "./use-auth";
+import { useAuth } from "./use-auth";
 
 export const billingKeys = {
   all: (storePublicId: string) => ["billing", "store", storePublicId] as const,
@@ -67,24 +67,22 @@ export function useStoreBilling(storePublicId: string | undefined) {
 const PREVIEWS: readonly unknown[] = ["quote", "cancellation", "move-to-basic"];
 
 /**
- * Everything billing on the page, after the plan or the money changed.
- * Previews are left alone: asking "what would cancelling do" again right
+ * Every cached query, after the plan or the money changed: the plan decides
+ * more than billing (paused members and stores, a custom domain, limits).
+ * What's on screen refetches now; the rest on its next visit. Billing
+ * previews are left alone: asking "what would cancelling do" again right
  * after cancelling only gets "already set to end". Stable, so effects can
  * depend on it.
  */
-export function useRefreshBilling(storePublicId: string) {
+export function useRefreshBilling() {
   const queryClient = useQueryClient();
   return useCallback(
     () =>
-      Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: billingKeys.all(storePublicId),
-          predicate: (query) => !PREVIEWS.includes(query.queryKey[3]),
-        }),
-        // The signed-in user carries each store's plan, which may have changed.
-        queryClient.invalidateQueries({ queryKey: authQueryKey }),
-      ]),
-    [queryClient, storePublicId],
+      queryClient.invalidateQueries({
+        predicate: ({ queryKey }) =>
+          !(queryKey[0] === "billing" && PREVIEWS.includes(queryKey[3])),
+      }),
+    [queryClient],
   );
 }
 
@@ -107,7 +105,7 @@ function followPayment(result: PayResult) {
 
 /** Checkout, then payment: issues the invoice and pays it unless the wallet already did. */
 export function useBuyPlan(storePublicId: string) {
-  const refresh = useRefreshBilling(storePublicId);
+  const refresh = useRefreshBilling();
   return useMutation({
     mutationFn: async (choice: PlanChoicePayload): Promise<PayResult> => {
       const invoice = await checkout(storePublicId, choice);
@@ -123,7 +121,7 @@ export function useBuyPlan(storePublicId: string) {
 }
 
 export function usePayInvoice(storePublicId: string) {
-  const refresh = useRefreshBilling(storePublicId);
+  const refresh = useRefreshBilling();
   return useMutation({
     mutationFn: async (invoicePublicId: string) =>
       followPayment(await payInvoice(storePublicId, invoicePublicId)),
@@ -174,7 +172,7 @@ export function useBillingDetails(storePublicId: string) {
 }
 
 export function useSaveBillingDetails(storePublicId: string) {
-  const refresh = useRefreshBilling(storePublicId);
+  const refresh = useRefreshBilling();
   return useMutation({
     mutationFn: (details: BillingDetails) => saveBillingDetails(storePublicId, details),
     onSuccess: () => refresh(),
@@ -193,7 +191,7 @@ export function useCancellation(storePublicId: string, enabled: boolean) {
 }
 
 export function useCancelPlan(storePublicId: string) {
-  const refresh = useRefreshBilling(storePublicId);
+  const refresh = useRefreshBilling();
   return useMutation({
     mutationFn: () => cancelPlan(storePublicId),
     onSuccess: () => refresh(),
@@ -212,7 +210,7 @@ export function useMoveToBasicPreview(storePublicId: string, enabled: boolean) {
 }
 
 export function useMoveToBasic(storePublicId: string) {
-  const refresh = useRefreshBilling(storePublicId);
+  const refresh = useRefreshBilling();
   return useMutation({
     mutationFn: () => moveToBasic(storePublicId),
     onSuccess: () => refresh(),
@@ -221,7 +219,7 @@ export function useMoveToBasic(storePublicId: string) {
 
 /** "Keep my plan". */
 export function useKeepPlan(storePublicId: string) {
-  const refresh = useRefreshBilling(storePublicId);
+  const refresh = useRefreshBilling();
   return useMutation({
     mutationFn: () => keepPlan(storePublicId),
     onSuccess: () => refresh(),

@@ -8,6 +8,7 @@ import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useBillingDetails, useSaveBillingDetails } from "@/hooks/use-billing";
+import { useStoreAccess } from "@/hooks/use-store-access";
 import { toastMutationError } from "@/lib/mutation-errors";
 import type { BillingDetails } from "@/types/billing";
 
@@ -62,6 +63,7 @@ function DetailsFields({
   const [details, setDetails] = useState(initial);
   const [errors, setErrors] = useState<Partial<Record<keyof BillingDetails, string>>>({});
   const save = useSaveBillingDetails(storePublicId);
+  const { isOwner } = useStoreAccess(storePublicId);
   // The pay dialog's form and the billing card's can be on the page together.
   const id = useId();
 
@@ -93,15 +95,18 @@ function DetailsFields({
               value={details[key] ?? ""}
               required={!optional}
               onChange={(e) => setDetails({ ...details, [key]: e.target.value })}
+              disabled={!isOwner}
               aria-invalid={Boolean(errors[key])}
             />
             {errors[key] && <p className="text-xs text-destructive">{errors[key]}</p>}
           </div>
         ))}
       </div>
-      <Button type="submit" disabled={save.isPending}>
-        {save.isPending ? "Saving..." : submitLabel}
-      </Button>
+      {isOwner && (
+        <Button type="submit" disabled={save.isPending}>
+          {save.isPending ? "Saving..." : submitLabel}
+        </Button>
+      )}
     </form>
   );
 }

@@ -1,3 +1,4 @@
+import moment from "moment";
 import { formatNumber } from "@ordexe/shared/lib/format";
 import {
   SUBSCRIPTION_CURRENCY,
@@ -11,8 +12,18 @@ import type {
   SubscriptionFeatureConfig,
   SubscriptionPlan,
 } from "@/types/subscription";
+import type { PlanPauses } from "@/types/billing";
 
 const MONTHS_PER_YEAR = 12;
+
+/** A paid plan warns in its last 7 days (the API's renewal window), red from 3 days left. */
+export const RENEWAL_DAYS = 7;
+export const URGENT_DAYS = 3;
+
+/** Whole days until a plan ends, rounded up; 0 on its last day. */
+export function daysLeft(endsAt: string): number {
+  return Math.max(0, Math.ceil(moment(endsAt).diff(moment(), "days", true)));
+}
 
 /** Plan prices, in whole taka: 1999 → "৳1,999". Invoice amounts use formatMoney (@ordexe/shared). */
 export function formatCurrency(amount: number): string {
@@ -165,6 +176,17 @@ const BILLING_CYCLE_LABELS: Record<BillingCycle, string> = {
   monthly: "Monthly",
   yearly: "Yearly",
 };
+
+/** What Basic pauses, e.g. "2 team members will be paused then. 1 other store will be paused on 22 Nov 2026." */
+export function describePauses({ stores, storesOn, members }: PlanPauses, when: string): string {
+  return [
+    members > 0 && `${members} team member${members > 1 ? "s" : ""} will be paused ${when}.`,
+    stores > 0 &&
+      `${stores} other store${stores > 1 ? "s" : ""} will be paused on ${moment(storesOn).format("D MMM YYYY")}.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
 
 export function formatBillingCycle(cycle: BillingCycle): string {
   return BILLING_CYCLE_LABELS[cycle] ?? cycle;

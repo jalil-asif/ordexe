@@ -9,6 +9,7 @@ import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { useRefreshBilling, useStoreBilling } from "@/hooks/use-billing";
 import { useStore } from "@/hooks/use-stores";
+import { useStoreAccess } from "@/hooks/use-store-access";
 import { STORE_ROLE } from "@/types/team";
 import { BillingDetailsCard } from "./BillingDetailsCard";
 import { ChangePlanCard } from "./ChangePlanCard";
@@ -29,8 +30,10 @@ export function BillingView({ storePublicId }: { storePublicId: string }) {
 
 function BillingContent({ storePublicId }: { storePublicId: string }) {
   const { data: billing, isLoading, isRefetching } = useStoreBilling(storePublicId);
-  const refresh = useRefreshBilling(storePublicId);
+  const refresh = useRefreshBilling();
   const { store } = useStore(storePublicId);
+  // Admins can see billing; only the owner manages it.
+  const { isOwner } = useStoreAccess(storePublicId);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-20">
@@ -83,7 +86,11 @@ function BillingContent({ storePublicId }: { storePublicId: string }) {
           <ChangePlanCard
             storePublicId={storePublicId}
             billing={billing}
-            lockedReason={lockedReason(store?.deleteAt ?? null)}
+            lockedReason={
+              isOwner
+                ? lockedReason(store?.deleteAt ?? null)
+                : "Only the store owner can change the plan."
+            }
           />
           <WalletCard storePublicId={storePublicId} />
           <InvoicesCard storePublicId={storePublicId} />

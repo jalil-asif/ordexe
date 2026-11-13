@@ -3,16 +3,23 @@
 import type { MouseEvent } from "react";
 import Link from "next/link";
 import { ChevronRight, ExternalLink } from "lucide-react";
+import moment from "moment";
 import { Avatar, AvatarFallback, AvatarImage } from "@ordexe/ui/components/avatar";
+import { Badge } from "@ordexe/ui/components/badge";
 import type { Store } from "@ordexe/shared/types/store";
 import { getBrandColor } from "@ordexe/shared/lib/format";
 import { getStorefrontDisplayAddress, getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
+import { useAuth } from "@/hooks/use-auth";
+import { daysLeft, RENEWAL_DAYS, URGENT_DAYS } from "@/lib/subscription";
 
 interface StoreCardProps {
   store: Store;
 }
 
 export function StoreCard({ store }: StoreCardProps) {
+  const { user } = useAuth();
+  const userStore = user?.stores.find((s) => s.publicId === store.publicId);
+  const planEndsAt = userStore?.plan?.endsAt;
   const safeBrandColor = getBrandColor(store.brandColor);
   const brandLogo = store?.storeLogo || store?.logo;
 
@@ -42,9 +49,22 @@ export function StoreCard({ store }: StoreCardProps) {
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <h3 className="font-heading font-semibold text-base truncate tracking-tight text-foreground transition-colors group-hover:text-primary">
-            {store.name}
-          </h3>
+          <div className="flex items-center gap-2 min-w-0">
+            <h3 className="font-heading font-semibold text-base truncate tracking-tight text-foreground transition-colors group-hover:text-primary">
+              {store.name}
+            </h3>
+            {userStore?.pausedAt && <Badge variant="destructive">Paused</Badge>}
+            {userStore?.pausesOn && (
+              <Badge variant="warning">
+                Pauses {moment(userStore.pausesOn).format("D MMM")}
+              </Badge>
+            )}
+            {planEndsAt && daysLeft(planEndsAt) <= RENEWAL_DAYS && (
+              <Badge variant={daysLeft(planEndsAt) <= URGENT_DAYS ? "destructive" : "warning"}>
+                {userStore?.plan?.name} ends {moment(planEndsAt).format("D MMM")}
+              </Badge>
+            )}
+          </div>
           <div className="flex items-center gap-1.5 mt-0.5">
             <button
               type="button"
