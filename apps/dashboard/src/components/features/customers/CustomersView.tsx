@@ -144,12 +144,12 @@ export function CustomersView({ storePublicId }: CustomersViewProps) {
         ) : (
           <CustomersTable
             storePublicId={storePublicId}
-            customers={data?.customers}
+            customers={data?.data}
             isLoading={isLoading}
           />
         )}
 
-        {data?.meta && <CustomersFooter totalCount={data.meta.total} />}
+        {data?.meta && <CustomersFooter totalCount={data.meta.totalItems} />}
       </div>
 
       <CsvImportDialog

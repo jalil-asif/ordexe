@@ -105,7 +105,7 @@ export function usePublicProductPages(
       getPublicProducts(storeSlug, { categoryId, search, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (last) =>
-      last.page * last.limit < last.total ? last.page + 1 : undefined,
+      last.meta.currentPage < last.meta.totalPages ? last.meta.currentPage + 1 : undefined,
     enabled: Boolean(storeSlug) && (!isSearch || Boolean(search)),
     staleTime: 60 * 1000,
     initialData: initialPage

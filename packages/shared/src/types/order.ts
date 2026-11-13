@@ -115,15 +115,10 @@ export interface PublicOrder {
 export interface OrdersQuery {
   search?: string;
   status?: OrderStatus;
+  /** A customer's publicId. */
+  customer?: string;
   page?: number;
   limit?: number;
-}
-
-export interface PaginatedOrdersResponse {
-  data: Order[];
-  total: number;
-  page: number;
-  limit: number;
 }
 
 export interface OrderPayloadItem {

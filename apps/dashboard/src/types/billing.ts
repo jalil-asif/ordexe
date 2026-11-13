@@ -4,6 +4,7 @@ import type {
   SubscriptionFeatureKey,
   SubscriptionPlanKey,
 } from "./subscription";
+import type { Paginated } from "@ordexe/shared/types/pagination";
 
 type BadgeVariant =
   | "default"
@@ -212,13 +213,6 @@ export interface WalletEntry {
   note: string | null;
   createdAt: string;
   invoice: Pick<Invoice, "publicId" | "number"> | null;
-}
-
-export interface Paginated<T> {
-  data: T[];
-  total: number;
-  page: number;
-  limit: number;
 }
 
 export interface StoreWallet {

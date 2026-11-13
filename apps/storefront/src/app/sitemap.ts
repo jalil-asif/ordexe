@@ -36,14 +36,14 @@ async function storeEntries(
       entries.push({ url: `${origin}/categories/${category.slug}` });
     }
     for (let page = 1; page <= MAX_PAGES; page++) {
-      const { data, total } = await getPublicProducts(slug, {
+      const { data, meta } = await getPublicProducts(slug, {
         page,
         limit: PAGE_SIZE,
       });
       for (const product of data) {
         entries.push({ url: `${origin}/products/${product.slug ?? product.publicId}` });
       }
-      if (page * PAGE_SIZE >= total || data.length === 0) break;
+      if (page >= meta.totalPages) break;
     }
   } catch {
     // A partial sitemap is better than none; crawlers retry later.

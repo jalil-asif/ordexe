@@ -38,7 +38,7 @@ export function useProducts(storePublicId: string, query?: ProductsQuery) {
 
   return {
     products: data?.data ?? [],
-    meta: data?.meta ?? { total: 0, page: 1, limit: 50, totalPages: 1 },
+    totalItems: data?.meta.totalItems ?? 0,
     isLoading,
     isFetching,
     isError,

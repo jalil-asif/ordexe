@@ -28,7 +28,7 @@ export function SearchResultsClient({ storeSlug, query }: SearchResultsClientPro
   } = usePublicProductPages(storeSlug, "all", { search: query });
 
   const products = data?.pages.flatMap((page) => page.data) ?? [];
-  const total = data?.pages[0]?.total ?? 0;
+  const total = data?.pages[0]?.meta.totalItems ?? 0;
   const hasQuery = query.trim().length > 0;
 
   return (

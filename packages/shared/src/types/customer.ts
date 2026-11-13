@@ -1,5 +1,3 @@
-import type { Order } from "./order";
-
 export interface Customer {
   id: number;
   publicId: string;
@@ -13,10 +11,11 @@ export interface Customer {
   totalOrders: number;
   totalSpent: number;
   lastOrderDate?: string | null;
+  /** Detail only: the address of their newest order that had one. */
+  deliveryAddress?: string | null;
   notes?: string | null;
   createdAt: string;
   updatedAt: string;
-  orders?: Order[];
 }
 
 export interface CustomersQuery {
@@ -24,11 +23,4 @@ export interface CustomersQuery {
   isWholesale?: boolean;
   page?: number;
   limit?: number;
-}
-
-export interface PaginatedCustomersResponse {
-  data: Customer[];
-  total: number;
-  page: number;
-  limit: number;
 }

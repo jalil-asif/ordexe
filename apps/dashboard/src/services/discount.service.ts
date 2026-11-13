@@ -1,8 +1,14 @@
-import type { Discount, CreateDiscountPayload, UpdateDiscountPayload } from "@/types/discount";
+import type {
+  Discount,
+  CreateDiscountPayload,
+  DiscountsQuery,
+  UpdateDiscountPayload,
+} from "@/types/discount";
+import type { Paginated } from "@ordexe/shared/types/pagination";
 import { api } from "@ordexe/shared/lib/https";
 
-export const getDiscounts = (storePublicId: string) => {
-  return api.get<Discount[]>(`/stores/${storePublicId}/discounts`);
+export const getDiscounts = (storePublicId: string, query: DiscountsQuery) => {
+  return api.get<Paginated<Discount>>(`/stores/${storePublicId}/discounts`, { params: query });
 };
 
 export const getDiscountById = (storePublicId: string, discountPublicId: string) => {

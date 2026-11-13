@@ -149,12 +149,12 @@ export function OrdersView({ storePublicId }: OrdersViewProps) {
         ) : (
           <OrdersTable
             storePublicId={storePublicId}
-            orders={data?.orders}
+            orders={data?.data}
             isLoading={isLoading}
           />
         )}
 
-        {data?.meta && <OrdersFooter totalCount={data.meta.total} />}
+        {data?.meta && <OrdersFooter totalCount={data.meta.totalItems} />}
       </div>
     </div>
   );

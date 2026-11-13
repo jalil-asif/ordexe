@@ -6,7 +6,6 @@ import type {
   Invoice,
   InvoiceView,
   MoveToBasicPreview,
-  Paginated,
   PayResult,
   Quote,
   StoreBilling,
@@ -15,6 +14,7 @@ import type {
   StoreWallet,
 } from "@/types/billing";
 import type { BillingCycle, SubscriptionPlanKey } from "@/types/subscription";
+import type { Paginated } from "@ordexe/shared/types/pagination";
 
 export interface PlanChoicePayload {
   planKey: SubscriptionPlanKey;

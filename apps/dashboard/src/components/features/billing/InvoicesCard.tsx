@@ -10,12 +10,12 @@ import { useInvoices } from "@/hooks/use-billing";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import { INVOICE_STATUS_COLORS } from "@/types/billing";
 import { STATUS_LABELS } from "./InvoiceDocument";
-import { Pager } from "./WalletCard";
+import { Pager } from "@/components/common/Pager";
 
 export function InvoicesCard({ storePublicId }: { storePublicId: string }) {
   const [page, setPage] = useState(1);
   const { data, isLoading } = useInvoices(storePublicId, page);
-  const pages = data ? Math.ceil(data.total / data.limit) : 1;
+  const pages = data?.meta.totalPages ?? 1;
 
   return (
     <Card>

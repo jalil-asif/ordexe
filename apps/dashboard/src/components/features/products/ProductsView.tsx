@@ -151,8 +151,7 @@ export function ProductsView({ storePublicId }: ProductsViewProps) {
         : undefined,
       type: selectedTypes.length ? selectedTypes.join(",") : undefined,
       tags: selectedTags.length ? selectedTags.join(",") : undefined,
-      sortBy,
-      sortOrder,
+      sortBy: `${sortBy}:${sortOrder}`,
       page: currentPage,
       limit: pageSize,
     }),
@@ -169,7 +168,7 @@ export function ProductsView({ storePublicId }: ProductsViewProps) {
     ],
   );
 
-  const { products, meta, isLoading, isError } = useProducts(
+  const { products, totalItems, isLoading, isError } = useProducts(
     storePublicId,
     queryParams,
   );
@@ -222,7 +221,7 @@ export function ProductsView({ storePublicId }: ProductsViewProps) {
           />
         )}
 
-        <ProductsFooter totalCount={meta.total} />
+        <ProductsFooter totalCount={totalItems} />
       </div>
 
       {/* Delete Confirmation Sheet */}

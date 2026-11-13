@@ -13,22 +13,29 @@ import {
   deleteDiscount as deleteDiscountService,
   generateDiscountCode as generateDiscountCodeService,
 } from "@/services/discount.service";
-import type { Discount, CreateDiscountPayload, UpdateDiscountPayload } from "@/types/discount";
+import type {
+  Discount,
+  CreateDiscountPayload,
+  DiscountsQuery,
+  UpdateDiscountPayload,
+} from "@/types/discount";
 import type { ApiError } from "@ordexe/shared/lib/https";
 
 export const discountsQueryKey = (storePublicId: string) =>
   ["stores", storePublicId, "discounts"] as const;
 
-export function useDiscounts(storePublicId: string) {
-  const { data: discounts, isLoading, isError, error } = useQuery({
-    queryKey: discountsQueryKey(storePublicId),
-    queryFn: () => getDiscounts(storePublicId),
+export function useDiscounts(storePublicId: string, query: DiscountsQuery) {
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: [...discountsQueryKey(storePublicId), query],
+    queryFn: () => getDiscounts(storePublicId, query),
     enabled: Boolean(storePublicId),
+    placeholderData: (previousData) => previousData,
     staleTime: 5 * 60 * 1000,
   });
 
   return {
-    discounts: discounts ?? [],
+    discounts: data?.data ?? [],
+    totalItems: data?.meta.totalItems ?? 0,
     isLoading,
     isError,
     error,

@@ -5,6 +5,7 @@
 import { cache } from "react";
 import { api } from "../lib/https";
 import type { PublicOrder } from "../types/order";
+import type { Paginated } from "../types/pagination";
 import type {
   CheckoutField,
   PublicLandingData,
@@ -31,7 +32,7 @@ export const getPublicProducts = (
   // categoryId: a category's id or slug
   query: { categoryId?: number | string; search?: string; page?: number; limit?: number } = {}
 ) =>
-  api.get<{ data: StorefrontProduct[]; total: number; page: number; limit: number }>(`/s/${encodeURIComponent(storeSlug)}/products`, {
+  api.get<Paginated<StorefrontProduct>>(`/s/${encodeURIComponent(storeSlug)}/products`, {
     ...PUBLIC_REQUEST,
     params: query,
   });

@@ -97,3 +97,13 @@ export interface CreateDiscountPayload {
 }
 
 export type UpdateDiscountPayload = Partial<Omit<CreateDiscountPayload, 'type'>>;
+
+/** `status`: active = switched on, started and not ended yet. */
+export interface DiscountsQuery {
+  search?: string;
+  status?: "active" | "inactive";
+  type?: string;
+  appliesTo?: string;
+  page: number;
+  limit: number;
+}

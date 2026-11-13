@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import moment from "moment";
-import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent } from "@ordexe/ui/components/card";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useWallet } from "@/hooks/use-billing";
+import { Pager } from "@/components/common/Pager";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import type { WalletEntry } from "@/types/billing";
 
@@ -20,7 +20,7 @@ const REASONS: Record<WalletEntry["reason"], string> = {
 export function WalletCard({ storePublicId }: { storePublicId: string }) {
   const [page, setPage] = useState(1);
   const { data, isLoading } = useWallet(storePublicId, page);
-  const pages = data ? Math.ceil(data.entries.total / data.entries.limit) : 1;
+  const pages = data?.entries.meta.totalPages ?? 1;
 
   return (
     <Card>
@@ -84,29 +84,5 @@ export function WalletCard({ storePublicId }: { storePublicId: string }) {
         )}
       </CardContent>
     </Card>
-  );
-}
-
-export function Pager({
-  page,
-  pages,
-  onChange,
-}: {
-  page: number;
-  pages: number;
-  onChange: (page: number) => void;
-}) {
-  return (
-    <div className="flex items-center justify-end gap-2 pt-3">
-      <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>
-        Previous
-      </Button>
-      <span className="text-xs text-muted-foreground">
-        {page} / {pages}
-      </span>
-      <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => onChange(page + 1)}>
-        Next
-      </Button>
-    </div>
   );
 }

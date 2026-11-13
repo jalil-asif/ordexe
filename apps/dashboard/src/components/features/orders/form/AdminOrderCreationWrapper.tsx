@@ -4,7 +4,6 @@ import { useStore } from "@/hooks/use-stores";
 import { useCustomer } from "@/hooks/use-customers";
 import { AdminOrderForm } from "./AdminOrderForm";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
-import { lastDeliveryAddress } from "@/components/features/customers/customer-orders";
 
 interface AdminOrderCreationWrapperProps {
   storePublicId: string;
@@ -50,7 +49,7 @@ export function AdminOrderCreationWrapper({
               customerName: customer.name,
               customerPhone: customer.phone ?? "",
               customerEmail: customer.email ?? "",
-              customerAddress: lastDeliveryAddress(customer.orders) ?? "",
+              customerAddress: customer.deliveryAddress ?? "",
             }
           : undefined
       }
