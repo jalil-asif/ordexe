@@ -140,10 +140,11 @@ function rewriteNotConnected(request: NextRequest, host: string) {
 
 /**
  * Static files and the health check are served as-is on every host (never
- * rewritten under a store slug).
+ * rewritten under a store slug). Folders match whole segments, so a store
+ * slug such as `apisale` still goes through the proxy.
  */
 export const config = {
   matcher: [
-    "/((?!api|_next|healthz|favicon|images|robots\\.txt|sitemap\\.xml|\\.well-known|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4|webm|txt|xml|json)$).*)",
+    "/((?!(?:api|_next|healthz|images|\\.well-known)(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp4|webm|txt|xml|json)$).*)",
   ],
 };

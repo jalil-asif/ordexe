@@ -33,13 +33,6 @@ export const uploadFileToR2 = async (
 };
 
 /**
- * Deletes a file from R2 via the NestJS API.
- */
-export const deleteMedia = (storePublicId: string, url: string) => {
-  return api.delete<void>(`/stores/${storePublicId}/media`, { data: { url } });
-};
-
-/**
  * Full upload flow: get presigned URL → upload to R2 → return public URL.
  */
 export const uploadImage = async (

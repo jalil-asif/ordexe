@@ -21,10 +21,10 @@ export interface CsvImport {
   fileName: string;
   lineCount: number;
   hasHeader: boolean | null;
-  /** The cells of the file's first line. */
-  columns: string[];
-  /** Up to 10 lines after the first. */
-  preview: string[][];
+  /** A draft's only, read from the file: the cells of its first line. */
+  columns?: string[];
+  /** A draft's only: up to 10 lines after the first. */
+  preview?: string[][];
   /** What a column can be imported as. */
   fields: string[];
   requiredFields: string[];
@@ -37,9 +37,12 @@ export interface CsvImport {
   errors: CsvImportError[] | null;
   /** Why the whole import failed (e.g. a plan limit), when it isn't row errors. */
   error: string | null;
+  createdBy: { name: string } | null;
   createdAt: string;
   startedAt: string | null;
   finishedAt: string | null;
+  /** The uploaded file is kept 7 days, then deleted; the import stays as history. */
+  fileAvailable: boolean;
 }
 
 export interface CsvImportStart {
@@ -91,6 +94,8 @@ export interface CsvExport {
   finishedAt: string | null;
   /** When the download link stops working. */
   expiresAt: string | null;
+  /** The file is kept 7 days, then deleted; the export stays as history. */
+  fileAvailable: boolean;
 }
 
 export type CsvImportSummary = Pick<
@@ -104,9 +109,11 @@ export type CsvImportSummary = Pick<
   | "skippedCount"
   | "errorCount"
   | "error"
+  | "createdBy"
   | "createdAt"
   | "finishedAt"
-> & { createdBy: { name: string } | null };
+  | "fileAvailable"
+>;
 
 export const getCsvImports = (storePublicId: string) =>
   api.get<{ data: CsvImportSummary[] }>(`/stores/${storePublicId}/csv/imports`);
@@ -159,6 +166,12 @@ export const uploadCsvImport = (storePublicId: string, type: CsvImportType, file
 
 export const getCsvImport = (storePublicId: string, importId: string) =>
   api.get<CsvImport>(`${csvImports(storePublicId)}/${encodeURIComponent(importId)}`);
+
+/** A 5-minute signed link to the file an import was uploaded with; admins only. */
+export const getCsvImportDownload = (storePublicId: string, importId: string) =>
+  api.get<{ url: string }>(
+    `${csvImports(storePublicId)}/${encodeURIComponent(importId)}/download`,
+  );
 
 /** Queues a draft with its mapping. */
 export const startCsvImport = (storePublicId: string, importId: string, body: CsvImportStart) =>

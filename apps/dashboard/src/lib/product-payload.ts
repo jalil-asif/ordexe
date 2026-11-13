@@ -14,7 +14,7 @@ export function cleanProductVariants(
   variants: FormVariant[] | undefined,
   saved: ProductVariant[] = [],
 ) {
-  return (variants ?? []).map((variant) => ({
+  return (variants ?? []).map((variant, index) => ({
     id: variant.id,
     name: variant.name,
     price: variant.price,
@@ -25,5 +25,6 @@ export function cleanProductVariants(
     originalPrice: variant.originalPrice ?? undefined,
     weight: variant.weight ?? undefined,
     sku: variant.sku?.trim() ? variant.sku : undefined,
+    sortOrder: index,
   }));
 }

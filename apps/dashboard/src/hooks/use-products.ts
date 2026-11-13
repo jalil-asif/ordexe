@@ -59,7 +59,6 @@ export function useProduct(storePublicId: string, productPublicId: string) {
     queryKey: productQueryKey(storePublicId, productPublicId),
     queryFn: () => getProductById(storePublicId, productPublicId),
     enabled: Boolean(storePublicId && productPublicId),
-    retry: 1,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -168,14 +167,11 @@ export function useDeleteProduct(
     ...options,
     onSuccess: (...args) => {
       const [, variables] = args;
+      // Not the deleted product itself: refetching it while its page is open answers 404.
       queryClient.invalidateQueries({
         queryKey: productsQueryKey(variables.storePublicId),
+        predicate: (query) => query.queryKey[3] !== variables.productPublicId,
       });
-      if (variables.productPublicId) {
-        queryClient.removeQueries({
-          queryKey: productQueryKey(variables.storePublicId, variables.productPublicId),
-        });
-      }
       options?.onSuccess?.(...args);
     },
   });

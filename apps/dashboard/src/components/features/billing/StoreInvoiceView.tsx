@@ -8,6 +8,7 @@ import { Button } from "@ordexe/ui/components/button";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { useInvoice } from "@/hooks/use-billing";
+import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { STORE_ROLE } from "@/types/team";
 import type { Invoice } from "@/types/billing";
 import { InvoiceDocument } from "./InvoiceDocument";
@@ -27,8 +28,15 @@ export function StoreInvoiceView(props: StoreInvoiceViewProps) {
 }
 
 function InvoiceContent({ storePublicId, invoicePublicId }: StoreInvoiceViewProps) {
-  const { data: invoice, isLoading, isError } = useInvoice(storePublicId, invoicePublicId);
+  const { data: invoice, isLoading, isError, error } = useInvoice(storePublicId, invoicePublicId);
   const [paying, setPaying] = useState<Invoice | null>(null);
+  const notFound = useRedirectWhenMissing(
+    error,
+    `/admin/stores/${storePublicId}/settings/billing`,
+    "Invoice",
+  );
+
+  if (notFound) return null;
 
   return (
     <div className="max-w-3xl mx-auto space-y-4 pb-20">

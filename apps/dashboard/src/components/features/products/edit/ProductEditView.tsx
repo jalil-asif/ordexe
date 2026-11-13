@@ -16,6 +16,7 @@ import {
 } from "@/hooks/use-products";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { useStoreAccess } from "@/hooks/use-store-access";
+import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
 import { cleanProductVariants } from "@/lib/product-payload";
 import { toast } from "sonner";
@@ -43,7 +44,13 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
     product,
     isLoading: isFetching,
     isError,
+    error,
   } = useProduct(storePublicId, productPublicId);
+  const notFound = useRedirectWhenMissing(
+    error,
+    `/admin/stores/${storePublicId}/products`,
+    "Product",
+  );
   const { mutate: updateProduct, isPending: isUpdating } = useUpdateProduct();
   const { mutate: deleteProduct, isPending: isDeleting } = useDeleteProduct();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -212,6 +219,8 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
       </div>
     );
   }
+
+  if (notFound) return null;
 
   if (isError || !product) {
     return (

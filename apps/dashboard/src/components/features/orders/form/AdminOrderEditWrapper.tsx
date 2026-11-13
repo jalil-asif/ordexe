@@ -2,6 +2,7 @@
 
 import { useStore } from "@/hooks/use-stores";
 import { useOrder } from "@/hooks/use-orders";
+import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { AdminOrderForm } from "./AdminOrderForm";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 
@@ -12,7 +13,8 @@ interface AdminOrderEditWrapperProps {
 
 export function AdminOrderEditWrapper({ storePublicId, orderPublicId }: AdminOrderEditWrapperProps) {
   const { store, isLoading: storeLoading, isError: storeError } = useStore(storePublicId);
-  const { data: order, isLoading: orderLoading, isError: orderError } = useOrder(storePublicId, orderPublicId);
+  const { data: order, isLoading: orderLoading, isError: orderError, error } = useOrder(storePublicId, orderPublicId);
+  const notFound = useRedirectWhenMissing(error, `/admin/stores/${storePublicId}/orders`, "Order");
 
   if (storeLoading || orderLoading) {
     return (
@@ -22,6 +24,8 @@ export function AdminOrderEditWrapper({ storePublicId, orderPublicId }: AdminOrd
       </div>
     );
   }
+
+  if (notFound) return null;
 
   if (storeError || !store || orderError || !order) {
     return (

@@ -181,7 +181,7 @@ export function CheckoutForm({
     });
   };
 
-  const subtotal = useMemo(
+  const itemsSubtotal = useMemo(
     () => items.reduce((acc, i) => acc + i.price * i.quantity, 0),
     [items],
   );
@@ -225,11 +225,11 @@ export function CheckoutForm({
     };
   }, [keepsOrderDiscount, orderDiscount, quote]);
 
-  // The applied code stopped applying (e.g. items were removed).
+  // An item can't be ordered as is, or the applied code stopped applying.
   const discountNotice =
-    appliedCode && !keepsOrderDiscount && quote && !quote.valid
-      ? quote.message
-      : undefined;
+    !keepsOrderDiscount && quote && !quote.valid ? quote.message : undefined;
+  // The server's catalog prices win over the bag's saved ones (0: an item failed).
+  const subtotal = (!keepsOrderDiscount && quote?.subtotal) || itemsSubtotal;
   // Only send a code the server currently accepts; an automatic discount
   // is applied by the server without one.
   const discountCodeToSend =

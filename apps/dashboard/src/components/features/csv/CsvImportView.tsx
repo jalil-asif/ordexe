@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
+import moment from "moment";
+import { AlertCircle, ArrowLeft, CheckCircle2, Download, Loader2 } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 import { Label } from "@ordexe/ui/components/label";
 import { NativeSelect, NativeSelectOption } from "@ordexe/ui/components/native-select";
@@ -18,14 +19,16 @@ import {
   TableRow,
 } from "@ordexe/ui/components/table";
 import { cn } from "@ordexe/ui/lib/utils";
-import { ApiError } from "@ordexe/shared/lib/https";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import {
   useCsvImport,
+  useDownloadCsvImport,
   useDownloadCustomerTemplate,
   useDownloadProductTemplate,
   useStartCsvImport,
 } from "@/hooks/use-csv";
+import { useStoreAccess } from "@/hooks/use-store-access";
+import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import type { CsvImport } from "@/services/csv.service";
 import { STORE_ROLE } from "@/types/team";
 
@@ -49,10 +52,15 @@ export function CsvImportView(props: CsvImportViewProps) {
 function ImportContent({ storePublicId, importId }: CsvImportViewProps) {
   const router = useRouter();
   const { data: csvImport, isLoading, error } = useCsvImport(storePublicId, importId);
+  // Downloading the file is admin-only, like exports.
+  const { isAdmin } = useStoreAccess(storePublicId);
+  const download = useDownloadCsvImport(storePublicId);
   const listHref = csvImport && `/admin/stores/${storePublicId}/${csvImport.type}`;
   const historyHref = `/admin/stores/${storePublicId}/imports`;
   // Imports are deleted after 7 days, so an old link finds nothing.
-  const expired = error instanceof ApiError && error.status === 404;
+  const notFound = useRedirectWhenMissing(error, historyHref, "Import");
+
+  if (notFound) return null;
 
   return (
     <div className="space-y-6">
@@ -67,23 +75,39 @@ function ImportContent({ storePublicId, importId }: CsvImportViewProps) {
           {csvImport && (
             <p className="text-sm text-muted-foreground truncate">
               {csvImport.fileName} · {csvImport.lineCount} lines
+              {csvImport.createdBy && ` · by ${csvImport.createdBy.name}`} ·{" "}
+              {moment(csvImport.createdAt).format("D MMM YYYY, h:mm A")}
             </p>
           )}
           <p className="text-xs text-muted-foreground">
-            Imports are kept for 7 days, then the file and its history are deleted.
+            {csvImport && !csvImport.fileAvailable
+              ? "The file was deleted after 7 days; this import stays in your history."
+              : "The uploaded file can be downloaded for 7 days, then it is deleted."}
           </p>
         </div>
-        <Button variant="outline" size="sm" asChild className="ml-auto shrink-0">
-          <Link href={historyHref}>Imports & exports</Link>
-        </Button>
+        <div className="ml-auto flex shrink-0 gap-2">
+          {csvImport?.fileAvailable && isAdmin && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={() => download.mutate(csvImport.publicId)}
+              disabled={download.isPending}
+            >
+              <Download className="size-3.5" />
+              Download file
+            </Button>
+          )}
+          <Button variant="outline" size="sm" asChild>
+            <Link href={historyHref}>Imports & exports</Link>
+          </Button>
+        </div>
       </div>
 
       {isLoading && <Skeleton className="h-80 rounded-2xl" />}
       {error && !csvImport && (
-        <p className={cn("text-sm", expired ? "text-muted-foreground" : "text-destructive")}>
-          {expired
-            ? "This import is no longer kept (imports are kept for 7 days)."
-            : "This import could not be loaded."}{" "}
+        <p className="text-sm text-destructive">
+          This import could not be loaded.{" "}
           <Link href={historyHref} className="underline">
             Back to imports & exports
           </Link>
@@ -183,15 +207,17 @@ function MatchColumns({
   csvImport: CsvImport;
   listHref: string;
 }) {
+  // A draft's view always has its columns and preview.
+  const columns = csvImport.columns ?? [];
   const [mapping, setMapping] = useState(() =>
-    csvImport.columns.map((_, i) => csvImport.mapping[i] ?? null),
+    columns.map((_, i) => csvImport.mapping[i] ?? null),
   );
   const [hasHeader, setHasHeader] = useState(csvImport.hasHeader ?? true);
   const start = useStartCsvImport(storePublicId);
   const productTemplate = useDownloadProductTemplate(storePublicId);
   const customerTemplate = useDownloadCustomerTemplate(storePublicId);
   const template = csvImport.type === "products" ? productTemplate : customerTemplate;
-  const lines = [csvImport.columns, ...csvImport.preview];
+  const lines = [columns, ...(csvImport.preview ?? [])];
 
   // The API's mapping rules: every required field once, no field twice.
   const used = mapping.filter((field): field is string => field !== null);

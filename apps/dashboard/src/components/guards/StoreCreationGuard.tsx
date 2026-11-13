@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStoreCreation } from "@/hooks/use-stores";
 
@@ -11,13 +11,17 @@ import { useStoreCreation } from "@/hooks/use-stores";
 export function StoreCreationGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { locked, start } = useStoreCreation();
+  // Decided once, as the page opens (AuthGuard has loaded the user by then):
+  // the store created here makes the plan full, which must not send its new
+  // owner away.
+  const [lockedOnEntry] = useState(locked);
 
   useEffect(() => {
-    if (!locked) return;
+    if (!lockedOnEntry) return;
     start();
     router.replace("/admin/stores");
-  }, [locked, start, router]);
+  }, [lockedOnEntry, start, router]);
 
-  if (locked) return null;
+  if (lockedOnEntry) return null;
   return children;
 }

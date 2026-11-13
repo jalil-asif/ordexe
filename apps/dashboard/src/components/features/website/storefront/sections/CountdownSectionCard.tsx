@@ -19,6 +19,7 @@ import {
   type MoveDirection,
 } from "../../shared/ReorderButtons";
 import { AppearanceImageDropzone } from "../../appearance/AppearanceImageDropzone";
+import { formatForDatetimeLocal } from "@/lib/datetime";
 import moment from "moment";
 
 interface CountdownSectionCardProps {
@@ -28,12 +29,6 @@ interface CountdownSectionCardProps {
   isLast: boolean;
   isReordering: boolean;
   onMove: (index: number, direction: MoveDirection) => void;
-}
-
-/** YYYY-MM-DDTHH:mm in local time, as the datetime-local input takes it. */
-function formatForDatetimeLocal(isoString?: string) {
-  const d = moment(isoString);
-  return isoString && d.isValid() ? d.format("YYYY-MM-DDTHH:mm") : "";
 }
 
 export const CountdownSectionCard = memo(function CountdownSectionCard({

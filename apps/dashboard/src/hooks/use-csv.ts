@@ -5,6 +5,7 @@ import {
   getCsvExportDownload,
   getCsvExports,
   getCsvImport,
+  getCsvImportDownload,
   getCsvImports,
   startCsvImport,
   uploadCsvImport,
@@ -58,6 +59,17 @@ export function useDownloadCsvExport(storePublicId: string) {
     onSuccess: ({ url }) => window.location.assign(url),
     onError: (error: ApiError) => {
       toast.error(error.message || 'Failed to download the export');
+    },
+  });
+}
+
+/** Downloads an import's uploaded file through its signed link. */
+export function useDownloadCsvImport(storePublicId: string) {
+  return useMutation({
+    mutationFn: (importId: string) => getCsvImportDownload(storePublicId, importId),
+    onSuccess: ({ url }) => window.location.assign(url),
+    onError: (error: ApiError) => {
+      toast.error(error.message || 'Failed to download the file');
     },
   });
 }

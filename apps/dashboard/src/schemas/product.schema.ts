@@ -53,14 +53,15 @@ export const createProductSchema = z.object({
   // Availability
   isVisible: z.boolean().default(true),
   isSoldOut: z.boolean().default(false),
-  scheduledLaunchAt: z.string().optional(),
+  // null clears a saved value.
+  scheduledLaunchAt: z.string().optional().nullable(),
 
   // Inventory
   trackQuantity: z.boolean().default(false),
   stock: z.coerce.number().int().min(0).optional(),
-  dailyCapacity: z.coerce.number().int().min(1).optional(),
-  maxOrderQuantity: z.coerce.number().int().min(1).optional(),
-  minOrderQuantity: z.coerce.number().int().min(1).optional(),
+  dailyCapacity: z.coerce.number().int().min(1).optional().nullable(),
+  maxOrderQuantity: z.coerce.number().int().min(1).optional().nullable(),
+  minOrderQuantity: z.coerce.number().int().min(1).optional().nullable(),
 
   // Ordering & Variants
   sortOrder: z.coerce.number().int().default(0),

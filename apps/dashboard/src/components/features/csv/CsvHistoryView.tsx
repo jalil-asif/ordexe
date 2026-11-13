@@ -16,7 +16,12 @@ import {
   TableRow,
 } from "@ordexe/ui/components/table";
 import { RoleGuard } from "@/components/guards/RoleGuard";
-import { useCsvExports, useCsvImports, useDownloadCsvExport } from "@/hooks/use-csv";
+import {
+  useCsvExports,
+  useCsvImports,
+  useDownloadCsvExport,
+  useDownloadCsvImport,
+} from "@/hooks/use-csv";
 import { useStoreAccess } from "@/hooks/use-store-access";
 import type { CsvExport, CsvImportStatus, CsvImportSummary } from "@/services/csv.service";
 import { STORE_ROLE } from "@/types/team";
@@ -35,7 +40,7 @@ const STATUS_BADGES: Record<
 
 const dateTime = (value: string) => moment(value).format("D MMM YYYY, h:mm A");
 
-/** The store's imports and exports of the last 7 days. */
+/** The store's imports and exports; their files are kept 7 days. */
 export function CsvHistoryView({ storePublicId }: { storePublicId: string }) {
   return (
     <RoleGuard storePublicId={storePublicId} requiredRoles={[STORE_ROLE.ADMIN, STORE_ROLE.STAFF]}>
@@ -51,6 +56,7 @@ function HistoryContent({ storePublicId }: { storePublicId: string }) {
   const imports = useCsvImports(storePublicId);
   const exports = useCsvExports(storePublicId, isAdmin);
   const download = useDownloadCsvExport(storePublicId);
+  const downloadImport = useDownloadCsvImport(storePublicId);
 
   return (
     <div className="space-y-6">
@@ -61,8 +67,8 @@ function HistoryContent({ storePublicId }: { storePublicId: string }) {
         <div className="min-w-0">
           <h1 className="text-xl font-semibold">Imports & exports</h1>
           <p className="text-sm text-muted-foreground">
-            Your imports and exports from the last 7 days. After 7 days the files and
-            their history are deleted.
+            Every import and export stays listed here. Their files can be downloaded
+            for 7 days, then they are deleted.
           </p>
         </div>
       </div>
@@ -71,7 +77,7 @@ function HistoryContent({ storePublicId }: { storePublicId: string }) {
         title="Imports"
         isLoading={imports.isLoading}
         isError={imports.isError && !imports.data}
-        empty={imports.data?.data.length === 0 ? "No imports in the last 7 days." : null}
+        empty={imports.data?.data.length === 0 ? "No imports yet." : null}
       >
         {imports.data && imports.data.data.length > 0 && (
           <Table className="text-nowrap">
@@ -84,6 +90,7 @@ function HistoryContent({ storePublicId }: { storePublicId: string }) {
                 <TableHead>By</TableHead>
                 <TableHead>Started</TableHead>
                 <TableHead>Finished</TableHead>
+                {isAdmin && <TableHead>Download</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -102,7 +109,12 @@ function HistoryContent({ storePublicId }: { storePublicId: string }) {
                   <TableCell>
                     <StatusBadge status={row.status} />
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{importRows(row)}</TableCell>
+                  <TableCell
+                    className="max-w-56 truncate text-muted-foreground"
+                    title={row.error ?? undefined}
+                  >
+                    {importRows(row)}
+                  </TableCell>
                   <TableCell>{row.createdBy?.name ?? "—"}</TableCell>
                   <TableCell title={dateTime(row.createdAt)}>
                     {moment(row.createdAt).fromNow()}
@@ -110,6 +122,24 @@ function HistoryContent({ storePublicId }: { storePublicId: string }) {
                   <TableCell className="text-muted-foreground">
                     {row.finishedAt ? dateTime(row.finishedAt) : "—"}
                   </TableCell>
+                  {isAdmin && (
+                    <TableCell>
+                      {row.fileAvailable ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="gap-1.5"
+                          onClick={() => downloadImport.mutate(row.publicId)}
+                          disabled={downloadImport.isPending && downloadImport.variables === row.publicId}
+                        >
+                          <Download className="size-3.5" />
+                          Download
+                        </Button>
+                      ) : (
+                        <span className="text-muted-foreground">File deleted</span>
+                      )}
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>
@@ -122,7 +152,7 @@ function HistoryContent({ storePublicId }: { storePublicId: string }) {
           title="Exports"
           isLoading={exports.isLoading}
           isError={exports.isError && !exports.data}
-          empty={exports.data?.data.length === 0 ? "No exports in the last 7 days." : null}
+          empty={exports.data?.data.length === 0 ? "No exports yet." : null}
         >
           {exports.data && exports.data.data.length > 0 && (
             <Table className="text-nowrap">
@@ -204,7 +234,7 @@ function importRows(row: CsvImportSummary): string {
       : `${row.importedCount} imported`;
   }
   if (row.status === "failed") {
-    return row.errorCount ? `${row.errorCount} errors` : "—";
+    return row.errorCount ? `${row.errorCount} errors` : (row.error ?? "—");
   }
   return `${row.lineCount} lines`;
 }
@@ -227,8 +257,8 @@ function ExportFile({
     );
   }
   if (row.status !== "completed") return <span className="text-muted-foreground">—</span>;
-  if (row.expiresAt && moment(row.expiresAt).isBefore()) {
-    return <span className="text-muted-foreground">Expired</span>;
+  if (!row.fileAvailable) {
+    return <span className="text-muted-foreground">File deleted</span>;
   }
   return (
     <Button variant="outline" size="sm" className="gap-1.5" onClick={onDownload} disabled={downloading}>

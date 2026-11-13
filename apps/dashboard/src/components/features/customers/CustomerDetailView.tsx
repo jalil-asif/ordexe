@@ -34,6 +34,7 @@ import {
 } from "@ordexe/ui/components/dropdown-menu";
 import { useCustomer, useDeleteCustomer } from "@/hooks/use-customers";
 import { useStore } from "@/hooks/use-stores";
+import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import {
   ORDER_STATUS_COLORS,
@@ -73,8 +74,14 @@ export function CustomerDetailView({
     data: customer,
     isLoading,
     isError,
+    error,
   } = useCustomer(storePublicId, customerPublicId);
   const deleteCustomer = useDeleteCustomer(storePublicId);
+  const notFound = useRedirectWhenMissing(
+    error,
+    `/admin/stores/${storePublicId}/customers`,
+    "Customer",
+  );
 
   if (isLoading) {
     return (
@@ -83,6 +90,8 @@ export function CustomerDetailView({
       </div>
     );
   }
+
+  if (notFound) return null;
 
   if (isError || !customer) {
     return (

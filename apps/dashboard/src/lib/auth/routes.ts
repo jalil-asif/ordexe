@@ -92,6 +92,8 @@ export function getSafeCallbackUrl(
     const base = 'http://localhost';
     const url = new URL(callbackUrl, base);
     if (url.origin !== base) return fallback;
+    // Dot segments can normalize "/..//evil.com" into "//evil.com".
+    if (url.pathname.startsWith('//')) return fallback;
     if (isAuthRoute(url.pathname)) return fallback;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {

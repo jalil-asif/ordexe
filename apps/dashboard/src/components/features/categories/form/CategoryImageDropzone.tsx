@@ -30,7 +30,7 @@ export function CategoryImageDropzone({
   onChange,
   className,
 }: CategoryImageDropzoneProps) {
-  const { upload, removeUploaded, uploadingFiles, isUploading } =
+  const { upload, uploadingFiles, isUploading } =
     useImageUpload(storePublicId, "categories");
 
   const onDrop = useCallback(
@@ -61,9 +61,6 @@ export function CategoryImageDropzone({
 
   const handleRemove = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (value) {
-      removeUploaded(value);
-    }
     onChange("");
   };
 

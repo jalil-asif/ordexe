@@ -27,7 +27,7 @@ const LABELS: Record<CsvAction, { label: string; icon: ReactNode }> = {
 
 /**
  * Import/Export button (or the History link) gated like the API: exports are
- * admin-only, imports and history admin or staff, and both need a plan with CSV import & export. Hidden for
+ * admin-only, imports and history admin or staff, and all three need a plan with CSV import & export. Hidden for
  * roles without access; locked on plans without it, opening the upgrade dialog.
  */
 export function CsvActionButton({
@@ -48,8 +48,8 @@ export function CsvActionButton({
 
   const { label, icon } = LABELS[action];
 
-  // The last 7 days' imports and exports; open on any plan.
-  if (action === "history") {
+  // History is a link; locked below, like the others, on plans without CSV.
+  if (action === "history" && csvEnabled !== false) {
     return (
       <Button variant="ghost" size="sm" asChild className={cn("gap-1.5", className)}>
         <Link href={`/admin/stores/${storePublicId}/imports`}>
