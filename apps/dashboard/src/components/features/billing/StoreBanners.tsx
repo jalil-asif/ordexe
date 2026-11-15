@@ -151,7 +151,7 @@ function RenewalBanner({ storePublicId }: { storePublicId: string }) {
         {isOwner && (
           <Button size="sm" className="mt-3" asChild>
             <Link href={`/admin/stores/${storePublicId}/settings/billing`}>
-              {plan.renewalDue ? "Pay now" : "View plans"}
+              {plan.renewalDue ? "Go to billing page" : "View plans"}
             </Link>
           </Button>
         )}

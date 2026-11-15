@@ -11,8 +11,11 @@ import { Card, CardContent } from "@ordexe/ui/components/card";
 import { useKeepPlan } from "@/hooks/use-billing";
 import { useStoreAccess } from "@/hooks/use-store-access";
 import { toastMutationError } from "@/lib/mutation-errors";
+import { daysLeft, RENEWAL_DAYS } from "@/lib/subscription";
+import type { PlanChoicePayload } from "@/services/billing.service";
 import { SUBSCRIPTION_STATUS_COLORS, type StoreBilling } from "@/types/billing";
 import { CancelPlanDialog } from "./CancelPlanDialog";
+import { PlanChangeDialog } from "./PlanChangeDialog";
 
 interface CurrentPlanCardProps {
   storePublicId: string;
@@ -26,6 +29,7 @@ const date = (value: string) => moment(value).format("D MMM YYYY");
 export function CurrentPlanCard({ storePublicId, billing, locked }: CurrentPlanCardProps) {
   const { subscription } = billing;
   const [cancelling, setCancelling] = useState(false);
+  const [renewal, setRenewal] = useState<PlanChoicePayload | null>(null);
   const keep = useKeepPlan(storePublicId);
   const { isOwner } = useStoreAccess(storePublicId);
 
@@ -36,6 +40,8 @@ export function CurrentPlanCard({ storePublicId, billing, locked }: CurrentPlanC
         ["Paid until", moment(subscription.cycleEndsAt).format("D MMM YYYY, h:mm A")],
       ];
   const canCancel = isOwner && !subscription.isFree && !subscription.cancelAt && !locked;
+  // When the renewal banner asks to pay: the plan's last days, not cancelled.
+  const canRenew = canCancel && daysLeft(subscription.cycleEndsAt) <= RENEWAL_DAYS;
 
   return (
     <Card>
@@ -67,9 +73,25 @@ export function CurrentPlanCard({ storePublicId, billing, locked }: CurrentPlanC
             </dl>
           </div>
           {canCancel && (
-            <Button variant="outline" size="sm" onClick={() => setCancelling(true)}>
-              Cancel plan
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={() => setCancelling(true)}>
+                Cancel plan
+              </Button>
+              {canRenew && (
+                <Button
+                  size="sm"
+                  onClick={() =>
+                    // Pays the open renewal invoice, or issues it if the billing run hasn't yet.
+                    setRenewal({
+                      planKey: subscription.planKey,
+                      billingCycle: subscription.billingCycle,
+                    })
+                  }
+                >
+                  Renew plan
+                </Button>
+              )}
+            </div>
           )}
         </div>
 
@@ -110,6 +132,11 @@ export function CurrentPlanCard({ storePublicId, billing, locked }: CurrentPlanC
         planName={subscription.planName}
         open={cancelling}
         onClose={() => setCancelling(false)}
+      />
+      <PlanChangeDialog
+        storePublicId={storePublicId}
+        choice={renewal}
+        onClose={() => setRenewal(null)}
       />
     </Card>
   );
