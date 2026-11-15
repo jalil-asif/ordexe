@@ -112,9 +112,9 @@ export function DiscountFormView({
         appliesTo: initialData.appliesTo || DISCOUNT_APPLIES_TO.ORDERS,
         productIds: initialData.productIds || [],
         categoryIds: initialData.categoryIds || [],
-        limitTotalUses: initialData.limitTotalUses ?? false,
+        limitTotalUses: initialData.maxTotalUses != null,
         maxTotalUses: initialData.maxTotalUses ?? 0,
-        limitPerCustomer: initialData.limitPerCustomer ?? false,
+        limitPerCustomer: initialData.maxUsesPerCustomer != null,
         maxUsesPerCustomer: initialData.maxUsesPerCustomer ?? 0,
         startDate: initialData.startDate
           ? formatLocalIso(initialData.startDate)
@@ -168,9 +168,7 @@ export function DiscountFormView({
         data.appliesTo === DISCOUNT_APPLIES_TO.SPECIFIC_CATEGORIES
           ? data.categoryIds
           : [],
-      limitTotalUses: data.limitTotalUses,
       maxTotalUses: data.limitTotalUses ? data.maxTotalUses : null,
-      limitPerCustomer: data.limitPerCustomer,
       maxUsesPerCustomer: data.limitPerCustomer
         ? data.maxUsesPerCustomer
         : null,
@@ -224,11 +222,13 @@ export function DiscountFormView({
           register={register}
           setValue={setValue}
           watch={watch}
+          errors={errors}
         />
         <DiscountLimitsCard
           register={register}
           setValue={setValue}
           watch={watch}
+          errors={errors}
         />
         <DiscountValidityCard
           register={register}
