@@ -16,6 +16,7 @@
   "dependencies": {
     "axios": "catalog:",
     "isomorphic-dompurify": "catalog:",
+    "numbro": "catalog:",
     "zod": "catalog:"
   },
   "peerDependencies": {

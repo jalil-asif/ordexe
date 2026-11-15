@@ -1,4 +1,4 @@
-import { format, parseISO } from "date-fns";
+import moment from "moment";
 
 /** Change against the previous period, or null when there is nothing to compare. */
 export function percentChange(current: number, previous: number): number | null {
@@ -7,10 +7,10 @@ export function percentChange(current: number, previous: number): number | null 
 }
 
 /** "12 Oct" from a YYYY-MM-DD local day. */
-export const shortDay = (date: string) => format(parseISO(date), "d MMM");
+export const shortDay = (date: string) => moment(date).format("D MMM");
 
 /** "Mon" from a YYYY-MM-DD local day. */
-export const weekday = (date: string) => format(parseISO(date), "EEE");
+export const weekday = (date: string) => moment(date).format("ddd");
 
 export const statusLabel = (status: string) => {
   const text = status.replace(/[-_]/g, " ");

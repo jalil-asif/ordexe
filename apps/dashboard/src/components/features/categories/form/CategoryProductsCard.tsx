@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import { PackageOpen, Search, Check, X } from "lucide-react";
 import { Input } from "@ordexe/ui/components/input";
 import { Checkbox } from "@ordexe/ui/components/checkbox";
@@ -9,6 +9,7 @@ import { Badge } from "@ordexe/ui/components/badge";
 import { Button } from "@ordexe/ui/components/button";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useProducts } from "@/hooks/use-products";
+import { useDebounce } from "@/hooks/use-debounce";
 
 interface CategoryProductsCardProps {
   storePublicId: string;
@@ -21,18 +22,13 @@ export function CategoryProductsCard({
   selectedIds = [],
   onChange,
 }: CategoryProductsCardProps) {
-  const { products, isLoading } = useProducts(storePublicId, { limit: 1000 });
   const [search, setSearch] = useState("");
-
-  const filteredProducts = useMemo(() => {
-    if (!search.trim()) return products;
-    const q = search.toLowerCase();
-    return products.filter((p) => {
-      const matchName = p.name.toLowerCase().includes(q);
-      const matchSku = p.sku?.toLowerCase().includes(q) ?? false;
-      return matchName || matchSku;
-    });
-  }, [products, search]);
+  const debouncedSearch = useDebounce(search.trim(), 300);
+  // The API sends at most 100 a page; search finds the rest on the server.
+  const { products, isLoading } = useProducts(storePublicId, {
+    limit: 100,
+    search: debouncedSearch || undefined,
+  });
 
   const handleToggle = (id: number, checked: boolean) => {
     if (checked) {
@@ -45,13 +41,13 @@ export function CategoryProductsCard({
   };
 
   const handleSelectAllFiltered = () => {
-    const filteredIds = filteredProducts.map((p) => p.id);
+    const filteredIds = products.map((p) => p.id);
     const combined = Array.from(new Set([...selectedIds, ...filteredIds]));
     onChange(combined);
   };
 
   const handleClearFiltered = () => {
-    const filteredIds = new Set(filteredProducts.map((p) => p.id));
+    const filteredIds = new Set(products.map((p) => p.id));
     onChange(selectedIds.filter((id) => !filteredIds.has(id)));
   };
 
@@ -73,7 +69,7 @@ export function CategoryProductsCard({
           >
             {selectedIds.length} assigned
           </Badge>
-          {selectedIds.length && (
+          {selectedIds.length > 0 && (
             <Button
               type="button"
               variant="ghost"
@@ -108,7 +104,7 @@ export function CategoryProductsCard({
           )}
         </div>
 
-        {filteredProducts.length && (
+        {products.length > 0 && (
           <div className="flex items-center gap-2 text-xs">
             <Button
               type="button"
@@ -117,7 +113,7 @@ export function CategoryProductsCard({
               onClick={handleSelectAllFiltered}
               className="h-8 text-xs cursor-pointer"
             >
-              Select filtered ({filteredProducts.length})
+              Select filtered ({products.length})
             </Button>
             <Button
               type="button"
@@ -147,7 +143,7 @@ export function CategoryProductsCard({
               </div>
             ))}
           </div>
-        ) : filteredProducts.length === 0 ? (
+        ) : products.length === 0 ? (
           <div className="p-8 text-center text-muted-foreground flex flex-col items-center justify-center gap-2">
             <PackageOpen className="size-7 stroke-[1.5]" />
             <span className="text-xs font-medium">
@@ -156,7 +152,7 @@ export function CategoryProductsCard({
           </div>
         ) : (
           <div className="max-h-95 overflow-y-auto divide-y divide-border/50">
-            {filteredProducts.map((product) => {
+            {products.map((product) => {
               const isChecked = selectedIds.includes(product.id);
               const imageUrl = product.images?.[0]?.url;
 

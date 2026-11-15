@@ -23,9 +23,13 @@ export function ProductInventoryCard({
   const maxOrderQuantity = watch("maxOrderQuantity");
   const minOrderQuantity = watch("minOrderQuantity");
 
-  const [showDailyCap, setShowDailyCap] = useState(Boolean(dailyCapacity));
-  const [showMaxOrder, setShowMaxOrder] = useState(Boolean(maxOrderQuantity));
-  const [showMinOrder, setShowMinOrder] = useState(Boolean(minOrderQuantity));
+  const [showDailyCap, setShowDailyCap] = useState(false);
+  const [showMaxOrder, setShowMaxOrder] = useState(false);
+  const [showMinOrder, setShowMinOrder] = useState(false);
+  // The edit form fills in saved values after mount: open those sections then.
+  if (dailyCapacity != null && !showDailyCap) setShowDailyCap(true);
+  if (maxOrderQuantity != null && !showMaxOrder) setShowMaxOrder(true);
+  if (minOrderQuantity != null && !showMinOrder) setShowMinOrder(true);
 
   return (
     <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-5">
@@ -98,7 +102,7 @@ export function ProductInventoryCard({
               onCheckedChange={(checked) => {
                 setShowDailyCap(checked);
                 if (!checked)
-                  setValue("dailyCapacity", undefined, {
+                  setValue("dailyCapacity", null, {
                     shouldValidate: true,
                   });
               }}
@@ -144,7 +148,7 @@ export function ProductInventoryCard({
               onCheckedChange={(checked) => {
                 setShowMaxOrder(checked);
                 if (!checked)
-                  setValue("maxOrderQuantity", undefined, {
+                  setValue("maxOrderQuantity", null, {
                     shouldValidate: true,
                   });
               }}
@@ -190,7 +194,7 @@ export function ProductInventoryCard({
               onCheckedChange={(checked) => {
                 setShowMinOrder(checked);
                 if (!checked)
-                  setValue("minOrderQuantity", undefined, {
+                  setValue("minOrderQuantity", null, {
                     shouldValidate: true,
                   });
               }}

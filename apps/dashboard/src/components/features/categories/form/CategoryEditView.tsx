@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useCategory } from "@/hooks/use-categories";
+import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { CategoryFormView } from "./CategoryFormView";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 
@@ -14,7 +15,12 @@ export function CategoryEditView({
   storePublicId,
   categoryPublicId,
 }: CategoryEditViewProps) {
-  const { category, isLoading, isError } = useCategory(storePublicId, categoryPublicId);
+  const { category, isLoading, isError, error } = useCategory(storePublicId, categoryPublicId);
+  const notFound = useRedirectWhenMissing(
+    error,
+    `/admin/stores/${storePublicId}/categories`,
+    "Category",
+  );
 
   if (isLoading) {
     return (
@@ -39,6 +45,8 @@ export function CategoryEditView({
       </div>
     );
   }
+
+  if (notFound) return null;
 
   if (isError || !category) {
     return (

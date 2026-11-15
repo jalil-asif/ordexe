@@ -74,15 +74,16 @@ export interface Order {
   whatsappMessage?: string;
 }
 
-/** An order as the storefront sees it (GET /s/:slug/orders/:id and checkout). */
+/**
+ * An order as the storefront sees it (GET /s/:slug/orders/:id and checkout).
+ * Anyone with the link can open it, so it has no contact details.
+ */
 export interface PublicOrder {
   id: number;
   publicId: string;
   orderNumber: string;
   status: OrderStatus;
   customerName: string;
-  customerPhone: string | null;
-  customerAddress: string | null;
   items: Pick<
     OrderItem,
     | "id"
@@ -114,15 +115,10 @@ export interface PublicOrder {
 export interface OrdersQuery {
   search?: string;
   status?: OrderStatus;
+  /** A customer's publicId. */
+  customer?: string;
   page?: number;
   limit?: number;
-}
-
-export interface PaginatedOrdersResponse {
-  data: Order[];
-  total: number;
-  page: number;
-  limit: number;
 }
 
 export interface OrderPayloadItem {

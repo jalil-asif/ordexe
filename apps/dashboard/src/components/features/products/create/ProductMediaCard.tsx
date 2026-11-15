@@ -31,7 +31,7 @@ export function ProductMediaCards({
 }: ProductMediaCardsProps) {
   const images = watch("images") || [];
   const links = watch("links") || [];
-  const { uploadMultiple, removeUploaded, uploadingFiles, isUploading } =
+  const { uploadMultiple, uploadingFiles, isUploading } =
     useImageUpload(storePublicId, "products");
 
   // Handle image selection via dropzone → upload to R2
@@ -64,15 +64,10 @@ export function ProductMediaCards({
     disabled: isUploading,
   });
 
-  const removeImage = async (index: number) => {
-    const imageUrl = images[index]?.url;
+  // The file stays in R2: the product may not be saved without it.
+  const removeImage = (index: number) => {
     const updated = images.filter((_, i) => i !== index);
     setValue("images", updated, { shouldValidate: true });
-
-    // Delete from R2 in the background (non-blocking)
-    if (imageUrl && !imageUrl.startsWith("blob:")) {
-      removeUploaded(imageUrl);
-    }
   };
 
   // Links Handlers

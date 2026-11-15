@@ -1,7 +1,12 @@
 "use client";
 
 import React from "react";
-import type { UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form";
+import type {
+  FieldErrors,
+  UseFormRegister,
+  UseFormSetValue,
+  UseFormWatch,
+} from "react-hook-form";
 import { HelpCircle } from "lucide-react";
 import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
@@ -19,6 +24,7 @@ interface DiscountRequirementsCardProps {
   register: UseFormRegister<DiscountFormValues>;
   setValue: UseFormSetValue<DiscountFormValues>;
   watch: UseFormWatch<DiscountFormValues>;
+  errors: FieldErrors<DiscountFormValues>;
 }
 
 export function DiscountRequirementsCard({
@@ -26,6 +32,7 @@ export function DiscountRequirementsCard({
   register,
   setValue,
   watch,
+  errors,
 }: DiscountRequirementsCardProps) {
   const watchMinRequirement = watch("minimumRequirement") as DiscountMinRequirement;
   const { store } = useStore(storePublicId);
@@ -75,9 +82,14 @@ export function DiscountRequirementsCard({
                       step="any"
                       placeholder="0.00"
                       {...register("minimumPurchaseAmount")}
-                      className="pl-8 h-10 text-sm"
+                      className={`pl-8 h-10 text-sm ${errors.minimumPurchaseAmount ? "border-destructive focus-visible:ring-destructive" : ""}`}
                     />
                   </div>
+                  {errors.minimumPurchaseAmount && (
+                    <p className="text-xs text-destructive font-medium mt-2">
+                      {errors.minimumPurchaseAmount.message}
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -88,8 +100,13 @@ export function DiscountRequirementsCard({
                     type="number"
                     placeholder="0"
                     {...register("minimumTotalItems")}
-                    className="h-10 text-sm max-w-xs"
+                    className={`h-10 text-sm max-w-xs ${errors.minimumTotalItems ? "border-destructive focus-visible:ring-destructive" : ""}`}
                   />
+                  {errors.minimumTotalItems && (
+                    <p className="text-xs text-destructive font-medium mt-2">
+                      {errors.minimumTotalItems.message}
+                    </p>
+                  )}
                 </div>
               )}
             </div>

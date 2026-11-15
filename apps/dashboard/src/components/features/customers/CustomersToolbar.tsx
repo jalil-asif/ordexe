@@ -42,6 +42,7 @@ export function CustomersToolbar({
           />
         </div>
         <div className="ml-auto flex items-center gap-2">
+          <CsvActionButton storePublicId={storePublicId} action="history" />
           <CsvActionButton storePublicId={storePublicId} action="import" onClick={onImportClick} />
           <CsvActionButton storePublicId={storePublicId} action="export" onClick={onExportClick} />
         </div>

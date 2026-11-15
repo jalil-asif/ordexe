@@ -132,10 +132,13 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     cta: { label: "Get started with Business", href: "/signup" },
   },
   {
-    key: "enterprise",
-    name: "Enterprise",
-    description: "For large teams with custom requirements",
-    prices: [{ billingCycle: "monthly", unitPrice: null }],
+    key: "ultimate",
+    name: "Ultimate",
+    description: "For larger teams that want a dedicated account manager",
+    prices: [
+      { billingCycle: "monthly", unitPrice: 3999 },
+      { billingCycle: "yearly", unitPrice: 35988 },
+    ],
     features: {
       "max-orders": { limit: UNLIMITED_LIMIT },
       "max-images": { limit: UNLIMITED_LIMIT },
@@ -143,10 +146,10 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
       "whatsapp-automation": { enabled: true },
       "branding-removal": { enabled: true },
       "multiple-stores": { enabled: true },
-      "max-staff-accounts": { limit: UNLIMITED_LIMIT },
+      "max-staff-accounts": { limit: 20 },
       "dedicated-account-manager": { enabled: true },
       "csv-import-export": { enabled: true },
     },
-    cta: { label: "Contact sales", href: "/contact" },
+    cta: { label: "Get started with Ultimate", href: "/signup" },
   },
 ];

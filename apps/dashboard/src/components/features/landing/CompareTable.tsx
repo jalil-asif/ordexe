@@ -23,10 +23,15 @@ import {
   SUBSCRIPTION_FEATURES,
   SUBSCRIPTION_PLANS,
 } from "@/data/subscription-plans";
-import {
-  getComparisonValue,
-  groupFeaturesByCategory,
-} from "@/lib/subscription";
+import { formatNumber } from "@ordexe/shared/lib/format";
+import { groupFeaturesByCategory, isLimitConfig, isUnlimited } from "@/lib/subscription";
+import type { SubscriptionFeatureConfig } from "@/types/subscription";
+
+/** A count feature shows its limit; a toggle shows a tick or a dash. */
+function comparisonValue(config: SubscriptionFeatureConfig): string | boolean {
+  if (!isLimitConfig(config)) return config.enabled;
+  return isUnlimited(config.limit) ? "Unlimited" : formatNumber(config.limit);
+}
 
 const FEATURE_GROUPS = groupFeaturesByCategory(SUBSCRIPTION_FEATURES);
 const COLUMN_COUNT = SUBSCRIPTION_PLANS.length + 1;
@@ -124,10 +129,7 @@ export function CompareTable() {
                             )}
                           >
                             <ComparisonValue
-                              value={getComparisonValue(
-                                feature,
-                                plan.features[feature.key],
-                              )}
+                              value={comparisonValue(plan.features[feature.key])}
                             />
                           </TableCell>
                         ))}

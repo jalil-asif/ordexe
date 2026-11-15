@@ -1,5 +1,6 @@
 import { api } from "@ordexe/shared/lib/https";
-import type { Customer, CustomersQuery, PaginatedCustomersResponse } from "@ordexe/shared/types/customer";
+import type { Customer, CustomersQuery } from "@ordexe/shared/types/customer";
+import type { Paginated } from "@ordexe/shared/types/pagination";
 
 export const getCustomers = async (storePublicId: string, query: CustomersQuery) => {
   const params = new URLSearchParams();
@@ -8,18 +9,7 @@ export const getCustomers = async (storePublicId: string, query: CustomersQuery)
   if (query.page) params.set("page", String(query.page));
   if (query.limit) params.set("limit", String(query.limit));
 
-  const response = await api.get<PaginatedCustomersResponse>(
-    `/stores/${storePublicId}/customers?${params.toString()}`
-  );
-  return {
-    customers: response.data,
-    meta: {
-      total: response.total,
-      page: response.page,
-      limit: response.limit,
-      totalPages: Math.ceil(response.total / response.limit),
-    },
-  };
+  return api.get<Paginated<Customer>>(`/stores/${storePublicId}/customers?${params.toString()}`);
 };
 
 export const getCustomerById = async (storePublicId: string, customerPublicId: string) => {
@@ -38,7 +28,7 @@ export const updateCustomer = async (
     notes?: string;
   }
 ) => {
-  return api.patch<Customer>(`/stores/${storePublicId}/customers/${customerPublicId}`, payload);
+  return api.patch(`/stores/${storePublicId}/customers/${customerPublicId}`, payload);
 };
 
 export const createCustomer = async (

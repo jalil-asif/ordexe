@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getDiscountById } from "@/services/discount.service";
 import { useUpdateDiscount } from "@/hooks/use-discounts";
+import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { toast } from "sonner";
 import { DiscountFormView } from "./DiscountFormView";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { UpdateDiscountPayload } from "@/types/discount";
+import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
 
 interface DiscountEditViewProps {
   storePublicId: string;
@@ -24,11 +26,17 @@ export function DiscountEditView({
     data: discount,
     isLoading,
     isError,
+    error,
   } = useQuery({
     queryKey: ["stores", storePublicId, "discounts", discountPublicId],
     queryFn: () => getDiscountById(storePublicId, discountPublicId),
     enabled: Boolean(storePublicId && discountPublicId),
   });
+  const notFound = useRedirectWhenMissing(
+    error,
+    `/admin/stores/${storePublicId}/discounts`,
+    "Discount",
+  );
 
   const { mutate: updateDiscount, isPending: isUpdating } = useUpdateDiscount({
     onSuccess: (updatedDisc) => {
@@ -39,9 +47,7 @@ export function DiscountEditView({
     },
     onError: (error) => {
       const detailsMsg =
-        error.details && error.details.length
-          ? error.details.map((d) => `${d.field}: ${d.message}`).join(", ")
-          : error.message || "Could not update discount.";
+        formatApiErrorDetails(error) ?? (error.message || "Could not update discount.");
       toast.error("Update Failed", {
         description: detailsMsg,
       });
@@ -84,6 +90,8 @@ export function DiscountEditView({
       </div>
     );
   }
+
+  if (notFound) return null;
 
   if (isError || !discount) {
     return (

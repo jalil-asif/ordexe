@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { uploadImage, deleteMedia } from "@/services/media.service";
+import { uploadImage } from "@/services/media.service";
 import { toast } from "sonner";
 
 interface UploadingFile {
@@ -13,7 +13,7 @@ interface UploadingFile {
 
 /**
  * Hook for uploading images to Cloudflare R2 via presigned URLs.
- * Provides upload state, progress tracking, and cleanup.
+ * Provides upload state and progress tracking.
  */
 export function useImageUpload(storePublicId: string, folder: string = "products") {
   const [uploadingFiles, setUploadingFiles] = useState<UploadingFile[]>([]);
@@ -80,23 +80,9 @@ export function useImageUpload(storePublicId: string, folder: string = "products
     [upload],
   );
 
-  const removeUploaded = useCallback(
-    async (url: string): Promise<boolean> => {
-      try {
-        await deleteMedia(storePublicId, url);
-        return true;
-      } catch {
-        toast.error("Failed to delete image");
-        return false;
-      }
-    },
-    [storePublicId],
-  );
-
   return {
     upload,
     uploadMultiple,
-    removeUploaded,
     uploadingFiles,
     isUploading: uploadingFiles.some((f) => f.progress === "uploading"),
   };

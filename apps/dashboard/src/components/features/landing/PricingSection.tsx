@@ -12,20 +12,24 @@ import {
   CardFooter,
 } from "@ordexe/ui/components/card";
 import { Badge } from "@ordexe/ui/components/badge";
-import { cn } from "@ordexe/ui/lib/utils";
 import { BillingCycleToggle } from "./BillingCycleToggle";
 import { ComingSoonBadge } from "@/components/common/coming-soon-badge";
-import { SUBSCRIPTION_PLANS } from "@/data/subscription-plans";
+import { formatNumber } from "@ordexe/shared/lib/format";
+import { SUBSCRIPTION_FEATURES, SUBSCRIPTION_PLANS } from "@/data/subscription-plans";
 import {
   formatCurrency,
   getMaxYearlySavingsPercent,
-  getMonthlyEquivalent,
-  getPlanHighlights,
   getPlanPrice,
-  hasCustomPricing,
   isFreePlan,
+  isLimitConfig,
+  isUnlimited,
 } from "@/lib/subscription";
-import type { BillingCycle, SubscriptionPlan } from "@/types/subscription";
+import type {
+  BillingCycle,
+  SubscriptionFeature,
+  SubscriptionFeatureConfig,
+  SubscriptionPlan,
+} from "@/types/subscription";
 
 const MAX_YEARLY_SAVINGS = getMaxYearlySavingsPercent(SUBSCRIPTION_PLANS);
 
@@ -64,6 +68,15 @@ export function PricingSection() {
             />
           ))}
         </div>
+
+        <p className="mt-8 max-w-3xl mx-auto text-center text-xs leading-relaxed text-muted-foreground">
+          Monthly = 30 days, yearly = 365 days. A 2–3.3% processing charge is
+          added on the payment page, depending on the method. No automatic
+          renewals: we email an invoice before your plan ends.{" "}
+          <Link href="/refund" className="underline hover:text-foreground">
+            Refund policy
+          </Link>
+        </p>
       </div>
     </>
   );
@@ -75,20 +88,32 @@ interface PricingCardProps {
   billingCycle: BillingCycle;
 }
 
+/** A feature's bullet on a pricing card, or null when the plan doesn't include it. */
+function featureLabel(feature: SubscriptionFeature, config: SubscriptionFeatureConfig) {
+  if (feature.type !== "count") {
+    return !isLimitConfig(config) && config.enabled ? feature.name : null;
+  }
+  if (!isLimitConfig(config)) return null;
+  if (isUnlimited(config.limit)) return `Unlimited ${feature.unit.plural}`;
+
+  const unit = config.limit === 1 ? feature.unit.singular : feature.unit.plural;
+  return `${formatNumber(config.limit)} ${unit}`;
+}
+
 function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
-  const isEnterprise = hasCustomPricing(plan);
-  const highlights = getPlanHighlights(plan, previousPlan);
+  // Only what's new or better than the tier before ("Everything in X, plus").
+  const highlights = SUBSCRIPTION_FEATURES.flatMap((feature) => {
+    const label = featureLabel(feature, plan.features[feature.key]);
+    const previousLabel = previousPlan
+      ? featureLabel(feature, previousPlan.features[feature.key])
+      : null;
+    if (label === null || label === previousLabel) return [];
+
+    return [{ label, comingSoon: feature.comingSoon === true }];
+  });
 
   return (
-    <Card
-      className={cn(
-        "flex flex-col h-full",
-        isEnterprise && "bg-zinc-950/80 text-zinc-50 border-zinc-800/60",
-      )}
-    >
-      {isEnterprise && (
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-size-[40px_40px] mask-[radial-gradient(ellipse_at_center,black_30%,transparent_80%)] pointer-events-none" />
-      )}
+    <Card className="flex flex-col h-full">
 
       <CardHeader className="relative z-10">
         <div className="flex items-center gap-3">
@@ -110,12 +135,7 @@ function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
         <p className="text-sm font-semibold mb-5">{plan.description}</p>
 
         {previousPlan && (
-          <p
-            className={cn(
-              "text-sm font-medium mb-3",
-              isEnterprise ? "text-zinc-300" : "text-foreground",
-            )}
-          >
+          <p className="text-sm font-medium mb-3 text-foreground">
             Everything in {previousPlan.name}, plus:
           </p>
         )}
@@ -124,23 +144,10 @@ function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
           {highlights.map(({ label, comingSoon }) => (
             <li
               key={label}
-              className={cn(
-                "flex items-start gap-3 text-sm",
-                isEnterprise ? "text-zinc-300" : "text-muted-foreground",
-              )}
+              className="flex items-start gap-3 text-sm text-muted-foreground"
             >
-              <div
-                className={cn(
-                  "h-4 w-4 rounded-full flex items-center justify-center shrink-0 mt-0.5",
-                  isEnterprise ? "bg-zinc-50" : "bg-green-500",
-                )}
-              >
-                <Check
-                  className={cn(
-                    "h-2.5 w-2.5 stroke-3",
-                    isEnterprise ? "text-zinc-950" : "text-white",
-                  )}
-                />
+              <div className="h-4 w-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-green-500">
+                <Check className="h-2.5 w-2.5 stroke-3 text-white" />
               </div>
               <span>
                 {label}
@@ -152,14 +159,7 @@ function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
       </CardContent>
 
       <CardFooter className="mt-6 relative z-10">
-        <Button
-          asChild
-          variant={isEnterprise ? "default" : "outline"}
-          className={cn(
-            "w-full h-11",
-            isEnterprise && "bg-zinc-50 text-zinc-950 hover:bg-zinc-200",
-          )}
-        >
+        <Button asChild variant="outline" className="w-full h-11">
           <Link href={plan.cta.href}>{plan.cta.label}</Link>
         </Button>
       </CardFooter>
@@ -173,22 +173,7 @@ interface PlanPriceProps {
 }
 
 function PlanPrice({ plan, billingCycle }: PlanPriceProps) {
-  const isEnterprise = hasCustomPricing(plan);
-  const captionClass = cn(
-    "text-xs mt-2",
-    isEnterprise ? "text-zinc-400" : "text-muted-foreground",
-  );
-
-  if (isEnterprise) {
-    return (
-      <>
-        <div className="mt-4 flex items-baseline text-5xl font-semibold tracking-tight">
-          Custom
-        </div>
-        <p className={captionClass}>Tailored pricing for your business</p>
-      </>
-    );
-  }
+  const captionClass = "text-xs mt-2 text-muted-foreground";
 
   if (isFreePlan(plan)) {
     return (
@@ -202,7 +187,11 @@ function PlanPrice({ plan, billingCycle }: PlanPriceProps) {
   }
 
   const price = getPlanPrice(plan, billingCycle);
-  const monthlyEquivalent = getMonthlyEquivalent(plan, billingCycle);
+  let monthlyEquivalent: number | null = null;
+  if (price && price.unitPrice !== null) {
+    monthlyEquivalent =
+      price.billingCycle === "yearly" ? Math.round(price.unitPrice / 12) : price.unitPrice;
+  }
   const yearlyTotal =
     price?.billingCycle === "yearly" ? price.unitPrice : null;
 

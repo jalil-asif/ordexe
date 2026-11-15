@@ -40,11 +40,6 @@ export function storefrontOrigin(base: StorefrontBase): string {
   return storefront.origin;
 }
 
-/** Absolute URL of a storefront page, for canonical tags and sharing. */
-export function storefrontAbsoluteUrl(base: StorefrontBase, path: string = "/"): string {
-  return `${storefrontOrigin(base)}${storefrontPath(base, path)}`;
-}
-
 /**
  * Turns a merchant-entered menu link into an href. External URLs, anchors,
  * mailto: and tel: pass through; in-store paths (with or without a

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { format } from "date-fns";
+import moment from "moment";
 import {
   ArrowLeft,
   MessageCircle,
@@ -15,6 +15,7 @@ import {
 import { Button } from "@ordexe/ui/components/button";
 import { useOrder, useUpdateOrderStatus } from "@/hooks/use-orders";
 import { useStore } from "@/hooks/use-stores";
+import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
 import {
@@ -51,8 +52,9 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
   const router = useRouter();
   const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
-  const { data: order, isLoading, isError } = useOrder(storePublicId, orderPublicId);
+  const { data: order, isLoading, isError, error } = useOrder(storePublicId, orderPublicId);
   const updateOrderStatus = useUpdateOrderStatus(storePublicId, orderPublicId);
+  const notFound = useRedirectWhenMissing(error, `/admin/stores/${storePublicId}/orders`, "Order");
 
   if (isLoading) {
     return (
@@ -61,6 +63,8 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
       </div>
     );
   }
+
+  if (notFound) return null;
 
   if (isError || !order) {
     return (
@@ -119,7 +123,7 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
             </h1>
           </div>
           <p className="text-sm text-muted-foreground ml-12">
-            {format(new Date(order.createdAt), "dd MMM yyyy HH:mm:ss")}
+            {moment(order.createdAt).format("DD MMM YYYY HH:mm:ss")}
           </p>
         </div>
 
@@ -304,10 +308,7 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
                   <span className="text-muted-foreground">Since</span>
                   <span>
                     {order.customer?.createdAt
-                      ? format(
-                          new Date(order.customer.createdAt),
-                          "dd MMM yyyy HH:mm",
-                        )
+                      ? moment(order.customer.createdAt).format("DD MMM YYYY HH:mm")
                       : "-"}
                   </span>
                 </div>

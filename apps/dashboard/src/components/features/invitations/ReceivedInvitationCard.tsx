@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { format } from "date-fns";
+import moment from "moment";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@ordexe/ui/components/avatar";
@@ -59,7 +59,7 @@ export function ReceivedInvitationCard({
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <RoleBadge role={invitation.role} />
             {invitation.invitedBy && <span>Invited by {invitation.invitedBy.name}</span>}
-            <span>· Expires {format(new Date(invitation.expiresAt), "dd MMM")}</span>
+            <span>· Expires {moment(invitation.expiresAt).format("DD MMM")}</span>
           </div>
         </div>
       </div>

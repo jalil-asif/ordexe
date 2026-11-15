@@ -29,6 +29,8 @@ export interface Store {
   primaryDomain?: string | null;
   /** Canonical public storefront URL, no trailing slash (from the API). */
   storefrontUrl?: string;
+  /** Set while the store is scheduled for deletion: deleted on or after it. */
+  deleteAt?: string | null;
 }
 
 export interface CreateStorePayload {

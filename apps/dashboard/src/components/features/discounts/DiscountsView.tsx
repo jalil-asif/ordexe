@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DiscountsHeader } from "./DiscountsHeader";
 import { DiscountsToolbar } from "./DiscountsToolbar";
@@ -12,6 +12,7 @@ import {
 } from "./DiscountFilterSheet";
 import { useDiscounts, useDeleteDiscount } from "@/hooks/use-discounts";
 import { useStoreAccess } from "@/hooks/use-store-access";
+import { useDebounce } from "@/hooks/use-debounce";
 import { toast } from "sonner";
 import type { Discount } from "@/types/discount";
 import { DISCOUNT_FILTER_STATUS } from "@/types/discount";
@@ -22,10 +23,10 @@ interface DiscountsViewProps {
 
 export function DiscountsView({ storePublicId }: DiscountsViewProps) {
   const router = useRouter();
-  const { discounts, isLoading, isError } = useDiscounts(storePublicId);
   const { canDelete } = useStoreAccess(storePublicId);
 
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery.trim(), 300);
   const [filters, setFilters] = useState<DiscountFilters>({
     status: DISCOUNT_FILTER_STATUS.ALL,
     type: DISCOUNT_FILTER_STATUS.ALL,
@@ -36,53 +37,17 @@ export function DiscountsView({ storePublicId }: DiscountsViewProps) {
   const [pageSize, setPageSize] = useState(50);
   const [currentPage, setCurrentPage] = useState(1);
 
+  const { ALL } = DISCOUNT_FILTER_STATUS;
+  const { discounts, totalItems, isLoading, isError } = useDiscounts(storePublicId, {
+    search: debouncedSearch || undefined,
+    status: filters.status === ALL ? undefined : filters.status,
+    type: filters.type === ALL ? undefined : filters.type,
+    appliesTo: filters.applyType === ALL ? undefined : filters.applyType,
+    page: currentPage,
+    limit: pageSize,
+  });
+
   const { mutateAsync: deleteDiscountAsync } = useDeleteDiscount();
-
-  const filteredDiscounts = useMemo(() => {
-    const now = new Date();
-
-    const result = discounts.filter((d) => {
-      const startDate = new Date(d.startDate);
-      const endDate = d.endDate ? new Date(d.endDate) : null;
-      const isCurActive =
-        d.isActive &&
-        startDate <= now &&
-        (!d.hasEndDate || !endDate || endDate >= now);
-
-      // Status filter
-      if (filters.status === DISCOUNT_FILTER_STATUS.ACTIVE) {
-        if (!isCurActive) return false;
-      } else if (filters.status === DISCOUNT_FILTER_STATUS.INACTIVE) {
-        if (isCurActive) return false;
-      }
-
-      // Type filter
-      if (filters.type !== DISCOUNT_FILTER_STATUS.ALL && d.type !== filters.type) {
-        return false;
-      }
-
-      // Apply type filter
-      if (filters.applyType !== DISCOUNT_FILTER_STATUS.ALL && d.appliesTo !== filters.applyType) {
-        return false;
-      }
-
-      // Search query filter (by discount code, title)
-      if (!searchQuery.trim()) return true;
-      const q = searchQuery.toLowerCase().trim();
-      const matchTitle = d.title.toLowerCase().includes(q);
-      const matchCode = d.code?.toLowerCase().includes(q) ?? false;
-      return matchTitle || matchCode;
-    });
-
-    return result;
-  }, [discounts, searchQuery, filters]);
-
-  // Paginate discounts
-  const paginatedDiscounts = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredDiscounts.slice(start, start + pageSize);
-  }, [filteredDiscounts, currentPage, pageSize]);
-
 
 
   const handleEditDiscount = (disc: Discount) => {
@@ -127,7 +92,7 @@ export function DiscountsView({ storePublicId }: DiscountsViewProps) {
         ) : (
           <DiscountsTable
             storePublicId={storePublicId}
-            discounts={paginatedDiscounts}
+            discounts={discounts}
             isLoading={isLoading}
             onEdit={handleEditDiscount}
             onDelete={canDelete ? handleDeleteSingleDiscount : undefined}
@@ -135,7 +100,7 @@ export function DiscountsView({ storePublicId }: DiscountsViewProps) {
         )}
 
         <DiscountsFooter
-          totalCount={filteredDiscounts.length}
+          totalCount={totalItems}
           pageSize={pageSize}
           onPageSizeChange={(size) => {
             setPageSize(size);

@@ -2,8 +2,8 @@ import React from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-/** Most of one item a shopper can put in the bag from the storefront. */
-export const MAX_CART_QUANTITY = 99;
+/** Most of one item a shopper can put in the bag: the API's limit per order line. */
+export const MAX_CART_QUANTITY = 20;
 
 const clampQuantity = (qty: number) => Math.min(MAX_CART_QUANTITY, qty);
 

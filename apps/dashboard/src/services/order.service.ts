@@ -1,25 +1,16 @@
 import { api } from "@ordexe/shared/lib/https";
-import type { Order, OrdersQuery, PaginatedOrdersResponse, OrderStatus, AdminOrderPayload } from "@ordexe/shared/types/order";
+import type { Order, OrdersQuery, OrderStatus, AdminOrderPayload } from "@ordexe/shared/types/order";
+import type { Paginated } from "@ordexe/shared/types/pagination";
 
 export const getOrders = async (storePublicId: string, query: OrdersQuery) => {
   const params = new URLSearchParams();
   if (query.search) params.set("search", query.search);
   if (query.status) params.set("status", query.status);
+  if (query.customer) params.set("customer", query.customer);
   if (query.page) params.set("page", String(query.page));
   if (query.limit) params.set("limit", String(query.limit));
 
-  const response = await api.get<PaginatedOrdersResponse>(
-    `/stores/${storePublicId}/orders?${params.toString()}`
-  );
-  return {
-    orders: response.data,
-    meta: {
-      total: response.total,
-      page: response.page,
-      limit: response.limit,
-      totalPages: Math.ceil(response.total / response.limit),
-    },
-  };
+  return api.get<Paginated<Order>>(`/stores/${storePublicId}/orders?${params.toString()}`);
 };
 
 export const getOrderById = async (storePublicId: string, orderPublicId: string) => {
@@ -31,11 +22,11 @@ export const updateAdminOrder = async (storePublicId: string, orderPublicId: str
 };
 
 export const updateOrderStatus = async (storePublicId: string, orderPublicId: string, status: OrderStatus) => {
-  return api.patch<Order>(`/stores/${storePublicId}/orders/${orderPublicId}/status`, { status });
+  return api.patch(`/stores/${storePublicId}/orders/${orderPublicId}/status`, { status });
 };
 
 export const updateOrderNote = async (storePublicId: string, orderPublicId: string, note: string) => {
-  return api.patch<Order>(`/stores/${storePublicId}/orders/${orderPublicId}/note`, { note });
+  return api.patch(`/stores/${storePublicId}/orders/${orderPublicId}/note`, { note });
 };
 
 export const createAdminOrder = async (storePublicId: string, payload: AdminOrderPayload) => {

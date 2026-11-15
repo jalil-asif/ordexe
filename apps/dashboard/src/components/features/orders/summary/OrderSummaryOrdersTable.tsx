@@ -14,7 +14,7 @@ import {
   OrderSummaryTotals,
   ORDER_STATUS_COLORS,
 } from "@ordexe/shared/types/order";
-import { format } from "date-fns";
+import moment from "moment";
 import Link from "next/link";
 import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
@@ -39,6 +39,12 @@ export function OrderSummaryOrdersTable({
     <Card className="overflow-hidden py-0 gap-0 rounded-xl">
       <div className="px-4 py-3 sm:px-6 border-b border-border bg-card">
         <h3 className="text-base font-heading font-medium">Orders</h3>
+        {/* The API lists at most 500 orders; the totals count them all. */}
+        {totals && orders.length < totals.orderCount && (
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Showing the latest {orders.length} of {totals.orderCount} orders.
+          </p>
+        )}
       </div>
       {isLoading ? (
         <div className="p-6 space-y-4">
@@ -105,7 +111,7 @@ export function OrderSummaryOrdersTable({
                   </Link>
                 </TableCell>
                 <TableCell className="text-muted-foreground whitespace-nowrap py-2 px-4 text-sm">
-                  {format(new Date(order.createdAt), "MMM d, yyyy")}
+                  {moment(order.createdAt).format("MMM D, YYYY")}
                 </TableCell>
                 <TableCell className="py-2 px-4 text-sm">
                   <div className="font-medium">{order.customerName}</div>

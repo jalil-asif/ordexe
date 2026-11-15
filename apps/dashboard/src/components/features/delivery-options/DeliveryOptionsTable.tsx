@@ -13,6 +13,7 @@ import {
 import { useStoreAccess } from "@/hooks/use-store-access";
 import type { DeliveryOption } from "@ordexe/shared/types/storefront";
 import { DELIVERY_OPTION_TYPE } from "@ordexe/shared/types/storefront";
+import { formatNumber } from "@ordexe/shared/lib/format";
 
 interface DeliveryOptionsTableProps {
   storePublicId: string;
@@ -110,7 +111,7 @@ export function DeliveryOptionsTable({
               <div className="font-mono text-sm font-medium shrink-0 pt-0.5">
                 {Number(opt.price) === 0
                   ? "Free"
-                  : Number(opt.price).toLocaleString()}
+                  : formatNumber(opt.price)}
               </div>
             </div>
 
@@ -183,7 +184,7 @@ export function DeliveryOptionsTable({
                 <td className="px-4 py-3 font-mono">
                   {Number(opt.price) === 0
                     ? "Free"
-                    : Number(opt.price).toLocaleString()}
+                    : formatNumber(opt.price)}
                 </td>
 
                 <td className="px-4 py-3">

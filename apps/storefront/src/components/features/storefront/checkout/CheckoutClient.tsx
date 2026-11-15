@@ -18,7 +18,8 @@ import {
   usePublicLanding,
 } from "@ordexe/shared/storefront-api/hooks";
 import type { CheckoutField, PublicLandingData } from "@ordexe/shared/types/storefront";
-import { isPlanLimitError } from "@ordexe/shared/lib/api-errors";
+import { PLAN_LIMIT_REACHED } from "@ordexe/shared/lib/api-errors";
+import { ApiError } from "@ordexe/shared/lib/https";
 import {
   forgetRememberedCustomer,
   loadRememberedCustomer,
@@ -103,7 +104,7 @@ export function CheckoutClient({
     onError: (err) => {
       // The store hit its plan's monthly order cap; the API message is
       // written for merchants, so shoppers get a neutral one.
-      if (isPlanLimitError(err)) {
+      if (err instanceof ApiError && err.code === PLAN_LIMIT_REACHED) {
         toast.error("This store can't accept new orders right now", {
           description: "Please contact the store directly to place your order.",
         });

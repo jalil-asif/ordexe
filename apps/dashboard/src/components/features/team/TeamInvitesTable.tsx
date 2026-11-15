@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { format } from "date-fns";
+import moment from "moment";
 import { Link2, MoreHorizontal, RotateCw } from "lucide-react";
 import { STORE_ROLE, type TeamInvite } from "@/types/team";
 import { Badge } from "@ordexe/ui/components/badge";
@@ -55,7 +55,7 @@ function InviteStatus({ invite }: { invite: TeamInvite }) {
   }
   return (
     <span className="text-xs text-muted-foreground">
-      Expires {format(new Date(invite.expiresAt), "dd MMM yyyy")}
+      Expires {moment(invite.expiresAt).format("DD MMM YYYY")}
     </span>
   );
 }
@@ -162,7 +162,7 @@ export function TeamInvitesTable({
               <span className="font-medium text-sm text-foreground">{invite.email}</span>
               <RoleBadge role={invite.role} />
               <span className="text-xs text-muted-foreground">
-                Sent {format(new Date(invite.createdAt), "dd MMM yyyy")}
+                Sent {moment(invite.createdAt).format("DD MMM YYYY")}
               </span>
               <InviteStatus invite={invite} />
             </div>
@@ -194,7 +194,7 @@ export function TeamInvitesTable({
                   <RoleBadge role={invite.role} />
                 </TableCell>
                 <TableCell className="text-muted-foreground text-sm">
-                  {format(new Date(invite.createdAt), "dd MMM yyyy")}
+                  {moment(invite.createdAt).format("DD MMM YYYY")}
                 </TableCell>
                 <TableCell>
                   <InviteStatus invite={invite} />

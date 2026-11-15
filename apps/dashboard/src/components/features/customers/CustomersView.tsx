@@ -8,8 +8,7 @@ import { CustomersFooter } from "./CustomersFooter";
 import { CsvImportDialog } from "../csv/CsvImportDialog";
 import { useCustomers } from "@/hooks/use-customers";
 import { 
-  useExportCustomers, 
-  useImportCustomers, 
+  useExportCsv, 
   useDownloadCustomerTemplate 
 } from "@/hooks/use-csv";
 import {
@@ -21,7 +20,6 @@ import type { CustomersQuery } from "@ordexe/shared/types/customer";
 import { Button } from "@ordexe/ui/components/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 
 interface CustomersViewProps {
   storePublicId: string;
@@ -110,23 +108,11 @@ export function CustomersView({ storePublicId }: CustomersViewProps) {
 
   const { data, isLoading, isError } = useCustomers(storePublicId, queryParams);
   
-  const { mutate: exportCustomers } = useExportCustomers(storePublicId);
-  const { mutateAsync: importCustomersAsync, isPending: isImporting } = useImportCustomers(storePublicId);
-  const handlePlanLimit = usePlanLimitHandler(storePublicId);
-
-  // The dialog shows the error inline; a plan restriction also offers an upgrade.
-  const handleImportFile = async (file: File) => {
-    try {
-      return await importCustomersAsync(file);
-    } catch (error) {
-      handlePlanLimit(error);
-      throw error;
-    }
-  };
+  const { mutate: exportCustomers } = useExportCsv(storePublicId, "customers");
   const { mutate: downloadTemplate } = useDownloadCustomerTemplate(storePublicId);
 
   const handleExport = () => {
-    exportCustomers(queryParams);
+    exportCustomers();
   };
 
   const handleImport = () => {
@@ -158,23 +144,23 @@ export function CustomersView({ storePublicId }: CustomersViewProps) {
         ) : (
           <CustomersTable
             storePublicId={storePublicId}
-            customers={data?.customers}
+            customers={data?.data}
             isLoading={isLoading}
           />
         )}
 
-        {data?.meta && <CustomersFooter totalCount={data.meta.total} />}
+        {data?.meta && <CustomersFooter totalCount={data.meta.totalItems} />}
       </div>
 
       <CsvImportDialog
+        storePublicId={storePublicId}
+        type="customers"
         open={importDialogOpen}
         onOpenChange={setImportDialogOpen}
         title="Import Customers"
         description="Upload a CSV file to import customers."
-        templateFileName="customers-template.csv"
+        templateFileName="customers-example.csv"
         onDownloadTemplate={() => downloadTemplate()}
-        onImport={handleImportFile}
-        isPending={isImporting}
       />
     </div>
   );

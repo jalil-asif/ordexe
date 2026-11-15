@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { Clock, Gauge, PackageX } from "lucide-react";
 import type { DashboardData } from "@/types/dashboard";
+import moment from "moment";
 
 interface Item {
   key: string;
@@ -29,7 +30,7 @@ export function AttentionRow({
 }) {
   const base = `/admin/stores/${storePublicId}`;
   const pending = data.openOrders.pending ?? 0;
-  const { used, limit } = data.planOrders;
+  const { used, limit, resetsAt } = data.planOrders;
   const items: Item[] = [];
 
   if (pending > 0) {
@@ -60,7 +61,9 @@ export function AttentionRow({
         used >= limit
           ? "Monthly order limit reached"
           : `${limit - used} orders left this month`,
-      detail: "The limit resets at the start of next month",
+      detail: resetsAt
+        ? `The limit resets on ${moment(resetsAt).format("D MMM")}`
+        : "The limit resets every 30 days",
       href: `${base}/settings/billing`,
       tone: used >= limit ? "red" : "amber",
     });

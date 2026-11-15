@@ -1,8 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { format } from "date-fns";
+import moment from "moment";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 import { Badge } from "@ordexe/ui/components/badge";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
 import {
   Card,
   CardAction,
@@ -33,14 +35,16 @@ import {
   DropdownMenuTrigger,
 } from "@ordexe/ui/components/dropdown-menu";
 import { useCustomer, useDeleteCustomer } from "@/hooks/use-customers";
+import { useOrders } from "@/hooks/use-orders";
 import { useStore } from "@/hooks/use-stores";
+import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import {
   ORDER_STATUS_COLORS,
   type Order,
 } from "@ordexe/shared/types/order";
-import { lastDeliveryAddress, sortOrdersNewestFirst } from "./customer-orders";
 import { whatsAppLink } from "@ordexe/shared/lib/whatsapp";
+import { Pager } from "@/components/common/Pager";
 
 interface CustomerDetailViewProps {
   storePublicId: string;
@@ -73,8 +77,20 @@ export function CustomerDetailView({
     data: customer,
     isLoading,
     isError,
+    error,
   } = useCustomer(storePublicId, customerPublicId);
+  const [page, setPage] = useState(1);
+  const { data: orders, isLoading: isOrdersLoading } = useOrders(storePublicId, {
+    customer: customerPublicId,
+    page,
+    limit: 20,
+  });
   const deleteCustomer = useDeleteCustomer(storePublicId);
+  const notFound = useRedirectWhenMissing(
+    error,
+    `/admin/stores/${storePublicId}/customers`,
+    "Customer",
+  );
 
   if (isLoading) {
     return (
@@ -83,6 +99,8 @@ export function CustomerDetailView({
       </div>
     );
   }
+
+  if (notFound) return null;
 
   if (isError || !customer) {
     return (
@@ -93,8 +111,8 @@ export function CustomerDetailView({
   }
 
   const base = `/admin/stores/${storePublicId}`;
-  const orders = sortOrdersNewestFirst(customer.orders);
-  const address = lastDeliveryAddress(customer.orders);
+  const address = customer.deliveryAddress;
+  const pages = orders?.meta.totalPages ?? 1;
   const cleanPhone = customer.phone?.replace(/[^0-9]/g, "") ?? "";
   const averageOrderValue =
     customer.totalOrders > 0
@@ -153,7 +171,7 @@ export function CustomerDetailView({
           </div>
           <p className="text-sm text-muted-foreground mt-1 ml-10">
             {customer.lastOrderDate
-              ? `Last order ${format(new Date(customer.lastOrderDate), "dd MMM yyyy")}`
+              ? `Last order ${moment(customer.lastOrderDate).format("DD MMM YYYY")}`
               : "No orders yet"}
           </p>
         </div>
@@ -301,7 +319,7 @@ export function CustomerDetailView({
                     Customer since
                   </dt>
                   <dd className="text-lg font-semibold">
-                    {format(new Date(customer.createdAt), "dd MMM yyyy")}
+                    {moment(customer.createdAt).format("DD MMM YYYY")}
                   </dd>
                 </div>
               </dl>
@@ -311,7 +329,7 @@ export function CustomerDetailView({
           <Card>
             <CardHeader>
               <CardTitle>Orders</CardTitle>
-              {customer.phone && orders.length > 0 && (
+              {customer.phone && customer.totalOrders > 0 && (
                 <CardAction>
                   <Button variant="link" size="sm" className="px-0" asChild>
                     <Link
@@ -324,9 +342,13 @@ export function CustomerDetailView({
               )}
             </CardHeader>
             <CardContent className="p-0">
-              {orders.length ? (
+              {isOrdersLoading ? (
+                <div className="px-6 pb-6">
+                  <Skeleton className="h-24 rounded-xl" />
+                </div>
+              ) : orders?.data.length ? (
                 <div className="divide-y divide-border">
-                  {orders.map((order: Order) => (
+                  {orders.data.map((order: Order) => (
                     <Link
                       key={order.id}
                       href={`${base}/orders/${order.publicId}`}
@@ -345,7 +367,7 @@ export function CustomerDetailView({
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          {format(new Date(order.createdAt), "dd MMM yyyy HH:mm")}
+                          {moment(order.createdAt).format("DD MMM YYYY HH:mm")}
                         </p>
                       </div>
                       <div className="font-medium self-start sm:self-auto">
@@ -353,6 +375,11 @@ export function CustomerDetailView({
                       </div>
                     </Link>
                   ))}
+                  {pages > 1 && (
+                    <div className="px-4 sm:px-6 pb-3">
+                      <Pager page={page} pages={pages} onChange={setPage} />
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="px-6 pb-6 pt-2 space-y-3">

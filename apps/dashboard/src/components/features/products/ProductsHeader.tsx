@@ -24,6 +24,7 @@ export function ProductsHeader({
       </h1>
 
       <div className="flex items-center gap-2.5 flex-wrap">
+        <CsvActionButton storePublicId={storePublicId} action="history" />
         <CsvActionButton
           storePublicId={storePublicId}
           action="import"

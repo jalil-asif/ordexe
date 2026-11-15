@@ -26,7 +26,7 @@ interface DiscountCodeCardProps {
   currency: string;
   items: DiscountQuotePayload["items"];
   appliedDiscount: AppliedDiscount | null;
-  /** Why the applied code no longer applies (e.g. the cart changed). */
+  /** Why the server quote failed: an item or the applied code. */
   notice?: string;
   onApply: (code: string) => void;
   onRemove: () => void;

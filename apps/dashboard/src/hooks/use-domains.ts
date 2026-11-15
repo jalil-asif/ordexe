@@ -7,20 +7,18 @@ import {
 } from "@/services/domain.service";
 import { storeQueryKey, storesQueryKey } from "@/hooks/use-stores";
 import type { ApiError } from "@ordexe/shared/lib/https";
-import { DOMAIN_STATUS, type StoreDomain } from "@/types/domain";
+import type { StoreDomain } from "@/types/domain";
 
 export const domainKeys = {
   store: (storePublicId: string) => ["domains", storePublicId] as const,
 };
 
-/** The store's custom domain; re-polls every 30s while DNS is pending. */
+/** The store's custom domain. */
 export function useStoreDomain(storePublicId: string) {
   return useQuery<StoreDomain | null, ApiError>({
     queryKey: domainKeys.store(storePublicId),
     queryFn: () => getStoreDomain(storePublicId),
     enabled: Boolean(storePublicId),
-    refetchInterval: (query) =>
-      query.state.data?.status === DOMAIN_STATUS.PENDING ? 30_000 : false,
   });
 }
 

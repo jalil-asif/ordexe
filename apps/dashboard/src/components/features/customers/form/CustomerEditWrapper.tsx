@@ -1,6 +1,7 @@
 "use client";
 
 import { useCustomer } from "@/hooks/use-customers";
+import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { CustomerFormView } from "./CustomerFormView";
 
@@ -14,7 +15,12 @@ export function CustomerEditWrapper({
   storePublicId,
   customerPublicId,
 }: CustomerEditWrapperProps) {
-  const { data: customer, isLoading, isError } = useCustomer(storePublicId, customerPublicId);
+  const { data: customer, isLoading, isError, error } = useCustomer(storePublicId, customerPublicId);
+  const notFound = useRedirectWhenMissing(
+    error,
+    `/admin/stores/${storePublicId}/customers`,
+    "Customer",
+  );
 
   if (isLoading) {
     return (
@@ -24,6 +30,8 @@ export function CustomerEditWrapper({
       </div>
     );
   }
+
+  if (notFound) return null;
 
   if (isError || !customer) {
     return (

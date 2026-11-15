@@ -5,6 +5,7 @@
 import { cache } from "react";
 import { api } from "../lib/https";
 import type { PublicOrder } from "../types/order";
+import type { Paginated } from "../types/pagination";
 import type {
   CheckoutField,
   PublicLandingData,
@@ -20,7 +21,7 @@ import type {
 export const PUBLIC_REQUEST = { withCredentials: false } as const;
 
 export const getPublicLandingData = (storeSlug: string) =>
-  api.get<PublicLandingData>(`/s/${storeSlug}`, PUBLIC_REQUEST);
+  api.get<PublicLandingData>(`/s/${encodeURIComponent(storeSlug)}`, PUBLIC_REQUEST);
 
 export const getCachedPublicLandingData = cache((storeSlug: string) =>
   getPublicLandingData(storeSlug)
@@ -31,14 +32,14 @@ export const getPublicProducts = (
   // categoryId: a category's id or slug
   query: { categoryId?: number | string; search?: string; page?: number; limit?: number } = {}
 ) =>
-  api.get<{ data: StorefrontProduct[]; total: number; page: number; limit: number }>(`/s/${storeSlug}/products`, {
+  api.get<Paginated<StorefrontProduct>>(`/s/${encodeURIComponent(storeSlug)}/products`, {
     ...PUBLIC_REQUEST,
     params: query,
   });
 
 export const getPublicProductDetail = (storeSlug: string, productSlugOrPublicId: string) =>
   api.get<StorefrontProduct>(
-    `/s/${storeSlug}/products/${productSlugOrPublicId}`,
+    `/s/${encodeURIComponent(storeSlug)}/products/${encodeURIComponent(productSlugOrPublicId)}`,
     PUBLIC_REQUEST,
   );
 
@@ -56,7 +57,7 @@ export const getCachedPublicCheckoutConfig = cache((storeSlug: string) =>
 );
 
 export const getPublicCheckoutConfig = (storeSlug: string) =>
-  api.get<CheckoutField[]>(`/s/${storeSlug}/checkout-config`, PUBLIC_REQUEST);
+  api.get<CheckoutField[]>(`/s/${encodeURIComponent(storeSlug)}/checkout-config`, PUBLIC_REQUEST);
 
 export interface DiscountQuotePayload {
   code?: string;
@@ -69,7 +70,7 @@ export const validateDiscountCode = (
   payload: DiscountQuotePayload
 ) =>
   api.post<ValidateDiscountResponse>(
-    `/s/${storeSlug}/validate-discount`,
+    `/s/${encodeURIComponent(storeSlug)}/validate-discount`,
     payload,
     PUBLIC_REQUEST,
   );
@@ -89,14 +90,14 @@ export const placeCheckoutOrder = (
   }
 ) =>
   api.post<CheckoutOrderResponse>(
-    `/s/${storeSlug}/checkout`,
+    `/s/${encodeURIComponent(storeSlug)}/checkout`,
     payload,
     PUBLIC_REQUEST,
   );
 
 export const getPublicDeliveryOptions = (storeSlug: string) =>
-  api.get<DeliveryOption[]>(`/s/${storeSlug}/delivery-options`, PUBLIC_REQUEST);
+  api.get<DeliveryOption[]>(`/s/${encodeURIComponent(storeSlug)}/delivery-options`, PUBLIC_REQUEST);
 
 /** `orderId` is the order's publicId. */
 export const getPublicOrderById = (storeSlug: string, orderId: string) =>
-  api.get<PublicOrder>(`/s/${storeSlug}/orders/${orderId}`, PUBLIC_REQUEST);
+  api.get<PublicOrder>(`/s/${encodeURIComponent(storeSlug)}/orders/${encodeURIComponent(orderId)}`, PUBLIC_REQUEST);

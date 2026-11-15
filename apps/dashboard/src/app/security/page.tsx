@@ -82,8 +82,11 @@ export default function SecurityPage() {
                 4. Payments
               </h2>
               <p className="leading-relaxed">
-                Ordexe does not handle card or wallet credentials. Plans need
-                no payment for now, and shoppers pay stores cash on delivery.
+                Ordexe never sees or stores card numbers or mobile-wallet PINs.
+                Plans are paid on the secure page of EPS (Easy Payment System),
+                a licensed Bangladeshi payment gateway; Ordexe receives only the
+                result and confirms every payment with EPS directly before
+                applying it. Shoppers pay stores cash on delivery.
               </p>
             </section>
 

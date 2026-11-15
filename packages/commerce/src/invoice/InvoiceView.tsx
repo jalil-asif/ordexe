@@ -1,6 +1,6 @@
 "use client";
 
-import { format } from "date-fns";
+import moment from "moment";
 import {
   CASH_ON_DELIVERY_LABEL,
   ORDER_STATUS_COLORS,
@@ -108,7 +108,7 @@ export function InvoiceView({ order, backHref }: InvoiceViewProps) {
           </div>
           <div className="text-muted-foreground">Order date</div>
           <div className="font-medium text-foreground">
-            {format(new Date(order.createdAt), "dd MMM yyyy HH:mm")}
+            {moment(order.createdAt).format("DD MMM YYYY HH:mm")}
           </div>
         </div>
 
@@ -186,19 +186,8 @@ export function InvoiceView({ order, backHref }: InvoiceViewProps) {
         <div className="text-sm">
           <div className="text-muted-foreground mb-1">Customer</div>
           <div className="font-medium text-foreground">
-            {order.customerName}{" "}
-            {order.customerPhone && `/ ${order.customerPhone}`}
+            {order.customerName}
           </div>
-          {order.customerAddress && (
-            <>
-              <div className="text-muted-foreground mt-4 mb-1">
-                Delivery address
-              </div>
-              <div className="font-medium text-foreground whitespace-pre-line">
-                {order.customerAddress}
-              </div>
-            </>
-          )}
           <div className="text-muted-foreground mt-4 mb-1">Payment</div>
           <div className="font-medium text-foreground">
             {CASH_ON_DELIVERY_LABEL}

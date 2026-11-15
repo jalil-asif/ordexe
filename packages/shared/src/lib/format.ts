@@ -1,4 +1,5 @@
-/** Money, currency and brand colour as the dashboard and storefront show them. */
+/** Money, numbers, currency and brand colour as the dashboard and storefront show them. */
+import numbro from "numbro";
 import { DEFAULT_BRAND_COLOR } from "./constants";
 
 export function getBrandColor(
@@ -24,12 +25,25 @@ export function formatMoney(
   amount: number | string | null | undefined,
   currencyCode: string = "BDT",
 ): string {
-  const value = Number(amount) || 0;
-  const whole = Number.isInteger(value);
-  return `${getCurrencySymbol(currencyCode)}${value.toLocaleString("en-US", {
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: 2,
-  })}`;
+  const value = numbro(Number(amount) || 0).format({
+    thousandSeparated: true,
+    mantissa: 2,
+    optionalMantissa: true,
+  });
+  return `${getCurrencySymbol(currencyCode)}${value}`;
+}
+
+/**
+ * Counts and plain amounts, thousands separated, with at most two decimals
+ * and no trailing zeros: 1234 → "1,234", 60.5 → "60.5", 0.1 + 0.2 → "0.3".
+ */
+export function formatNumber(value: number | string | null | undefined): string {
+  return numbro(Number(value) || 0).format({
+    thousandSeparated: true,
+    mantissa: 2,
+    optionalMantissa: true,
+    trimMantissa: true,
+  });
 }
 
 export function getCurrencySymbol(currencyCode: string = "BDT"): string {

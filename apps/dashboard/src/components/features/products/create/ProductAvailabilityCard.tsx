@@ -7,6 +7,8 @@ import { Calendar } from "lucide-react";
 import { Switch } from "@ordexe/ui/components/switch";
 import { Label } from "@ordexe/ui/components/label";
 import { Input } from "@ordexe/ui/components/input";
+import { formatForDatetimeLocal } from "@/lib/datetime";
+import moment from "moment";
 
 interface ProductAvailabilityCardProps {
   setValue: UseFormSetValue<CreateProductFormValues>;
@@ -21,9 +23,9 @@ export function ProductAvailabilityCard({
   const isSoldOut = watch("isSoldOut");
   const scheduledLaunchAt = watch("scheduledLaunchAt");
 
-  const [showLaunchDate, setShowLaunchDate] = useState(
-    Boolean(scheduledLaunchAt),
-  );
+  const [showLaunchDate, setShowLaunchDate] = useState(false);
+  // The edit form fills in the saved date after mount: open it then.
+  if (scheduledLaunchAt && !showLaunchDate) setShowLaunchDate(true);
 
   return (
     <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-5">
@@ -90,7 +92,7 @@ export function ProductAvailabilityCard({
                   type="button"
                   onClick={() => {
                     setShowLaunchDate(false);
-                    setValue("scheduledLaunchAt", undefined, {
+                    setValue("scheduledLaunchAt", null, {
                       shouldValidate: true,
                     });
                   }}
@@ -102,11 +104,13 @@ export function ProductAvailabilityCard({
               <Input
                 id="scheduledLaunchAt"
                 type="datetime-local"
-                value={scheduledLaunchAt || ""}
+                value={formatForDatetimeLocal(scheduledLaunchAt)}
                 onChange={(e) =>
-                  setValue("scheduledLaunchAt", e.target.value, {
-                    shouldValidate: true,
-                  })
+                  setValue(
+                    "scheduledLaunchAt",
+                    e.target.value ? moment(e.target.value).toISOString() : null,
+                    { shouldValidate: true },
+                  )
                 }
               />
             </div>

@@ -1,21 +1,29 @@
 "use client";
 
+import { useCallback } from "react";
 import {
   useQuery,
   useMutation,
   useQueryClient,
   type UseMutationOptions,
 } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import {
   getStores,
   getStoreById,
   createStore as createStoreService,
   updateStore as updateStoreService,
-  deleteStore as deleteStoreService,
+  getStoreDeletion,
+  scheduleStoreDeletion,
+  undoStoreDeletion,
+  makeStoreLive,
 } from "@/services/store.service";
+import type { User } from "@/types/user";
 import type { CreateStorePayload, Store, UpdateStorePayload } from "@ordexe/shared/types/store";
 import type { ApiError } from "@ordexe/shared/lib/https";
-import { authQueryKey } from "./use-auth";
+import { authQueryKey, useAuth } from "./use-auth";
+import { useRefreshBilling } from "./use-billing";
+import { useUpgradePrompt } from "./use-plan-limit-handler";
 
 export const storesQueryKey = ["stores"] as const;
 export const storeQueryKey = (storePublicId: string) => ["stores", storePublicId] as const;
@@ -37,6 +45,33 @@ export function useStores() {
     isError,
     error,
   };
+}
+
+/**
+ * Creating a store: a first one is always allowed, another only when a
+ * store the user owns has Multiple stores (the API enforces the same).
+ * When `locked`, `start` opens the upgrade dialog instead of the form.
+ */
+export function useStoreCreation() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const owned = user?.stores.filter((store) => store.isOwner) ?? [];
+  const locked =
+    owned.length > 0 &&
+    !owned.some((store) => {
+      const config = store.plan?.features["multiple-stores"];
+      return Boolean(config && "enabled" in config && config.enabled);
+    });
+  const showUpgrade = useUpgradePrompt(owned[0]?.publicId);
+
+  const start = useCallback(() => {
+    if (locked) {
+      showUpgrade("Plan limit reached", "Stores: your plan allows 1. Upgrade your plan to add more.");
+      return;
+    }
+    router.push("/onboarding");
+  }, [locked, showUpgrade, router]);
+  return { locked, start };
 }
 
 /**
@@ -101,26 +136,48 @@ export function useUpdateStore(
   });
 }
 
-/**
- * Hook to delete a storefront and automatically invalidate cached store lists.
- */
-export function useDeleteStore(
-  options?: UseMutationOptions<void, ApiError, string>
-) {
-  const queryClient = useQueryClient();
+const storeDeletionQueryKey = (storePublicId: string) =>
+  ["stores", storePublicId, "deletion"] as const;
 
-  return useMutation<void, ApiError, string>({
-    mutationFn: (storePublicId) => deleteStoreService(storePublicId),
-    ...options,
-    onSuccess: (...args) => {
-      queryClient.invalidateQueries({ queryKey: storesQueryKey });
-      queryClient.invalidateQueries({ queryKey: authQueryKey });
-      const [, storePublicId] = args;
-      if (storePublicId) {
-        queryClient.removeQueries({ queryKey: storeQueryKey(storePublicId) });
-      }
-      options?.onSuccess?.(...args);
-    },
+/** When the store would be deleted if asked now, or is to be deleted. */
+export function useStoreDeletion(storePublicId: string, enabled = true) {
+  return useQuery({
+    queryKey: storeDeletionQueryKey(storePublicId),
+    queryFn: () => getStoreDeletion(storePublicId),
+    enabled: enabled && Boolean(storePublicId),
+  });
+}
+
+/**
+ * Schedules or undoes the store's deletion (owner only). The store's
+ * `deleteAt` drives the banner and locks plan changes, so it is refetched.
+ */
+export function useStoreDeletionActions(storePublicId: string) {
+  const queryClient = useQueryClient();
+  const refreshBilling = useRefreshBilling();
+  const onSuccess = () => {
+    queryClient.invalidateQueries({ queryKey: storeQueryKey(storePublicId) });
+    queryClient.invalidateQueries({ queryKey: storeDeletionQueryKey(storePublicId) });
+    // Scheduling voids the open invoice and stops renewals.
+    void refreshBilling();
+  };
+  return {
+    schedule: useMutation<unknown, ApiError>({
+      mutationFn: () => scheduleStoreDeletion(storePublicId),
+      onSuccess,
+    }),
+    undo: useMutation<unknown, ApiError>({
+      mutationFn: () => undoStoreDeletion(storePublicId),
+      onSuccess,
+    }),
+  };
+}
+
+export function useMakeStoreLive(storePublicId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<User, ApiError>({
+    mutationFn: () => makeStoreLive(storePublicId),
+    onSuccess: (user) => queryClient.setQueryData(authQueryKey, user),
   });
 }
 

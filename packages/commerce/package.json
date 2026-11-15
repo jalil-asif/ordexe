@@ -13,8 +13,8 @@
   "dependencies": {
     "@ordexe/shared": "workspace:*",
     "@ordexe/ui": "workspace:*",
-    "date-fns": "catalog:",
     "lucide-react": "catalog:",
+    "moment": "catalog:",
     "sonner": "catalog:"
   },
   "peerDependencies": {

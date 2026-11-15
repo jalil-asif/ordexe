@@ -31,7 +31,7 @@ const ALLOWED_TAGS = [
 
 const ALLOWED_ATTRIBUTES = ["href", "target", "rel"];
 
-export function isRichTextHtml(value: string): boolean {
+function isRichTextHtml(value: string): boolean {
   return HTML_TAG_PATTERN.test(value);
 }
 
@@ -48,7 +48,7 @@ function escapeHtml(text: string): string {
  * Every line becomes its own paragraph so block formatting (headings, lists)
  * applies per line rather than to the whole description.
  */
-export function plainTextToHtml(text: string): string {
+function plainTextToHtml(text: string): string {
   return text
     .split(/\r\n|\r|\n/)
     .map((line) => line.trim())

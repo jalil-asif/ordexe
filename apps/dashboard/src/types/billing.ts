@@ -4,6 +4,7 @@ import type {
   SubscriptionFeatureKey,
   SubscriptionPlanKey,
 } from "./subscription";
+import type { Paginated } from "@ordexe/shared/types/pagination";
 
 type BadgeVariant =
   | "default"
@@ -48,6 +49,8 @@ export interface StoreSubscriptionSummary {
   cycleStartedAt: string;
   cycleEndsAt: string;
   isFree: boolean;
+  /** Set while a cancellation is pending: when the plan ends. */
+  cancelAt: string | null;
 }
 
 export interface FeatureUsage {
@@ -61,23 +64,188 @@ export interface FeatureUsage {
 /** Response of `GET /stores/:storeId/billing/subscription`. */
 export interface StoreBilling {
   subscription: StoreSubscriptionSummary;
+  wallet: {
+    balance: number;
+    /** Set aside for the open invoice. */
+    held: number;
+  };
+  openInvoice: Invoice | null;
   entitlements: Partial<Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>>;
   usage: Partial<Record<SubscriptionFeatureKey, FeatureUsage>>;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                            Invoices and payments                           */
+/* -------------------------------------------------------------------------- */
+
+export type InvoiceKind = "new" | "renewal" | "upgrade" | "downgrade";
+export type InvoiceStatus = "open" | "paid" | "void";
+
+export const INVOICE_STATUS_COLORS: Record<InvoiceStatus, BadgeVariant> = {
+  open: "warning",
+  paid: "success",
+  void: "outline",
+};
+
+/** Money comes as decimal strings, e.g. "1999.00". */
+export interface Invoice {
+  publicId: string;
+  number: string;
+  kind: InvoiceKind;
+  status: InvoiceStatus;
+  planName: string;
+  billingCycle: BillingCycle;
+  unitPrice: string;
+  /** An upgrade's or downgrade's credit for the plan it replaces. */
+  creditAmount: string;
+  walletAmount: string;
+  amountDue: string;
+  currency: string;
+  periodStart: string | null;
+  periodEnd: string | null;
+  dueAt: string;
+  paidAt: string | null;
+  voidedAt: string | null;
+  createdAt: string;
+}
+
+export type PaymentStatus = "pending" | "paid" | "failed" | "cancelled" | "expired";
+
+export interface Payment {
+  publicId: string;
+  method: "eps" | "wallet";
+  status: PaymentStatus;
+  amount: string;
+  /** What EPS charged, processing charge included. */
+  totalCharged: string | null;
+  processingCharge: string | null;
+  /** EPS's name for the method, e.g. BKash. */
+  paymentMethod: string | null;
+  epsTransactionId: string | null;
+  paidAt: string | null;
+  /**
+   * True only for the payment that paid the invoice. A paid one that didn't
+   * (a second payment, a late or short one, one for a replaced invoice) went
+   * to the wallet.
+   */
+  appliedToInvoice: boolean;
+  createdAt: string;
+}
+
+/**
+ * `GET …/billing/payments/:id`: the payment, and its invoice's status now.
+ * After a payment that went to the wallet, that is `paid` for a second
+ * payment, `void` for a replaced or lapsed invoice, and `open` when it was
+ * short (the invoice then asks only for the rest).
+ */
+export interface StorePayment extends Payment {
+  invoiceStatus: InvoiceStatus;
+}
+
+export interface BillingDetails {
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  city: string;
+  state: string | null;
+  postcode: string;
+  country: string;
+}
+
+/** `GET …/billing/details`: saved, or a draft from the owner's account. */
+export interface BillingDetailsResponse {
+  saved: boolean;
+  details: BillingDetails;
+}
+
+/** An invoice as its page shows it. */
+export interface InvoiceView extends Invoice {
+  store: { publicId: string; name: string; timezone: string };
+  billTo: BillingDetails | null;
+  payments: Payment[];
+}
+
+/** `POST …/billing/quote`: what moving to a plan would cost now. */
+export interface Quote {
+  kind: InvoiceKind;
+  price: { billingCycle: BillingCycle; plan: { key: SubscriptionPlanKey; name: string } };
+  unitPrice: number;
+  creditAmount: number;
+  walletAmount: number;
+  amountDue: number;
+  /** Known for a renewal; any other change starts when paid. */
+  periodStart: string | null;
+  periodEnd: string | null;
+  dueAt: string;
+  /** If paid now: when the new period starts (a renewal: when the current one ends) and ends. */
+  startsAt: string;
+  endsAt: string;
+}
+
+export type PayResult =
+  | { status: "paid"; invoice: Invoice }
+  | { status: "redirect"; redirectUrl: string; paymentId: string };
+
+/** Cancelling: the plan runs to the end of what was paid. */
+export interface CancellationPreview {
+  endsAt: string;
+}
+
+/** The owner's other stores that pause after moving to Basic, on `storesOn`. */
+export interface PlanPauses {
+  stores: number;
+  storesOn: string;
+}
+
+/** Moving to Basic now: wallet credit for the paid plan's unused months. */
+export interface MoveToBasicPreview {
+  credit: number;
+  pauses: PlanPauses;
+}
+
+export interface WalletEntry {
+  publicId: string;
+  kind: "credit" | "debit";
+  reason: "plan-change" | "late-payment" | "invoice" | "adjustment";
+  amount: string;
+  balanceAfter: string;
+  note: string | null;
+  createdAt: string;
+  invoice: Pick<Invoice, "publicId" | "number"> | null;
+}
+
+export interface StoreWallet {
+  balance: number;
+  held: number;
+  entries: Paginated<WalletEntry>;
+}
+
+/** `GET /stores/:storeId/deletion`. */
+export interface StoreDeletion {
+  scheduled: boolean;
+  deleteAt: string;
+  /** When the paid plan ends; null on Basic. */
+  planEndsAt: string | null;
+  /** Wallet credit lost with the store. */
+  walletBalance: number;
 }
 
 /* -------------------------------------------------------------------------- */
 /*                                 Plan limits                                */
 /* -------------------------------------------------------------------------- */
 
-export { PLAN_LIMIT_REACHED, FEATURE_NOT_AVAILABLE } from "@ordexe/shared/lib/api-errors";
-
 /** `GET /stores/:storeId/billing/entitlements`, readable by every member. */
 export interface StoreEntitlements {
   features: Partial<Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>>;
-}
-
-export interface PlanLimitErrorDetails {
-  feature: SubscriptionFeatureKey;
-  limit: number;
-  current: number;
+  plan: {
+    name: string;
+    isFree: boolean;
+    /** When the paid plan ends (its cancellation, if one is pending); null on Basic. */
+    endsAt: string | null;
+    /** Ends within 7 days and is renewed only if paid. */
+    renewalDue: boolean;
+    /** In the last 7 days: the other stores that pause after it ends. */
+    pauses: PlanPauses | null;
+  };
 }

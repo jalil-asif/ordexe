@@ -1,16 +1,16 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import { Download, Lock, Upload } from "lucide-react";
+import Link from "next/link";
+import { Download, History, Lock, Upload } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@ordexe/ui/components/tooltip";
 import { useFeatureEnabled } from "@/hooks/use-billing";
+import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 import { useStoreMemberRole } from "@/hooks/use-team";
 import { cn } from "@ordexe/ui/lib/utils";
 import { STORE_ROLE } from "@/types/team";
 
-type CsvAction = "import" | "export";
+type CsvAction = "import" | "export" | "history";
 
 interface CsvActionButtonProps {
   storePublicId: string;
@@ -22,12 +22,13 @@ interface CsvActionButtonProps {
 const LABELS: Record<CsvAction, { label: string; icon: ReactNode }> = {
   import: { label: "Import", icon: <Upload className="size-3.5" /> },
   export: { label: "Export", icon: <Download className="size-3.5" /> },
+  history: { label: "History", icon: <History className="size-3.5" /> },
 };
 
 /**
- * Import/Export button gated like the API: exports are admin-only, imports
- * admin or staff, and both need a plan with CSV import & export. Hidden for
- * roles without access; locked on plans without it (admins can open the plan).
+ * Import/Export button (or the History link) gated like the API: exports are
+ * admin-only, imports and history admin or staff, and all three need a plan with CSV import & export. Hidden for
+ * roles without access; locked on plans without it, opening the upgrade dialog.
  */
 export function CsvActionButton({
   storePublicId,
@@ -35,8 +36,8 @@ export function CsvActionButton({
   onClick,
   className,
 }: CsvActionButtonProps) {
-  const router = useRouter();
   const { data: membership } = useStoreMemberRole(storePublicId);
+  const showUpgrade = useUpgradePrompt(storePublicId);
   const csvEnabled = useFeatureEnabled(storePublicId, "csv-import-export");
 
   if (!membership) return null;
@@ -46,6 +47,18 @@ export function CsvActionButton({
   if (!allowedByRole) return null;
 
   const { label, icon } = LABELS[action];
+
+  // History is a link; locked below, like the others, on plans without CSV.
+  if (action === "history" && csvEnabled !== false) {
+    return (
+      <Button variant="ghost" size="sm" asChild className={cn("gap-1.5", className)}>
+        <Link href={`/admin/stores/${storePublicId}/imports`}>
+          {icon}
+          <span>{label}</span>
+        </Link>
+      </Button>
+    );
+  }
 
   // Enabled while entitlements load; the API enforces the plan either way.
   if (csvEnabled !== false) {
@@ -63,31 +76,18 @@ export function CsvActionButton({
     );
   }
 
-  // Only admins can see the plan (billing is admin-only).
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span className={cn("inline-flex", className)} tabIndex={isAdmin ? undefined : 0}>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="gap-1.5 w-full text-muted-foreground"
-            disabled={!isAdmin}
-            onClick={() =>
-              router.push(`/admin/stores/${storePublicId}/settings/billing`)
-            }
-          >
-            <Lock className="size-3.5" />
-            <span>{label}</span>
-          </Button>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>
-        {isAdmin
-          ? "CSV import & export is on the Business plan. Click to see your plan."
-          : "CSV import & export is on the Business plan."}
-      </TooltipContent>
-    </Tooltip>
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className={cn("gap-1.5 text-muted-foreground", className)}
+      onClick={() =>
+        showUpgrade("Not on your plan", "CSV import & export isn't included in your current plan.")
+      }
+    >
+      <Lock className="size-3.5" />
+      <span>{label}</span>
+    </Button>
   );
 }

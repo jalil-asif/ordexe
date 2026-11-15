@@ -60,6 +60,11 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, "../../"),
   // Workspace packages ship TypeScript source.
   transpilePackages: ["@ordexe/shared", "@ordexe/ui", "@ordexe/commerce"],
+  // moment's main file pulls in all ~150 locales (+60 KB gzipped); Turbopack
+  // ignores Next's excludeDefaultMomentLocales, so use the build without them.
+  turbopack: {
+    resolveAlias: { moment: "moment/min/moment.min.js" },
+  },
   images: {
     remotePatterns: [
       {

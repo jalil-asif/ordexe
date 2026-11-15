@@ -24,20 +24,10 @@ export interface ProductsQuery {
   visibility?: string;
   type?: string;
   tags?: string;
+  /** "column:ASC" or "column:DESC". */
   sortBy?: string;
-  sortOrder?: "ASC" | "DESC";
   page?: number;
   limit?: number;
-}
-
-export interface PaginatedProductsResponse {
-  data: Product[];
-  meta: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
 }
 
 export interface ProductImage {

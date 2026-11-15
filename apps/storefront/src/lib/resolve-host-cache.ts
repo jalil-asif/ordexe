@@ -39,7 +39,7 @@ async function fetchResolve(host: string): Promise<ResolveResult> {
     );
     if (response.status === 404) return null;
     if (!response.ok) return "error";
-    const data = (await response.json()) as ResolvedHost;
+    const { data } = (await response.json()) as { data: ResolvedHost };
     return { slug: data.slug, canonicalHost: data.canonicalHost.toLowerCase() };
   } catch {
     return "error";

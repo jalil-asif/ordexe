@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOutIcon, PlusIcon, RefreshCwIcon } from "lucide-react";
+import { Lock, LogOutIcon, PlusIcon, RefreshCwIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@ordexe/ui/components/card";
 import { Button } from "@ordexe/ui/components/button";
@@ -11,8 +11,10 @@ import {
   useTeamInvites,
   useStoreMemberRole,
   useLeaveStore,
+  useStaffSeats,
 } from "@/hooks/use-team";
 import { useAuth } from "@/hooks/use-auth";
+import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 import { STORE_ROLE } from "@/types/team";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { TeamMembersTable } from "./TeamMembersTable";
@@ -51,6 +53,8 @@ export function TeamView({ storePublicId }: TeamViewProps) {
   const isOwner = myMembership?.isOwner ?? false;
   const members = membersData?.data ?? [];
   const invites = invitesData?.data ?? [];
+  const seats = useStaffSeats(storePublicId);
+  const showUpgrade = useUpgradePrompt(storePublicId);
 
   const handleLeave = () => {
     if (
@@ -104,12 +108,28 @@ export function TeamView({ storePublicId }: TeamViewProps) {
             requiredRoles={[STORE_ROLE.ADMIN]}
             fallback={null}
           >
-            <Button size="sm" className="gap-2" asChild>
-              <Link href={`/admin/stores/${storePublicId}/settings/team/new`}>
-                <PlusIcon className="size-4" />
+            {seats.full ? (
+              <Button
+                size="sm"
+                className="gap-2"
+                onClick={() =>
+                  showUpgrade(
+                    "Plan limit reached",
+                    `Staff accounts: your plan allows ${seats.limit}. Upgrade your plan to add more.`,
+                  )
+                }
+              >
+                <Lock className="size-4" />
                 <span>Invite member</span>
-              </Link>
-            </Button>
+              </Button>
+            ) : (
+              <Button size="sm" className="gap-2" asChild>
+                <Link href={`/admin/stores/${storePublicId}/settings/team/new`}>
+                  <PlusIcon className="size-4" />
+                  <span>Invite member</span>
+                </Link>
+              </Button>
+            )}
           </RoleGuard>
         </div>
       </div>

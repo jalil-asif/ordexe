@@ -33,7 +33,7 @@ export function AppearanceImageDropzone({
   className,
 }: AppearanceImageDropzoneProps) {
   const storePublicId = useDesignStorePublicId();
-  const { upload, removeUploaded, uploadingFiles, isUploading } =
+  const { upload, uploadingFiles, isUploading } =
     useImageUpload(storePublicId, "appearance");
 
   const onDrop = useCallback(
@@ -60,13 +60,9 @@ export function AppearanceImageDropzone({
     disabled: isUploading,
   });
 
-  const handleRemove = async (e: React.MouseEvent) => {
+  const handleRemove = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const currentUrl = value;
     onChange("");
-    if (currentUrl && !currentUrl.startsWith("blob:")) {
-      removeUploaded(currentUrl);
-    }
   };
 
   const activeUploadingFile = uploadingFiles[0];

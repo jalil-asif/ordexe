@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Crown, MoreHorizontal, Trash2, UserCog } from "lucide-react";
+import { Lock, MoreHorizontal, Trash2, UserCheck, UserCog } from "lucide-react";
 import { STORE_ROLE, type StoreRole, type TeamMember } from "@/types/team";
 import { Avatar, AvatarImage, AvatarFallback } from "@ordexe/ui/components/avatar";
+import { Badge } from "@ordexe/ui/components/badge";
 import { Button } from "@ordexe/ui/components/button";
 import {
   DropdownMenu,
@@ -26,10 +27,12 @@ import {
   TableRow,
 } from "@ordexe/ui/components/table";
 import {
+  useActivateMember,
   useRemoveMember,
-  useTransferOwnership,
+  useStaffSeats,
   useUpdateMemberRole,
 } from "@/hooks/use-team";
+import { usePlanLimitHandler, useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 import { toast } from "sonner";
 import { OwnerBadge, ROLE_LABELS, RoleBadge } from "./role-badge";
 
@@ -45,6 +48,13 @@ interface TeamMembersTableProps {
 }
 
 const ALL_ROLES: StoreRole[] = [STORE_ROLE.ADMIN, STORE_ROLE.STAFF, STORE_ROLE.VIEWER];
+
+function MemberStatus({ member }: { member: TeamMember }) {
+  if (member.status === "suspended") {
+    return <Badge variant="destructive">Paused</Badge>;
+  }
+  return <span className="text-xs text-muted-foreground">Active</span>;
+}
 
 function getInitials(name: string) {
   return name
@@ -65,7 +75,10 @@ export function TeamMembersTable({
 }: TeamMembersTableProps) {
   const removeMember = useRemoveMember(storePublicId);
   const updateRole = useUpdateMemberRole(storePublicId);
-  const transferOwnership = useTransferOwnership(storePublicId);
+  const activateMember = useActivateMember(storePublicId);
+  const seats = useStaffSeats(storePublicId);
+  const showUpgrade = useUpgradePrompt(storePublicId);
+  const handlePlanLimit = usePlanLimitHandler(storePublicId);
   const [busyId, setBusyId] = useState<number | null>(null);
 
   // Mirrors the API: nobody manages the owner or themselves here, and only
@@ -106,25 +119,54 @@ export function TeamMembersTable({
     );
   };
 
-  const handleTransfer = (member: TeamMember) => {
-    if (
-      !confirm(
-        `Make ${memberLabel(member)} the owner of this store? You will stay an admin, but only the new owner can delete the store, manage admins or transfer ownership again.`,
-      )
-    ) {
-      return;
-    }
+  const handleActivate = (member: TeamMember) => {
     setBusyId(member.id);
-    // The body takes the member's int user id.
-    transferOwnership.mutate(member.id, {
-      onSuccess: () => toast.success(`${memberLabel(member)} now owns this store`),
-      onError: (err) => toast.error(err.message || "Failed to transfer ownership"),
+    activateMember.mutate(member.publicId, {
+      onSuccess: () => toast.success(`${memberLabel(member)} is active again`),
+      onError: (err) => {
+        if (handlePlanLimit(err)) return;
+        toast.error(err.message || "Failed to make member active");
+      },
       onSettled: () => setBusyId(null),
     });
   };
 
-  const renderActions = (member: TeamMember) =>
-    canManageMember(member) && (
+  const handleUpgrade = (member: TeamMember) => {
+    showUpgrade(
+      "Member paused",
+      `${memberLabel(member)} is paused because your plan has no free seat. Upgrade your plan to give them access again.`,
+    );
+  };
+
+  const renderActions = (member: TeamMember) => {
+    if (!canManageMember(member)) return null;
+
+    // A paused member comes back right away if there's a free seat.
+    if (member.status === "suspended" && !seats.full) {
+      return (
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-2"
+          disabled={busyId === member.id}
+          onClick={() => handleActivate(member)}
+        >
+          <UserCheck className="size-4" />
+          Make active
+        </Button>
+      );
+    }
+
+    if (member.status === "suspended") {
+      return (
+        <Button size="sm" className="gap-2" onClick={() => handleUpgrade(member)}>
+          <Lock className="size-4" />
+          Upgrade
+        </Button>
+      );
+    }
+
+    return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
@@ -156,12 +198,6 @@ export function TeamMembersTable({
               </DropdownMenuRadioGroup>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
-          {isOwner && member.role === STORE_ROLE.ADMIN && (
-            <DropdownMenuItem onClick={() => handleTransfer(member)}>
-              <Crown className="size-4" />
-              Make owner
-            </DropdownMenuItem>
-          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="text-destructive focus:text-destructive"
@@ -173,6 +209,7 @@ export function TeamMembersTable({
         </DropdownMenuContent>
       </DropdownMenu>
     );
+  };
 
   const renderRole = (member: TeamMember) => (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -223,6 +260,7 @@ export function TeamMembersTable({
               </div>
               <div className="text-sm text-muted-foreground">{member.email}</div>
               {renderRole(member)}
+              <MemberStatus member={member} />
             </div>
           </div>
         ))}
@@ -236,6 +274,7 @@ export function TeamMembersTable({
               <TableHead>Member</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
+              <TableHead>Status</TableHead>
               {canManage && <TableHead className="text-right pr-4 w-12" />}
             </TableRow>
           </TableHeader>
@@ -260,6 +299,9 @@ export function TeamMembersTable({
                 </TableCell>
                 <TableCell className="text-muted-foreground">{member.email}</TableCell>
                 <TableCell>{renderRole(member)}</TableCell>
+                <TableCell>
+                  <MemberStatus member={member} />
+                </TableCell>
                 {canManage && (
                   <TableCell className="text-right pr-4">{renderActions(member)}</TableCell>
                 )}

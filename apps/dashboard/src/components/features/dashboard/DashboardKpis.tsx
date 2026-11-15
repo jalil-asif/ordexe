@@ -12,7 +12,7 @@ import {
 import { Card } from "@ordexe/ui/components/card";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { cn } from "@ordexe/ui/lib/utils";
-import { formatMoney } from "@ordexe/shared/lib/format";
+import { formatMoney, formatNumber } from "@ordexe/shared/lib/format";
 import type { DashboardData } from "@/types/dashboard";
 import { percentChange } from "./dashboard-format";
 
@@ -89,7 +89,7 @@ export function DashboardKpis({ data }: { data: DashboardData }) {
       />
       <Kpi
         label="Orders"
-        value={current.orders.toLocaleString("en-US")}
+        value={formatNumber(current.orders)}
         icon={ShoppingBag}
         current={current.orders}
         previous={previous.orders}
@@ -105,7 +105,7 @@ export function DashboardKpis({ data }: { data: DashboardData }) {
       />
       <Kpi
         label="New customers"
-        value={current.newCustomers.toLocaleString("en-US")}
+        value={formatNumber(current.newCustomers)}
         icon={UserPlus}
         current={current.newCustomers}
         previous={previous.newCustomers}

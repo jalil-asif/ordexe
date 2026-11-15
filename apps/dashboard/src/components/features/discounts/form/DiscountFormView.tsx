@@ -27,6 +27,7 @@ import {
   DISCOUNT_MIN_REQUIREMENT,
   DISCOUNT_APPLIES_TO,
 } from "@/types/discount";
+import moment from "moment";
 
 export type { DiscountFormValues };
 
@@ -88,7 +89,7 @@ export function DiscountFormView({
       maxTotalUses: 0,
       limitPerCustomer: false,
       maxUsesPerCustomer: 0,
-      startDate: formatLocalIso(new Date()),
+      startDate: formatLocalIso(moment()),
       hasEndDate: false,
       endDate: "",
     },
@@ -111,16 +112,16 @@ export function DiscountFormView({
         appliesTo: initialData.appliesTo || DISCOUNT_APPLIES_TO.ORDERS,
         productIds: initialData.productIds || [],
         categoryIds: initialData.categoryIds || [],
-        limitTotalUses: initialData.limitTotalUses ?? false,
+        limitTotalUses: initialData.maxTotalUses != null,
         maxTotalUses: initialData.maxTotalUses ?? 0,
-        limitPerCustomer: initialData.limitPerCustomer ?? false,
+        limitPerCustomer: initialData.maxUsesPerCustomer != null,
         maxUsesPerCustomer: initialData.maxUsesPerCustomer ?? 0,
         startDate: initialData.startDate
-          ? formatLocalIso(new Date(initialData.startDate))
-          : formatLocalIso(new Date()),
-        hasEndDate: initialData.hasEndDate ?? false,
+          ? formatLocalIso(initialData.startDate)
+          : formatLocalIso(moment()),
+        hasEndDate: Boolean(initialData.endDate),
         endDate: initialData.endDate
-          ? formatLocalIso(new Date(initialData.endDate))
+          ? formatLocalIso(initialData.endDate)
           : "",
       });
     }
@@ -167,17 +168,14 @@ export function DiscountFormView({
         data.appliesTo === DISCOUNT_APPLIES_TO.SPECIFIC_CATEGORIES
           ? data.categoryIds
           : [],
-      limitTotalUses: data.limitTotalUses,
       maxTotalUses: data.limitTotalUses ? data.maxTotalUses : null,
-      limitPerCustomer: data.limitPerCustomer,
       maxUsesPerCustomer: data.limitPerCustomer
         ? data.maxUsesPerCustomer
         : null,
-      startDate: new Date(data.startDate).toISOString(),
-      hasEndDate: data.hasEndDate,
+      startDate: moment(data.startDate).toISOString(),
       endDate:
         data.hasEndDate && data.endDate
-          ? new Date(data.endDate).toISOString()
+          ? moment(data.endDate).toISOString()
           : null,
     };
 
@@ -224,11 +222,13 @@ export function DiscountFormView({
           register={register}
           setValue={setValue}
           watch={watch}
+          errors={errors}
         />
         <DiscountLimitsCard
           register={register}
           setValue={setValue}
           watch={watch}
+          errors={errors}
         />
         <DiscountValidityCard
           register={register}

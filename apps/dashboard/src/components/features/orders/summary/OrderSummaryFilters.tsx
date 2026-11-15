@@ -9,7 +9,7 @@ import {
 import { Calendar } from "@ordexe/ui/components/calendar";
 import { Checkbox } from "@ordexe/ui/components/checkbox";
 import { ORDER_STATUS, OrderStatus } from "@ordexe/shared/types/order";
-import { format } from "date-fns";
+import moment from "moment";
 import { CalendarIcon, ChevronDownIcon, ListFilterIcon } from "lucide-react";
 import { DateRange } from "react-day-picker";
 import { useState } from "react";
@@ -53,11 +53,11 @@ export function OrderSummaryFilters({
             {dateRange?.from ? (
               dateRange.to ? (
                 <>
-                  {format(dateRange.from, "MMM d, yyyy")} -{" "}
-                  {format(dateRange.to, "MMM d, yyyy")}
+                  {moment(dateRange.from).format("MMM D, YYYY")} -{" "}
+                  {moment(dateRange.to).format("MMM D, YYYY")}
                 </>
               ) : (
-                format(dateRange.from, "MMM d, yyyy")
+                moment(dateRange.from).format("MMM D, YYYY")
               )
             ) : (
               <span>Pick a date range</span>

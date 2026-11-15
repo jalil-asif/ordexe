@@ -16,6 +16,7 @@ import {
 } from "@/hooks/use-products";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { useStoreAccess } from "@/hooks/use-store-access";
+import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
 import { cleanProductVariants } from "@/lib/product-payload";
 import { toast } from "sonner";
@@ -43,7 +44,13 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
     product,
     isLoading: isFetching,
     isError,
+    error,
   } = useProduct(storePublicId, productPublicId);
+  const notFound = useRedirectWhenMissing(
+    error,
+    `/admin/stores/${storePublicId}/products`,
+    "Product",
+  );
   const { mutate: updateProduct, isPending: isUpdating } = useUpdateProduct();
   const { mutate: deleteProduct, isPending: isDeleting } = useDeleteProduct();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -126,6 +133,7 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
         sortOrder: product.sortOrder ?? 0,
         variants:
           product.variants?.map((v) => ({
+            id: v.id,
             name: v.name,
             price: Number(v.price) || 0,
             originalPrice: v.originalPrice ? Number(v.originalPrice) : null,
@@ -150,7 +158,9 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
           ? [values.categoryId]
           : [],
       sku: values.sku && values.sku.trim() !== "" ? values.sku : undefined,
-      variants: cleanProductVariants(values.variants),
+      // Sales take stock while the form is open: send it only if edited.
+      stock: values.stock === product?.stock ? undefined : values.stock,
+      variants: cleanProductVariants(values.variants, product?.variants),
     };
 
     updateProduct(
@@ -209,6 +219,8 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
       </div>
     );
   }
+
+  if (notFound) return null;
 
   if (isError || !product) {
     return (

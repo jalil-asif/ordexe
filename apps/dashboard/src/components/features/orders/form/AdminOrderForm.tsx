@@ -102,13 +102,9 @@ export function AdminOrderForm({
   };
 
   const save = (form: CheckoutSubmitPayload) => {
-    const payload = {
-      ...form,
-      status: initialOrder?.status || ORDER_STATUS.PENDING,
-    };
-
     if (initialOrder) {
-      updateOrder.mutate(payload, {
+      // No status: it changes only on the order page, so a stale one can't undo a cancel.
+      updateOrder.mutate(form, {
         onSuccess: () => {
           toast.success("Order updated successfully");
           router.push(`/admin/stores/${storePublicId}/orders/${initialOrder.publicId}`);
@@ -118,7 +114,7 @@ export function AdminOrderForm({
         },
       });
     } else {
-      createOrder.mutate(payload, {
+      createOrder.mutate({ ...form, status: ORDER_STATUS.PENDING }, {
         onSuccess: () => {
           toast.success("Order Created successfully");
           router.push(`/admin/stores/${storePublicId}/orders`);

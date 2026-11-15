@@ -1,7 +1,12 @@
 "use client";
 
 import React from "react";
-import type { UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form";
+import type {
+  FieldErrors,
+  UseFormRegister,
+  UseFormSetValue,
+  UseFormWatch,
+} from "react-hook-form";
 import { Switch } from "@ordexe/ui/components/switch";
 import { Label } from "@ordexe/ui/components/label";
 import { Input } from "@ordexe/ui/components/input";
@@ -11,12 +16,14 @@ interface DiscountLimitsCardProps {
   register: UseFormRegister<DiscountFormValues>;
   setValue: UseFormSetValue<DiscountFormValues>;
   watch: UseFormWatch<DiscountFormValues>;
+  errors: FieldErrors<DiscountFormValues>;
 }
 
 export function DiscountLimitsCard({
   register,
   setValue,
   watch,
+  errors,
 }: DiscountLimitsCardProps) {
   const watchLimitTotalUses = watch("limitTotalUses");
   const watchLimitPerCustomer = watch("limitPerCustomer");
@@ -48,8 +55,13 @@ export function DiscountLimitsCard({
                 type="number"
                 placeholder="0"
                 {...register("maxTotalUses")}
-                className="h-10 text-sm max-w-xs"
+                className={`h-10 text-sm max-w-xs ${errors.maxTotalUses ? "border-destructive focus-visible:ring-destructive" : ""}`}
               />
+              {errors.maxTotalUses && (
+                <p className="text-xs text-destructive font-medium mt-2">
+                  {errors.maxTotalUses.message}
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -74,8 +86,13 @@ export function DiscountLimitsCard({
                 type="number"
                 placeholder="0"
                 {...register("maxUsesPerCustomer")}
-                className="h-10 text-sm max-w-xs"
+                className={`h-10 text-sm max-w-xs ${errors.maxUsesPerCustomer ? "border-destructive focus-visible:ring-destructive" : ""}`}
               />
+              {errors.maxUsesPerCustomer && (
+                <p className="text-xs text-destructive font-medium mt-2">
+                  {errors.maxUsesPerCustomer.message}
+                </p>
+              )}
             </div>
           )}
         </div>

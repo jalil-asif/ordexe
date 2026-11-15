@@ -48,5 +48,6 @@ export interface DashboardData {
       stock: number;
     }[];
   };
-  planOrders: { used: number; limit: number | null };
+  /** Orders in the plan's current 30-day period, and when it renews. */
+  planOrders: { used: number; limit: number | null; resetsAt: string | null };
 }

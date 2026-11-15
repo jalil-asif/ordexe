@@ -1,8 +1,5 @@
-import type {
-  Product,
-  ProductsQuery,
-  PaginatedProductsResponse,
-} from "@ordexe/shared/types/product";
+import type { Product, ProductsQuery } from "@ordexe/shared/types/product";
+import type { Paginated } from "@ordexe/shared/types/pagination";
 import { api } from "@ordexe/shared/lib/https";
 
 export const getProducts = (storePublicId: string, query?: ProductsQuery) => {
@@ -18,7 +15,7 @@ export const getProducts = (storePublicId: string, query?: ProductsQuery) => {
   const url = `/stores/${storePublicId}/products${
     queryString ? `?${queryString}` : ""
   }`;
-  return api.get<PaginatedProductsResponse>(url);
+  return api.get<Paginated<Product>>(url);
 };
 
 export const getProductById = (storePublicId: string, productPublicId: string) => {

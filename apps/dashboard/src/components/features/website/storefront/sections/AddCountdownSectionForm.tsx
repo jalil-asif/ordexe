@@ -11,6 +11,7 @@ import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
 import { STOREFRONT_SECTION_TYPE } from "@ordexe/shared/types/storefront";
 import { AppearanceImageDropzone } from "../../appearance/AppearanceImageDropzone";
+import moment from "moment";
 
 interface AddCountdownSectionFormProps {
   onClose: () => void;
@@ -105,8 +106,8 @@ export function AddCountdownSectionForm({
             type="button"
             onClick={() => {
               const isoDate = targetDate
-                ? new Date(targetDate).toISOString()
-                : new Date(Date.now() + 86400000 * 3).toISOString();
+                ? moment(targetDate).toISOString()
+                : moment().add(3, "days").toISOString();
               createMutation.mutate({
                 type: STOREFRONT_SECTION_TYPE.COUNTDOWN,
                 title: title.trim() || "Flash Sale",

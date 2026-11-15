@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { format } from "date-fns";
+import moment from "moment";
 import { DateRange } from "react-day-picker";
 import { OrderSummaryFilters } from "./OrderSummaryFilters";
 import { OrderSummaryItemsTable } from "./OrderSummaryItemsTable";
@@ -29,9 +29,9 @@ export function OrderSummaryView({ storePublicId }: OrderSummaryViewProps) {
   // Query preparation
   const queryOptions = {
     dateFrom: dateRange?.from
-      ? format(dateRange.from, "yyyy-MM-dd")
+      ? moment(dateRange.from).format("YYYY-MM-DD")
       : undefined,
-    dateTo: dateRange?.to ? format(dateRange.to, "yyyy-MM-dd") : undefined,
+    dateTo: dateRange?.to ? moment(dateRange.to).format("YYYY-MM-DD") : undefined,
     // If all are selected, we don't strictly need to send them, but sending them is fine
     statuses: selectedStatuses,
   };

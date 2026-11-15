@@ -14,6 +14,7 @@
     "@ordexe/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "lucide-react": "catalog:",
+    "moment": "catalog:",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

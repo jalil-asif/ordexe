@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { formatDistanceToNow } from "date-fns";
+import moment from "moment";
 import { ArrowUpRight, ShoppingBag } from "lucide-react";
 import { Badge } from "@ordexe/ui/components/badge";
 import { Button } from "@ordexe/ui/components/button";
@@ -64,9 +64,7 @@ export function RecentOrdersCard({
                       {order.customerName}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {formatDistanceToNow(new Date(order.createdAt), {
-                        addSuffix: true,
-                      })}
+                      {moment(order.createdAt).fromNow()}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">

@@ -12,6 +12,7 @@ import {
   type PublicLandingData,
   type StorefrontProduct,
 } from "@ordexe/shared/types/storefront";
+import type { Paginated } from "@ordexe/shared/types/pagination";
 import { ProductCard } from "../shared/ProductCard";
 import { StorefrontEmptyState } from "../shared/StorefrontEmptyState";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
@@ -20,12 +21,7 @@ interface CategoryProductsClientProps {
   storeSlug: string;
   categorySlug: string;
   initialLanding?: PublicLandingData | null;
-  initialProducts?: {
-    data: StorefrontProduct[];
-    total: number;
-    page: number;
-    limit: number;
-  } | null;
+  initialProducts?: Paginated<StorefrontProduct> | null;
 }
 
 export function CategoryProductsClient({
@@ -56,7 +52,7 @@ export function CategoryProductsClient({
   });
 
   const products = productPages?.pages.flatMap((page) => page.data) ?? [];
-  const total = productPages?.pages[0]?.total ?? products.length;
+  const total = productPages?.pages[0]?.meta.totalItems ?? products.length;
   const isLoading = isLandingLoading || isProductsLoading;
 
   // Find the category info from landing categories if available

@@ -33,6 +33,7 @@
   --color-border: var(--border);
   --color-border-light: var(--border-light);
   --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-subtle-foreground: var(--subtle-foreground);
@@ -74,6 +75,8 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
+  /* Amber, for "act soon" (a plan ending in a few days). */
+  --warning: oklch(0.666 0.179 58.318);
   --border: oklch(0.922 0 0);
   --border-light: #f1f4f7;
   --input: oklch(0.922 0 0);
@@ -110,6 +113,7 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  --warning: oklch(0.828 0.189 84.429);
   --border: #dee3e9;
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);

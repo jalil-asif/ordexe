@@ -57,16 +57,13 @@ export interface Discount {
   minimumRequirement: DiscountMinRequirement;
   minimumPurchaseAmount?: number | null;
   minimumTotalItems?: number | null;
-  limitTotalUses: boolean;
+  /** null: no limit. */
   maxTotalUses?: number | null;
-  limitPerCustomer: boolean;
   maxUsesPerCustomer?: number | null;
-  limitTotalAmount: boolean;
-  maxTotalDiscountAmount?: number | null;
   currentUsageCount: number;
   startDate: string;
+  /** null: the discount doesn't end. */
   endDate?: string | null;
-  hasEndDate: boolean;
   deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -85,15 +82,22 @@ export interface CreateDiscountPayload {
   minimumRequirement?: DiscountMinRequirement;
   minimumPurchaseAmount?: number | null;
   minimumTotalItems?: number | null;
-  limitTotalUses?: boolean;
+  /** null: no limit (on an update, removes the limit). */
   maxTotalUses?: number | null;
-  limitPerCustomer?: boolean;
   maxUsesPerCustomer?: number | null;
-  limitTotalAmount?: boolean;
-  maxTotalDiscountAmount?: number | null;
   startDate: string;
+  /** null: no end (on an update, removes the end). */
   endDate?: string | null;
-  hasEndDate?: boolean;
 }
 
 export type UpdateDiscountPayload = Partial<Omit<CreateDiscountPayload, 'type'>>;
+
+/** `status`: active = switched on, started and not ended yet. */
+export interface DiscountsQuery {
+  search?: string;
+  status?: "active" | "inactive";
+  type?: string;
+  appliesTo?: string;
+  page: number;
+  limit: number;
+}

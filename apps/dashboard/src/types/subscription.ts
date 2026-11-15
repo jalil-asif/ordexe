@@ -7,7 +7,7 @@
 
 export type BillingCycle = "monthly" | "yearly";
 
-export type SubscriptionPlanKey = "basic" | "business" | "enterprise";
+export type SubscriptionPlanKey = "basic" | "business" | "ultimate";
 
 export type SubscriptionFeatureKey =
   | "max-orders"
@@ -53,7 +53,7 @@ export type SubscriptionFeatureConfig = { limit: number } | { enabled: boolean }
 
 export interface SubscriptionPrice {
   billingCycle: BillingCycle;
-  /** Price in the default currency. `null` means custom pricing (Enterprise). */
+  /** Price in the default currency. `null` = custom pricing (not offered yet). */
   unitPrice: number | null;
 }
 

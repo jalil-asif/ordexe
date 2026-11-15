@@ -12,6 +12,8 @@ export const productLinkSchema = z.object({
 });
 
 export const productVariantSchema = z.object({
+  /** A saved variant's id: the API keeps the variants that send one, creates the rest. */
+  id: z.number().int().optional(),
   name: z.string().min(1, "Variant name is required"),
   price: z.coerce.number().min(0, "Price must be at least 0"),
   originalPrice: z.coerce.number().min(0).optional().nullable(),
@@ -51,14 +53,16 @@ export const createProductSchema = z.object({
   // Availability
   isVisible: z.boolean().default(true),
   isSoldOut: z.boolean().default(false),
-  scheduledLaunchAt: z.string().optional(),
+  // null clears a saved value.
+  scheduledLaunchAt: z.string().optional().nullable(),
 
   // Inventory
   trackQuantity: z.boolean().default(false),
   stock: z.coerce.number().int().min(0).optional(),
-  dailyCapacity: z.coerce.number().int().min(1).optional(),
-  maxOrderQuantity: z.coerce.number().int().min(1).optional(),
-  minOrderQuantity: z.coerce.number().int().min(1).optional(),
+  dailyCapacity: z.coerce.number().int().min(1).optional().nullable(),
+  maxOrderQuantity: z.coerce.number().int().min(1).optional().nullable(),
+  // The storefront takes at most 20 of an item per order (the API's limit).
+  minOrderQuantity: z.coerce.number().int().min(1).max(20, "Can be at most 20").optional().nullable(),
 
   // Ordering & Variants
   sortOrder: z.coerce.number().int().default(0),

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Separator } from "@ordexe/ui/components/separator";
+import moment from "moment";
 
 interface FooterLink {
   label: string;
@@ -40,11 +41,12 @@ const FOOTER_LINK_GROUPS: FooterLinkGroup[] = [
 const LEGAL_LINKS: FooterLink[] = [
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
+  { label: "Refund Policy", href: "/refund" },
   { label: "Security", href: "/security" },
 ];
 
 export function Footer() {
-  const currentYear = new Date().getFullYear();
+  const currentYear = moment().year();
 
   return (
     <footer className="w-full bg-[#18232c] text-slate-300 pt-14 pb-10 border-t border-slate-800">
