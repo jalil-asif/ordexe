@@ -186,7 +186,13 @@ export function DiscountValidityCard({
                   setValue("endDate", val, { shouldValidate: true })
                 }
                 placeholder="Select end date and time"
+                hasError={Boolean(errors.endDate)}
               />
+              {errors.endDate && (
+                <p className="text-xs text-destructive font-medium mt-2">
+                  {errors.endDate.message}
+                </p>
+              )}
             </div>
           )}
         </div>

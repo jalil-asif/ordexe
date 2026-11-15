@@ -1,4 +1,5 @@
 import * as z from "zod";
+import moment from "moment";
 import {
   DISCOUNT_TYPE,
   DISCOUNT_VALUE_TYPE,
@@ -6,7 +7,7 @@ import {
   DISCOUNT_APPLIES_TO,
 } from "@/types/discount";
 
-export const discountFormSchema = z.object({
+const discountFields = z.object({
   type: z.enum([
     DISCOUNT_TYPE.DISCOUNT_CODE,
     DISCOUNT_TYPE.ORDER_VALUE,
@@ -45,8 +46,30 @@ export const discountFormSchema = z.object({
   limitPerCustomer: z.boolean().default(false),
   maxUsesPerCustomer: z.coerce.number().int().min(0).optional(),
   startDate: z.string().min(1, "Start date is required"),
+  // The "Set end date" switch; the API only gets endDate (null for no end).
   hasEndDate: z.boolean().default(false),
   endDate: z.string().optional(),
 });
+
+// An end date, when turned on, must be picked and after the start; the API
+// refuses the same.
+export const discountFormSchema = discountFields.superRefine(
+  ({ hasEndDate, startDate, endDate }, ctx) => {
+    if (!hasEndDate) return;
+    if (!endDate) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["endDate"],
+        message: "Pick an end date, or turn off the end date",
+      });
+    } else if (!moment(endDate).isAfter(startDate)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["endDate"],
+        message: "End date must be after the start date",
+      });
+    }
+  },
+);
 
 export type DiscountFormValues = z.infer<typeof discountFormSchema>;

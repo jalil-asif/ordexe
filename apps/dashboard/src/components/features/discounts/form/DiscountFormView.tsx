@@ -119,7 +119,7 @@ export function DiscountFormView({
         startDate: initialData.startDate
           ? formatLocalIso(initialData.startDate)
           : formatLocalIso(moment()),
-        hasEndDate: initialData.hasEndDate ?? false,
+        hasEndDate: Boolean(initialData.endDate),
         endDate: initialData.endDate
           ? formatLocalIso(initialData.endDate)
           : "",
@@ -175,7 +175,6 @@ export function DiscountFormView({
         ? data.maxUsesPerCustomer
         : null,
       startDate: moment(data.startDate).toISOString(),
-      hasEndDate: data.hasEndDate,
       endDate:
         data.hasEndDate && data.endDate
           ? moment(data.endDate).toISOString()

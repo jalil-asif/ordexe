@@ -129,7 +129,7 @@ export function DiscountsTable({
       );
     }
 
-    if (discount.hasEndDate && endDate && endDate.isBefore(now)) {
+    if (endDate && endDate.isBefore(now)) {
       return (
         <Badge
           variant="outline"
