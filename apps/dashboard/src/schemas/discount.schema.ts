@@ -41,6 +41,7 @@ const discountFields = z.object({
     .default(DISCOUNT_APPLIES_TO.ORDERS),
   productIds: z.array(z.number()).default([]),
   categoryIds: z.array(z.number()).default([]),
+  // The limit switches; the API only gets the numbers (null for no limit).
   limitTotalUses: z.boolean().default(false),
   maxTotalUses: z.coerce.number().int().min(0).optional(),
   limitPerCustomer: z.boolean().default(false),
@@ -51,25 +52,39 @@ const discountFields = z.object({
   endDate: z.string().optional(),
 });
 
-// An end date, when turned on, must be picked and after the start; the API
-// refuses the same.
-export const discountFormSchema = discountFields.superRefine(
-  ({ hasEndDate, startDate, endDate }, ctx) => {
-    if (!hasEndDate) return;
-    if (!endDate) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["endDate"],
-        message: "Pick an end date, or turn off the end date",
-      });
-    } else if (!moment(endDate).isAfter(startDate)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["endDate"],
-        message: "End date must be after the start date",
-      });
+// What a switched-on option or a chosen minimum needs. An empty number box
+// reads as 0.
+export const discountFormSchema = discountFields.superRefine((values, ctx) => {
+  const issue = (path: keyof DiscountFormFields, message: string) =>
+    ctx.addIssue({ code: "custom", path: [path], message });
+
+  if (values.hasEndDate) {
+    if (!values.endDate) {
+      issue("endDate", "Pick an end date, or turn off the end date");
+    } else if (!moment(values.endDate).isAfter(values.startDate)) {
+      issue("endDate", "End date must be after the start date");
     }
-  },
-);
+  }
+  if (values.limitTotalUses && !(Number(values.maxTotalUses) >= 1)) {
+    issue("maxTotalUses", "Enter how many times it can be used, 1 or more");
+  }
+  if (values.limitPerCustomer && !(Number(values.maxUsesPerCustomer) >= 1)) {
+    issue("maxUsesPerCustomer", "Enter how many times each customer can use it, 1 or more");
+  }
+  if (
+    values.minimumRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT &&
+    !(Number(values.minimumPurchaseAmount) > 0)
+  ) {
+    issue("minimumPurchaseAmount", "Enter the minimum purchase amount");
+  }
+  if (
+    values.minimumRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_TOTAL_ITEMS &&
+    !(Number(values.minimumTotalItems) >= 1)
+  ) {
+    issue("minimumTotalItems", "Enter the minimum number of items, 1 or more");
+  }
+});
+
+type DiscountFormFields = z.infer<typeof discountFields>;
 
 export type DiscountFormValues = z.infer<typeof discountFormSchema>;
