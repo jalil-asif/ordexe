@@ -138,7 +138,7 @@ function RenewalBanner({ storePublicId }: { storePublicId: string }) {
   }
 
   return (
-    <Alert variant={daysLeft <= URGENT_DAYS ? "destructive" : "warning"} className="mb-6">
+    <Alert variant={daysLeft <= URGENT_DAYS ? "destructive" : "warning"} className="mb-6 print:hidden">
       <CalendarClock />
       <AlertTitle>
         Your {plan.name} plan ends {when}, on {endsAt.format("D MMM YYYY, h:mm A")}
