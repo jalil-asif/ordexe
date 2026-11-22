@@ -61,7 +61,7 @@ export const getPublicCheckoutConfig = (storeSlug: string) =>
 
 export interface DiscountQuotePayload {
   code?: string;
-  items: { productId: number; variantId?: number; quantity: number }[];
+  items: { productId: string; variantId?: string; quantity: number }[];
 }
 
 /** Prices the cart on the server; without a code, returns the automatic discount. */
@@ -83,10 +83,10 @@ export const placeCheckoutOrder = (
     customerEmail?: string;
     customerAddress?: string;
     customerCustomFields?: Record<string, unknown>;
-    deliveryOptionId?: number;
+    deliveryOptionId?: string;
     discountCode?: string;
     note?: string;
-    items: { productId: number; variantId?: number; quantity: number }[];
+    items: { productId: string; variantId?: string; quantity: number }[];
   }
 ) =>
   api.post<CheckoutOrderResponse>(

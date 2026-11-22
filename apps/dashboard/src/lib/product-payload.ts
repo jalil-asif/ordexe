@@ -19,7 +19,7 @@ export function cleanProductVariants(
     name: variant.name,
     price: variant.price,
     stock:
-      variant.stock === saved.find((v) => v.id === variant.id)?.stock
+      variant.stock === saved.find((v) => v.publicId === variant.id)?.stock
         ? undefined
         : variant.stock,
     originalPrice: variant.originalPrice ?? undefined,

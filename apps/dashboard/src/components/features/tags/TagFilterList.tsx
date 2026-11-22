@@ -10,7 +10,7 @@ import type { TagType } from "@ordexe/shared/types/tag";
 interface TagFilterListProps {
   storePublicId: string;
   type: TagType;
-  /** Tag ids, as the URL keeps them. */
+  /** Tag publicIds. */
   selected: string[];
   onChange: (ids: string[]) => void;
 }
@@ -41,8 +41,8 @@ export function TagFilterList({ storePublicId, type, selected, onChange }: TagFi
             className="flex items-center gap-2.5 px-1.5 py-1.5 rounded-lg text-sm cursor-pointer hover:bg-muted select-none"
           >
             <Checkbox
-              checked={selected.includes(String(tag.id))}
-              onCheckedChange={() => toggle(String(tag.id))}
+              checked={selected.includes(tag.publicId)}
+              onCheckedChange={() => toggle(tag.publicId)}
             />
             <span className="truncate">{tag.label}</span>
           </label>

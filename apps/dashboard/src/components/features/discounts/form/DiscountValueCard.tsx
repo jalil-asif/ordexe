@@ -48,7 +48,7 @@ export function DiscountValueCard({
   const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
-  const toggleProduct = (productId: number) => {
+  const toggleProduct = (productId: string) => {
     if (watchProductIds.includes(productId)) {
       setValue(
         "productIds",
@@ -59,7 +59,7 @@ export function DiscountValueCard({
     }
   };
 
-  const toggleCategory = (categoryId: number) => {
+  const toggleCategory = (categoryId: string) => {
     if (watchCategoryIds.includes(categoryId)) {
       setValue(
         "categoryIds",
@@ -203,11 +203,11 @@ export function DiscountValueCard({
                 </div>
               ) : (
                 filteredProducts.map((prod) => {
-                  const selected = watchProductIds.includes(prod.id);
+                  const selected = watchProductIds.includes(prod.publicId);
                   return (
                     <div
                       key={prod.id}
-                      onClick={() => toggleProduct(prod.id)}
+                      onClick={() => toggleProduct(prod.publicId)}
                       className={`flex items-center justify-between p-2.5 text-xs transition-colors cursor-pointer ${
                         selected
                           ? "bg-primary/10 text-foreground font-medium"
@@ -271,11 +271,11 @@ export function DiscountValueCard({
                 </div>
               ) : (
                 filteredCategories.map((cat) => {
-                  const selected = watchCategoryIds.includes(cat.id);
+                  const selected = watchCategoryIds.includes(cat.publicId);
                   return (
                     <div
                       key={cat.id}
-                      onClick={() => toggleCategory(cat.id)}
+                      onClick={() => toggleCategory(cat.publicId)}
                       className={`flex items-center justify-between p-2.5 text-xs transition-colors cursor-pointer ${
                         selected
                           ? "bg-primary/10 text-foreground font-medium"

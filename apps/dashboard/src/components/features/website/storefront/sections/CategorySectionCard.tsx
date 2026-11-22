@@ -75,7 +75,7 @@ export const CategorySectionCard = memo(function CategorySectionCard({
 
       <div className="space-y-4">
         <CategorySelectField
-          value={section.categoryId ?? null}
+          value={section.category?.publicId ?? null}
           onChange={(categoryId) =>
             updateMutation.mutate({ sectionPublicId: section.publicId, categoryId })
           }

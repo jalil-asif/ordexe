@@ -17,8 +17,9 @@ import { toast } from "sonner";
 
 interface ProductCategorySelectProps {
   storePublicId: string;
-  value?: number[];
-  onValuesChange?: (values: number[]) => void;
+  /** Category publicIds. */
+  value?: string[];
+  onValuesChange?: (values: string[]) => void;
   error?: string;
 }
 
@@ -38,7 +39,7 @@ export function ProductCategorySelect({
 
   const selectedIds = value;
 
-  const handleToggle = (categoryId: number) => {
+  const handleToggle = (categoryId: string) => {
     const nextIds = selectedIds.includes(categoryId)
       ? selectedIds.filter((id) => id !== categoryId)
       : [...selectedIds, categoryId];
@@ -46,7 +47,7 @@ export function ProductCategorySelect({
     onValuesChange?.(nextIds);
   };
 
-  const handleRemoveBadge = (e: React.MouseEvent, categoryId: number) => {
+  const handleRemoveBadge = (e: React.MouseEvent, categoryId: string) => {
     e.stopPropagation();
     handleToggle(categoryId);
   };
@@ -62,7 +63,7 @@ export function ProductCategorySelect({
       {
         onSuccess: (newCat) => {
           toast.success(`Category "${newCat.name}" created!`);
-          onValuesChange?.([...selectedIds, newCat.id]);
+          onValuesChange?.([...selectedIds, newCat.publicId]);
           setNewCategoryName("");
           setIsAddingCategory(false);
         },
@@ -74,7 +75,7 @@ export function ProductCategorySelect({
   };
 
   const selectedCategories = categories.filter((cat) =>
-    selectedIds.includes(cat.id)
+    selectedIds.includes(cat.publicId)
   );
 
   return (
@@ -170,7 +171,7 @@ export function ProductCategorySelect({
                       <span>{cat.name}</span>
                       <X
                         className="size-3 text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
-                        onClick={(e) => handleRemoveBadge(e, cat.id)}
+                        onClick={(e) => handleRemoveBadge(e, cat.publicId)}
                       />
                     </Badge>
                   ))
@@ -187,11 +188,11 @@ export function ProductCategorySelect({
             ) : (
               <div className="space-y-1">
                 {categories.map((cat) => {
-                  const isChecked = selectedIds.includes(cat.id);
+                  const isChecked = selectedIds.includes(cat.publicId);
                   return (
                     <div
                       key={cat.id}
-                      onClick={() => handleToggle(cat.id)}
+                      onClick={() => handleToggle(cat.publicId)}
                       className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                         isChecked
                           ? "bg-primary/10 text-primary"
@@ -200,7 +201,7 @@ export function ProductCategorySelect({
                     >
                       <Checkbox
                         checked={isChecked}
-                        onCheckedChange={() => handleToggle(cat.id)}
+                        onCheckedChange={() => handleToggle(cat.publicId)}
                         className="pointer-events-none size-4"
                       />
                       <span className="truncate flex-1">{cat.name}</span>

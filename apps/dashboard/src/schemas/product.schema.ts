@@ -14,8 +14,8 @@ export const productLinkSchema = z.object({
 });
 
 export const productVariantSchema = z.object({
-  /** A saved variant's id: the API keeps the variants that send one, creates the rest. */
-  id: z.number().int().optional(),
+  /** A saved variant's publicId: the API keeps the variants that send one, creates the rest. */
+  id: z.string().optional(),
   name: z.string().min(1, "Variant name is required"),
   price: z.coerce.number().min(0, "Price must be at least 0"),
   originalPrice: z.coerce.number().min(0).optional().nullable(),
@@ -36,7 +36,8 @@ export const createProductSchema = z.object({
       PRODUCT_TYPE.OTHERS,
     ])
     .default(PRODUCT_TYPE.PHYSICAL),
-  categoryIds: z.array(z.number()).optional(),
+  /** Category publicIds. */
+  categoryIds: z.array(z.string()).optional(),
   sku: z.string().optional(),
   weight: z.coerce.number().min(0).optional(),
 

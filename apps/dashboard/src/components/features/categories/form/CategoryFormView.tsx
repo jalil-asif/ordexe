@@ -11,7 +11,7 @@ import { CategoryFormHeader } from "./CategoryFormHeader";
 import { CategoryStatusCard } from "./CategoryStatusCard";
 import { CategoryBasicCard } from "./CategoryBasicCard";
 import { CategoryProductsCard } from "./CategoryProductsCard";
-import type { ProductCategory, Product } from "@ordexe/shared/types/product";
+import type { ProductCategory } from "@ordexe/shared/types/product";
 import type { CreateCategoryPayload } from "@/services/category.service";
 
 export const categoryFormSchema = z.object({
@@ -20,7 +20,8 @@ export const categoryFormSchema = z.object({
   description: z.string().optional().default(""),
   image: z.string().url("Must be a valid URL").optional().or(z.literal("")),
   isActive: z.boolean().default(true),
-  productIds: z.array(z.number()).default([]),
+  /** Product publicIds. */
+  productIds: z.array(z.string()).default([]),
 });
 
 export type CategoryFormValues = z.infer<typeof categoryFormSchema>;
@@ -92,11 +93,7 @@ export function CategoryFormView({
 
   useEffect(() => {
     if (initialData) {
-      // If backend returned products relation, extract product ids
-      const assignedIds =
-        initialData.products?.map((p: Product | number) =>
-          typeof p === "number" ? p : p.id
-        ) || [];
+      const assignedIds = initialData.products?.map((p) => p.publicId) ?? [];
 
       reset({
         name: initialData.name || "",

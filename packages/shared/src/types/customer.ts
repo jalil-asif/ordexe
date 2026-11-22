@@ -24,7 +24,7 @@ export interface Customer {
 export interface CustomersQuery {
   search?: string;
   isWholesale?: boolean;
-  /** Tag ids, comma-separated. */
+  /** Tag publicIds, comma-separated. */
   tags?: string;
   page?: number;
   limit?: number;

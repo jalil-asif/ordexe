@@ -15,7 +15,8 @@ export interface CreateCategoryPayload {
   /** null removes it. */
   image?: string | null;
   isActive?: boolean;
-  productIds?: number[];
+  /** Product publicIds. */
+  productIds?: string[];
 }
 
 export interface UpdateCategoryPayload {
@@ -24,7 +25,8 @@ export interface UpdateCategoryPayload {
   /** null removes it. */
   image?: string | null;
   isActive?: boolean;
-  productIds?: number[];
+  /** Product publicIds. */
+  productIds?: string[];
 }
 
 export const createCategory = (

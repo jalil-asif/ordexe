@@ -91,7 +91,7 @@ export function DeliveryOptionsDesignCard({
 
   const persistOrder = async (orderedOptions: DeliveryOption[]) => {
     try {
-      const orderedIds = orderedOptions.map((o) => o.id);
+      const orderedIds = orderedOptions.map((o) => o.publicId);
       await reorderOptions(orderedIds);
     } catch {
       toast.error("Failed to save order");

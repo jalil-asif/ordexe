@@ -63,7 +63,7 @@ export function ProductCard({
 
   // Check how many of this product are already in cart
   const cartQty = items
-    .filter((i) => i.productId === product.id)
+    .filter((i) => i.productId === product.publicId)
     .reduce((acc, curr) => acc + curr.quantity, 0);
 
   const handleAddToCart = (e: React.MouseEvent) => {
@@ -79,8 +79,8 @@ export function ProductCard({
         : Number(rawVariantPrice) || 0;
 
     addItem({
-      productId: product.id,
-      variantId: defaultVariant?.id,
+      productId: product.publicId,
+      variantId: defaultVariant?.publicId,
       name: product.name,
       variantName: defaultVariant?.name,
       price: itemPrice,

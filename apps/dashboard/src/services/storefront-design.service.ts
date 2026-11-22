@@ -16,7 +16,8 @@ export const getStorefrontSections = (storePublicId: string) =>
 export interface CreateSectionPayload {
   type?: StorefrontSectionType;
   title?: string | null;
-  categoryId?: number | null;
+  /** The category's publicId. */
+  categoryId?: string | null;
   layout?: StorefrontSectionLayout;
   config?: StorefrontSectionConfig;
   /** An image or countdown section's image URL; "" removes it. */
@@ -28,7 +29,8 @@ export interface CreateSectionPayload {
 
 export interface UpdateSectionPayload {
   title?: string | null;
-  categoryId?: number | null;
+  /** The category's publicId. */
+  categoryId?: string | null;
   layout?: StorefrontSectionLayout;
   config?: StorefrontSectionConfig;
   /** An image or countdown section's image URL; "" removes it. */
@@ -53,7 +55,7 @@ export const updateStorefrontSection = (
 export const deleteStorefrontSection = (storePublicId: string, sectionPublicId: string) =>
   api.delete<void>(`/stores/${storePublicId}/design/sections/${sectionPublicId}`);
 
-export const reorderStorefrontSections = (storePublicId: string, orderedIds: number[]) =>
+export const reorderStorefrontSections = (storePublicId: string, orderedIds: string[]) =>
   api.put<StorefrontSection[]>(`/stores/${storePublicId}/design/sections/reorder`, {
     items: orderedIds.map((id, index) => ({ id, sortOrder: index })),
   });
@@ -94,7 +96,7 @@ export const updateStoreMenu = (
 export const deleteStoreMenu = (storePublicId: string, menuPublicId: string) =>
   api.delete<void>(`/stores/${storePublicId}/design/menus/${menuPublicId}`);
 
-export const reorderStoreMenus = (storePublicId: string, orderedIds: number[]) =>
+export const reorderStoreMenus = (storePublicId: string, orderedIds: string[]) =>
   api.put<StoreMenu[]>(`/stores/${storePublicId}/design/menus/reorder`, {
     items: orderedIds.map((id, index) => ({ id, sortOrder: index })),
   });

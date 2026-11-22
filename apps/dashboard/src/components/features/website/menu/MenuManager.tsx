@@ -35,7 +35,7 @@ export function MenuManager() {
       const next = [...menus];
       [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
 
-      reorder(next.map((m) => m.id));
+      reorder(next.map((m) => m.publicId));
     },
     [menus, reorder],
   );

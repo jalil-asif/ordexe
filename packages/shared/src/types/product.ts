@@ -25,7 +25,7 @@ export interface ProductsQuery {
   categoryId?: string;
   visibility?: string;
   type?: string;
-  /** Tag ids, comma-separated. */
+  /** Tag publicIds, comma-separated. */
   tags?: string;
   /** "column:ASC" or "column:DESC". */
   sortBy?: string;

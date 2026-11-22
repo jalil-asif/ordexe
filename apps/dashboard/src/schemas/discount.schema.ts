@@ -39,8 +39,9 @@ const discountFields = z.object({
       DISCOUNT_APPLIES_TO.SPECIFIC_CATEGORIES,
     ])
     .default(DISCOUNT_APPLIES_TO.ORDERS),
-  productIds: z.array(z.number()).default([]),
-  categoryIds: z.array(z.number()).default([]),
+  /** Product and category publicIds. */
+  productIds: z.array(z.string()).default([]),
+  categoryIds: z.array(z.string()).default([]),
   // The limit switches; the API only gets the numbers (null for no limit).
   limitTotalUses: z.boolean().default(false),
   maxTotalUses: z.coerce.number().int().min(0).optional(),

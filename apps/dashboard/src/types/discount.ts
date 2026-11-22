@@ -52,8 +52,9 @@ export interface Discount {
   valueType?: DiscountValueType | null;
   value?: number | null;
   appliesTo: DiscountAppliesTo;
-  productIds: number[];
-  categoryIds: number[];
+  /** Product and category publicIds. */
+  productIds: string[];
+  categoryIds: string[];
   minimumRequirement: DiscountMinRequirement;
   minimumPurchaseAmount?: number | null;
   minimumTotalItems?: number | null;
@@ -77,8 +78,8 @@ export interface CreateDiscountPayload {
   valueType?: DiscountValueType | null;
   value?: number | null;
   appliesTo?: DiscountAppliesTo;
-  productIds?: number[];
-  categoryIds?: number[];
+  productIds?: string[];
+  categoryIds?: string[];
   minimumRequirement?: DiscountMinRequirement;
   minimumPurchaseAmount?: number | null;
   minimumTotalItems?: number | null;

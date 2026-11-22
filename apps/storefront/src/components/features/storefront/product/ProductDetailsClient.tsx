@@ -106,8 +106,8 @@ export function ProductDetailsClient({
     if (!product || isSoldOut) return;
     addItem(
       {
-        productId: product.id,
-        variantId: activeVariant?.id,
+        productId: product.publicId,
+        variantId: activeVariant?.publicId,
         name: product.name,
         variantName: activeVariant?.name,
         price: priceNum,

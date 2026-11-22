@@ -43,20 +43,20 @@ interface CheckoutClientProps {
 /** Simulated bag contents shown when checkout renders inside the admin design preview iframe. */
 const MOCK_PREVIEW_ITEMS: CheckoutLineItem[] = [
   {
-    productId: -1,
+    productId: "preview-1",
     name: "Oversized Premium T-Shirt",
     variantName: "Color: Black / Size: L",
     price: 1250,
     quantity: 2,
-    variantId: -1,
+    variantId: "preview-1",
   },
   {
-    productId: -2,
+    productId: "preview-2",
     name: "Minimalist Leather Wallet",
     variantName: "Color: Tan Brown",
     price: 850,
     quantity: 1,
-    variantId: -2,
+    variantId: "preview-2",
   },
 ];
 

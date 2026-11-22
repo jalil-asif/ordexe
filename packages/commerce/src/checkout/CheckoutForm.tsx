@@ -30,13 +30,16 @@ export interface CheckoutFormValues {
   customerAddress?: string;
   note?: string;
   customFields?: Record<string, string>;
-  deliveryOptionId?: number;
+  deliveryOptionId?: string;
 }
 
 /** One line of the order, from the shopper's bag or the admin's picks. */
 export interface CheckoutLineItem {
-  productId: number;
-  variantId?: number;
+  /** The product's and variant's publicIds. */
+  productId: string;
+  variantId?: string;
+  /** The order item's publicId, for a line of the order being edited. */
+  itemId?: string;
   name: string;
   variantName?: string;
   price: number;
@@ -58,11 +61,11 @@ export interface CheckoutSubmitPayload {
   customerPhone: string;
   customerEmail?: string;
   customerAddress?: string;
-  deliveryOptionId?: number;
+  deliveryOptionId?: string;
   discountCode?: string;
   note?: string;
   customerCustomFields?: Record<string, string>;
-  items: { productId: number; variantId?: number; quantity: number }[];
+  items: { productId: string; variantId?: string; quantity: number; itemId?: string }[];
 }
 
 interface CheckoutFormProps {
@@ -192,6 +195,7 @@ export function CheckoutForm({
         productId: i.productId,
         variantId: i.variantId || undefined,
         quantity: i.quantity,
+        itemId: i.itemId,
       })),
     [items],
   );
@@ -268,7 +272,7 @@ export function CheckoutForm({
       customerAddress: showAddress
         ? values.customerAddress?.trim() || undefined
         : undefined,
-      deliveryOptionId: selectedDelivery?.id,
+      deliveryOptionId: selectedDelivery?.publicId,
       discountCode: discountCodeToSend,
       note: values.note?.trim() || undefined,
       customerCustomFields: values.customFields,

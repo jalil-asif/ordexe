@@ -4,7 +4,7 @@ import { create } from 'zustand';
 export interface CustomerFilterState {
   searchQuery: string;
   isWholesale?: boolean;
-  /** Tag ids. */
+  /** Tag publicIds. */
   tags: string[];
   pageSize: number;
   currentPage: number;

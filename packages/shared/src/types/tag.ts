@@ -23,6 +23,7 @@ export function tagKey(label: string): string {
 
 export interface Tag {
   id: number;
+  publicId: string;
   storeId: number;
   type: TagType;
   /** tagKey(label): two labels with one key are the same tag. */

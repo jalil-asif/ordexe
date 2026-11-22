@@ -24,7 +24,7 @@ export function AddCategorySectionForm({
   onClose,
 }: AddCategorySectionFormProps) {
   const storePublicId = useDesignStorePublicId();
-  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [categoryId, setCategoryId] = useState<string | null>(null);
   const [layout, setLayout] = useState<StorefrontSectionLayout>(STOREFRONT_SECTION_LAYOUT.GRID);
   const [featureProducts, setFeatureProducts] = useState(false);
 
