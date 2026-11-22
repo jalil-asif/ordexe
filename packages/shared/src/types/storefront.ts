@@ -164,11 +164,6 @@ export interface StorefrontSection {
   products?: StorefrontProduct[];
 }
 
-export interface CheckoutFieldOptions {
-  choices?: string[] | { label: string; value: string }[];
-  [key: string]: unknown;
-}
-
 export interface CheckoutField {
   id: number;
   publicId: string;
@@ -182,7 +177,6 @@ export interface CheckoutField {
   isRequired: boolean;
   isCustom?: boolean;
   sortOrder: number;
-  options?: string[] | CheckoutFieldOptions | Record<string, unknown> | null;
 }
 
 export interface StoreAppearance {
