@@ -79,8 +79,9 @@ export default function GoogleSignInButton({
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // The API issues a single-use nonce; Google echoes it in the ID token and
-  // the API consumes it on verify, so captured tokens cannot be replayed.
+  // The API keeps the nonce in this browser's cookie; Google echoes it in
+  // the ID token and the API checks the two on verify, so a captured token
+  // cannot be replayed elsewhere. A reload gets the same nonce back.
   const {
     data: nonce,
     isError: isNonceError,
@@ -101,7 +102,6 @@ export default function GoogleSignInButton({
       try {
         const { user, isNew } = await verifyGoogleCredential(
           response.credential,
-          nonce ?? "",
         );
 
         setAuthUser(user);
@@ -130,7 +130,7 @@ export default function GoogleSignInButton({
         void refetchNonce();
       }
     },
-    [router, searchParams, setAuthUser, nonce, refetchNonce],
+    [router, searchParams, setAuthUser, refetchNonce],
   );
 
   useEffect(() => {
