@@ -10,6 +10,7 @@ import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
 import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
+import { Textarea } from "@ordexe/ui/components/textarea";
 import { RadioGroup, RadioGroupItem } from "@ordexe/ui/components/radio-group";
 import { getInvitationUrl, useInviteMember, useStoreMemberRole, useStaffSeats } from "@/hooks/use-team";
 import { usePlanLimitHandler, useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
@@ -22,6 +23,7 @@ interface InviteMemberViewProps {
 interface FormValues {
   email: string;
   role: StoreRole;
+  message: string;
 }
 
 const ROLE_OPTIONS: {
@@ -78,17 +80,21 @@ export function InviteMemberView({ storePublicId }: InviteMemberViewProps) {
     control,
     formState: { errors },
   } = useForm<FormValues>({
-    defaultValues: { email: "", role: STORE_ROLE.STAFF },
+    defaultValues: { email: "", role: STORE_ROLE.STAFF, message: "" },
   });
 
   const onSubmit = async (values: FormValues) => {
     setSending(true);
     try {
-      const invite = await inviteMember({ email: values.email, role: values.role });
+      const invite = await inviteMember({
+        email: values.email,
+        role: values.role,
+        message: values.message.trim() || undefined,
+      });
       const inviteUrl = getInvitationUrl(invite.publicId);
-      // No email delivery yet: the inviter shares the link themselves.
-      toast.success("Invitation created", {
-        description: `Share the invite link with ${invite.email}. It expires in 7 days.`,
+      // The email has the link; copying it helps when the email is slow or lost.
+      toast.success("Invitation sent", {
+        description: `We emailed ${invite.email} a link to join. It expires in 7 days.`,
         duration: 15000,
         action: {
           label: "Copy link",
@@ -190,6 +196,18 @@ export function InviteMemberView({ storePublicId }: InviteMemberViewProps) {
                 )}
               />
             </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="message">Message (optional)</Label>
+              <Textarea
+                id="message"
+                rows={3}
+                maxLength={500}
+                placeholder="A note for the invitation email..."
+                className="resize-y"
+                {...register("message")}
+              />
+            </div>
           </CardContent>
         </Card>
 
@@ -200,7 +218,7 @@ export function InviteMemberView({ storePublicId }: InviteMemberViewProps) {
             </Link>
           </Button>
           <Button type="submit" disabled={isPending}>
-            {isPending ? "Creating..." : "Create invitation"}
+            {isPending ? "Sending..." : "Send invitation"}
           </Button>
         </div>
       </form>

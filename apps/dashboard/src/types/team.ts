@@ -74,4 +74,6 @@ export interface TeamInvitesResponse {
 export interface InviteMemberPayload {
   email: string;
   role: StoreRole;
+  /** Shown in the invitation email. */
+  message?: string;
 }
