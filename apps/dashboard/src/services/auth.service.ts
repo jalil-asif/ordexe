@@ -16,10 +16,10 @@ export const getAuthNonce = async (): Promise<string> => {
   return nonce;
 };
 
-export const verifyGoogleCredential = (credential: string, nonce: string) => {
+/** The nonce goes by its cookie (see getAuthNonce), not in the body. */
+export const verifyGoogleCredential = (credential: string) => {
   return api.post<GoogleVerifyResponse>("/auth/google/verify", {
     credential,
-    nonce,
   });
 };
 
