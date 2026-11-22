@@ -136,7 +136,7 @@ export function ProductCreateView({ storePublicId }: ProductCreateViewProps) {
         <div className="lg:col-span-1 space-y-6">
           <ProductAvailabilityCard setValue={setValue} watch={watch} />
           <ProductInventoryCard setValue={setValue} watch={watch} />
-          <ProductTagsCard setValue={setValue} watch={watch} />
+          <ProductTagsCard storePublicId={storePublicId} setValue={setValue} watch={watch} />
         </div>
       </div>
     </form>

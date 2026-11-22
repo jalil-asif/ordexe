@@ -1,3 +1,5 @@
+import type { Tag } from "./tag";
+
 export const PRODUCT_VISIBILITY = {
   VISIBLE: 'visible',
   HIDDEN: 'hidden',
@@ -23,6 +25,7 @@ export interface ProductsQuery {
   categoryId?: string;
   visibility?: string;
   type?: string;
+  /** Tag ids, comma-separated. */
   tags?: string;
   /** "column:ASC" or "column:DESC". */
   sortBy?: string;
@@ -87,7 +90,8 @@ export interface Product {
   displayAsEstimatedPrice: boolean;
   images: ProductImage[];
   links: ProductLink[];
-  tags: string[];
+  /** Detail only. */
+  tags?: Tag[];
   isVisible: boolean;
   isSoldOut: boolean;
   scheduledLaunchAt?: string | null;

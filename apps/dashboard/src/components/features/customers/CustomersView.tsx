@@ -41,6 +41,7 @@ export function CustomersView({ storePublicId }: CustomersViewProps) {
   const {
     searchQuery,
     isWholesale,
+    tags,
     pageSize,
     currentPage,
     setCurrentPage,
@@ -57,7 +58,8 @@ export function CustomersView({ storePublicId }: CustomersViewProps) {
       current.searchQuery === parsed.searchQuery &&
       current.currentPage === parsed.currentPage &&
       current.pageSize === parsed.pageSize &&
-      current.isWholesale === parsed.isWholesale;
+      current.isWholesale === parsed.isWholesale &&
+      current.tags.join(",") === (parsed.tags?.join(",") ?? "");
 
     queueMicrotask(() => {
       if (!isSame) {
@@ -86,6 +88,7 @@ export function CustomersView({ storePublicId }: CustomersViewProps) {
     const queryString = serializeCustomerFiltersToURL({
       searchQuery: debouncedSearch,
       isWholesale,
+      tags,
       currentPage,
       pageSize,
     });
@@ -94,16 +97,17 @@ export function CustomersView({ storePublicId }: CustomersViewProps) {
       const newUrl = `${pathname}${queryString ? `?${queryString}` : ""}`;
       router.replace(newUrl, { scroll: false });
     }
-  }, [debouncedSearch, isWholesale, currentPage, pageSize, pathname, router, isInitialized]);
+  }, [debouncedSearch, isWholesale, tags, currentPage, pageSize, pathname, router, isInitialized]);
 
   const queryParams: CustomersQuery = useMemo(
     () => ({
       search: debouncedSearch || undefined,
       isWholesale: isWholesale,
+      tags: tags.length ? tags.join(",") : undefined,
       page: currentPage,
       limit: pageSize,
     }),
-    [debouncedSearch, isWholesale, currentPage, pageSize],
+    [debouncedSearch, isWholesale, tags, currentPage, pageSize],
   );
 
   const { data, isLoading, isError } = useCustomers(storePublicId, queryParams);

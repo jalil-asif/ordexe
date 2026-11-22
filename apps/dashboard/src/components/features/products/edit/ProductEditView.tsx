@@ -113,7 +113,7 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
         displayAsEstimatedPrice: product.displayAsEstimatedPrice ?? false,
         images: product.images || [],
         links: product.links || [],
-        tags: product.tags || [],
+        tags: product.tags?.map((tag) => tag.label) ?? [],
         isVisible: product.isVisible ?? true,
         isSoldOut: product.isSoldOut ?? false,
         scheduledLaunchAt: product.scheduledLaunchAt || undefined,
@@ -263,7 +263,7 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
           <div className="lg:col-span-1 space-y-6">
             <ProductAvailabilityCard setValue={setValue} watch={watch} />
             <ProductInventoryCard setValue={setValue} watch={watch} />
-            <ProductTagsCard setValue={setValue} watch={watch} />
+            <ProductTagsCard storePublicId={storePublicId} setValue={setValue} watch={watch} />
           </div>
         </div>
       </form>

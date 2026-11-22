@@ -497,8 +497,8 @@ export function CustomerDetailView({
                   <dd className="flex flex-wrap gap-1.5">
                     {customer.tags?.length ? (
                       customer.tags.map((tag) => (
-                        <Badge key={tag} variant="secondary">
-                          {tag}
+                        <Badge key={tag.id} variant="secondary">
+                          {tag.label}
                         </Badge>
                       ))
                     ) : (
