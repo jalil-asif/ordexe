@@ -17,8 +17,7 @@ import { toast } from "sonner";
 
 interface ProductCategorySelectProps {
   storePublicId: string;
-  value?: number | number[];
-  onValueChange?: (value: number | undefined) => void;
+  value?: number[];
   onValuesChange?: (values: number[]) => void;
   error?: string;
 }
@@ -26,7 +25,6 @@ interface ProductCategorySelectProps {
 export function ProductCategorySelect({
   storePublicId,
   value = [],
-  onValueChange,
   onValuesChange,
   error,
 }: ProductCategorySelectProps) {
@@ -38,23 +36,14 @@ export function ProductCategorySelect({
   const [newCategoryName, setNewCategoryName] = useState("");
   const [open, setOpen] = useState(false);
 
-  const selectedIds = Array.isArray(value)
-    ? value
-    : typeof value === "number"
-      ? [value]
-      : [];
+  const selectedIds = value;
 
   const handleToggle = (categoryId: number) => {
     const nextIds = selectedIds.includes(categoryId)
       ? selectedIds.filter((id) => id !== categoryId)
       : [...selectedIds, categoryId];
 
-    if (onValuesChange) {
-      onValuesChange(nextIds);
-    }
-    if (onValueChange) {
-      onValueChange(nextIds[0]);
-    }
+    onValuesChange?.(nextIds);
   };
 
   const handleRemoveBadge = (e: React.MouseEvent, categoryId: number) => {
@@ -73,13 +62,7 @@ export function ProductCategorySelect({
       {
         onSuccess: (newCat) => {
           toast.success(`Category "${newCat.name}" created!`);
-          const nextIds = [...selectedIds, newCat.id];
-          if (onValuesChange) {
-            onValuesChange(nextIds);
-          }
-          if (onValueChange) {
-            onValueChange(nextIds[0]);
-          }
+          onValuesChange?.([...selectedIds, newCat.id]);
           setNewCategoryName("");
           setIsAddingCategory(false);
         },

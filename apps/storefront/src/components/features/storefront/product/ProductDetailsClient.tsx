@@ -262,7 +262,7 @@ export function ProductDetailsClient({
 
       <RelatedProductsSection
         storeSlug={storeSlug}
-        categoryId={product.categoryId || product.category?.id}
+        categoryId={product.categories?.[0]?.publicId}
         excludeProductId={product.id}
         brandColor={brandColor}
         currency={currency}

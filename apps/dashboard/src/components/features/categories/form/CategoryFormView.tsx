@@ -113,7 +113,8 @@ export function CategoryFormView({
     const payload = {
       name: data.name.trim(),
       description: data.description?.trim() || undefined,
-      image: data.image?.trim() || undefined,
+      // null removes it.
+      image: data.image?.trim() || null,
       isActive: data.isActive,
       productIds: data.productIds || [],
     };

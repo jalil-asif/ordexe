@@ -46,7 +46,6 @@ export function ProductCreateView({ storePublicId }: ProductCreateViewProps) {
       name: "",
       description: "",
       type: PRODUCT_TYPE.PHYSICAL,
-      categoryId: undefined,
       sku: "",
       weight: undefined,
       price: 0,
@@ -72,12 +71,7 @@ export function ProductCreateView({ storePublicId }: ProductCreateViewProps) {
   const onSubmit = (values: CreateProductFormValues) => {
     const cleanedValues = {
       ...values,
-      categoryId: values.categoryId || undefined,
-      categoryIds: values.categoryIds?.length
-        ? values.categoryIds
-        : values.categoryId
-          ? [values.categoryId]
-          : undefined,
+      categoryIds: values.categoryIds?.length ? values.categoryIds : undefined,
       sku: values.sku && values.sku.trim() !== "" ? values.sku : undefined,
       variants: cleanProductVariants(values.variants),
     };

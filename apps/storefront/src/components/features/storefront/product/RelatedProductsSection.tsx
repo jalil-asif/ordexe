@@ -12,7 +12,8 @@ import "swiper/css/free-mode";
 
 interface RelatedProductsSectionProps {
   storeSlug: string;
-  categoryId: number | undefined;
+  /** The product's first category's publicId. */
+  categoryId: string | undefined;
   excludeProductId: number;
   brandColor: string;
   currency: string;
