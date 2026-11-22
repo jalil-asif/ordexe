@@ -169,7 +169,7 @@ export function ProductsTable({
                         <p className="text-xs text-muted-foreground truncate mt-0.5">
                           {product.categories && product.categories.length
                             ? product.categories.map((c) => c.name).join(", ")
-                            : product.category?.name || product.slug}
+                            : product.slug}
                         </p>
                       </div>
                     </Link>
@@ -292,7 +292,7 @@ export function ProductsTable({
                     <p className="text-xs text-muted-foreground truncate mt-0.5">
                       {product.categories && product.categories.length
                         ? product.categories.map((c) => c.name).join(", ")
-                        : product.category?.name || product.slug}
+                        : product.slug}
                     </p>
                   </div>
                 </Link>

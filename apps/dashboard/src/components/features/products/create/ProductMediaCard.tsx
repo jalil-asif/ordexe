@@ -70,6 +70,20 @@ export function ProductMediaCards({
     setValue("images", updated, { shouldValidate: true });
   };
 
+  // The marked cover, or else the first image, as the API picks it.
+  const coverIndex = Math.max(
+    images.findIndex((img) => img.collectionIdentifier),
+    0,
+  );
+
+  const makeCover = (index: number) => {
+    const updated = images.map((img, i) => ({
+      ...img,
+      collectionIdentifier: i === index,
+    }));
+    setValue("images", updated, { shouldValidate: true });
+  };
+
   // Links Handlers
   const addLink = () => {
     setValue("links", [...links, { url: "", title: "" }], {
@@ -183,10 +197,18 @@ export function ProductMediaCards({
                 >
                   <Trash2 className="size-3.5" />
                 </button>
-                {idx === 0 && (
+                {idx === coverIndex ? (
                   <span className="absolute bottom-1.5 left-1.5 text-[10px] font-semibold bg-primary text-primary-foreground px-1.5 py-0.5 rounded-md">
                     Cover
                   </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => makeCover(idx)}
+                    className="absolute bottom-1.5 left-1.5 text-[10px] font-semibold bg-background/80 hover:bg-primary text-foreground hover:text-primary-foreground backdrop-blur-xs px-1.5 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer shadow-xs"
+                  >
+                    Set as cover
+                  </button>
                 )}
               </div>
             ))}

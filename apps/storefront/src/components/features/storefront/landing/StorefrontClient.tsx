@@ -23,7 +23,6 @@ interface StorefrontClientProps {
 interface StoreSection {
   url?: string;
   description?: string;
-  imageUrl?: string;
   link?: string;
   videoUrl?: string;
   targetDate?: string;
@@ -155,11 +154,11 @@ export function StorefrontClient({
             }
 
             if (section.type === STOREFRONT_SECTION_TYPE.IMAGE) {
-              if (!config.imageUrl) return null;
+              if (!section.image) return null;
               const imgContent = (
                 <div className="rounded-2xl overflow-hidden border border-border/80 relative group shadow-sm bg-muted/20">
                   <Image
-                    src={config.imageUrl}
+                    src={section.image}
                     alt={section.title || store.name}
                     width={1200}
                     height={600}
@@ -237,7 +236,7 @@ export function StorefrontClient({
                     title={section.title}
                     description={config.description}
                     targetDate={config.targetDate}
-                    imageUrl={config.imageUrl}
+                    imageUrl={section.image ?? undefined}
                   />
                 </section>
               );

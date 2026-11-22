@@ -31,8 +31,12 @@ export interface ProductsQuery {
 }
 
 export interface ProductImage {
+  /** The file's id; set on saved images. */
+  id?: number;
   url: string;
-  alt?: string;
+  alt?: string | null;
+  /** The cover; without one, the first image is. */
+  collectionIdentifier?: boolean | null;
 }
 
 export interface ProductLink {
@@ -70,9 +74,6 @@ export interface Product {
   id: number;
   publicId: string;
   storeId: number;
-  categoryId?: number | null;
-  category?: ProductCategory | null;
-  categoryIds?: number[];
   categories?: ProductCategory[];
   name: string;
   slug: string;

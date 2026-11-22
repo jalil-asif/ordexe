@@ -69,7 +69,6 @@ export interface StorefrontProductImage {
 export interface StorefrontProduct {
   id: number;
   publicId: string;
-  categoryId?: number | null;
   name: string;
   slug?: string;
   description?: string;
@@ -79,12 +78,12 @@ export interface StorefrontProduct {
   variants?: StorefrontProductVariant[];
   /** True when the merchant marked it, or every variant is out of stock. */
   isSoldOut?: boolean;
-  category?: {
+  categories?: {
     id: number;
     publicId: string;
     name: string;
     slug: string;
-  } | null;
+  }[];
 }
 
 export const STOREFRONT_SECTION_TYPE = {
@@ -113,7 +112,6 @@ export interface TextConfig {
 }
 
 export interface ImageConfig {
-  imageUrl: string;
   link?: string;
 }
 
@@ -124,7 +122,6 @@ export interface VideoConfig {
 export interface CountdownConfig {
   description?: string;
   targetDate: string; // ISO 8601 string
-  imageUrl?: string;
 }
 
 export interface MapConfig {
@@ -153,6 +150,8 @@ export interface StorefrontSection {
   categoryId?: number | null;
   layout: StorefrontSectionLayout;
   config?: StorefrontSectionConfig;
+  /** An image or countdown section's image URL. */
+  image?: string | null;
   featureProducts?: boolean;
   isVisible?: boolean;
   sortOrder: number;

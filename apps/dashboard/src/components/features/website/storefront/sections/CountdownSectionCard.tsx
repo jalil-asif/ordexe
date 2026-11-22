@@ -55,7 +55,7 @@ export const CountdownSectionCard = memo(function CountdownSectionCard({
   const config = (section.config || {}) as Partial<CountdownConfig>;
   const currentDescription = config.description || "";
   const currentTargetDate = config.targetDate || "";
-  const currentImageUrl = config.imageUrl || "";
+  const currentImageUrl = section.image || "";
 
   return (
     <DesignCard>
@@ -138,7 +138,7 @@ export const CountdownSectionCard = memo(function CountdownSectionCard({
           onChange={(url) => {
             updateMutation.mutate({
               sectionPublicId: section.publicId,
-              config: { ...config, imageUrl: url },
+              image: url,
             });
           }}
           aspect="banner"
