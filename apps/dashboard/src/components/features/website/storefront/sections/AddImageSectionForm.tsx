@@ -85,8 +85,8 @@ export function AddImageSectionForm({ onClose }: AddImageSectionFormProps) {
               createMutation.mutate({
                 type: STOREFRONT_SECTION_TYPE.IMAGE,
                 title: title.trim() || null,
+                image: imageUrl.trim(),
                 config: {
-                  imageUrl: imageUrl.trim(),
                   link: link.trim() || undefined,
                 },
               })

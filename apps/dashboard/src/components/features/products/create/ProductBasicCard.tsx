@@ -45,8 +45,6 @@ export function ProductBasicCard({
   watch,
   errors,
 }: ProductBasicCardProps) {
-  const categoryIdValue = watch("categoryId");
-
   return (
     <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-5">
       {/* Name */}
@@ -88,16 +86,11 @@ export function ProductBasicCard({
       {/* Category Field (Extracted Component) */}
       <ProductCategorySelect
         storePublicId={storePublicId}
-        value={
-          watch("categoryIds") || (categoryIdValue ? [categoryIdValue] : [])
-        }
-        onValueChange={(val) =>
-          setValue("categoryId", val, { shouldValidate: true })
-        }
+        value={watch("categoryIds") || []}
         onValuesChange={(vals) =>
           setValue("categoryIds", vals, { shouldValidate: true })
         }
-        error={errors.categoryId?.message}
+        error={errors.categoryIds?.message}
       />
 
       {/* SKU & Weight Grid */}

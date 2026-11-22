@@ -12,7 +12,8 @@ export const getCategoryById = (storePublicId: string, categoryPublicId: string)
 export interface CreateCategoryPayload {
   name: string;
   description?: string;
-  image?: string;
+  /** null removes it. */
+  image?: string | null;
   isActive?: boolean;
   productIds?: number[];
 }
@@ -20,7 +21,8 @@ export interface CreateCategoryPayload {
 export interface UpdateCategoryPayload {
   name?: string;
   description?: string;
-  image?: string;
+  /** null removes it. */
+  image?: string | null;
   isActive?: boolean;
   productIds?: number[];
 }

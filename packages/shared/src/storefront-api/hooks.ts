@@ -65,8 +65,8 @@ type PublicProductsResponse = Awaited<ReturnType<typeof getPublicProducts>>;
 export function usePublicProducts(
   storeSlug: string,
   query?: {
-    /** A category id or slug. */
-    categoryId?: number | string;
+    /** A category's publicId or slug. */
+    categoryId?: string;
     search?: string;
     page?: number;
     limit?: number;
@@ -89,7 +89,7 @@ export function usePublicProducts(
 export function usePublicProductPages(
   storeSlug: string,
   /** A category id or slug, or "all". */
-  categoryId: number | string,
+  categoryId: string,
   options?: {
     initialPage?: PublicProductsResponse | null;
     /** Product name search; the query is off while it is blank. */

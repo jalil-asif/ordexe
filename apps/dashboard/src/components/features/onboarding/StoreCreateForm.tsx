@@ -7,7 +7,8 @@ import { Button } from "@ordexe/ui/components/button";
 import { toast } from "sonner";
 import { useFormContext } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { useCreateStore, useUpdateStore } from "@/hooks/use-stores";
+import { useCreateStore } from "@/hooks/use-stores";
+import { useUpdateAppearance } from "@/hooks/use-website-design";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { BRAND_COLORS, DEFAULT_BRAND_COLOR } from "@ordexe/shared/lib/constants";
@@ -25,11 +26,13 @@ export function StoreCreateForm() {
   const router = useRouter();
   const { category, location, logoPreview, setLogoPreview, reset } =
     useOnboardingStore();
-  const { mutateAsync: updateStore } = useUpdateStore();
-
   const [logoFile, setLogoFile] = useState<File | null>(null);
 
   const [createdStore, setCreatedStore] = useState<StoreType | null>(null);
+  // The logo is saved with the store's appearance, once the store exists.
+  const { mutateAsync: updateAppearance } = useUpdateAppearance(
+    createdStore?.publicId ?? "",
+  );
 
   // useImageUpload uses the storePublicId from createdStore if available
   const { upload, isUploading, uploadingFiles } = useImageUpload(
@@ -102,12 +105,7 @@ export function StoreCreateForm() {
     // If the store was created and we have a logo, upload it now using the newly available storePublicId
     if (createdStore && logoFile) {
       upload(logoFile).then(async (url: string | null) => {
-        if (url) {
-          await updateStore({
-            storePublicId: createdStore.publicId,
-            payload: { storeLogo: url },
-          });
-        }
+        if (url) await updateAppearance({ storeLogo: url });
         toast.success("Storefront created!", {
           description: `Ordexe environment for "${createdStore.name}" has been provisioned.`,
         });
@@ -119,7 +117,7 @@ export function StoreCreateForm() {
       });
       finish(createdStore.publicId);
     }
-  }, [createdStore, logoFile, upload, updateStore, finish]);
+  }, [createdStore, logoFile, upload, updateAppearance, finish]);
 
   const activeUploadingFile = uploadingFiles[0];
   const isPending = isCreatingStore || isUploading;

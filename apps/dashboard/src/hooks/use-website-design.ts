@@ -9,6 +9,8 @@ import {
 import { getStorefrontSections, createStorefrontSection, updateStorefrontSection, deleteStorefrontSection, reorderStorefrontSections, getCheckoutFields, updateCheckoutField, seedCheckoutFields, getAppearance, updateAppearance, getStoreMenus, createStoreMenu, updateStoreMenu, deleteStoreMenu, reorderStoreMenus, type CreateSectionPayload, type UpdateSectionPayload } from "@/services/storefront-design.service";
 
 import { categoriesQueryKey } from "@/hooks/use-categories";
+import { storesQueryKey } from "@/hooks/use-stores";
+import { authQueryKey } from "@/hooks/use-auth";
 import type {
   StorefrontSection,
   CheckoutField,
@@ -55,6 +57,9 @@ function useInvalidateDesign(
     queryClient.invalidateQueries({ queryKey: ["public-landing"] });
     if (scope === "appearance") {
       queryClient.invalidateQueries({ queryKey: ["store", storePublicId] });
+      // The sidebar and store list show the logo and name.
+      queryClient.invalidateQueries({ queryKey: storesQueryKey });
+      queryClient.invalidateQueries({ queryKey: authQueryKey });
     }
   };
 }

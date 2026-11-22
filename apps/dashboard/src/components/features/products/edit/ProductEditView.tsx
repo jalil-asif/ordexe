@@ -70,7 +70,6 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
       name: "",
       description: "",
       type: PRODUCT_TYPE.PHYSICAL,
-      categoryId: undefined,
       categoryIds: [],
       sku: "",
       weight: undefined,
@@ -101,14 +100,7 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
         name: product.name || "",
         description: product.description || "",
         type: product.type || PRODUCT_TYPE.PHYSICAL,
-        categoryId: product.categoryId || product.category?.id || undefined,
-        categoryIds: product.categories?.length
-          ? product.categories.map((c) => c.id)
-          : product.categoryIds?.length
-            ? product.categoryIds
-            : product.categoryId || product.category?.id
-              ? [product.categoryId || product.category!.id]
-              : [],
+        categoryIds: product.categories?.map((c) => c.id) ?? [],
         sku: product.sku || "",
         weight: product.weight ?? undefined,
         price: Number(product.price) || 0,
@@ -151,12 +143,7 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
   const onSubmit = (values: CreateProductFormValues) => {
     const cleanedValues = {
       ...values,
-      categoryId: values.categoryId || undefined,
-      categoryIds: values.categoryIds?.length
-        ? values.categoryIds
-        : values.categoryId
-          ? [values.categoryId]
-          : [],
+      categoryIds: values.categoryIds ?? [],
       sku: values.sku && values.sku.trim() !== "" ? values.sku : undefined,
       // Sales take stock while the form is open: send it only if edited.
       stock: values.stock === product?.stock ? undefined : values.stock,

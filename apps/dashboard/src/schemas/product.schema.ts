@@ -3,7 +3,9 @@ import { PRODUCT_TYPE } from "@ordexe/shared/types/product";
 
 export const productImageSchema = z.object({
   url: z.string().url("Must be a valid URL"),
-  alt: z.string().optional(),
+  alt: z.string().nullable().optional(),
+  /** The cover; without one, the first image is. */
+  collectionIdentifier: z.boolean().nullable().optional(),
 });
 
 export const productLinkSchema = z.object({
@@ -34,7 +36,6 @@ export const createProductSchema = z.object({
       PRODUCT_TYPE.OTHERS,
     ])
     .default(PRODUCT_TYPE.PHYSICAL),
-  categoryId: z.number().optional(),
   categoryIds: z.array(z.number()).optional(),
   sku: z.string().optional(),
   weight: z.coerce.number().min(0).optional(),

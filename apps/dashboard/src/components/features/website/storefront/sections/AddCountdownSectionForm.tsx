@@ -111,10 +111,10 @@ export function AddCountdownSectionForm({
               createMutation.mutate({
                 type: STOREFRONT_SECTION_TYPE.COUNTDOWN,
                 title: title.trim() || "Flash Sale",
+                image: imageUrl.trim() || undefined,
                 config: {
                   targetDate: isoDate,
                   description: description.trim() || undefined,
-                  imageUrl: imageUrl.trim() || undefined,
                 },
               });
             }}

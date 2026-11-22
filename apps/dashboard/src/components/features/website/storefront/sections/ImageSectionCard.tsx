@@ -50,7 +50,7 @@ export const ImageSectionCard = memo(function ImageSectionCard({
 
   const currentTitle = section.title || "";
   const config = (section.config || {}) as Partial<ImageConfig>;
-  const currentImageUrl = config.imageUrl || "";
+  const currentImageUrl = section.image || "";
   const currentLink = config.link || "";
 
   return (
@@ -94,7 +94,7 @@ export const ImageSectionCard = memo(function ImageSectionCard({
           onChange={(url) => {
             updateMutation.mutate({
               sectionPublicId: section.publicId,
-              config: { ...(section.config || {}), imageUrl: url },
+              image: url,
             });
           }}
           aspect="banner"

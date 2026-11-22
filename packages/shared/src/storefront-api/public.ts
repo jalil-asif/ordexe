@@ -29,8 +29,8 @@ export const getCachedPublicLandingData = cache((storeSlug: string) =>
 
 export const getPublicProducts = (
   storeSlug: string,
-  // categoryId: a category's id or slug
-  query: { categoryId?: number | string; search?: string; page?: number; limit?: number } = {}
+  // categoryId: a category's publicId or slug
+  query: { categoryId?: string; search?: string; page?: number; limit?: number } = {}
 ) =>
   api.get<Paginated<StorefrontProduct>>(`/s/${encodeURIComponent(storeSlug)}/products`, {
     ...PUBLIC_REQUEST,
@@ -48,7 +48,7 @@ export const getPublicProductDetail = (storeSlug: string, productSlugOrPublicId:
 export const getCachedPublicProductDetail = cache(getPublicProductDetail);
 
 export const getCachedPublicCategoryProducts = cache(
-  (storeSlug: string, categoryId: number | string) =>
+  (storeSlug: string, categoryId: string) =>
     getPublicProducts(storeSlug, { categoryId })
 );
 
