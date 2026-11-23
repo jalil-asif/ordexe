@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  MapPinIcon,
   MenuIcon,
   MessageCircle,
   SearchIcon,
@@ -213,12 +212,6 @@ export function StorefrontHeader({
                 <h1 className="font-semibold text-sm sm:text-lg leading-tight truncate text-foreground">
                   {store.name || "Storefront"}
                 </h1>
-                {store.location && (
-                  <p className="text-xs text-muted-foreground flex items-center gap-1 truncate mt-0.5">
-                    <MapPinIcon className="h-3 w-3 shrink-0" />
-                    <span>{store.location}</span>
-                  </p>
-                )}
               </div>
             </Link>
           </div>

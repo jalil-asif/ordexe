@@ -191,7 +191,6 @@ export interface StoreAppearance {
   bannerText?: string;
   bannerLink?: string;
   description?: string;
-  location?: string;
   phone?: string;
   currency?: string;
   showCategories?: boolean;

@@ -59,7 +59,6 @@ export interface Order {
   customerPhone?: string | null;
   customerEmail?: string | null;
   customerAddress?: string | null;
-  customerCustomFields?: Record<string, unknown> | null;
   items: OrderItem[];
   subtotal: number;
   discountAmount: number;
@@ -143,7 +142,6 @@ export interface AdminOrderPayload {
   discountCode?: string;
   note?: string;
   status?: OrderStatus;
-  customerCustomFields?: Record<string, unknown> | null;
   items: OrderPayloadItem[];
 }
 

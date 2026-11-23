@@ -29,7 +29,6 @@ export interface CheckoutFormValues {
   customerEmail?: string;
   customerAddress?: string;
   note?: string;
-  customFields?: Record<string, string>;
   deliveryOptionId?: string;
 }
 
@@ -64,7 +63,6 @@ export interface CheckoutSubmitPayload {
   deliveryOptionId?: string;
   discountCode?: string;
   note?: string;
-  customerCustomFields?: Record<string, string>;
   items: { productId: string; variantId?: string; quantity: number; itemId?: string }[];
 }
 
@@ -275,7 +273,6 @@ export function CheckoutForm({
       deliveryOptionId: selectedDelivery?.publicId,
       discountCode: discountCodeToSend,
       note: values.note?.trim() || undefined,
-      customerCustomFields: values.customFields,
       items: quoteItems,
     });
   };

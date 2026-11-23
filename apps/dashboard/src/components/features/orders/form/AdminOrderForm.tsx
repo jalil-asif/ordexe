@@ -157,9 +157,6 @@ export function AdminOrderForm({
           "",
         note: initialOrder?.note || "",
         deliveryOptionId: initialOrder?.deliveryOptionPublicId || undefined,
-        customFields:
-          (initialOrder?.customerCustomFields as Record<string, string>) ||
-          undefined,
       }}
       initialDelivery={orderDelivery(initialOrder)}
       orderDiscount={

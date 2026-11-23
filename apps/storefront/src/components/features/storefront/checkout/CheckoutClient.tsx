@@ -126,15 +126,13 @@ export function CheckoutClient({
       return;
     }
 
-    // Custom fields are not collected from shoppers.
-    const { customerCustomFields: _customFields, ...order } = payload;
     const customer = {
-      customerName: order.customerName,
-      customerPhone: order.customerPhone,
-      customerEmail: order.customerEmail,
-      customerAddress: order.customerAddress,
+      customerName: payload.customerName,
+      customerPhone: payload.customerPhone,
+      customerEmail: payload.customerEmail,
+      customerAddress: payload.customerAddress,
     };
-    placeOrderMutation.mutate(order, {
+    placeOrderMutation.mutate(payload, {
       // Keep the last address when this order was a pickup.
       onSuccess: () =>
         saveRememberedCustomer(storeSlug, {
