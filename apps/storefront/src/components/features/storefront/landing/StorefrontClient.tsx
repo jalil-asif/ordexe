@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import {
@@ -13,7 +14,9 @@ import { notFound } from "next/navigation";
 import { SectionCountdown } from "../shared/SectionCountdown";
 import ProductCategories from "./ProductCategories";
 import { Card, CardContent } from "@ordexe/ui/components/card";
+import { Button } from "@ordexe/ui/components/button";
 import { safeHref, safeMediaUrl } from "@ordexe/shared/lib/safe-url";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface StorefrontClientProps {
   storeSlug: string;
@@ -30,6 +33,7 @@ interface StoreSection {
   longitude?: number;
   address?: string;
   zoom?: number;
+  featureProducts?: boolean;
 }
 
 /** "https://www.example.com/a" -> "example.com", for untitled link sections. */
@@ -54,6 +58,7 @@ export function StorefrontClient({
     isLoading,
     isError,
   } = usePublicLanding(storeSlug, { initialData });
+  const sp = useStorefrontPath();
 
   if (isLoading) {
     return (
@@ -309,6 +314,17 @@ export function StorefrontClient({
                     />
                   ))}
                 </div>
+
+                {/* A featured section shows only its first products. */}
+                {config.featureProducts && section.category && (
+                  <div className="flex justify-center">
+                    <Button asChild variant="outline">
+                      <Link href={sp(`/categories/${section.category.slug}`)}>
+                        View all
+                      </Link>
+                    </Button>
+                  </div>
+                )}
               </section>
             );
           })
