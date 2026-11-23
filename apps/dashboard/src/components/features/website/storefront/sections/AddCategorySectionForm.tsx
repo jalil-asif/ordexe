@@ -77,7 +77,6 @@ export function AddCategorySectionForm({
                 type: STOREFRONT_SECTION_TYPE.PRODUCT_CATEGORY,
                 categoryId: categoryId ?? undefined,
                 layout,
-                featureProducts,
                 config: { featureProducts },
               })
             }

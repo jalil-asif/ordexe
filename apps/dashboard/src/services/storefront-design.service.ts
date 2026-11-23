@@ -22,7 +22,6 @@ export interface CreateSectionPayload {
   config?: StorefrontSectionConfig;
   /** An image or countdown section's image URL; "" removes it. */
   image?: string | null;
-  featureProducts?: boolean;
   isVisible?: boolean;
   sortOrder?: number;
 }
@@ -35,7 +34,6 @@ export interface UpdateSectionPayload {
   config?: StorefrontSectionConfig;
   /** An image or countdown section's image URL; "" removes it. */
   image?: string | null;
-  featureProducts?: boolean;
   isVisible?: boolean;
   sortOrder?: number;
 }

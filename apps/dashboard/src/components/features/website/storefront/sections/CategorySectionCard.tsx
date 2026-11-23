@@ -94,14 +94,11 @@ export const CategorySectionCard = memo(function CategorySectionCard({
             <Switch
               id={`feature-${section.id}`}
               checked={Boolean(
-                (section.config as ProductCategoryConfig)?.featureProducts ??
-                section.featureProducts ??
-                false,
+                (section.config as ProductCategoryConfig)?.featureProducts,
               )}
               onCheckedChange={(checked) =>
                 updateMutation.mutate({
                   sectionPublicId: section.publicId,
-                  featureProducts: checked,
                   config: {
                     ...(section.config || {}),
                     featureProducts: checked,

@@ -145,7 +145,6 @@ export interface StorefrontSection {
   config?: StorefrontSectionConfig;
   /** An image or countdown section's image URL. */
   image?: string | null;
-  featureProducts?: boolean;
   isVisible?: boolean;
   sortOrder: number;
   category?: {
