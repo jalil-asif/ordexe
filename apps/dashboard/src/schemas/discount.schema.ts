@@ -23,15 +23,15 @@ const discountFields = z.object({
     ])
     .optional(),
   value: z.coerce.number().min(0).optional(),
-  minimumRequirement: z
+  minRequirement: z
     .enum([
       DISCOUNT_MIN_REQUIREMENT.NONE,
       DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT,
       DISCOUNT_MIN_REQUIREMENT.MIN_TOTAL_ITEMS,
     ])
     .default(DISCOUNT_MIN_REQUIREMENT.NONE),
-  minimumPurchaseAmount: z.coerce.number().min(0).optional(),
-  minimumTotalItems: z.coerce.number().int().min(0).optional(),
+  minPurchaseAmount: z.coerce.number().min(0).optional(),
+  minTotalItems: z.coerce.number().int().min(0).optional(),
   appliesTo: z
     .enum([
       DISCOUNT_APPLIES_TO.ORDERS,
@@ -73,16 +73,16 @@ export const discountFormSchema = discountFields.superRefine((values, ctx) => {
     issue("maxUsesPerCustomer", "Enter how many times each customer can use it, 1 or more");
   }
   if (
-    values.minimumRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT &&
-    !(Number(values.minimumPurchaseAmount) > 0)
+    values.minRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT &&
+    !(Number(values.minPurchaseAmount) > 0)
   ) {
-    issue("minimumPurchaseAmount", "Enter the minimum purchase amount");
+    issue("minPurchaseAmount", "Enter the minimum purchase amount");
   }
   if (
-    values.minimumRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_TOTAL_ITEMS &&
-    !(Number(values.minimumTotalItems) >= 1)
+    values.minRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_TOTAL_ITEMS &&
+    !(Number(values.minTotalItems) >= 1)
   ) {
-    issue("minimumTotalItems", "Enter the minimum number of items, 1 or more");
+    issue("minTotalItems", "Enter the minimum number of items, 1 or more");
   }
 });
 

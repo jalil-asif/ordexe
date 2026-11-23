@@ -79,9 +79,9 @@ export function DiscountFormView({
       isActive: true,
       valueType: DISCOUNT_VALUE_TYPE.PERCENTAGE,
       value: 0,
-      minimumRequirement: DISCOUNT_MIN_REQUIREMENT.NONE,
-      minimumPurchaseAmount: 0,
-      minimumTotalItems: 0,
+      minRequirement: DISCOUNT_MIN_REQUIREMENT.NONE,
+      minPurchaseAmount: 0,
+      minTotalItems: 0,
       appliesTo: DISCOUNT_APPLIES_TO.ORDERS,
       productIds: [],
       categoryIds: [],
@@ -104,11 +104,11 @@ export function DiscountFormView({
         isActive: initialData.isActive ?? true,
         valueType: initialData.valueType || DISCOUNT_VALUE_TYPE.PERCENTAGE,
         value: initialData.value ? Number(initialData.value) : 0,
-        minimumRequirement: initialData.minimumRequirement || DISCOUNT_MIN_REQUIREMENT.NONE,
-        minimumPurchaseAmount: initialData.minimumPurchaseAmount
-          ? Number(initialData.minimumPurchaseAmount)
+        minRequirement: initialData.minRequirement || DISCOUNT_MIN_REQUIREMENT.NONE,
+        minPurchaseAmount: initialData.minPurchaseAmount
+          ? Number(initialData.minPurchaseAmount)
           : 0,
-        minimumTotalItems: initialData.minimumTotalItems ?? 0,
+        minTotalItems: initialData.minTotalItems ?? 0,
         appliesTo: initialData.appliesTo || DISCOUNT_APPLIES_TO.ORDERS,
         productIds: initialData.productIds || [],
         categoryIds: initialData.categoryIds || [],
@@ -149,15 +149,15 @@ export function DiscountFormView({
       valueType:
         data.type !== DISCOUNT_TYPE.FREE_DELIVERY ? data.valueType : null,
       value: data.type !== DISCOUNT_TYPE.FREE_DELIVERY ? data.value : null,
-      minimumRequirement: data.minimumRequirement,
-      minimumPurchaseAmount:
-        data.minimumRequirement ===
+      minRequirement: data.minRequirement,
+      minPurchaseAmount:
+        data.minRequirement ===
         DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT
-          ? data.minimumPurchaseAmount
+          ? data.minPurchaseAmount
           : null,
-      minimumTotalItems:
-        data.minimumRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_TOTAL_ITEMS
-          ? data.minimumTotalItems
+      minTotalItems:
+        data.minRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_TOTAL_ITEMS
+          ? data.minTotalItems
           : null,
       appliesTo: data.appliesTo,
       productIds:

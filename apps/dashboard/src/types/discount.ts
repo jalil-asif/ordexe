@@ -55,9 +55,9 @@ export interface Discount {
   /** Product and category publicIds. */
   productIds: string[];
   categoryIds: string[];
-  minimumRequirement: DiscountMinRequirement;
-  minimumPurchaseAmount?: number | null;
-  minimumTotalItems?: number | null;
+  minRequirement: DiscountMinRequirement;
+  minPurchaseAmount?: number | null;
+  minTotalItems?: number | null;
   /** null: no limit. */
   maxTotalUses?: number | null;
   maxUsesPerCustomer?: number | null;
@@ -80,9 +80,9 @@ export interface CreateDiscountPayload {
   appliesTo?: DiscountAppliesTo;
   productIds?: string[];
   categoryIds?: string[];
-  minimumRequirement?: DiscountMinRequirement;
-  minimumPurchaseAmount?: number | null;
-  minimumTotalItems?: number | null;
+  minRequirement?: DiscountMinRequirement;
+  minPurchaseAmount?: number | null;
+  minTotalItems?: number | null;
   /** null: no limit (on an update, removes the limit). */
   maxTotalUses?: number | null;
   maxUsesPerCustomer?: number | null;
