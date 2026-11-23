@@ -13,7 +13,7 @@ import {
 } from "@ordexe/shared/types/storefront";
 import { MediaImage } from "@ordexe/ui/components/media-image";
 import Link from "next/link";
-import { formatMoney, getBrandColor } from "@ordexe/shared/lib/format";
+import { formatMoney, getBrandColor, perUnit } from "@ordexe/shared/lib/format";
 import { DEFAULT_BRAND_COLOR, SUCCESS_COLOR } from "@ordexe/shared/lib/constants";
 import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
 import { richTextToPlainText } from "@ordexe/shared/lib/rich-text";
@@ -137,6 +137,9 @@ export function ProductCard({
               style={{ color: safeBrandColor }}
             >
               {formatMoney(priceNum, currency)}
+              <span className="ms-1 text-xs font-medium text-muted-foreground">
+                {perUnit(product.unitValue, product.unit)}
+              </span>
             </p>
           </div>
         </div>
@@ -211,7 +214,12 @@ export function ProductCard({
           className="font-semibold text-sm sm:text-base truncate flex items-center justify-between"
           style={{ color: safeBrandColor }}
         >
-          <span>{formatMoney(priceNum, currency)}</span>
+          <span>
+            {formatMoney(priceNum, currency)}
+            <span className="ms-1 text-xs font-medium text-muted-foreground">
+              {perUnit(product.unitValue, product.unit)}
+            </span>
+          </span>
           {priceNum < originalPriceNum && (
             <span className="text-sm font-normal line-through text-muted-foreground ms-3">
               {formatMoney(originalPriceNum, currency)}

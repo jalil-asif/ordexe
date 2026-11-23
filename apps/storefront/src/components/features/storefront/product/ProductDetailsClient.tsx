@@ -11,7 +11,7 @@ import {
   usePublicProductDetail,
 } from "@ordexe/shared/storefront-api/hooks";
 import { useCartStore } from "@/store/use-cart-store";
-import { formatMoney, getBrandColor } from "@ordexe/shared/lib/format";
+import { formatMoney, getBrandColor, perUnit } from "@ordexe/shared/lib/format";
 import { SUCCESS_COLOR } from "@ordexe/shared/lib/constants";
 import type {
   PublicLandingData,
@@ -211,6 +211,11 @@ export function ProductDetailsClient({
                   {highPrice > lowPrice &&
                     ` - ${formatMoney(highPrice, currency)}`}
                 </span>
+                {product.unit && (
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {perUnit(product.unitValue, product.unit)}
+                  </span>
+                )}
                 {variants.length === 0 && priceNum < originalPriceNum && (
                   <span className="text-sm line-through text-muted-foreground">
                     {formatMoney(originalPriceNum, currency)}

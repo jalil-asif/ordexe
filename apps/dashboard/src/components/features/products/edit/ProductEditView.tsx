@@ -73,8 +73,9 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
       weight: undefined,
       price: 0,
       originalPrice: undefined,
-      costPerItem: undefined,
-      displayAsEstimatedPrice: false,
+      costPerItem: null,
+      unitValue: null,
+      unit: null,
       images: [],
       links: [],
       tags: [],
@@ -104,10 +105,10 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
         originalPrice: product.originalPrice
           ? Number(product.originalPrice)
           : undefined,
-        costPerItem: product.costPerItem
-          ? Number(product.costPerItem)
-          : undefined,
-        displayAsEstimatedPrice: product.displayAsEstimatedPrice ?? false,
+        unitValue: product.unitValue ? Number(product.unitValue) : null,
+        unit: product.unit ?? null,
+        costPerItem:
+          product.costPerItem != null ? Number(product.costPerItem) : null,
         images: product.images || [],
         links: product.links || [],
         tags: product.tags?.map((tag) => tag.label) ?? [],

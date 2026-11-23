@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { PRODUCT_UNITS } from "@ordexe/shared/types/product";
 
 export const productImageSchema = z.object({
   url: z.string().url("Must be a valid URL"),
@@ -35,8 +36,11 @@ export const createProductSchema = z.object({
   // Pricing
   price: z.coerce.number().min(0, "Price must be at least 0"),
   originalPrice: z.coerce.number().min(0).optional(),
-  costPerItem: z.coerce.number().min(0).optional(),
-  displayAsEstimatedPrice: z.boolean().default(false),
+  // The merchant's own cost, for reports; null clears it.
+  costPerItem: z.coerce.number().min(0).nullable().optional(),
+  // Price per unit: both, or null for neither.
+  unitValue: z.coerce.number().positive("Must be more than 0").nullable().optional(),
+  unit: z.enum(PRODUCT_UNITS).nullable().optional(),
 
   // Media
   images: z.array(productImageSchema).default([]),

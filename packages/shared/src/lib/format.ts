@@ -46,6 +46,16 @@ export function formatNumber(value: number | string | null | undefined): string 
   });
 }
 
+/** "/ 2 PCS" after a price per unit, "/ PERSON" for one; "" without a unit. */
+export function perUnit(
+  unitValue: number | string | null | undefined,
+  unit: string | null | undefined,
+): string {
+  if (!unit) return "";
+  const value = Number(unitValue);
+  return `/ ${value === 1 ? "" : `${formatNumber(value)} `}${unit.toUpperCase()}`;
+}
+
 export function getCurrencySymbol(currencyCode: string = "BDT"): string {
   try {
     const parts = Intl.NumberFormat("en-US", {

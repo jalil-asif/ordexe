@@ -13,6 +13,14 @@ import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
 import { Checkbox } from "@ordexe/ui/components/checkbox";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@ordexe/ui/components/select";
+import { PRODUCT_UNITS, type ProductUnit } from "@ordexe/shared/types/product";
+import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -36,7 +44,13 @@ export function ProductPricingCard({
   errors,
 }: ProductPricingCardProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const displayEstimated = watch("displayAsEstimatedPrice");
+  const costPerItem = watch("costPerItem");
+  const unit = watch("unit");
+  const [showCost, setShowCost] = useState(false);
+  const [showUnit, setShowUnit] = useState(false);
+  // The edit form fills in saved values after mount: tick the boxes then.
+  if (costPerItem != null && !showCost) setShowCost(true);
+  if (unit && !showUnit) setShowUnit(true);
   const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
@@ -123,53 +137,126 @@ export function ProductPricingCard({
         </div>
 
         <CollapsibleContent className="space-y-5 pt-2 border-t border-border/60 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
-          {/* Cost Per Item */}
-          <div className="space-y-2">
-            <Label
-              htmlFor="costPerItem"
-              className="text-xs font-semibold text-foreground"
-            >
-              Cost per item
-            </Label>
-            <div className="relative max-w-xs">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground pointer-events-none">
-                {currencySymbol}
-              </span>
-              <Input
-                id="costPerItem"
-                type="number"
-                step="0.01"
-                min="0"
-                {...register("costPerItem")}
-                placeholder="0"
-                className="pl-8"
+          {/* Cost per item: the merchant's own cost, for reports; shoppers never see it */}
+          <div className="space-y-3">
+            <div className="flex items-center space-x-3">
+              <Checkbox
+                id="costPerItemToggle"
+                checked={showCost}
+                onCheckedChange={(checked) => {
+                  setShowCost(Boolean(checked));
+                  if (!checked) {
+                    setValue("costPerItem", null, { shouldValidate: true });
+                  }
+                }}
               />
+              <Label
+                htmlFor="costPerItemToggle"
+                className="text-xs font-medium text-foreground cursor-pointer"
+              >
+                Cost per item
+              </Label>
             </div>
-            {errors.costPerItem && (
-              <p className="text-xs text-destructive font-medium">
-                {errors.costPerItem.message}
-              </p>
+            {showCost && (
+              <div className="pl-7 space-y-2 animate-in fade-in-50">
+                <div className="relative max-w-xs">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground pointer-events-none">
+                    {currencySymbol}
+                  </span>
+                  <Input
+                    id="costPerItem"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    // Blank is no cost (null), not a cost of 0.
+                    {...register("costPerItem", {
+                      setValueAs: (value) =>
+                        value === "" || value === null ? null : Number(value),
+                    })}
+                    placeholder="0"
+                    className="pl-8"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  For your reports only; customers never see it.
+                </p>
+                {errors.costPerItem && (
+                  <p className="text-xs text-destructive font-medium">
+                    {errors.costPerItem.message}
+                  </p>
+                )}
+              </div>
             )}
           </div>
 
-          {/* Display as estimated price */}
-          <div className="flex items-center space-x-3 pt-1">
-            <Checkbox
-              id="displayAsEstimatedPrice"
-              checked={displayEstimated}
-              onCheckedChange={(checked) =>
-                setValue("displayAsEstimatedPrice", Boolean(checked), {
-                  shouldValidate: true,
-                })
-              }
-            />
-            <Label
-              htmlFor="displayAsEstimatedPrice"
-              className="text-xs font-medium text-foreground cursor-pointer"
-            >
-              Display as estimated price
-            </Label>
+          {/* Price per unit: what the price buys, e.g. a bundle of 2 pcs */}
+          <div className="space-y-3">
+            <div className="flex items-center space-x-3">
+              <Checkbox
+                id="pricePerUnit"
+                checked={showUnit}
+                onCheckedChange={(checked) => {
+                  setShowUnit(Boolean(checked));
+                  setValue("unitValue", checked ? 1 : null, { shouldValidate: true });
+                  setValue("unit", checked ? "pcs" : null, { shouldValidate: true });
+                }}
+              />
+              <Label
+                htmlFor="pricePerUnit"
+                className="text-xs font-medium text-foreground cursor-pointer"
+              >
+                Price per unit
+              </Label>
+            </div>
+            {showUnit && (
+              <div className="grid grid-cols-2 gap-4 pl-7 animate-in fade-in-50">
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="unitValue"
+                    className="text-xs font-semibold text-foreground"
+                  >
+                    Unit value
+                  </Label>
+                  <Input
+                    id="unitValue"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    {...register("unitValue")}
+                    placeholder="1"
+                  />
+                  {errors.unitValue && (
+                    <p className="text-xs text-destructive font-medium">
+                      {errors.unitValue.message}
+                    </p>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-semibold text-foreground">
+                    Unit
+                  </Label>
+                  <Select
+                    value={unit ?? undefined}
+                    onValueChange={(value) =>
+                      setValue("unit", value as ProductUnit, { shouldValidate: true })
+                    }
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select unit" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PRODUCT_UNITS.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {option.toUpperCase()}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            )}
           </div>
+
         </CollapsibleContent>
       </Collapsible>
     </div>

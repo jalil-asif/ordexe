@@ -74,6 +74,9 @@ export interface StorefrontProduct {
   images?: StorefrontProductImage[] | string[];
   links?: ProductLink[];
   variants?: StorefrontProductVariant[];
+  /** Price per unit: the price buys `unitValue` of `unit`; both or null. */
+  unitValue?: number | null;
+  unit?: string | null;
   /** True when the merchant marked it, or every variant is out of stock. */
   isSoldOut?: boolean;
   /** Units left once few are (5 or fewer); null otherwise, and always for a

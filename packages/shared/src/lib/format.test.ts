@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, formatNumber } from "./format";
+import { formatMoney, formatNumber, perUnit } from "./format";
 
 describe("formatMoney", () => {
   it.each([
@@ -25,5 +25,16 @@ describe("formatNumber", () => {
     [2.256, "2.26"],
   ])("keeps at most two decimals, without trailing zeros: %p as %p", (value, expected) => {
     expect(formatNumber(value)).toBe(expected);
+  });
+});
+
+describe("perUnit", () => {
+  it.each([
+    [2, "pcs", "/ 2 PCS"],
+    ["0.50", "kg", "/ 0.5 KG"],
+    [1, "person", "/ PERSON"],
+    [null, null, ""],
+  ])("labels %p %p as %p", (value, unit, expected) => {
+    expect(perUnit(value, unit)).toBe(expected);
   });
 });

@@ -31,6 +31,28 @@ export interface ProductImage {
   collectionIdentifier?: boolean | null;
 }
 
+/** What a price per unit counts: the API's ProductUnit. */
+export const PRODUCT_UNITS = [
+  "pcs",
+  "qty",
+  "pair",
+  "dozen",
+  "set",
+  "pack",
+  "box",
+  "kg",
+  "g",
+  "l",
+  "ml",
+  "m",
+  "cm",
+  "ft",
+  "person",
+  "hour",
+  "day",
+] as const;
+export type ProductUnit = (typeof PRODUCT_UNITS)[number];
+
 export interface ProductLink {
   url: string;
   title?: string;
@@ -77,8 +99,11 @@ export interface Product {
   weight?: number | null;
   price: number;
   originalPrice?: number | null;
+  /** The merchant's own cost, for reports; never sent to shoppers. */
   costPerItem?: number | null;
-  displayAsEstimatedPrice: boolean;
+  /** Price per unit: the price buys `unitValue` of `unit`; both or null. */
+  unitValue?: number | string | null;
+  unit?: ProductUnit | null;
   images: ProductImage[];
   links: ProductLink[];
   /** Detail only. */
