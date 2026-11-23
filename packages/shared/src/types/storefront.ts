@@ -1,5 +1,5 @@
 import type { PublicOrder } from "./order";
-import { ProductCategory } from "./product";
+import { ProductCategory, ProductLink } from "./product";
 import { StoreMeta } from "./store";
 
 export const STOREFRONT_SECTION_LAYOUT = {
@@ -68,6 +68,7 @@ export interface StorefrontProduct {
   price?: number | string;
   originalPrice?: number | string;
   images?: StorefrontProductImage[] | string[];
+  links?: ProductLink[];
   variants?: StorefrontProductVariant[];
   /** True when the merchant marked it, or every variant is out of stock. */
   isSoldOut?: boolean;

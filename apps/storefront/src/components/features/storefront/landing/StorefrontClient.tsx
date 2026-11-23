@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage } from "@ordexe/ui/components/media-image";
 import Link from "next/link";
 import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
@@ -16,6 +16,7 @@ import ProductCategories from "./ProductCategories";
 import { Card, CardContent } from "@ordexe/ui/components/card";
 import { Button } from "@ordexe/ui/components/button";
 import { safeHref, safeMediaUrl } from "@ordexe/shared/lib/safe-url";
+import { linkEmbed, linkHost } from "@ordexe/shared/lib/link-preview";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface StorefrontClientProps {
@@ -34,15 +35,6 @@ interface StoreSection {
   address?: string;
   zoom?: number;
   featureProducts?: boolean;
-}
-
-/** "https://www.example.com/a" -> "example.com", for untitled link sections. */
-function linkHost(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
 }
 
 export function StorefrontClient({
@@ -89,7 +81,7 @@ export function StorefrontClient({
         <div className="max-w-4xl mx-auto px-4 pt-4 w-full">
           {/* A banner, not a poster: wide and capped in height on desktop. */}
           <div className="relative aspect-[16/9] sm:aspect-[21/9] max-h-105 rounded-xl sm:rounded-3xl overflow-hidden">
-            <Image
+            <MediaImage
               src={store.bannerImage}
               alt={store.name}
               fill
@@ -162,7 +154,7 @@ export function StorefrontClient({
               if (!section.image) return null;
               const imgContent = (
                 <div className="rounded-2xl overflow-hidden border border-border/80 relative group shadow-sm bg-muted/20">
-                  <Image
+                  <MediaImage
                     src={section.image}
                     alt={section.title || store.name}
                     width={1200}
@@ -197,23 +189,8 @@ export function StorefrontClient({
             if (section.type === STOREFRONT_SECTION_TYPE.VIDEO) {
               const videoUrl = safeMediaUrl(config.videoUrl);
               if (!videoUrl) return null;
-              let embedUrl = videoUrl;
-              if (embedUrl.includes("youtube.com/watch?v=")) {
-                embedUrl = embedUrl.replace(
-                  "youtube.com/watch?v=",
-                  "youtube.com/embed/",
-                );
-              } else if (embedUrl.includes("youtu.be/")) {
-                embedUrl = embedUrl.replace("youtu.be/", "youtube.com/embed/");
-              } else if (
-                embedUrl.includes("vimeo.com/") &&
-                !embedUrl.includes("player.vimeo.com")
-              ) {
-                embedUrl = embedUrl.replace(
-                  "vimeo.com/",
-                  "player.vimeo.com/video/",
-                );
-              }
+              // An address that is not a known video page is framed as is.
+              const embedUrl = linkEmbed(videoUrl)?.src ?? videoUrl;
               return (
                 <section key={section.id} className="space-y-3">
                   {section.title && (

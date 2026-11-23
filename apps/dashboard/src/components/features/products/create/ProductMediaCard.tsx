@@ -223,8 +223,8 @@ export function ProductMediaCards({
             Links
           </h2>
           <p className="text-xs text-muted-foreground">
-            Add product videos or useful links. YouTube, TikTok, and Instagram
-            video links will be embedded.
+            Add product videos or useful links. YouTube, TikTok, Instagram and
+            Google Maps links will be embedded.
           </p>
         </div>
 
