@@ -7,12 +7,25 @@ import { MAX_CART_QUANTITY } from "@/store/use-cart-store";
 interface QuantityStepperProps {
   quantity: number;
   onChange: (quantity: number) => void;
+  /** Units left, when few are. */
+  stockLeft?: number | null;
 }
 
-export function QuantityStepper({ quantity, onChange }: QuantityStepperProps) {
+export function QuantityStepper({
+  quantity,
+  onChange,
+  stockLeft,
+}: QuantityStepperProps) {
   return (
     <div className="flex items-center justify-between gap-4">
-      <span className="text-sm font-semibold text-foreground">Quantity</span>
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-semibold text-foreground">Quantity</span>
+        {stockLeft ? (
+          <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            {stockLeft} left
+          </span>
+        ) : null}
+      </div>
       <div className="inline-flex items-center rounded-xl border border-border bg-card">
         <Button
           type="button"

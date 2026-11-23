@@ -54,10 +54,14 @@ export function ProductVariantSelector({
                   borderColor: isSelected ? brandColor : "var(--muted-foreground)",
                 }}
               />
-              <span className="text-sm text-foreground">{variant.name}</span>
-              {isSoldOut && (
-                <span className="text-xs text-muted-foreground">Sold out</span>
-              )}
+              <span className="flex flex-col items-start gap-1">
+                <span className="text-sm text-foreground">{variant.name}</span>
+                {(isSoldOut || Boolean(variant.stockLeft)) && (
+                  <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+                    {isSoldOut ? "Sold out" : `${variant.stockLeft} left`}
+                  </span>
+                )}
+              </span>
             </span>
 
             <span className="text-right font-mono leading-tight">

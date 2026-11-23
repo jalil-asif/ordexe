@@ -67,11 +67,15 @@ export function ProductDetailsClient({
   const addItem = useCartStore((state) => state.addItem);
   const safeBrandColor = getBrandColor(brandColor);
 
+  // The product's images, then its variants' (each once).
   const imagesList = useMemo(() => {
-    if (!product?.images || !Array.isArray(product.images)) return [];
-    return product.images.map((img) =>
+    const own = (product?.images ?? []).map((img) =>
       typeof img === "string" ? img : img.url,
     );
+    const ofVariants = (product?.variants ?? []).flatMap((v) =>
+      v.image ? [v.image] : [],
+    );
+    return [...new Set([...own, ...ofVariants])];
   }, [product]);
 
   const activeImageUrl = imagesList[activeImageIdx] || null;
@@ -90,6 +94,14 @@ export function ProductDetailsClient({
   }, [variants, selectedVariantId]);
 
   const isSoldOut = Boolean(product?.isSoldOut || activeVariant?.isSoldOut);
+
+  // Choosing a variant shows its image, when it has one.
+  const selectVariant = (variantId: number) => {
+    setSelectedVariantId(variantId);
+    const image = variants.find((v) => v.id === variantId)?.image;
+    const index = image ? imagesList.indexOf(image) : -1;
+    if (index >= 0) setActiveImageIdx(index);
+  };
 
   const rawPrice =
     activeVariant?.price ?? product?.price ?? product?.originalPrice ?? 0;
@@ -119,7 +131,7 @@ export function ProductDetailsClient({
         name: product.name,
         variantName: activeVariant?.name,
         price: priceNum,
-        image: activeImageUrl || undefined,
+        image: activeVariant?.image || activeImageUrl || undefined,
         storeSlug,
       },
       quantity,
@@ -217,7 +229,7 @@ export function ProductDetailsClient({
                 <ProductVariantSelector
                   variants={variants}
                   activeVariantId={activeVariant?.id}
-                  onSelect={setSelectedVariantId}
+                  onSelect={selectVariant}
                   fallbackPrice={priceNum}
                   originalPrice={originalPriceNum}
                   brandColor={safeBrandColor}
@@ -226,7 +238,12 @@ export function ProductDetailsClient({
               </div>
             )}
             <div className="py-4">
-              <QuantityStepper quantity={quantity} onChange={setQuantity} />
+              <QuantityStepper
+                quantity={quantity}
+                onChange={setQuantity}
+                // Variants tell theirs in their own rows.
+                stockLeft={product.stockLeft}
+              />
             </div>
           </div>
 

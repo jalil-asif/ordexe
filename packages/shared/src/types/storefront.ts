@@ -51,6 +51,10 @@ export interface StorefrontProductVariant {
   price?: number | string;
   originalPrice?: number | string | null;
   isSoldOut?: boolean;
+  /** Units left once few are (5 or fewer); null otherwise. */
+  stockLeft?: number | null;
+  /** Its image's URL; the gallery shows it after the product's images. */
+  image?: string | null;
 }
 
 export interface StorefrontProductImage {
@@ -72,6 +76,9 @@ export interface StorefrontProduct {
   variants?: StorefrontProductVariant[];
   /** True when the merchant marked it, or every variant is out of stock. */
   isSoldOut?: boolean;
+  /** Units left once few are (5 or fewer); null otherwise, and always for a
+   * product with variants (each tells its own). */
+  stockLeft?: number | null;
   categories?: {
     id: number;
     publicId: string;
