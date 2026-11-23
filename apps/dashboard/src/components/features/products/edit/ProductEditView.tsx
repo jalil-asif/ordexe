@@ -17,7 +17,7 @@ import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { useStoreAccess } from "@/hooks/use-store-access";
 import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
-import { cleanProductVariants } from "@/lib/product-payload";
+import { cleanProductVariants, stockToSave } from "@/lib/product-payload";
 import { toast } from "sonner";
 import { ProductEditHeader } from "./ProductEditHeader";
 import { ProductBasicCard } from "../create/ProductBasicCard";
@@ -114,8 +114,11 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
         isVisible: product.isVisible ?? true,
         isSoldOut: product.isSoldOut ?? false,
         scheduledLaunchAt: product.scheduledLaunchAt || undefined,
-        trackQuantity: product.trackQuantity ?? false,
-        stock: product.stock ?? undefined,
+        // Tracked when the product, or any of its variants, has stock set.
+        trackQuantity: product.variants?.length
+          ? product.variants.some((v) => v.stock !== null)
+          : product.stock !== null,
+        stock: product.stock,
         dailyCapacity: product.dailyCapacity ?? undefined,
         maxOrderQuantity: product.maxOrderQuantity ?? undefined,
         minOrderQuantity: product.minOrderQuantity ?? undefined,
@@ -128,7 +131,7 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
             originalPrice: v.originalPrice ? Number(v.originalPrice) : null,
             sku: v.sku || null,
             weight: v.weight ?? null,
-            stock: v.stock || 0,
+            stock: v.stock,
           })) || [],
       });
     }
@@ -137,14 +140,23 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
   const handlePlanLimit = usePlanLimitHandler(storePublicId);
   const { canDelete } = useStoreAccess(storePublicId);
 
-  const onSubmit = (values: CreateProductFormValues) => {
+  const onSubmit = ({ trackQuantity, ...values }: CreateProductFormValues) => {
+    // A product with variants keeps its stock on them.
+    const stock = stockToSave(
+      trackQuantity && !values.variants.length,
+      values.stock,
+    );
     const cleanedValues = {
       ...values,
       categoryIds: values.categoryIds ?? [],
       sku: values.sku && values.sku.trim() !== "" ? values.sku : undefined,
       // Sales take stock while the form is open: send it only if edited.
-      stock: values.stock === product?.stock ? undefined : values.stock,
-      variants: cleanProductVariants(values.variants, product?.variants),
+      stock: stock === product?.stock ? undefined : stock,
+      variants: cleanProductVariants(
+        values.variants,
+        trackQuantity,
+        product?.variants,
+      ),
     };
 
     updateProduct(

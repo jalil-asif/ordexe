@@ -57,7 +57,8 @@ export interface ProductVariant {
   originalPrice?: number | null;
   sku?: string;
   weight?: number | null;
-  stock: number;
+  /** Null when not tracked. */
+  stock: number | null;
   isActive: boolean;
   sortOrder: number;
 }
@@ -83,8 +84,8 @@ export interface Product {
   isVisible: boolean;
   isSoldOut: boolean;
   scheduledLaunchAt?: string | null;
-  trackQuantity: boolean;
-  stock: number;
+  /** Null when not tracked. A product with variants keeps stock on them. */
+  stock: number | null;
   dailyCapacity?: number | null;
   maxOrderQuantity?: number | null;
   minOrderQuantity?: number | null;

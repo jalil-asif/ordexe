@@ -10,7 +10,7 @@ import {
 import { useCreateProduct } from "@/hooks/use-products";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
-import { cleanProductVariants } from "@/lib/product-payload";
+import { cleanProductVariants, stockToSave } from "@/lib/product-payload";
 import { toast } from "sonner";
 import { ProductCreateHeader } from "./ProductCreateHeader";
 import { ProductBasicCard } from "./ProductBasicCard";
@@ -66,12 +66,14 @@ export function ProductCreateView({ storePublicId }: ProductCreateViewProps) {
     },
   });
 
-  const onSubmit = (values: CreateProductFormValues) => {
+  const onSubmit = ({ trackQuantity, ...values }: CreateProductFormValues) => {
     const cleanedValues = {
       ...values,
       categoryIds: values.categoryIds?.length ? values.categoryIds : undefined,
       sku: values.sku && values.sku.trim() !== "" ? values.sku : undefined,
-      variants: cleanProductVariants(values.variants),
+      // A product with variants keeps its stock on them.
+      stock: stockToSave(trackQuantity && !values.variants.length, values.stock),
+      variants: cleanProductVariants(values.variants, trackQuantity),
     };
 
     createProduct(

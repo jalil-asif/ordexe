@@ -198,7 +198,7 @@ export function CategoryProductsCard({
                         <span className="font-semibold text-foreground">
                           ${product.price}
                         </span>
-                        {product.stock !== undefined && (
+                        {typeof product.stock === "number" && (
                           <span className="ml-2">Stock: {product.stock}</span>
                         )}
                       </div>

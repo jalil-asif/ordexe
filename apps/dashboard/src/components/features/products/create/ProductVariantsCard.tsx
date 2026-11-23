@@ -47,7 +47,7 @@ export function ProductVariantsCard({
           originalPrice: undefined,
           sku: "",
           weight: undefined,
-          stock: 0,
+          stock: null,
         },
       ],
       { shouldValidate: true }
@@ -185,7 +185,7 @@ export function ProductVariantsCard({
                   </div>
 
                   <CollapsibleContent className="space-y-4 pt-3 border-t border-border/60 mt-2">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {/* SKU */}
                       <div className="space-y-1.5">
                         <Label className="text-xs font-semibold text-foreground">
@@ -225,25 +225,6 @@ export function ProductVariantsCard({
                         </div>
                       </div>
 
-                      {/* Stock */}
-                      <div className="space-y-1.5">
-                        <Label className="text-xs font-semibold text-foreground">
-                          Stock
-                        </Label>
-                        <Input
-                          type="number"
-                          min="0"
-                          placeholder="0"
-                          value={variant.stock ?? ""}
-                          onChange={(e) =>
-                            updateVariant(
-                              idx,
-                              "stock",
-                              e.target.value === "" ? 0 : parseInt(e.target.value, 10)
-                            )
-                          }
-                        />
-                      </div>
                     </div>
                   </CollapsibleContent>
                 </Collapsible>

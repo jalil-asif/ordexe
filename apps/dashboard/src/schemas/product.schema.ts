@@ -20,7 +20,7 @@ export const productVariantSchema = z.object({
   originalPrice: z.coerce.number().min(0).optional().nullable(),
   sku: z.string().optional().nullable(),
   weight: z.coerce.number().min(0).optional().nullable(),
-  stock: z.coerce.number().int().min(0).default(0),
+  stock: z.coerce.number().int().min(0).nullable().optional(),
 });
 
 export const createProductSchema = z.object({
@@ -48,9 +48,9 @@ export const createProductSchema = z.object({
   // null clears a saved value.
   scheduledLaunchAt: z.string().optional().nullable(),
 
-  // Inventory
+  // Inventory. The API keeps no flag: stock is null when not tracked.
   trackQuantity: z.boolean().default(false),
-  stock: z.coerce.number().int().min(0).optional(),
+  stock: z.coerce.number().int().min(0).nullable().optional(),
   dailyCapacity: z.coerce.number().int().min(1).optional().nullable(),
   maxOrderQuantity: z.coerce.number().int().min(1).optional().nullable(),
   // The storefront takes at most 20 of an item per order (the API's limit).
