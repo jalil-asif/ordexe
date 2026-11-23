@@ -7,7 +7,6 @@ import {
   createProductSchema,
   type CreateProductFormValues,
 } from "@/schemas/product.schema";
-import { PRODUCT_TYPE } from "@ordexe/shared/types/product";
 import { useCreateProduct } from "@/hooks/use-products";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
@@ -45,7 +44,6 @@ export function ProductCreateView({ storePublicId }: ProductCreateViewProps) {
     defaultValues: {
       name: "",
       description: "",
-      type: PRODUCT_TYPE.PHYSICAL,
       sku: "",
       weight: undefined,
       price: 0,

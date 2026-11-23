@@ -1,5 +1,4 @@
 import * as z from "zod";
-import { PRODUCT_TYPE } from "@ordexe/shared/types/product";
 
 export const productImageSchema = z.object({
   url: z.string().url("Must be a valid URL"),
@@ -27,15 +26,6 @@ export const productVariantSchema = z.object({
 export const createProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().optional(),
-  type: z
-    .enum([
-      PRODUCT_TYPE.PHYSICAL,
-      PRODUCT_TYPE.DIGITAL,
-      PRODUCT_TYPE.SUBSCRIPTION,
-      PRODUCT_TYPE.BOOKING,
-      PRODUCT_TYPE.OTHERS,
-    ])
-    .default(PRODUCT_TYPE.PHYSICAL),
   /** Category publicIds. */
   categoryIds: z.array(z.string()).optional(),
   sku: z.string().optional(),

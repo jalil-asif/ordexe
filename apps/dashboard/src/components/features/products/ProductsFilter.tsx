@@ -14,7 +14,7 @@ import { useCategories } from "@/hooks/use-categories";
 import { TagFilterList } from "@/components/features/tags/TagFilterList";
 import { TAG_TYPE } from "@ordexe/shared/types/tag";
 import { useProductFilterStore } from "@/store/use-product-filter-store";
-import { PRODUCT_TYPE, type ProductType, PRODUCT_VISIBILITY } from "@ordexe/shared/types/product";
+import { PRODUCT_VISIBILITY } from "@ordexe/shared/types/product";
 
 interface ProductsFilterProps {
   storePublicId: string;
@@ -55,11 +55,9 @@ export function ProductsFilter({ storePublicId }: ProductsFilterProps) {
   const {
     selectedCategories,
     selectedVisibility,
-    selectedTypes,
     selectedTags,
     setSelectedCategories,
     setSelectedVisibility,
-    setSelectedTypes,
     setSelectedTags,
     resetFilters,
   } = useProductFilterStore();
@@ -69,7 +67,6 @@ export function ProductsFilter({ storePublicId }: ProductsFilterProps) {
   const activeFilterCount =
     selectedCategories.length +
     selectedVisibility.length +
-    selectedTypes.length +
     selectedTags.length;
 
   const toggleItem = (
@@ -187,32 +184,6 @@ export function ProductsFilter({ storePublicId }: ProductsFilterProps) {
                 />
                 <span>Sold Out</span>
               </label>
-            </FilterSection>
-
-            {/* Product Type Section */}
-            <FilterSection title="Product Type" defaultOpen={true}>
-              {(
-                [
-                  { label: "Physical", val: PRODUCT_TYPE.PHYSICAL },
-                  { label: "Digital", val: PRODUCT_TYPE.DIGITAL },
-                  { label: "Subscription", val: PRODUCT_TYPE.SUBSCRIPTION },
-                  { label: "Booking", val: PRODUCT_TYPE.BOOKING },
-                  { label: "Others", val: PRODUCT_TYPE.OTHERS },
-                ] as { label: string; val: ProductType }[]
-              ).map((type) => (
-                <label
-                  key={type.val}
-                  className="flex items-center gap-3 py-1 cursor-pointer text-sm font-medium text-foreground/90 hover:text-foreground select-none"
-                >
-                  <Checkbox
-                    checked={selectedTypes.includes(type.val)}
-                    onCheckedChange={() =>
-                      toggleItem(selectedTypes, type.val, setSelectedTypes)
-                    }
-                  />
-                  <span>{type.label}</span>
-                </label>
-              ))}
             </FilterSection>
 
             {/* Tags Section */}

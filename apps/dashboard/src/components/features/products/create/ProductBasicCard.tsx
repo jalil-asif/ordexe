@@ -8,13 +8,8 @@ import type {
   FieldErrors,
 } from "react-hook-form";
 import type { CreateProductFormValues } from "@/schemas/product.schema";
-import { PRODUCT_TYPE, type ProductType } from "@ordexe/shared/types/product";
 import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@ordexe/ui/components/native-select";
 import { ProductCategorySelect } from "./ProductCategorySelect";
 
 interface ProductBasicCardProps {
@@ -24,19 +19,6 @@ interface ProductBasicCardProps {
   watch: UseFormWatch<CreateProductFormValues>;
   errors: FieldErrors<CreateProductFormValues>;
 }
-
-interface ProductTypeOption {
-  value: ProductType;
-  label: string;
-}
-
-const productTypes: ProductTypeOption[] = [
-  { value: PRODUCT_TYPE.PHYSICAL, label: "Physical" },
-  { value: PRODUCT_TYPE.DIGITAL, label: "Digital" },
-  { value: PRODUCT_TYPE.SUBSCRIPTION, label: "Subscription" },
-  { value: PRODUCT_TYPE.BOOKING, label: "Booking" },
-  { value: PRODUCT_TYPE.OTHERS, label: "Others" },
-];
 
 export function ProductBasicCard({
   storePublicId = "",
@@ -60,25 +42,6 @@ export function ProductBasicCard({
         {errors.name && (
           <p className="text-xs text-destructive font-medium">
             {errors.name.message}
-          </p>
-        )}
-      </div>
-
-      {/* Type */}
-      <div className="space-y-2">
-        <Label htmlFor="type" className="text-xs font-semibold text-foreground">
-          Type
-        </Label>
-        <NativeSelect id="type" {...register("type")} className="w-full">
-          {productTypes.map((type) => (
-            <NativeSelectOption key={type.value} value={type.value}>
-              {type.label}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-        {errors.type && (
-          <p className="text-xs text-destructive font-medium">
-            {errors.type.message}
           </p>
         )}
       </div>

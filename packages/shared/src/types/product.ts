@@ -9,22 +9,11 @@ export const PRODUCT_VISIBILITY = {
 export type ProductVisibility =
   (typeof PRODUCT_VISIBILITY)[keyof typeof PRODUCT_VISIBILITY];
 
-export const PRODUCT_TYPE = {
-  PHYSICAL: "physical",
-  DIGITAL: "digital",
-  SUBSCRIPTION: "subscription",
-  BOOKING: "booking",
-  OTHERS: "others",
-} as const;
-
-export type ProductType = (typeof PRODUCT_TYPE)[keyof typeof PRODUCT_TYPE];
-
 export interface ProductsQuery {
   search?: string;
   /** Category ids, comma-separated; "uncategorized" matches none. */
   categoryId?: string;
   visibility?: string;
-  type?: string;
   /** Tag publicIds, comma-separated. */
   tags?: string;
   /** "column:ASC" or "column:DESC". */
@@ -81,7 +70,6 @@ export interface Product {
   name: string;
   slug: string;
   description?: string | null;
-  type: ProductType;
   sku?: string | null;
   weight?: number | null;
   price: number;

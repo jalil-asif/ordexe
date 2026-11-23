@@ -8,7 +8,6 @@ import {
   createProductSchema,
   type CreateProductFormValues,
 } from "@/schemas/product.schema";
-import { PRODUCT_TYPE } from "@ordexe/shared/types/product";
 import {
   useProduct,
   useUpdateProduct,
@@ -69,7 +68,6 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
     defaultValues: {
       name: "",
       description: "",
-      type: PRODUCT_TYPE.PHYSICAL,
       categoryIds: [],
       sku: "",
       weight: undefined,
@@ -99,7 +97,6 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
       reset({
         name: product.name || "",
         description: product.description || "",
-        type: product.type || PRODUCT_TYPE.PHYSICAL,
         categoryIds: product.categories?.map((c) => c.publicId) ?? [],
         sku: product.sku || "",
         weight: product.weight ?? undefined,
