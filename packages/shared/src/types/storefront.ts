@@ -18,13 +18,6 @@ export const DELIVERY_OPTION_TYPE = {
 export type DeliveryOptionType =
   (typeof DELIVERY_OPTION_TYPE)[keyof typeof DELIVERY_OPTION_TYPE];
 
-export const CHECKOUT_FIELD_SECTION = {
-  CUSTOMER: "customer",
-  ITEMS: "items",
-  DELIVERY: "delivery",
-  CUSTOM: "custom",
-} as const;
-
 export const CHECKOUT_FIELD_TYPE = {
   TEXT: "text",
   PHONE: "phone",
@@ -168,7 +161,6 @@ export interface CheckoutField {
   id: number;
   publicId: string;
   storeId: number;
-  section: (typeof CHECKOUT_FIELD_SECTION)[keyof typeof CHECKOUT_FIELD_SECTION];
   fieldKey?: string;
   label: string;
   fieldType: (typeof CHECKOUT_FIELD_TYPE)[keyof typeof CHECKOUT_FIELD_TYPE];
