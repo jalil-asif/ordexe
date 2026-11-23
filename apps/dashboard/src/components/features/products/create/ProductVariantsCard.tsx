@@ -14,6 +14,7 @@ import {
 } from "@ordexe/ui/components/collapsible";
 import { toast } from "sonner";
 import { useStore } from "@/hooks/use-stores";
+import { ImageDropzone } from "@/components/common/ImageDropzone";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 interface ProductVariantsCardProps {
@@ -48,6 +49,7 @@ export function ProductVariantsCard({
           sku: "",
           weight: undefined,
           stock: null,
+          image: null,
         },
       ],
       { shouldValidate: true }
@@ -58,6 +60,16 @@ export function ProductVariantsCard({
     const updated = [...variants];
     updated[index] = { ...updated[index], [field]: val };
     setValue("variants", updated, { shouldValidate: true });
+  };
+
+  // An upload ends later: take the variants as they are by then.
+  const setVariantImage = (index: number, url: string) => {
+    const current = watch("variants") || [];
+    setValue(
+      "variants",
+      current.map((v, i) => (i === index ? { ...v, image: url || null } : v)),
+      { shouldValidate: true }
+    );
   };
 
   const removeVariant = (index: number) => {
@@ -114,6 +126,15 @@ export function ProductVariantsCard({
                     onChange={(e) => updateVariant(idx, "name", e.target.value)}
                   />
                 </div>
+
+                {/* One image; the storefront shows it when this variant is chosen. */}
+                <ImageDropzone
+                  storePublicId={storePublicId}
+                  folder="products"
+                  caption="Variant image"
+                  value={variant.image}
+                  onChange={(url) => setVariantImage(idx, url)}
+                />
 
                 {/* Price & Original Price Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

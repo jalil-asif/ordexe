@@ -59,6 +59,8 @@ export interface ProductVariant {
   weight?: number | null;
   /** Null when not tracked. */
   stock: number | null;
+  /** Its one image's URL. Detail only. */
+  image?: string | null;
   isActive: boolean;
   sortOrder: number;
 }

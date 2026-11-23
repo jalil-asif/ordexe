@@ -10,7 +10,7 @@ import type {
 import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
 import { Textarea } from "@ordexe/ui/components/textarea";
-import { CategoryImageDropzone } from "./CategoryImageDropzone";
+import { ImageDropzone } from "@/components/common/ImageDropzone";
 import type { CategoryFormValues } from "./CategoryFormView";
 
 interface CategoryBasicCardProps {
@@ -77,9 +77,11 @@ export function CategoryBasicCard({
 
       {/* Category Image Dropzone */}
       <div className="pt-1">
-        <CategoryImageDropzone
+        <ImageDropzone
           storePublicId={storePublicId}
+          folder="categories"
           label="Image"
+          caption="Category thumbnail"
           value={imageValue}
           onChange={(url) => setValue("image", url, { shouldDirty: true })}
         />

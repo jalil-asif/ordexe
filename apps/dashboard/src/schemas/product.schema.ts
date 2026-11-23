@@ -21,6 +21,7 @@ export const productVariantSchema = z.object({
   sku: z.string().optional().nullable(),
   weight: z.coerce.number().min(0).optional().nullable(),
   stock: z.coerce.number().int().min(0).nullable().optional(),
+  image: z.string().nullable().optional(),
 });
 
 export const createProductSchema = z.object({

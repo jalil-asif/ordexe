@@ -132,6 +132,7 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
             sku: v.sku || null,
             weight: v.weight ?? null,
             stock: v.stock,
+            image: v.image ?? null,
           })) || [],
       });
     }

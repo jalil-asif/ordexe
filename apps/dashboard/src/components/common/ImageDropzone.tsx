@@ -15,23 +15,33 @@ import { Label } from "@ordexe/ui/components/label";
 import { Button } from "@ordexe/ui/components/button";
 import { useImageUpload } from "@/hooks/use-media";
 
-interface CategoryImageDropzoneProps {
+interface ImageDropzoneProps {
   storePublicId: string;
+  /** The storage folder uploads go to, e.g. "categories". */
+  folder: string;
   label?: string;
-  value: string | undefined;
+  /** What the image is, shown under its file name. */
+  caption: string;
+  value: string | null | undefined;
+  /** "" when the image is removed. */
   onChange: (url: string) => void;
   className?: string;
 }
 
-export function CategoryImageDropzone({
+/** One image: upload, replace or remove it. */
+export function ImageDropzone({
   storePublicId,
+  folder,
   label = "Image",
+  caption,
   value,
   onChange,
   className,
-}: CategoryImageDropzoneProps) {
-  const { upload, uploadingFiles, isUploading } =
-    useImageUpload(storePublicId, "categories");
+}: ImageDropzoneProps) {
+  const { upload, uploadingFiles, isUploading } = useImageUpload(
+    storePublicId,
+    folder,
+  );
 
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
@@ -115,7 +125,7 @@ export function CategoryImageDropzone({
             <div className="size-14 rounded-lg overflow-hidden border border-border bg-background shrink-0">
               <img
                 src={value}
-                alt="Category thumbnail"
+                alt={caption}
                 className="size-full object-cover"
               />
             </div>
@@ -124,7 +134,7 @@ export function CategoryImageDropzone({
                 {value.split("/").pop() || "Uploaded image"}
               </p>
               <p className="text-[11px] text-muted-foreground mt-0.5">
-                Category thumbnail
+                {caption}
               </p>
             </div>
           </div>

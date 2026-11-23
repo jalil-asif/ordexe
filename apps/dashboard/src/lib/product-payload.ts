@@ -14,7 +14,7 @@ export function stockToSave(tracked: boolean, stock: number | null | undefined) 
  * SKUs) before sending. A saved variant keeps its `id`, or the API deletes and
  * re-creates it. Its stock (null when not `tracked`) is sent only when it
  * differs from `saved` (the variants the form opened with): sales take stock
- * while the form is open.
+ * while the form is open. Its image too, null or "" removing it.
  */
 export function cleanProductVariants(
   variants: FormVariant[] | undefined,
@@ -22,15 +22,15 @@ export function cleanProductVariants(
   saved: ProductVariant[] = [],
 ) {
   return (variants ?? []).map((variant, index) => {
+    const before = saved.find((v) => v.publicId === variant.id);
     const stock = stockToSave(tracked, variant.stock);
+    const image = variant.image || null;
     return {
       id: variant.id,
       name: variant.name,
       price: variant.price,
-      stock:
-        stock === saved.find((v) => v.publicId === variant.id)?.stock
-          ? undefined
-          : stock,
+      stock: stock === before?.stock ? undefined : stock,
+      image: image === (before?.image ?? null) ? undefined : image,
       originalPrice: variant.originalPrice ?? undefined,
       weight: variant.weight ?? undefined,
       sku: variant.sku?.trim() ? variant.sku : undefined,
