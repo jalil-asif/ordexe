@@ -23,7 +23,7 @@ import { StorefrontMenuBar } from "./StorefrontMenuBar";
 import { useStoreCartTotalItems } from "@/store/use-cart-store";
 import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
-import Image from "next/image";
+import { MediaImage } from "@ordexe/ui/components/media-image";
 import { StoreAppearance, StoreMenu } from "@ordexe/shared/types/storefront";
 import { getBrandColor } from "@ordexe/shared/lib/format";
 import {
@@ -194,7 +194,7 @@ export function StorefrontHeader({
                 style={{ backgroundColor: brandColor }}
               >
                 {store.storeLogo ? (
-                  <Image
+                  <MediaImage
                     src={store.storeLogo}
                     alt={store.name}
                     width={48}

@@ -13,7 +13,7 @@ import {
   useStoreCartItems,
   useStoreCartTotalPrice,
 } from "@/store/use-cart-store";
-import Image from "next/image";
+import { MediaImage } from "@ordexe/ui/components/media-image";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import type { PublicLandingData } from "@ordexe/shared/types/storefront";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
@@ -84,7 +84,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
                 <div className="flex items-center gap-3.5 min-w-0 flex-1">
                   <div className="size-16 sm:size-20 rounded-lg shadow overflow-hidden shrink-0">
                     {item.image ? (
-                      <Image
+                      <MediaImage
                         src={item.image}
                         alt={item.name}
                         width={100}

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage } from "@ordexe/ui/components/media-image";
 
 interface ProductImageGalleryProps {
   productName: string;
@@ -23,7 +23,7 @@ export function ProductImageGallery({
     <div className="space-y-4">
       <div className="aspect-square w-full rounded-2xl bg-subtle/40 border border-border flex items-center justify-center overflow-hidden relative shadow-2xs">
         {activeImageUrl ? (
-          <Image
+          <MediaImage
             src={activeImageUrl}
             alt={productName}
             fill
@@ -53,7 +53,7 @@ export function ProductImageGallery({
                   opacity: isSelected ? 1 : 0.6,
                 }}
               >
-                <Image
+                <MediaImage
                   src={imgUrl}
                   alt={`${productName} thumbnail ${idx + 1}`}
                   fill

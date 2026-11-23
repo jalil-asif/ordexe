@@ -37,7 +37,7 @@ import {
   type OrderStatus,
   type OrderItem,
 } from "@ordexe/shared/types/order";
-import Image from "next/image";
+import { MediaImage } from "@ordexe/ui/components/media-image";
 import { toast } from "sonner";
 import { whatsAppLink } from "@ordexe/shared/lib/whatsapp";
 
@@ -202,7 +202,7 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
                   >
                     <div className="flex gap-4 flex-1 min-w-0">
                       {item.productImage ? (
-                        <Image
+                        <MediaImage
                           src={item.productImage}
                           width={40}
                           height={40}

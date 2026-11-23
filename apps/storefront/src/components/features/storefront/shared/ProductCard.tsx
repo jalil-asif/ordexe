@@ -11,7 +11,7 @@ import {
   type StorefrontProduct,
   type StorefrontProductVariant,
 } from "@ordexe/shared/types/storefront";
-import Image from "next/image";
+import { MediaImage } from "@ordexe/ui/components/media-image";
 import Link from "next/link";
 import { formatMoney, getBrandColor } from "@ordexe/shared/lib/format";
 import { DEFAULT_BRAND_COLOR, SUCCESS_COLOR } from "@ordexe/shared/lib/constants";
@@ -102,7 +102,7 @@ export function ProductCard({
           {/* Thumbnail */}
           <div className="size-25 sm:size-30 rounded-xl bg-subtle overflow-hidden shrink-0 flex items-center justify-center border border-border relative">
             {firstImage ? (
-              <Image
+              <MediaImage
                 src={firstImage}
                 alt={product.name}
                 fill
@@ -179,7 +179,7 @@ export function ProductCard({
       {/* Image Header */}
       <div className="aspect-square w-full bg-subtle rounded-2xl overflow-hidden relative flex items-center justify-center ">
         {firstImage ? (
-          <Image
+          <MediaImage
             src={firstImage}
             alt={product.name}
             fill
