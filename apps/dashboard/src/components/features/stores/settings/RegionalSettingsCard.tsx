@@ -60,33 +60,27 @@ export function RegionalSettingsCard() {
             <FieldContent>
               <Controller
                 control={control}
-                name="meta.city"
+                name="city"
                 render={({ field }) => (
                   <CityCombobox
                     value={field.value || ""}
                     onChange={(location) => {
-                      if (location) {
-                        field.onChange(location.city || location.label);
-                        setValue("timezone", location.timezone, {
-                          shouldDirty: true,
-                        });
-                        setValue("meta.country", location.country, {
-                          shouldDirty: true,
-                        });
-                        // Allow currency to update separately per user request, but seed it if they change city
-                        setValue("currency", location.currency, {
-                          shouldDirty: true,
-                        });
-                      } else {
-                        field.onChange("");
-                      }
+                      if (!location) return;
+                      field.onChange(location.city);
+                      setValue("countryCode", location.countryCode, {
+                        shouldDirty: true,
+                      });
+                      // Seeds the currency; it stays changeable on its own.
+                      setValue("currency", location.currency, {
+                        shouldDirty: true,
+                      });
                     }}
-                    error={getFieldState("meta.city").error?.message}
+                    error={getFieldState("city").error?.message}
                   />
                 )}
               />
             </FieldContent>
-            <FieldError errors={[getFieldState("meta.city").error]} />
+            <FieldError errors={[getFieldState("city").error]} />
           </Field>
 
           <Field>

@@ -52,6 +52,9 @@ export interface UpdateStorePayload {
   category?: string;
   storeLogo?: string;
   profileImage?: string;
+  /** Together: the API sets the time zone and country from them. */
+  city?: string;
+  countryCode?: string;
 
   meta?: StoreMeta;
 }

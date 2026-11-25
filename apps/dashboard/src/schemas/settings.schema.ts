@@ -10,11 +10,11 @@ export const settingsSchema = z.object({
   slug: storeSlugSchema,
   category: z.string().optional(),
   currency: z.string().optional(),
-  timezone: z.string().optional(),
+  city: z.string().optional(),
+  // Set only when a city is picked; the API then sets the time zone and country.
+  countryCode: z.string().optional(),
   meta: z
     .object({
-      country: z.string().nullable().optional(),
-      city: z.string().nullable().optional(),
       communities: z
         .object({
           whatsapp: z.string().optional(),
