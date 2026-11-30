@@ -94,6 +94,20 @@ export const placeCheckoutOrder = (
     PUBLIC_REQUEST,
   );
 
+/**
+ * A bag the store couldn't take: its plan's orders for the month are used
+ * up. The merchant sees how many and their value; the server prices them.
+ */
+export const recordMissedOrder = (
+  storeSlug: string,
+  items: { productId: string; variantId?: string; quantity: number }[],
+) =>
+  api.post<void>(
+    `/s/${encodeURIComponent(storeSlug)}/missed-orders`,
+    { items },
+    PUBLIC_REQUEST,
+  );
+
 export const getPublicDeliveryOptions = (storeSlug: string) =>
   api.get<DeliveryOption[]>(`/s/${encodeURIComponent(storeSlug)}/delivery-options`, PUBLIC_REQUEST);
 

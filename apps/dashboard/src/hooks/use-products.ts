@@ -15,6 +15,7 @@ import {
 } from "@/services/product.service";
 import type { Product, ProductsQuery } from "@ordexe/shared/types/product";
 import type { ApiError } from "@ordexe/shared/lib/https";
+import { billingKeys } from "./use-billing";
 
 export const productsQueryKey = (storePublicId: string, query?: ProductsQuery) =>
   query !== undefined
@@ -95,6 +96,8 @@ export function useCreateProduct(
       queryClient.invalidateQueries({
         queryKey: productsQueryKey(variables.storePublicId),
       });
+      // The plan's photo count changed.
+      queryClient.invalidateQueries({ queryKey: billingKeys.entitlements(variables.storePublicId) });
       options?.onSuccess?.(...args);
     },
   });
@@ -144,6 +147,8 @@ export function useUpdateProduct(
           queryKey: productQueryKey(variables.storePublicId, variables.productPublicId),
         });
       }
+      // The plan's photo count changed.
+      queryClient.invalidateQueries({ queryKey: billingKeys.entitlements(variables.storePublicId) });
       options?.onSuccess?.(...args);
     },
   });
@@ -172,6 +177,8 @@ export function useDeleteProduct(
         queryKey: productsQueryKey(variables.storePublicId),
         predicate: (query) => query.queryKey[3] !== variables.productPublicId,
       });
+      // The plan's photo count changed.
+      queryClient.invalidateQueries({ queryKey: billingKeys.entitlements(variables.storePublicId) });
       options?.onSuccess?.(...args);
     },
   });

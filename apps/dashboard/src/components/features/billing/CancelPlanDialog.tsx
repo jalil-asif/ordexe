@@ -15,6 +15,7 @@ import {
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useCancellation, useCancelPlan } from "@/hooks/use-billing";
 import { toastMutationError } from "@/lib/mutation-errors";
+import { DowngradeChanges } from "./DowngradeChanges";
 
 interface CancelPlanDialogProps {
   storePublicId: string;
@@ -62,6 +63,12 @@ export function CancelPlanDialog({ storePublicId, planName, open, onClose }: Can
               <strong>{moment(ready.endsAt).format("D MMM YYYY, h:mm A")}</strong>,
               the end of what you paid for. Nothing is credited back.
             </p>
+            <DowngradeChanges
+              storePublicId={storePublicId}
+              pauses={ready.pauses}
+              when="then"
+              className="text-destructive"
+            />
             <p className="text-muted-foreground">
               Until then you can undo this with &quot;Keep my plan&quot;. To
               switch to Basic now and get your unused months back as wallet
