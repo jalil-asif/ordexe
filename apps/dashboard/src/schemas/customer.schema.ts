@@ -1,9 +1,10 @@
 import { z } from "zod";
-import { optionalPhoneSchema } from "@ordexe/shared/schemas/phone.schema";
+import { phoneSchema } from "@ordexe/shared/schemas/phone.schema";
 
 export const customerFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  phone: optionalPhoneSchema,
+  // One phone number is one customer.
+  phone: phoneSchema,
   email: z.string().email("Invalid email address").optional().or(z.literal("")),
   tags: z.array(z.string()).optional(),
   isWholesale: z.boolean().optional(),

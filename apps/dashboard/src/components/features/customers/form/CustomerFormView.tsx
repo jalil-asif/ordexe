@@ -6,6 +6,7 @@ import { Controller, useForm, type Resolver } from "react-hook-form";
 import { PhoneInput } from "@ordexe/ui/components/phone-input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { ApiError } from "@ordexe/shared/lib/https";
 import { useCreateCustomer, useUpdateCustomer } from "@/hooks/use-customers";
 import {
   customerFormSchema,
@@ -50,6 +51,7 @@ export function CustomerFormView({
     reset,
     watch,
     setValue,
+    setError,
     formState: { errors },
   } = useForm<CustomerFormValues>({
     resolver: zodResolver(customerFormSchema) as Resolver<CustomerFormValues>,
@@ -77,9 +79,18 @@ export function CustomerFormView({
   }, [initialData, reset]);
 
   const onSubmit = (data: CustomerFormValues) => {
+    // Another customer has the phone: said on the field, not in a toast.
+    const showError = (err: Error, fallback: string) => {
+      if (err instanceof ApiError && err.fields?.phone) {
+        setError("phone", { message: err.fields.phone });
+        return;
+      }
+      toast.error(err.message || fallback);
+    };
+
     const payload = {
       name: data.name,
-      phone: data.phone || undefined,
+      phone: data.phone,
       email: data.email || undefined,
       tags: data.tags,
       isWholesale: data.isWholesale,
@@ -92,8 +103,7 @@ export function CustomerFormView({
           toast.success("Customer updated");
           router.push(`/admin/stores/${storePublicId}/customers/${initialData?.publicId}`);
         },
-        onError: (err) =>
-          toast.error(err.message || "Failed to update customer"),
+        onError: (err) => showError(err, "Failed to update customer"),
       });
     } else {
       createCustomer(payload, {
@@ -101,8 +111,7 @@ export function CustomerFormView({
           toast.success("Customer Created");
           router.push(`/admin/stores/${storePublicId}/customers`);
         },
-        onError: (err) =>
-          toast.error(err.message || "Failed to create customer"),
+        onError: (err) => showError(err, "Failed to create customer"),
       });
     }
   };
@@ -160,7 +169,7 @@ export function CustomerFormView({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Phone</Label>
+                <Label>Phone *</Label>
                 <Controller
                   control={control}
                   name="phone"
