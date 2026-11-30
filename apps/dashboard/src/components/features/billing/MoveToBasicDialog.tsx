@@ -14,7 +14,7 @@ import {
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useMoveToBasic, useMoveToBasicPreview } from "@/hooks/use-billing";
 import { toastMutationError } from "@/lib/mutation-errors";
-import { describePauses } from "@/lib/subscription";
+import { DowngradeChanges } from "./DowngradeChanges";
 import { formatMoney } from "@ordexe/shared/lib/format";
 
 interface MoveToBasicDialogProps {
@@ -63,7 +63,12 @@ export function MoveToBasicDialog({ storePublicId, planName, open, onClose }: Mo
                 ? `${formatMoney(ready.credit)} for the unused months goes to your wallet. It pays future invoices and can't be withdrawn as cash.`
                 : "No credit is due: the current month counts as used."}
             </p>
-            <p className="text-destructive">{describePauses(ready.pauses, "right away")}</p>
+            <DowngradeChanges
+              storePublicId={storePublicId}
+              pauses={ready.pauses}
+              when="right away"
+              className="text-destructive"
+            />
             <p className="text-muted-foreground">
               To keep {planName} until the end of what you paid for instead, use
               &quot;Cancel plan&quot; above.

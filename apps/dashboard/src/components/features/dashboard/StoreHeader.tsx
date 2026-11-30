@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { ExternalLink, Plus } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
 import { Button } from "@ordexe/ui/components/button";
 import { Badge } from "@ordexe/ui/components/badge";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@ordexe/ui/components/avatar";
 import { getBrandColor } from "@ordexe/shared/lib/format";
+import { CreateOrderButton } from "@/components/features/orders/CreateOrderButton";
 import {
   getStorefrontDisplayAddress,
   getStorefrontUrl,
@@ -100,12 +100,7 @@ export function StoreHeader({ storePublicId }: StoreHeaderProps) {
             </a>
           </Button>
         )}
-        <Button asChild className="gap-2">
-          <Link href={`/admin/stores/${storePublicId}/orders/new`}>
-            <Plus className="size-4" />
-            <span>Create order</span>
-          </Link>
-        </Button>
+        <CreateOrderButton storePublicId={storePublicId} className="gap-2" />
       </div>
     </div>
   );

@@ -4,23 +4,28 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import moment from "moment";
 import { toast } from "sonner";
-import { CalendarClock, CirclePause, Trash2 } from "lucide-react";
+import { CalendarClock, CirclePause, ShoppingBag, Trash2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@ordexe/ui/components/alert";
 import { Button } from "@ordexe/ui/components/button";
-import { useStoreEntitlements } from "@/hooks/use-billing";
+import { useOrderLimit, useStoreEntitlements } from "@/hooks/use-billing";
 import { useStoreAccess } from "@/hooks/use-store-access";
 import { useAuth } from "@/hooks/use-auth";
 import { useMakeStoreLive, useStore, useStoreDeletionActions } from "@/hooks/use-stores";
 import { toastMutationError } from "@/lib/mutation-errors";
+import { formatMoney, formatNumber } from "@ordexe/shared/lib/format";
 import {
   daysLeft as daysUntil,
-  describePauses,
+  ordersFullMessage,
   RENEWAL_DAYS,
   URGENT_DAYS,
 } from "@/lib/subscription";
+import { DowngradeChanges } from "./DowngradeChanges";
 import type { UserStore } from "@/types/user";
 
-/** Shown on every page of a store: deletion, pause or plan-ending notice, in that order. */
+/**
+ * Shown on every page of a store: deletion, pause or plan-ending notice, in
+ * that order, then the order cap's while the store isn't paused.
+ */
 export function StoreBanners() {
   const { storeId } = useParams<{ storeId: string }>();
   const { store } = useStore(storeId);
@@ -29,7 +34,55 @@ export function StoreBanners() {
   if (!store) return null;
   if (store.deleteAt) return <DeletionBanner storePublicId={storeId} deleteAt={store.deleteAt} />;
   if (userStore?.pausedAt || userStore?.pausesOn) return <PauseBanner store={userStore} />;
-  return <RenewalBanner storePublicId={storeId} />;
+  return (
+    <>
+      <RenewalBanner storePublicId={storeId} />
+      <OrderLimitBanner storePublicId={storeId} currency={store.meta?.currency} />
+    </>
+  );
+}
+
+/** From 80% of the plan's monthly orders: at 100% the storefront stops taking them. */
+function OrderLimitBanner({ storePublicId, currency }: { storePublicId: string; currency?: string }) {
+  const { isOwner } = useStoreAccess(storePublicId);
+  const orders = useOrderLimit(storePublicId);
+  if (!orders || orders.current < orders.limit * 0.8) return null;
+
+  const { full, missed } = orders;
+  const limit = formatNumber(orders.limit);
+  // What the pause has cost so far: shoppers who reached checkout since.
+  const turnedAway =
+    missed && missed.count > 0
+      ? `${formatNumber(missed.count)} shopper${missed.count === 1 ? "" : "s"} tried to order ${formatMoney(missed.value, currency)} since then`
+      : null;
+  const title = !full
+    ? `${formatNumber(orders.current)} of ${limit} orders used this month`
+    : turnedAway
+      ? `New orders are paused: ${turnedAway}`
+      : "New orders are paused";
+  const message = full
+    ? ordersFullMessage(orders.limit, orders.resetsOn)
+    : `At ${limit}, new orders, from the storefront or the dashboard, are paused until ${moment(orders.resetsOn).format("D MMM YYYY")}.`;
+
+  return (
+    <Alert variant={full ? "destructive" : "warning"} className="mb-6 print:hidden">
+      <ShoppingBag />
+      <AlertTitle>{title}</AlertTitle>
+      <AlertDescription>
+        <p>
+          {message}
+          {isOwner
+            ? ` Upgrade for unlimited orders${turnedAway ? ", so shoppers can check out again" : ""}.`
+            : " Ask the store owner to upgrade for unlimited orders."}
+        </p>
+        {isOwner && (
+          <Button size="sm" className="mt-3" asChild>
+            <Link href={`/admin/stores/${storePublicId}/settings/billing`}>Upgrade</Link>
+          </Button>
+        )}
+      </AlertDescription>
+    </Alert>
+  );
 }
 
 function PauseBanner({ store }: { store: UserStore }) {
@@ -144,10 +197,8 @@ function RenewalBanner({ storePublicId }: { storePublicId: string }) {
         Your {plan.name} plan ends {when}, on {endsAt.format("D MMM YYYY, h:mm A")}
       </AlertTitle>
       <AlertDescription>
-        <p>
-          {message}
-          {` ${describePauses(plan.pauses, "then")}`}
-        </p>
+        <p>{message}</p>
+        <DowngradeChanges storePublicId={storePublicId} pauses={plan.pauses} when="then" className="mt-1" />
         {isOwner && (
           <Button size="sm" className="mt-3" asChild>
             <Link href={`/admin/stores/${storePublicId}/settings/billing`}>

@@ -30,6 +30,7 @@ import {
   clearCheckoutDraft,
 } from "@/lib/remembered-customer";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { OrdersPaused } from "./OrdersPaused";
 import {
   CheckoutForm,
   CheckoutSkeleton,
@@ -73,6 +74,8 @@ export function CheckoutClient({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [isSuccessRedirecting, setIsSuccessRedirecting] = useState(false);
+  // Set when the store's orders ran out while the shopper was filling the form.
+  const [ordersPaused, setOrdersPaused] = useState(false);
 
   const items = useStoreCartItems(storeSlug);
   const cartHydrated = useCartHydrated();
@@ -114,12 +117,9 @@ export function CheckoutClient({
       router.push(sp(`/orders/${data.order?.publicId}/send`));
     },
     onError: (err) => {
-      // The store hit its plan's monthly order cap; the API message is
-      // written for merchants, so shoppers get a neutral one.
+      // The store's orders ran out while the shopper filled the form.
       if (err instanceof ApiError && err.code === PLAN_LIMIT_REACHED) {
-        toast.error("This store can't accept new orders right now", {
-          description: "Please contact the store directly to place your order.",
-        });
+        setOrdersPaused(true);
         return;
       }
       toast.error(err.message || "Failed to place checkout order");
@@ -212,6 +212,21 @@ export function CheckoutClient({
           </Button>
         </div>
       </div>
+    );
+  }
+
+  // The store's orders for the month are used up: ordering is paused, and
+  // the bag waits on this device (shoppers aren't told about plans).
+  if (store?.acceptingOrders === false || ordersPaused) {
+    return (
+      <OrdersPaused
+        storeSlug={storeSlug}
+        storeName={store?.name}
+        items={displayItems}
+        brandColor={brandColor}
+        storeHref={sp()}
+        cartHref={sp(`/cart`)}
+      />
     );
   }
 

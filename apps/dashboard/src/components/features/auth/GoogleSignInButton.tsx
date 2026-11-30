@@ -106,7 +106,7 @@ export default function GoogleSignInButton({
 
         setAuthUser(user);
 
-        const hasNoStores = isNew || !user.stores || user.stores.length === 0;
+        const hasNoStores = isNew || (!user.stores?.length && !user.suspendedStores?.length);
         const callbackUrl = searchParams.get("callbackUrl");
 
         const destination = getSafeCallbackUrl(callbackUrl, "");

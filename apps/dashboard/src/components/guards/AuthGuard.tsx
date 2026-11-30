@@ -33,8 +33,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       const params = searchParams.toString();
       void signOut(queryClient, params ? `${pathname}?${params}` : pathname);
     } else if (!isLoading && isAuthenticated && user) {
-      // A user with no stores must onboard, unless they are opening an invitation
-      const hasNoStores = !user.stores || user.stores.length === 0;
+      // A user with no stores must onboard, unless they are opening an
+      // invitation; one paused in a store sees it on the stores page.
+      const hasNoStores = !user.stores?.length && !user.suspendedStores?.length;
 
       if (hasNoStores && !isStorelessRoute(pathname)) {
         router.replace("/onboarding");
@@ -69,7 +70,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   }
 
   // Prevent flash of protected content while redirecting to onboarding
-  const hasNoStores = !user?.stores || user.stores.length === 0;
+  const hasNoStores = !user?.stores?.length && !user?.suspendedStores?.length;
   if (hasNoStores && !isStorelessRoute(pathname)) {
     return <FullPageLoader />;
   }

@@ -13,7 +13,12 @@ import type {
   StorePayment,
   StoreWallet,
 } from "@/types/billing";
-import type { BillingCycle, SubscriptionPlanKey } from "@/types/subscription";
+import type {
+  BillingCycle,
+  SubscriptionFeatureConfig,
+  SubscriptionFeatureKey,
+  SubscriptionPlanKey,
+} from "@/types/subscription";
 import type { Paginated } from "@ordexe/shared/types/pagination";
 
 export interface PlanChoicePayload {
@@ -22,6 +27,18 @@ export interface PlanChoicePayload {
 }
 
 const billing = (storePublicId: string) => `/stores/${storePublicId}/billing`;
+
+/** A plan as `GET /billing/plans` sends it: prices are decimal strings. */
+export interface ApiPlan {
+  key: SubscriptionPlanKey;
+  name: string;
+  prices: { billingCycle: BillingCycle; unitPrice: string | null }[];
+  features: Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>;
+}
+
+/** The public plan catalog, with the prices and limits the API enforces. */
+export const getPlans = () =>
+  api.get<{ data: ApiPlan[] }>("/billing/plans").then(({ data }) => data);
 
 export const getStoreBilling = (storePublicId: string) =>
   api.get<StoreBilling>(`${billing(storePublicId)}/subscription`);

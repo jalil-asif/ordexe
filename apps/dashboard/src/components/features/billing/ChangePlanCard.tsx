@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent } from "@ordexe/ui/components/card";
 import { BillingCycleToggle } from "@/components/features/landing/BillingCycleToggle";
-import { SUBSCRIPTION_PLANS } from "@/data/subscription-plans";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
+import { usePlans } from "@/hooks/use-plans";
 import {
   BILLING_PERIODS,
   formatCurrency,
@@ -17,8 +18,6 @@ import type { StoreBilling } from "@/types/billing";
 import type { BillingCycle, SubscriptionPlan } from "@/types/subscription";
 import { MoveToBasicDialog } from "./MoveToBasicDialog";
 import { PlanChangeDialog } from "./PlanChangeDialog";
-
-const MAX_YEARLY_SAVINGS = getMaxYearlySavingsPercent(SUBSCRIPTION_PLANS);
 
 const CYCLE_UNITS: Record<BillingCycle, string> = {
   monthly: `month (${BILLING_PERIODS.monthly})`,
@@ -43,6 +42,7 @@ export function ChangePlanCard({ storePublicId, billing, lockedReason }: ChangeP
   );
   const [choice, setChoice] = useState<PlanChoicePayload | null>(null);
   const [movingToBasic, setMovingToBasic] = useState(false);
+  const plans = usePlans();
 
   return (
     <Card>
@@ -58,13 +58,14 @@ export function ChangePlanCard({ storePublicId, billing, lockedReason }: ChangeP
           <BillingCycleToggle
             value={cycle}
             onChange={setCycle}
-            yearlySavingsPercent={MAX_YEARLY_SAVINGS}
+            yearlySavingsPercent={getMaxYearlySavingsPercent(plans ?? [])}
             className="self-start sm:self-auto shrink-0"
           />
         </div>
 
+        {!plans && <Skeleton className="h-48 rounded-xl" />}
         <ul className="divide-y divide-border">
-          {SUBSCRIPTION_PLANS.map((plan) => (
+          {plans?.map((plan) => (
             <PlanRow
               key={plan.key}
               plan={plan}

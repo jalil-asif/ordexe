@@ -11,6 +11,7 @@ import {
   type Order,
 } from "@ordexe/shared/types/order";
 import { DELIVERY_OPTION_TYPE, type DeliveryOption } from "@ordexe/shared/types/storefront";
+import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import {
   CheckoutForm,
   type CheckoutFormValues,
@@ -74,6 +75,7 @@ export function AdminOrderForm({
   );
 
   const createOrder = useCreateAdminOrder(storePublicId);
+  const handlePlanLimit = usePlanLimitHandler(storePublicId);
   const updateOrder = useUpdateAdminOrder(storePublicId, initialOrder?.publicId ?? "");
 
   const addItem = (selected: SelectedProductItem) => {
@@ -124,6 +126,8 @@ export function AdminOrderForm({
           router.push(`/admin/stores/${storePublicId}/orders`);
         },
         onError: (err) => {
+          // The month's orders ran out while the form was open.
+          if (handlePlanLimit(err)) return;
           toast.error(err.message || "Failed to create order");
         },
       });

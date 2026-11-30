@@ -3,15 +3,18 @@
 import Link from "next/link";
 import { Store as StoreIcon, Plus } from "lucide-react";
 import { useStores } from "@/hooks/use-stores";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@ordexe/ui/components/button";
 import { Card } from "@ordexe/ui/components/card";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { StoreListHeader } from "./StoreListHeader";
 import { StoreCard } from "./StoreCard";
+import { SuspendedStoreCard } from "./SuspendedStoreCard";
 import { ReceivedInvitationsList } from "@/components/features/invitations/ReceivedInvitationsList";
 
 export function StoreList() {
   const { stores, isLoading, isError } = useStores();
+  const suspended = useAuth().user?.suspendedStores ?? [];
 
   return (
     <div className="flex flex-col font-sans">
@@ -83,10 +86,19 @@ export function StoreList() {
             )}
 
             {/* Store cards list */}
-            {!isError && stores.length && (
+            {!isError && stores.length > 0 && (
               <div className="flex flex-col gap-4 max-w-2xl mx-auto w-full mt-12">
                 {stores.map((store) => (
                   <StoreCard key={store.id} store={store} />
+                ))}
+              </div>
+            )}
+
+            {/* Stores the user is paused in by their plan's seats */}
+            {suspended.length > 0 && (
+              <div className="flex flex-col gap-4 max-w-2xl mx-auto w-full">
+                {suspended.map((store) => (
+                  <SuspendedStoreCard key={store.publicId} store={store} />
                 ))}
               </div>
             )}

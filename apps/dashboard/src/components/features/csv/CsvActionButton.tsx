@@ -2,10 +2,10 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Download, History, Lock, Upload } from "lucide-react";
+import { Download, History, Upload } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 import { useFeatureEnabled } from "@/hooks/use-billing";
-import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
+import { PlanLockedButton } from "@/components/features/billing/PlanLockedButton";
 import { useStoreMemberRole } from "@/hooks/use-team";
 import { cn } from "@ordexe/ui/lib/utils";
 import { STORE_ROLE } from "@/types/team";
@@ -37,7 +37,6 @@ export function CsvActionButton({
   className,
 }: CsvActionButtonProps) {
   const { data: membership } = useStoreMemberRole(storePublicId);
-  const showUpgrade = useUpgradePrompt(storePublicId);
   const csvEnabled = useFeatureEnabled(storePublicId, "csv-import-export");
 
   if (!membership) return null;
@@ -77,17 +76,12 @@ export function CsvActionButton({
   }
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      className={cn("gap-1.5 text-muted-foreground", className)}
-      onClick={() =>
-        showUpgrade("Not on your plan", "CSV import & export isn't included in your current plan.")
-      }
+    <PlanLockedButton
+      storePublicId={storePublicId}
+      message="CSV import & export isn't included in your current plan."
+      className={className}
     >
-      <Lock className="size-3.5" />
       <span>{label}</span>
-    </Button>
+    </PlanLockedButton>
   );
 }

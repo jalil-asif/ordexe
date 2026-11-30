@@ -190,12 +190,15 @@ export type PayResult =
 /** Cancelling: the plan runs to the end of what was paid. */
 export interface CancellationPreview {
   endsAt: string;
+  /** What moving to Basic then pauses. */
+  pauses: PlanPauses;
 }
 
-/** The owner's other stores that pause after moving to Basic, on `storesOn`. */
+/** Moving to Basic: the owner's other stores that pause on `storesOn`, and the members who lose access at once. */
 export interface PlanPauses {
   stores: number;
   storesOn: string;
+  members: string[];
 }
 
 /** Moving to Basic now: wallet credit for the paid plan's unused months. */
@@ -238,6 +241,10 @@ export interface StoreDeletion {
 /** `GET /stores/:storeId/billing/entitlements`, readable by every member. */
 export interface StoreEntitlements {
   features: Partial<Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>>;
+  /** Orders, product photos and seats used, against the plan's limits. */
+  usage: Partial<Record<SubscriptionFeatureKey, FeatureUsage>>;
+  /** Shoppers' bags the storefront turned away this period, and their value; null on plans without a cap. */
+  missedOrders: { count: number; value: number } | null;
   plan: {
     name: string;
     isFree: boolean;
@@ -245,7 +252,7 @@ export interface StoreEntitlements {
     endsAt: string | null;
     /** Ends within 7 days and is renewed only if paid. */
     renewalDue: boolean;
-    /** In the last 7 days: the other stores that pause after it ends. */
+    /** In the last 7 days: the other stores that pause after it ends, and the members who lose access. */
     pauses: PlanPauses | null;
   };
 }

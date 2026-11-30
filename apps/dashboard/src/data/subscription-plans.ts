@@ -1,15 +1,13 @@
 import type {
   SubscriptionFeature,
   SubscriptionPlan,
+  SubscriptionPlanKey,
 } from "@/types/subscription";
 
 /**
- * Subscription plan catalog.
- *
- * Source of truth is the API seeder:
- * `ordexe-api/src/database/seeders/subscription-plans.seeder.ts`.
- * The API does not expose a public plans endpoint yet, so the catalog is
- * mirrored here. Update both places together.
+ * The plans' words: feature names and descriptions, and each plan's pitch.
+ * Prices and limits come from the API (`GET /billing/plans`, see
+ * `usePlans`), so they can't drift from what the API enforces.
  */
 
 export const SUBSCRIPTION_CURRENCY = {
@@ -90,66 +88,22 @@ export const SUBSCRIPTION_FEATURES: SubscriptionFeature[] = [
   },
 ];
 
-export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
-  {
-    key: "basic",
-    name: "Basic",
+/** Each plan's pitch on the pricing cards; usePlans adds its prices and limits. */
+export const PLAN_COPY: Record<
+  SubscriptionPlanKey,
+  Pick<SubscriptionPlan, "description" | "isPopular" | "cta">
+> = {
+  basic: {
     description: "For new sellers getting their first store online",
-    prices: [{ billingCycle: "monthly", unitPrice: 0 }],
-    features: {
-      "max-orders": { limit: 50 },
-      "max-images": { limit: 20 },
-      "custom-domain": { enabled: false },
-      "whatsapp-automation": { enabled: false },
-      "branding-removal": { enabled: false },
-      "multiple-stores": { enabled: false },
-      "max-staff-accounts": { limit: 1 },
-      "dedicated-account-manager": { enabled: false },
-      "csv-import-export": { enabled: false },
-    },
     cta: { label: "Start for free", href: "/signup" },
   },
-  {
-    key: "business",
-    name: "Business",
+  business: {
     description: "For growing businesses that need the full toolkit",
-    prices: [
-      { billingCycle: "monthly", unitPrice: 1999 },
-      { billingCycle: "yearly", unitPrice: 17988 },
-    ],
-    features: {
-      "max-orders": { limit: UNLIMITED_LIMIT },
-      "max-images": { limit: UNLIMITED_LIMIT },
-      "custom-domain": { enabled: true },
-      "whatsapp-automation": { enabled: true },
-      "branding-removal": { enabled: true },
-      "multiple-stores": { enabled: true },
-      "max-staff-accounts": { limit: 5 },
-      "dedicated-account-manager": { enabled: false },
-      "csv-import-export": { enabled: true },
-    },
     isPopular: true,
     cta: { label: "Get started with Business", href: "/signup" },
   },
-  {
-    key: "ultimate",
-    name: "Ultimate",
+  ultimate: {
     description: "For larger teams that want a dedicated account manager",
-    prices: [
-      { billingCycle: "monthly", unitPrice: 3999 },
-      { billingCycle: "yearly", unitPrice: 35988 },
-    ],
-    features: {
-      "max-orders": { limit: UNLIMITED_LIMIT },
-      "max-images": { limit: UNLIMITED_LIMIT },
-      "custom-domain": { enabled: true },
-      "whatsapp-automation": { enabled: true },
-      "branding-removal": { enabled: true },
-      "multiple-stores": { enabled: true },
-      "max-staff-accounts": { limit: 20 },
-      "dedicated-account-manager": { enabled: true },
-      "csv-import-export": { enabled: true },
-    },
     cta: { label: "Get started with Ultimate", href: "/signup" },
   },
-];
+};

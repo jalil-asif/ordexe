@@ -15,7 +15,9 @@ import { Badge } from "@ordexe/ui/components/badge";
 import { BillingCycleToggle } from "./BillingCycleToggle";
 import { ComingSoonBadge } from "@/components/common/coming-soon-badge";
 import { formatNumber } from "@ordexe/shared/lib/format";
-import { SUBSCRIPTION_FEATURES, SUBSCRIPTION_PLANS } from "@/data/subscription-plans";
+import { Skeleton } from "@ordexe/ui/components/skeleton";
+import { SUBSCRIPTION_FEATURES } from "@/data/subscription-plans";
+import { usePlans } from "@/hooks/use-plans";
 import {
   formatCurrency,
   getMaxYearlySavingsPercent,
@@ -31,11 +33,11 @@ import type {
   SubscriptionPlan,
 } from "@/types/subscription";
 
-const MAX_YEARLY_SAVINGS = getMaxYearlySavingsPercent(SUBSCRIPTION_PLANS);
-
 export function PricingSection() {
   const [billingCycle, setBillingCycle] =
     React.useState<BillingCycle>("yearly");
+  const plans = usePlans();
+  const maxYearlySavings = getMaxYearlySavingsPercent(plans ?? []);
 
   return (
     <>
@@ -47,23 +49,25 @@ export function PricingSection() {
             Plans and Pricing
           </h2>
           <p className="text-base sm:text-lg text-muted-foreground max-w-2xl">
-            Start free today. Paying yearly saves up to {MAX_YEARLY_SAVINGS}%.
+            Start free today. Paying yearly saves up to {maxYearlySavings}%.
           </p>
 
           <BillingCycleToggle
             value={billingCycle}
             onChange={setBillingCycle}
-            yearlySavingsPercent={MAX_YEARLY_SAVINGS}
+            yearlySavingsPercent={maxYearlySavings}
             className="mt-6"
           />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start max-w-5xl mx-auto">
-          {SUBSCRIPTION_PLANS.map((plan, index) => (
+          {!plans &&
+            [1, 2, 3].map((n) => <Skeleton key={n} className="h-120 rounded-2xl" />)}
+          {plans?.map((plan, index) => (
             <PricingCard
               key={plan.key}
               plan={plan}
-              previousPlan={SUBSCRIPTION_PLANS[index - 1]}
+              previousPlan={plans[index - 1]}
               billingCycle={billingCycle}
             />
           ))}
