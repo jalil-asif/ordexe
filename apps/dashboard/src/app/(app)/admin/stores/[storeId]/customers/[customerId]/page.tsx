@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import React, { Suspense } from "react";
 import { CustomerDetailView } from "@/components/features/customers/CustomerDetailView";
+
+export const metadata: Metadata = {
+  title: "Customer",
+};
 
 export default async function CustomerDetailPage({
   params,

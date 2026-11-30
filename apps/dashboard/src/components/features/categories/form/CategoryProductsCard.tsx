@@ -13,8 +13,9 @@ import { useDebounce } from "@/hooks/use-debounce";
 
 interface CategoryProductsCardProps {
   storePublicId: string;
-  selectedIds: number[];
-  onChange: (ids: number[]) => void;
+  /** Product publicIds. */
+  selectedIds: string[];
+  onChange: (ids: string[]) => void;
 }
 
 export function CategoryProductsCard({
@@ -30,7 +31,7 @@ export function CategoryProductsCard({
     search: debouncedSearch || undefined,
   });
 
-  const handleToggle = (id: number, checked: boolean) => {
+  const handleToggle = (id: string, checked: boolean) => {
     if (checked) {
       if (!selectedIds.includes(id)) {
         onChange([...selectedIds, id]);
@@ -41,13 +42,13 @@ export function CategoryProductsCard({
   };
 
   const handleSelectAllFiltered = () => {
-    const filteredIds = products.map((p) => p.id);
+    const filteredIds = products.map((p) => p.publicId);
     const combined = Array.from(new Set([...selectedIds, ...filteredIds]));
     onChange(combined);
   };
 
   const handleClearFiltered = () => {
-    const filteredIds = new Set(products.map((p) => p.id));
+    const filteredIds = new Set(products.map((p) => p.publicId));
     onChange(selectedIds.filter((id) => !filteredIds.has(id)));
   };
 
@@ -153,7 +154,7 @@ export function CategoryProductsCard({
         ) : (
           <div className="max-h-95 overflow-y-auto divide-y divide-border/50">
             {products.map((product) => {
-              const isChecked = selectedIds.includes(product.id);
+              const isChecked = selectedIds.includes(product.publicId);
               const imageUrl = product.images?.[0]?.url;
 
               return (
@@ -169,7 +170,7 @@ export function CategoryProductsCard({
                     <Checkbox
                       checked={isChecked}
                       onCheckedChange={(checked) =>
-                        handleToggle(product.id, Boolean(checked))
+                        handleToggle(product.publicId, Boolean(checked))
                       }
                     />
                     <div className="size-9 rounded-lg border border-border bg-muted/40 flex items-center justify-center shrink-0 overflow-hidden text-muted-foreground">
@@ -197,7 +198,7 @@ export function CategoryProductsCard({
                         <span className="font-semibold text-foreground">
                           ${product.price}
                         </span>
-                        {product.stock !== undefined && (
+                        {typeof product.stock === "number" && (
                           <span className="ml-2">Stock: {product.stock}</span>
                         )}
                       </div>

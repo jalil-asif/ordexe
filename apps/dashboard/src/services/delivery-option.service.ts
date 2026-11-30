@@ -28,7 +28,8 @@ export const updateDeliveryOption = (storePublicId: string, deliveryOptionPublic
 export const deleteDeliveryOption = (storePublicId: string, deliveryOptionPublicId: string) =>
   api.delete<void>(`/stores/${storePublicId}/delivery-options/${deliveryOptionPublicId}`);
 
-export const reorderDeliveryOptions = (storePublicId: string, orderedIds: number[]) =>
+/** `orderedIds`: the options' publicIds, first to last. */
+export const reorderDeliveryOptions = (storePublicId: string, orderedIds: string[]) =>
   api.put<DeliveryOption[]>(`/stores/${storePublicId}/delivery-options/reorder`, {
     items: orderedIds.map((id, index) => ({ id, sortOrder: index })),
   });

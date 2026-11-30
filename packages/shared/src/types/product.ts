@@ -1,3 +1,5 @@
+import type { Tag } from "./tag";
+
 export const PRODUCT_VISIBILITY = {
   VISIBLE: 'visible',
   HIDDEN: 'hidden',
@@ -7,22 +9,12 @@ export const PRODUCT_VISIBILITY = {
 export type ProductVisibility =
   (typeof PRODUCT_VISIBILITY)[keyof typeof PRODUCT_VISIBILITY];
 
-export const PRODUCT_TYPE = {
-  PHYSICAL: "physical",
-  DIGITAL: "digital",
-  SUBSCRIPTION: "subscription",
-  BOOKING: "booking",
-  OTHERS: "others",
-} as const;
-
-export type ProductType = (typeof PRODUCT_TYPE)[keyof typeof PRODUCT_TYPE];
-
 export interface ProductsQuery {
   search?: string;
   /** Category ids, comma-separated; "uncategorized" matches none. */
   categoryId?: string;
   visibility?: string;
-  type?: string;
+  /** Tag publicIds, comma-separated. */
   tags?: string;
   /** "column:ASC" or "column:DESC". */
   sortBy?: string;
@@ -38,6 +30,28 @@ export interface ProductImage {
   /** The cover; without one, the first image is. */
   collectionIdentifier?: boolean | null;
 }
+
+/** What a price per unit counts: the API's ProductUnit. */
+export const PRODUCT_UNITS = [
+  "pcs",
+  "qty",
+  "pair",
+  "dozen",
+  "set",
+  "pack",
+  "box",
+  "kg",
+  "g",
+  "l",
+  "ml",
+  "m",
+  "cm",
+  "ft",
+  "person",
+  "hour",
+  "day",
+] as const;
+export type ProductUnit = (typeof PRODUCT_UNITS)[number];
 
 export interface ProductLink {
   url: string;
@@ -65,7 +79,10 @@ export interface ProductVariant {
   originalPrice?: number | null;
   sku?: string;
   weight?: number | null;
-  stock: number;
+  /** Null when not tracked. */
+  stock: number | null;
+  /** Its one image's URL. Detail only. */
+  image?: string | null;
   isActive: boolean;
   sortOrder: number;
 }
@@ -78,21 +95,24 @@ export interface Product {
   name: string;
   slug: string;
   description?: string | null;
-  type: ProductType;
   sku?: string | null;
   weight?: number | null;
   price: number;
   originalPrice?: number | null;
+  /** The merchant's own cost, for reports; never sent to shoppers. */
   costPerItem?: number | null;
-  displayAsEstimatedPrice: boolean;
+  /** Price per unit: the price buys `unitValue` of `unit`; both or null. */
+  unitValue?: number | string | null;
+  unit?: ProductUnit | null;
   images: ProductImage[];
   links: ProductLink[];
-  tags: string[];
+  /** Detail only. */
+  tags?: Tag[];
   isVisible: boolean;
   isSoldOut: boolean;
   scheduledLaunchAt?: string | null;
-  trackQuantity: boolean;
-  stock: number;
+  /** Null when not tracked. A product with variants keeps stock on them. */
+  stock: number | null;
   dailyCapacity?: number | null;
   maxOrderQuantity?: number | null;
   minOrderQuantity?: number | null;

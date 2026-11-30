@@ -62,7 +62,7 @@ export function useDeleteDeliveryOption(storePublicId: string) {
 export function useReorderDeliveryOptions(storePublicId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (orderedIds: number[]) => reorderDeliveryOptions(storePublicId, orderedIds),
+    mutationFn: (orderedIds: string[]) => reorderDeliveryOptions(storePublicId, orderedIds),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: deliveryOptionsKeys.all(storePublicId) });
     },

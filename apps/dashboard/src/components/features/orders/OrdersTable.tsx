@@ -31,7 +31,7 @@ import {
   useBulkDeleteOrders,
 } from "@/hooks/use-orders";
 import { useStore } from "@/hooks/use-stores";
-import { getCurrencySymbol } from "@ordexe/shared/lib/format";
+import { formatMoney } from "@ordexe/shared/lib/format";
 import {
   Table,
   TableBody,
@@ -152,7 +152,7 @@ export function OrdersTable({
 }: OrdersTableProps) {
   const router = useRouter();
   const { store } = useStore(storePublicId);
-  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
+  const currency = store?.meta?.currency;
   const [selectedPublicIds, setSelectedPublicIds] = useState<string[]>([]);
   const bulkDelete = useBulkDeleteOrders(storePublicId);
 
@@ -259,8 +259,7 @@ export function OrdersTable({
                 </span>
               </div>
               <div className="text-sm text-muted-foreground">
-                {currencySymbol}
-                {Number(order.total).toFixed(2)}{" "}
+                {formatMoney(order.total, currency)}{" "}
                 {order.createdAt
                   ? moment(order.createdAt).format("DD MMM YYYY HH:mm")
                   : ""}
@@ -378,8 +377,7 @@ export function OrdersTable({
                 </TableCell>
                 <TableCell>{order.customerName}</TableCell>
                 <TableCell>
-                  {currencySymbol}
-                  {Number(order.total).toFixed(2)}
+                  {formatMoney(order.total, currency)}
                 </TableCell>
                 <TableCell onClick={(e) => e.stopPropagation()}>
                   <OrderStatusCell order={order} storePublicId={storePublicId} />

@@ -21,10 +21,10 @@ import { ComparisonValue } from "./ComparisonValue";
 import { ComingSoonBadge } from "@/components/common/coming-soon-badge";
 import {
   SUBSCRIPTION_FEATURES,
-  SUBSCRIPTION_PLANS,
 } from "@/data/subscription-plans";
 import { formatNumber } from "@ordexe/shared/lib/format";
 import { groupFeaturesByCategory, isLimitConfig, isUnlimited } from "@/lib/subscription";
+import { usePlans } from "@/hooks/use-plans";
 import type { SubscriptionFeatureConfig } from "@/types/subscription";
 
 /** A count feature shows its limit; a toggle shows a tick or a dash. */
@@ -34,9 +34,13 @@ function comparisonValue(config: SubscriptionFeatureConfig): string | boolean {
 }
 
 const FEATURE_GROUPS = groupFeaturesByCategory(SUBSCRIPTION_FEATURES);
-const COLUMN_COUNT = SUBSCRIPTION_PLANS.length + 1;
 
 export function CompareTable() {
+  const plans = usePlans();
+  // The pricing cards above show while the plans load.
+  if (!plans) return null;
+  const columnCount = plans.length + 1;
+
   return (
     <section className="w-full py-12 md:py-16">
       <div className="mx-auto max-w-5xl px-4 md:px-8">
@@ -60,7 +64,7 @@ export function CompareTable() {
                   <TableHead className="text-foreground font-semibold text-base py-5">
                     Features
                   </TableHead>
-                  {SUBSCRIPTION_PLANS.map((plan) => (
+                  {plans.map((plan) => (
                     <TableHead
                       key={plan.key}
                       className={cn(
@@ -80,7 +84,7 @@ export function CompareTable() {
                   <React.Fragment key={category}>
                     <TableRow className="hover:bg-transparent bg-muted/30 border-b-border/60">
                       <TableCell
-                        colSpan={COLUMN_COUNT}
+                        colSpan={columnCount}
                         className="font-semibold text-sm py-3 text-foreground sticky left-0"
                       >
                         {category}
@@ -120,7 +124,7 @@ export function CompareTable() {
                           </div>
                         </TableCell>
 
-                        {SUBSCRIPTION_PLANS.map((plan) => (
+                        {plans.map((plan) => (
                           <TableCell
                             key={plan.key}
                             className={cn(

@@ -45,7 +45,6 @@ export function ProductsView({ storePublicId }: ProductsViewProps) {
     sortOrder,
     selectedCategories,
     selectedVisibility,
-    selectedTypes,
     selectedTags,
     pageSize,
     currentPage,
@@ -77,8 +76,6 @@ export function ProductsView({ storePublicId }: ProductsViewProps) {
         (parsed.selectedCategories?.join(",") || "") &&
       current.selectedVisibility.join(",") ===
         (parsed.selectedVisibility?.join(",") || "") &&
-      current.selectedTypes.join(",") ===
-        (parsed.selectedTypes?.join(",") || "") &&
       current.selectedTags.join(",") === (parsed.selectedTags?.join(",") || "");
 
     queueMicrotask(() => {
@@ -113,7 +110,6 @@ export function ProductsView({ storePublicId }: ProductsViewProps) {
       sortOrder,
       selectedCategories,
       selectedVisibility,
-      selectedTypes,
       selectedTags,
       currentPage,
       pageSize,
@@ -130,7 +126,6 @@ export function ProductsView({ storePublicId }: ProductsViewProps) {
     sortOrder,
     selectedCategories,
     selectedVisibility,
-    selectedTypes,
     selectedTags,
     currentPage,
     pageSize,
@@ -149,7 +144,6 @@ export function ProductsView({ storePublicId }: ProductsViewProps) {
       visibility: selectedVisibility.length
         ? selectedVisibility.join(",")
         : undefined,
-      type: selectedTypes.length ? selectedTypes.join(",") : undefined,
       tags: selectedTags.length ? selectedTags.join(",") : undefined,
       sortBy: `${sortBy}:${sortOrder}`,
       page: currentPage,
@@ -159,7 +153,6 @@ export function ProductsView({ storePublicId }: ProductsViewProps) {
       debouncedSearch,
       selectedCategories,
       selectedVisibility,
-      selectedTypes,
       selectedTags,
       sortBy,
       sortOrder,

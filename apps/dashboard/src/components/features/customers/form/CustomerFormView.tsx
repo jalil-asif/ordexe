@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useForm, type Resolver } from "react-hook-form";
+import { Controller, useForm, type Resolver } from "react-hook-form";
+import { PhoneInput } from "@ordexe/ui/components/phone-input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useCreateCustomer, useUpdateCustomer } from "@/hooks/use-customers";
@@ -18,6 +19,8 @@ import { Textarea } from "@ordexe/ui/components/textarea";
 import { Switch } from "@ordexe/ui/components/switch";
 import { Button } from "@ordexe/ui/components/button";
 import { ArrowLeft, Check } from "lucide-react";
+import { TagInput } from "@/components/features/tags/TagInput";
+import { TAG_TYPE } from "@ordexe/shared/types/tag";
 
 interface CustomerFormViewProps {
   storePublicId: string;
@@ -42,6 +45,7 @@ export function CustomerFormView({
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     watch,
@@ -65,7 +69,7 @@ export function CustomerFormView({
         name: initialData.name || "",
         phone: initialData.phone || "",
         email: initialData.email || "",
-        tags: initialData.tags || [],
+        tags: initialData.tags?.map((tag) => tag.label) ?? [],
         isWholesale: initialData.isWholesale ?? false,
         notes: initialData.notes || "",
       });
@@ -104,6 +108,7 @@ export function CustomerFormView({
   };
 
   const isWholesale = watch("isWholesale");
+  const tags = watch("tags") ?? [];
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -156,7 +161,18 @@ export function CustomerFormView({
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Phone</Label>
-                <Input {...register("phone")} placeholder="+123456789" />
+                <Controller
+                  control={control}
+                  name="phone"
+                  render={({ field }) => (
+                    <PhoneInput
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      aria-invalid={Boolean(errors.phone)}
+                    />
+                  )}
+                />
                 {errors.phone && (
                   <p className="text-sm text-destructive">
                     {errors.phone.message}
@@ -196,6 +212,18 @@ export function CustomerFormView({
                 checked={isWholesale}
                 onCheckedChange={(val) =>
                   setValue("isWholesale", val, { shouldDirty: true })
+                }
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Tags</Label>
+              <TagInput
+                storePublicId={storePublicId}
+                type={TAG_TYPE.CUSTOMER}
+                value={tags}
+                onChange={(labels) =>
+                  setValue("tags", labels, { shouldDirty: true })
                 }
               />
             </div>

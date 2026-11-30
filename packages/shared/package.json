@@ -16,6 +16,7 @@
   "dependencies": {
     "axios": "catalog:",
     "isomorphic-dompurify": "catalog:",
+    "libphonenumber-js": "catalog:",
     "numbro": "catalog:",
     "zod": "catalog:"
   },

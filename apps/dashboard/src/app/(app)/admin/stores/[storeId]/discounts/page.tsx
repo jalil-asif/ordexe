@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import { DiscountsView } from "@/components/features/discounts/DiscountsView";
+
+export const metadata: Metadata = {
+  title: "Discounts",
+};
 
 export default async function DiscountsPage({
   params,

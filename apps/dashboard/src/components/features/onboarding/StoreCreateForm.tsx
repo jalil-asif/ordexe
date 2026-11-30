@@ -5,7 +5,8 @@ import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
 import { Button } from "@ordexe/ui/components/button";
 import { toast } from "sonner";
-import { useFormContext } from "react-hook-form";
+import { Controller, useFormContext } from "react-hook-form";
+import { PhoneInput } from "@ordexe/ui/components/phone-input";
 import { useRouter } from "next/navigation";
 import { useCreateStore } from "@/hooks/use-stores";
 import { useUpdateAppearance } from "@/hooks/use-website-design";
@@ -24,7 +25,7 @@ import { storeAddressParts } from "@ordexe/shared/lib/storefront-host";
 export function StoreCreateForm() {
   const address = storeAddressParts();
   const router = useRouter();
-  const { category, location, logoPreview, setLogoPreview, reset } =
+  const { category, logoPreview, setLogoPreview, reset } =
     useOnboardingStore();
   const [logoFile, setLogoFile] = useState<File | null>(null);
 
@@ -42,6 +43,7 @@ export function StoreCreateForm() {
 
   const {
     register,
+    control,
     handleSubmit,
     setValue,
     watch,
@@ -130,7 +132,6 @@ export function StoreCreateForm() {
   const onSubmitForm = (data: StoreFormValues) => {
     createStore({
       ...data,
-      phone: `${location?.phonePrefix || "+880"}${data.phone}`,
       brandColor: data.brandColor || DEFAULT_BRAND_COLOR,
       category,
     });
@@ -221,16 +222,19 @@ export function StoreCreateForm() {
           <Label htmlFor="phone-number">
             Phone <span className="text-destructive">*</span>
           </Label>
-          <div className="flex items-center">
-            <span className="h-10 px-4 bg-muted border border-r-0 border-input rounded-l-full flex items-center text-sm font-semibold text-foreground select-none shrink-0">
-              {location?.phonePrefix || "+880"}
-            </span>
-            <Input
-              id="phone-number"
-              {...register("phone")}
-              className={`h-10 rounded-l-none ${fieldErrorClass("phone")}`}
-            />
-          </div>
+          <Controller
+            control={control}
+            name="phone"
+            render={({ field }) => (
+              <PhoneInput
+                id="phone-number"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                aria-invalid={Boolean(errors.phone)}
+              />
+            )}
+          />
           {errors.phone && (
             <p className="text-xs text-destructive font-medium mt-1">
               {errors.phone.message}

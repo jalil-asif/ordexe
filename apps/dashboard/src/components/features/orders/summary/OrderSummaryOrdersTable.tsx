@@ -17,7 +17,7 @@ import {
 import moment from "moment";
 import Link from "next/link";
 import { useStore } from "@/hooks/use-stores";
-import { getCurrencySymbol } from "@ordexe/shared/lib/format";
+import { formatMoney } from "@ordexe/shared/lib/format";
 
 interface OrderSummaryOrdersTableProps {
   storePublicId: string;
@@ -33,7 +33,7 @@ export function OrderSummaryOrdersTable({
   isLoading,
 }: OrderSummaryOrdersTableProps) {
   const { store } = useStore(storePublicId);
-  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
+  const currency = store?.meta?.currency;
 
   return (
     <Card className="overflow-hidden py-0 gap-0 rounded-xl">
@@ -125,8 +125,7 @@ export function OrderSummaryOrdersTable({
                   {order.deliveryOptionName || "—"}
                 </TableCell>
                 <TableCell className="text-right font-medium py-2 px-4 text-sm">
-                  {currencySymbol}
-                  {Number(order.total || 0).toFixed(2)}
+                  {formatMoney(order.total || 0, currency)}
                 </TableCell>
                 <TableCell className="py-2 px-4">
                   <Badge
@@ -156,8 +155,7 @@ export function OrderSummaryOrdersTable({
             <div>
               <span className="text-muted-foreground mr-1">Total amount:</span>
               <span className="font-semibold">
-                {currencySymbol}
-                {Number(totals.totalAmount || 0).toFixed(2)}
+                {formatMoney(totals.totalAmount || 0, currency)}
               </span>
             </div>
             <div>
@@ -165,8 +163,7 @@ export function OrderSummaryOrdersTable({
                 Total delivery fee:
               </span>
               <span className="font-semibold">
-                {currencySymbol}
-                {Number(totals.totalDeliveryFee || 0).toFixed(2)}
+                {formatMoney(totals.totalDeliveryFee || 0, currency)}
               </span>
             </div>
           </div>

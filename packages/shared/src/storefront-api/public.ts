@@ -61,7 +61,7 @@ export const getPublicCheckoutConfig = (storeSlug: string) =>
 
 export interface DiscountQuotePayload {
   code?: string;
-  items: { productId: number; variantId?: number; quantity: number }[];
+  items: { productId: string; variantId?: string; quantity: number }[];
 }
 
 /** Prices the cart on the server; without a code, returns the automatic discount. */
@@ -82,16 +82,29 @@ export const placeCheckoutOrder = (
     customerPhone?: string;
     customerEmail?: string;
     customerAddress?: string;
-    customerCustomFields?: Record<string, unknown>;
-    deliveryOptionId?: number;
+    deliveryOptionId?: string;
     discountCode?: string;
     note?: string;
-    items: { productId: number; variantId?: number; quantity: number }[];
+    items: { productId: string; variantId?: string; quantity: number }[];
   }
 ) =>
   api.post<CheckoutOrderResponse>(
     `/s/${encodeURIComponent(storeSlug)}/checkout`,
     payload,
+    PUBLIC_REQUEST,
+  );
+
+/**
+ * A bag the store couldn't take: its plan's orders for the month are used
+ * up. The merchant sees how many and their value; the server prices them.
+ */
+export const recordMissedOrder = (
+  storeSlug: string,
+  items: { productId: string; variantId?: string; quantity: number }[],
+) =>
+  api.post<void>(
+    `/s/${encodeURIComponent(storeSlug)}/missed-orders`,
+    { items },
     PUBLIC_REQUEST,
   );
 

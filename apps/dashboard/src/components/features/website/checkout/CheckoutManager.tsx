@@ -10,7 +10,6 @@ import {
   useSeedCheckoutFields,
 } from "@/hooks/use-website-design";
 import type { CheckoutField } from "@ordexe/shared/types/storefront";
-import { CHECKOUT_FIELD_SECTION } from "@ordexe/shared/types/storefront";
 import { useDesignStorePublicId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";
 import { CheckoutFieldRow } from "./CheckoutFieldRow";
@@ -18,28 +17,8 @@ import { CartItemsToggleCard } from "./CartItemsToggleCard";
 import { WhatsAppRoutingNotice } from "./WhatsAppRoutingNotice";
 import { DeliveryOptionsDesignCard } from "./DeliveryOptionsDesignCard";
 
-const CUSTOMER_FIELD_KEYS = [
-  "name",
-  "phone",
-  "email",
-  "note",
-  "CUSTOMER_NAME",
-  "CUSTOMER_PHONE",
-  "CUSTOMER_EMAIL",
-  "ORDER_NOTE",
-];
-
-function isCustomerField(field: CheckoutField): boolean {
-  if (field.fieldKey === "showCartItems") {
-    return false;
-  }
-  return (
-    field.section === CHECKOUT_FIELD_SECTION.CUSTOMER ||
-    CUSTOMER_FIELD_KEYS.includes(field.fieldKey || field.fieldType) ||
-    (field.section !== CHECKOUT_FIELD_SECTION.ITEMS &&
-      field.section !== CHECKOUT_FIELD_SECTION.DELIVERY)
-  );
-}
+/** Every field but the cart items toggle is one the shopper fills in. */
+const isCustomerField = (field: CheckoutField) => field.fieldKey !== "showCartItems";
 
 export function CheckoutManager() {
   const storePublicId = useDesignStorePublicId();
@@ -63,9 +42,7 @@ export function CheckoutManager() {
 
   const customerFields = useMemo(() => fields.filter(isCustomerField), [fields]);
 
-  const showCartItemsField = fields.find(
-    (f) => f.fieldKey === "showCartItems" || f.section === CHECKOUT_FIELD_SECTION.ITEMS,
-  );
+  const showCartItemsField = fields.find((f) => f.fieldKey === "showCartItems");
 
   return (
     <div className="space-y-6">

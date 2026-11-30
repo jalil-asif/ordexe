@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title:
-    "Admin | Ordexe - Manage all your storefronts and orders.",
+  title: {
+    // Each page names itself: "Products | Ordexe".
+    template: "%s | Ordexe",
+    default: "Admin | Ordexe - Manage all your storefronts and orders.",
+  },
   description:
     "Manage all your storefronts and orders.",
 };

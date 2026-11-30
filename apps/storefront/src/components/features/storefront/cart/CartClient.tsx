@@ -7,16 +7,17 @@ import { Button } from "@ordexe/ui/components/button";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { Trash2Icon, PlusIcon, MinusIcon, ArrowRightIcon } from "lucide-react";
 import {
-  MAX_CART_QUANTITY,
+  lineMax,
   useCartHydrated,
   useCartStore,
   useStoreCartItems,
   useStoreCartTotalPrice,
 } from "@/store/use-cart-store";
-import Image from "next/image";
+import { MediaImage } from "@ordexe/ui/components/media-image";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import type { PublicLandingData } from "@ordexe/shared/types/storefront";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { useRecordMissedOrder } from "@/lib/missed-order";
 
 interface CartClientProps {
   storeSlug: string;
@@ -34,6 +35,9 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
   const { store, brandColor, currency, isLoading } = usePublicLanding(storeSlug, {
     initialData: initialLanding,
   });
+  // The store's orders for the month are used up: checkout is paused.
+  const ordersPaused = !store?.meta?.disableCheckout && store?.acceptingOrders === false;
+  useRecordMissedOrder(storeSlug, items, ordersPaused && cartHydrated);
 
   // Not "Your shopping bag is empty" before the bag is read.
   if (isLoading || !cartHydrated) {
@@ -84,7 +88,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
                 <div className="flex items-center gap-3.5 min-w-0 flex-1">
                   <div className="size-16 sm:size-20 rounded-lg shadow overflow-hidden shrink-0">
                     {item.image ? (
-                      <Image
+                      <MediaImage
                         src={item.image}
                         alt={item.name}
                         width={100}
@@ -169,7 +173,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
                       }
                       disabled={
                         isCheckoutDisabled ||
-                        item.quantity >= MAX_CART_QUANTITY
+                        item.quantity >= lineMax(item)
                       }
                       aria-label={`Add one more ${item.name}`}
                     >
@@ -202,17 +206,35 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
               </span>
             </div>
 
-            <Button
-              type="button"
-              size="lg"
-              onClick={() => router.push(sp(`/checkout`))}
-              className="w-full gap-2"
-              style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
-              disabled={isCheckoutDisabled}
-            >
-              <span>{isCheckoutDisabled ? "Temporarily closed" : "Proceed to Checkout"}</span>
-              {!isCheckoutDisabled && <ArrowRightIcon className="size-4" />}
-            </Button>
+            {ordersPaused ? (
+              <>
+                <p className="text-xs text-muted-foreground text-center">
+                  This store isn&apos;t taking new orders right now. Your bag is saved on
+                  this device: check back soon to place your order.
+                </p>
+                <Button
+                  type="button"
+                  size="lg"
+                  className="w-full"
+                  style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
+                  disabled
+                >
+                  Orders paused
+                </Button>
+              </>
+            ) : (
+              <Button
+                type="button"
+                size="lg"
+                onClick={() => router.push(sp(`/checkout`))}
+                className="w-full gap-2"
+                style={{ backgroundColor: brandColor, color: "#FFFFFF" }}
+                disabled={isCheckoutDisabled}
+              >
+                <span>{isCheckoutDisabled ? "Temporarily closed" : "Proceed to Checkout"}</span>
+                {!isCheckoutDisabled && <ArrowRightIcon className="size-4" />}
+              </Button>
+            )}
           </div>
         </div>
       )}

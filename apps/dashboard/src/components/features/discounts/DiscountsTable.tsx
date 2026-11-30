@@ -78,12 +78,12 @@ export function DiscountsTable({
       discount.type === DISCOUNT_TYPE.DISCOUNT_CODE ? "Discount code" : "Order value discount";
 
     const requirementStr =
-      discount.minimumRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT &&
-      discount.minimumPurchaseAmount
-        ? ` on orders over ${currencySymbol}${Number(discount.minimumPurchaseAmount).toFixed(2)}`
-        : discount.minimumRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_TOTAL_ITEMS &&
-          discount.minimumTotalItems
-        ? ` on ${discount.minimumTotalItems}+ items`
+      discount.minRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT &&
+      discount.minPurchaseAmount
+        ? ` on orders over ${currencySymbol}${Number(discount.minPurchaseAmount).toFixed(2)}`
+        : discount.minRequirement === DISCOUNT_MIN_REQUIREMENT.MIN_TOTAL_ITEMS &&
+          discount.minTotalItems
+        ? ` on ${discount.minTotalItems}+ items`
         : "";
 
     return (

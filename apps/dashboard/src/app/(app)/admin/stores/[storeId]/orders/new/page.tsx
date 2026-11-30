@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import { AdminOrderCreationWrapper } from "@/components/features/orders/form/AdminOrderCreationWrapper";
+
+export const metadata: Metadata = {
+  title: "New order",
+};
 
 export default async function NewOrderPage({
   params,

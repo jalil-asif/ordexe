@@ -1,5 +1,5 @@
 import type { PublicOrder } from "./order";
-import { ProductCategory } from "./product";
+import { ProductCategory, ProductLink } from "./product";
 import { StoreMeta } from "./store";
 
 export const STOREFRONT_SECTION_LAYOUT = {
@@ -17,13 +17,6 @@ export const DELIVERY_OPTION_TYPE = {
 
 export type DeliveryOptionType =
   (typeof DELIVERY_OPTION_TYPE)[keyof typeof DELIVERY_OPTION_TYPE];
-
-export const CHECKOUT_FIELD_SECTION = {
-  CUSTOMER: "customer",
-  ITEMS: "items",
-  DELIVERY: "delivery",
-  CUSTOM: "custom",
-} as const;
 
 export const CHECKOUT_FIELD_TYPE = {
   TEXT: "text",
@@ -58,6 +51,10 @@ export interface StorefrontProductVariant {
   price?: number | string;
   originalPrice?: number | string | null;
   isSoldOut?: boolean;
+  /** Units left once few are (5 or fewer); null otherwise. */
+  stockLeft?: number | null;
+  /** Its image's URL; the gallery shows it after the product's images. */
+  image?: string | null;
 }
 
 export interface StorefrontProductImage {
@@ -75,9 +72,16 @@ export interface StorefrontProduct {
   price?: number | string;
   originalPrice?: number | string;
   images?: StorefrontProductImage[] | string[];
+  links?: ProductLink[];
   variants?: StorefrontProductVariant[];
+  /** Price per unit: the price buys `unitValue` of `unit`; both or null. */
+  unitValue?: number | null;
+  unit?: string | null;
   /** True when the merchant marked it, or every variant is out of stock. */
   isSoldOut?: boolean;
+  /** Units left once few are (5 or fewer); null otherwise, and always for a
+   * product with variants (each tells its own). */
+  stockLeft?: number | null;
   categories?: {
     id: number;
     publicId: string;
@@ -152,7 +156,6 @@ export interface StorefrontSection {
   config?: StorefrontSectionConfig;
   /** An image or countdown section's image URL. */
   image?: string | null;
-  featureProducts?: boolean;
   isVisible?: boolean;
   sortOrder: number;
   category?: {
@@ -164,16 +167,10 @@ export interface StorefrontSection {
   products?: StorefrontProduct[];
 }
 
-export interface CheckoutFieldOptions {
-  choices?: string[] | { label: string; value: string }[];
-  [key: string]: unknown;
-}
-
 export interface CheckoutField {
   id: number;
   publicId: string;
   storeId: number;
-  section: (typeof CHECKOUT_FIELD_SECTION)[keyof typeof CHECKOUT_FIELD_SECTION];
   fieldKey?: string;
   label: string;
   fieldType: (typeof CHECKOUT_FIELD_TYPE)[keyof typeof CHECKOUT_FIELD_TYPE];
@@ -182,7 +179,6 @@ export interface CheckoutField {
   isRequired: boolean;
   isCustom?: boolean;
   sortOrder: number;
-  options?: string[] | CheckoutFieldOptions | Record<string, unknown> | null;
 }
 
 export interface StoreAppearance {
@@ -197,12 +193,13 @@ export interface StoreAppearance {
   bannerText?: string;
   bannerLink?: string;
   description?: string;
-  location?: string;
   phone?: string;
   currency?: string;
   showCategories?: boolean;
   /** False when the store's plan removes the "Powered by Ordexe" line. */
   showPoweredBy?: boolean;
+  /** False once the plan's orders for the month are used up. */
+  acceptingOrders?: boolean;
   meta?: Partial<StoreMeta>; // Add settings to type (using any or partial StoreMeta since it's injected)
 }
 

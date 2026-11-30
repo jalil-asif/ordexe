@@ -1,12 +1,9 @@
 import { z } from "zod";
-import { INVALID_PHONE_MESSAGE, isValidPhone } from "@ordexe/shared/lib/phone";
+import { optionalPhoneSchema } from "@ordexe/shared/schemas/phone.schema";
 
 export const customerFormSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  phone: z
-    .string()
-    .optional()
-    .refine((value) => !value?.trim() || isValidPhone(value), INVALID_PHONE_MESSAGE),
+  phone: optionalPhoneSchema,
   email: z.string().email("Invalid email address").optional().or(z.literal("")),
   tags: z.array(z.string()).optional(),
   isWholesale: z.boolean().optional(),

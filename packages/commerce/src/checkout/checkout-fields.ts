@@ -1,4 +1,4 @@
-import { type CheckoutField, CHECKOUT_FIELD_SECTION } from "@ordexe/shared/types/storefront";
+import type { CheckoutField } from "@ordexe/shared/types/storefront";
 
 export interface ResolvedCheckoutField {
   enabled: boolean;
@@ -49,11 +49,7 @@ export function resolveCheckoutFields(
           placeholder: null,
         };
 
-  const showCartItemsField = fieldsConfig.find(
-    (field) =>
-      field.fieldKey === "showCartItems" ||
-      field.section === CHECKOUT_FIELD_SECTION.ITEMS,
-  );
+  const showCartItemsField = byKey("showCartItems");
 
   return {
     name: slot(byKey("name"), { enabled: true, required: true, label: "Full Name" }),

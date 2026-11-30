@@ -58,9 +58,9 @@ export function DiscountBasicCard({
     setValue("type", type);
 
     if (type === DISCOUNT_TYPE.ORDER_VALUE) {
-      setValue("minimumRequirement", DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT);
-      if (!watch("minimumPurchaseAmount")) {
-        setValue("minimumPurchaseAmount", 0);
+      setValue("minRequirement", DISCOUNT_MIN_REQUIREMENT.MIN_PURCHASE_AMOUNT);
+      if (!watch("minPurchaseAmount")) {
+        setValue("minPurchaseAmount", 0);
       }
     } else if (type === DISCOUNT_TYPE.FREE_DELIVERY) {
       setValue("valueType", undefined);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Image from "next/image";
+import { MediaImage } from "@ordexe/ui/components/media-image";
 import { TimerIcon } from "lucide-react";
 import moment from "moment";
 
@@ -59,7 +59,7 @@ export function SectionCountdown({
     <div className="relative rounded-2xl overflow-hidden border border-border/80 bg-card shadow-sm">
       {imageUrl && (
         <div className="absolute inset-0 z-0 opacity-20">
-          <Image
+          <MediaImage
             src={imageUrl}
             alt=""
             fill

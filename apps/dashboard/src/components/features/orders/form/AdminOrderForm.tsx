@@ -11,6 +11,7 @@ import {
   type Order,
 } from "@ordexe/shared/types/order";
 import { DELIVERY_OPTION_TYPE, type DeliveryOption } from "@ordexe/shared/types/storefront";
+import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import {
   CheckoutForm,
   type CheckoutFormValues,
@@ -34,10 +35,13 @@ interface AdminOrderFormProps {
   >;
 }
 
+// Each line keeps its order item (itemId), so the API keeps its product and
+// variant even if they were deleted since.
 function orderItems(order?: Order): CheckoutLineItem[] {
   return (order?.items ?? []).map((i) => ({
-    productId: i.productId,
-    variantId: i.variantId || undefined,
+    productId: i.productPublicId ?? "",
+    variantId: i.variantPublicId || undefined,
+    itemId: i.publicId,
     name: i.productName,
     variantName: i.variantName || undefined,
     price: Number(i.unitPrice),
@@ -51,6 +55,7 @@ function orderDelivery(order?: Order): DeliveryOption | null {
   // Just enough of the option for the delivery card to show it selected.
   return {
     id: order.deliveryOptionId,
+    publicId: order.deliveryOptionPublicId ?? "",
     name: order.deliveryOptionName || "",
     price: order.deliveryFee.toString(),
     type: order.deliveryOptionType ?? DELIVERY_OPTION_TYPE.DELIVERY,
@@ -70,14 +75,15 @@ export function AdminOrderForm({
   );
 
   const createOrder = useCreateAdminOrder(storePublicId);
+  const handlePlanLimit = usePlanLimitHandler(storePublicId);
   const updateOrder = useUpdateAdminOrder(storePublicId, initialOrder?.publicId ?? "");
 
   const addItem = (selected: SelectedProductItem) => {
     setItems((prev) => {
       const existing = prev.find(
         (i) =>
-          i.productId === selected.product.id &&
-          i.variantId === selected.variant?.id,
+          i.productId === selected.product.publicId &&
+          i.variantId === selected.variant?.publicId,
       );
       if (existing) {
         return prev.map((i) =>
@@ -89,8 +95,8 @@ export function AdminOrderForm({
       return [
         ...prev,
         {
-          productId: selected.product.id,
-          variantId: selected.variant?.id,
+          productId: selected.product.publicId,
+          variantId: selected.variant?.publicId,
           name: selected.product.name,
           variantName: selected.variant?.name,
           price: selected.variant?.price ?? selected.product.price,
@@ -120,6 +126,8 @@ export function AdminOrderForm({
           router.push(`/admin/stores/${storePublicId}/orders`);
         },
         onError: (err) => {
+          // The month's orders ran out while the form was open.
+          if (handlePlanLimit(err)) return;
           toast.error(err.message || "Failed to create order");
         },
       });
@@ -152,10 +160,7 @@ export function AdminOrderForm({
           prefillCustomer?.customerAddress ||
           "",
         note: initialOrder?.note || "",
-        deliveryOptionId: initialOrder?.deliveryOptionId || undefined,
-        customFields:
-          (initialOrder?.customerCustomFields as Record<string, string>) ||
-          undefined,
+        deliveryOptionId: initialOrder?.deliveryOptionPublicId || undefined,
       }}
       initialDelivery={orderDelivery(initialOrder)}
       orderDiscount={

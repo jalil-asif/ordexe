@@ -12,8 +12,9 @@ import { useCategories } from "@/hooks/use-categories";
 import { useDesignStorePublicId } from "../../store-design-context";
 
 interface CategorySelectFieldProps {
-  value?: number | null;
-  onChange: (categoryId: number) => void;
+  /** The category's publicId. */
+  value?: string | null;
+  onChange: (categoryId: string) => void;
   disabled?: boolean;
   id?: string;
 }
@@ -33,8 +34,8 @@ export function CategorySelectField({
         Product Category
       </Label>
       <Select
-        value={value ? String(value) : ""}
-        onValueChange={(next) => onChange(Number(next))}
+        value={value ?? ""}
+        onValueChange={onChange}
         disabled={disabled || isLoading || categories.length === 0}
       >
         <SelectTrigger id={id} className="w-full">
@@ -50,7 +51,7 @@ export function CategorySelectField({
         </SelectTrigger>
         <SelectContent>
           {categories.map((cat) => (
-            <SelectItem key={cat.id} value={String(cat.id)}>
+            <SelectItem key={cat.id} value={cat.publicId}>
               {cat.name}
             </SelectItem>
           ))}

@@ -5,37 +5,41 @@ import { persist } from "zustand/middleware";
 /** Most of one item a shopper can put in the bag: the API's limit per order line. */
 export const MAX_CART_QUANTITY = 20;
 
-const clampQuantity = (qty: number) => Math.min(MAX_CART_QUANTITY, qty);
+/** Most of this line the bag takes: the order limit, or the units left when known. */
+export const lineMax = (item: { maxQuantity?: number }) =>
+  Math.min(MAX_CART_QUANTITY, item.maxQuantity ?? MAX_CART_QUANTITY);
 
 const isLine = (
   item: CartItem,
   storeSlug: string,
-  productId: number,
-  variantId?: number,
+  productId: string,
+  variantId?: string,
 ) =>
   item.storeSlug === storeSlug &&
   item.productId === productId &&
   item.variantId === variantId;
 
 export interface CartItem {
-  productId: number;
-  variantId?: number;
+  productId: string;
+  variantId?: string;
   name: string;
   variantName?: string;
   price: number;
   quantity: number;
   image?: string;
   storeSlug: string;
+  /** Units left when it was added, if few (5 or fewer): the line's cap. */
+  maxQuantity?: number;
 }
 
 interface CartState {
   items: CartItem[];
   addItem: (item: Omit<CartItem, "quantity">, qty?: number) => void;
-  removeItem: (storeSlug: string, productId: number, variantId?: number) => void;
+  removeItem: (storeSlug: string, productId: string, variantId?: string) => void;
   updateQuantity: (
     storeSlug: string,
-    productId: number,
-    variantId: number | undefined,
+    productId: string,
+    variantId: string | undefined,
     qty: number,
   ) => void;
   clearCart: (storeSlug?: string) => void;
@@ -57,13 +61,20 @@ export const useCartStore = create<CartState>()(
             return {
               items: state.items.map((i) =>
                 isLine(i, item.storeSlug, item.productId, item.variantId)
-                  ? { ...i, quantity: clampQuantity(i.quantity + qty) }
+                  ? {
+                      ...i,
+                      maxQuantity: item.maxQuantity,
+                      quantity: Math.min(lineMax(item), i.quantity + qty),
+                    }
                   : i,
               ),
             };
           }
           return {
-            items: [...state.items, { ...item, quantity: clampQuantity(qty) }],
+            items: [
+              ...state.items,
+              { ...item, quantity: Math.min(lineMax(item), qty) },
+            ],
           };
         });
       },
@@ -82,7 +93,7 @@ export const useCartStore = create<CartState>()(
         set((state) => ({
           items: state.items.map((i) =>
             isLine(i, storeSlug, productId, variantId)
-              ? { ...i, quantity: clampQuantity(qty) }
+              ? { ...i, quantity: Math.min(lineMax(i), qty) }
               : i,
           ),
         }));
@@ -112,9 +123,9 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: "ordexe-cart-storage",
-      // Version 1: product and variant ids are ints. Bags saved earlier hold
-      // the old uuid ids, which checkout would refuse, so they start empty.
-      version: 1,
+      // Version 2: products and variants by publicId again. Bags saved
+      // earlier hold int ids, which checkout would refuse, so they start empty.
+      version: 2,
       migrate: () => ({ items: [] }),
     }
   )

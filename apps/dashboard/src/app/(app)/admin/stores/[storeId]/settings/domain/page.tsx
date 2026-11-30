@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DomainSettingsView } from "@/components/features/domains/DomainSettingsView";
 
 export const metadata: Metadata = {
-  title: "Domain | Ordexe",
+  title: "Domain",
   description: "Your store address and custom domain",
 };
 

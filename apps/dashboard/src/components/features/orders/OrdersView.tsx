@@ -12,11 +12,9 @@ import {
 } from "@/store/use-order-filter-store";
 import { OrdersFooter } from "./OrdersFooter";
 import type { OrdersQuery, OrderStatus } from "@ordexe/shared/types/order";
-import { Button } from "@ordexe/ui/components/button";
-import { Plus } from "lucide-react";
-import Link from "next/link";
 
 import { useExportCsv } from "@/hooks/use-csv";
+import { CreateOrderButton } from "./CreateOrderButton";
 
 interface OrdersViewProps {
   storePublicId: string;
@@ -131,12 +129,7 @@ export function OrdersView({ storePublicId }: OrdersViewProps) {
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Orders</h2>
         </div>
-        <Button size="sm" asChild>
-          <Link href={`/admin/stores/${storePublicId}/orders/new`}>
-            <Plus />
-            Create order
-          </Link>
-        </Button>
+        <CreateOrderButton storePublicId={storePublicId} size="sm" />
       </div>
 
       <div className="rounded-xl border border-border bg-card overflow-hidden">

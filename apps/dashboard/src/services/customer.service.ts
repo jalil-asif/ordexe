@@ -6,6 +6,7 @@ export const getCustomers = async (storePublicId: string, query: CustomersQuery)
   const params = new URLSearchParams();
   if (query.search) params.set("search", query.search);
   if (query.isWholesale !== undefined) params.set("isWholesale", String(query.isWholesale));
+  if (query.tags) params.set("tags", query.tags);
   if (query.page) params.set("page", String(query.page));
   if (query.limit) params.set("limit", String(query.limit));
 

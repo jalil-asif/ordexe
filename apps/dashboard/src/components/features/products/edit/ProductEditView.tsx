@@ -8,7 +8,6 @@ import {
   createProductSchema,
   type CreateProductFormValues,
 } from "@/schemas/product.schema";
-import { PRODUCT_TYPE } from "@ordexe/shared/types/product";
 import {
   useProduct,
   useUpdateProduct,
@@ -18,7 +17,7 @@ import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import { useStoreAccess } from "@/hooks/use-store-access";
 import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
-import { cleanProductVariants } from "@/lib/product-payload";
+import { cleanProductVariants, stockToSave } from "@/lib/product-payload";
 import { toast } from "sonner";
 import { ProductEditHeader } from "./ProductEditHeader";
 import { ProductBasicCard } from "../create/ProductBasicCard";
@@ -69,14 +68,14 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
     defaultValues: {
       name: "",
       description: "",
-      type: PRODUCT_TYPE.PHYSICAL,
       categoryIds: [],
       sku: "",
       weight: undefined,
       price: 0,
       originalPrice: undefined,
-      costPerItem: undefined,
-      displayAsEstimatedPrice: false,
+      costPerItem: null,
+      unitValue: null,
+      unit: null,
       images: [],
       links: [],
       tags: [],
@@ -99,39 +98,42 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
       reset({
         name: product.name || "",
         description: product.description || "",
-        type: product.type || PRODUCT_TYPE.PHYSICAL,
-        categoryIds: product.categories?.map((c) => c.id) ?? [],
+        categoryIds: product.categories?.map((c) => c.publicId) ?? [],
         sku: product.sku || "",
         weight: product.weight ?? undefined,
         price: Number(product.price) || 0,
         originalPrice: product.originalPrice
           ? Number(product.originalPrice)
           : undefined,
-        costPerItem: product.costPerItem
-          ? Number(product.costPerItem)
-          : undefined,
-        displayAsEstimatedPrice: product.displayAsEstimatedPrice ?? false,
+        unitValue: product.unitValue ? Number(product.unitValue) : null,
+        unit: product.unit ?? null,
+        costPerItem:
+          product.costPerItem != null ? Number(product.costPerItem) : null,
         images: product.images || [],
         links: product.links || [],
-        tags: product.tags || [],
+        tags: product.tags?.map((tag) => tag.label) ?? [],
         isVisible: product.isVisible ?? true,
         isSoldOut: product.isSoldOut ?? false,
         scheduledLaunchAt: product.scheduledLaunchAt || undefined,
-        trackQuantity: product.trackQuantity ?? false,
-        stock: product.stock ?? undefined,
+        // Tracked when the product, or any of its variants, has stock set.
+        trackQuantity: product.variants?.length
+          ? product.variants.some((v) => v.stock !== null)
+          : product.stock !== null,
+        stock: product.stock,
         dailyCapacity: product.dailyCapacity ?? undefined,
         maxOrderQuantity: product.maxOrderQuantity ?? undefined,
         minOrderQuantity: product.minOrderQuantity ?? undefined,
         sortOrder: product.sortOrder ?? 0,
         variants:
           product.variants?.map((v) => ({
-            id: v.id,
+            id: v.publicId,
             name: v.name,
             price: Number(v.price) || 0,
             originalPrice: v.originalPrice ? Number(v.originalPrice) : null,
             sku: v.sku || null,
             weight: v.weight ?? null,
-            stock: v.stock || 0,
+            stock: v.stock,
+            image: v.image ?? null,
           })) || [],
       });
     }
@@ -140,14 +142,23 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
   const handlePlanLimit = usePlanLimitHandler(storePublicId);
   const { canDelete } = useStoreAccess(storePublicId);
 
-  const onSubmit = (values: CreateProductFormValues) => {
+  const onSubmit = ({ trackQuantity, ...values }: CreateProductFormValues) => {
+    // A product with variants keeps its stock on them.
+    const stock = stockToSave(
+      trackQuantity && !values.variants.length,
+      values.stock,
+    );
     const cleanedValues = {
       ...values,
       categoryIds: values.categoryIds ?? [],
       sku: values.sku && values.sku.trim() !== "" ? values.sku : undefined,
       // Sales take stock while the form is open: send it only if edited.
-      stock: values.stock === product?.stock ? undefined : values.stock,
-      variants: cleanProductVariants(values.variants, product?.variants),
+      stock: stock === product?.stock ? undefined : stock,
+      variants: cleanProductVariants(
+        values.variants,
+        trackQuantity,
+        product?.variants,
+      ),
     };
 
     updateProduct(
@@ -255,6 +266,7 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
               storePublicId={storePublicId}
               setValue={setValue}
               watch={watch}
+              savedImages={product?.images?.length ?? 0}
             />
             <ProductVariantsCard storePublicId={storePublicId} setValue={setValue} watch={watch} />
           </div>
@@ -263,7 +275,7 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
           <div className="lg:col-span-1 space-y-6">
             <ProductAvailabilityCard setValue={setValue} watch={watch} />
             <ProductInventoryCard setValue={setValue} watch={watch} />
-            <ProductTagsCard setValue={setValue} watch={watch} />
+            <ProductTagsCard storePublicId={storePublicId} setValue={setValue} watch={watch} />
           </div>
         </div>
       </form>

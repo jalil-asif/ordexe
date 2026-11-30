@@ -11,6 +11,7 @@ import { CommunitiesCard } from "./CommunitiesCard";
 import { DangerZoneCard } from "./DangerZoneCard";
 import { useStore, useUpdateStore } from "@/hooks/use-stores";
 import { toast } from "sonner";
+import { toastMutationError } from "@/lib/mutation-errors";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@ordexe/ui/components/alert";
@@ -32,10 +33,9 @@ export function SettingsManager({ storePublicId }: { storePublicId: string }) {
       slug: "",
       category: "",
       currency: "BDT",
-      timezone: "",
+      city: "",
+      countryCode: "",
       meta: {
-        country: null,
-        city: null,
         communities: {
           whatsapp: "",
           telegram: "",
@@ -57,10 +57,9 @@ export function SettingsManager({ storePublicId }: { storePublicId: string }) {
         slug: store.slug || "",
         category: store.category || "",
         currency: (store.meta?.currency as Currency) || "BDT",
-        timezone: store.timezone || "",
+        city: store.meta?.city || "",
+        countryCode: "",
         meta: {
-          country: store.meta?.country || null,
-          city: store.meta?.city || null,
           communities: {
             whatsapp: store.meta?.communities?.whatsapp || "",
             telegram: store.meta?.communities?.telegram || "",
@@ -88,6 +87,11 @@ export function SettingsManager({ storePublicId }: { storePublicId: string }) {
     if (payload.email === "") payload.email = null;
     if (payload.phone === "") payload.phone = null;
     if (payload.category === "") delete payload.category;
+    // The city goes only when a new one was picked: the API needs its country.
+    if (!payload.countryCode) {
+      delete payload.city;
+      delete payload.countryCode;
+    }
 
     updateStore.mutate(
       {
@@ -98,10 +102,8 @@ export function SettingsManager({ storePublicId }: { storePublicId: string }) {
         onSuccess: () => {
           toast.success("Settings updated successfully");
         },
-        onError: (err) => {
-          toast.error("Failed to update settings");
-          console.error(err);
-        },
+        // The API's own reason, e.g. a currency it does not take.
+        onError: toastMutationError,
       },
     );
   };

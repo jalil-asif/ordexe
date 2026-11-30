@@ -1,7 +1,7 @@
 "use client";
 
 import { ProductCategory } from "@ordexe/shared/types/product";
-import Image from "next/image";
+import { MediaImage } from "@ordexe/ui/components/media-image";
 import Link from "next/link";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
@@ -23,7 +23,7 @@ const ProductCategories = ({
                 className="h-15 sm:h-25 w-15 sm:w-25 rounded-2xl overflow-hidden shadow block"
               >
                 {category.image ? (
-                  <Image
+                  <MediaImage
                     src={category.image}
                     alt={category.name}
                     width={100}

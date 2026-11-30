@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Filter, X, ChevronDown, ChevronUp } from "lucide-react";
-import { Input } from "@ordexe/ui/components/input";
+import { Filter, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 import {
   Sheet,
@@ -12,8 +11,10 @@ import {
 } from "@ordexe/ui/components/sheet";
 import { Checkbox } from "@ordexe/ui/components/checkbox";
 import { useCategories } from "@/hooks/use-categories";
+import { TagFilterList } from "@/components/features/tags/TagFilterList";
+import { TAG_TYPE } from "@ordexe/shared/types/tag";
 import { useProductFilterStore } from "@/store/use-product-filter-store";
-import { PRODUCT_TYPE, type ProductType, PRODUCT_VISIBILITY } from "@ordexe/shared/types/product";
+import { PRODUCT_VISIBILITY } from "@ordexe/shared/types/product";
 
 interface ProductsFilterProps {
   storePublicId: string;
@@ -54,22 +55,18 @@ export function ProductsFilter({ storePublicId }: ProductsFilterProps) {
   const {
     selectedCategories,
     selectedVisibility,
-    selectedTypes,
     selectedTags,
     setSelectedCategories,
     setSelectedVisibility,
-    setSelectedTypes,
     setSelectedTags,
     resetFilters,
   } = useProductFilterStore();
 
   const [filterOpen, setFilterOpen] = useState(false);
-  const [tagInput, setTagInput] = useState("");
 
   const activeFilterCount =
     selectedCategories.length +
     selectedVisibility.length +
-    selectedTypes.length +
     selectedTags.length;
 
   const toggleItem = (
@@ -81,17 +78,6 @@ export function ProductsFilter({ storePublicId }: ProductsFilterProps) {
       onChange(list.filter((i) => i !== item));
     } else {
       onChange([...list, item]);
-    }
-  };
-
-  const handleAddTag = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter" && tagInput.trim()) {
-      e.preventDefault();
-      const newTag = tagInput.trim();
-      if (!selectedTags.includes(newTag)) {
-        setSelectedTags([...selectedTags, newTag]);
-      }
-      setTagInput("");
     }
   };
 
@@ -200,72 +186,14 @@ export function ProductsFilter({ storePublicId }: ProductsFilterProps) {
               </label>
             </FilterSection>
 
-            {/* Product Type Section */}
-            <FilterSection title="Product Type" defaultOpen={true}>
-              {(
-                [
-                  { label: "Physical", val: PRODUCT_TYPE.PHYSICAL },
-                  { label: "Digital", val: PRODUCT_TYPE.DIGITAL },
-                  { label: "Subscription", val: PRODUCT_TYPE.SUBSCRIPTION },
-                  { label: "Booking", val: PRODUCT_TYPE.BOOKING },
-                  { label: "Others", val: PRODUCT_TYPE.OTHERS },
-                ] as { label: string; val: ProductType }[]
-              ).map((type) => (
-                <label
-                  key={type.val}
-                  className="flex items-center gap-3 py-1 cursor-pointer text-sm font-medium text-foreground/90 hover:text-foreground select-none"
-                >
-                  <Checkbox
-                    checked={selectedTypes.includes(type.val)}
-                    onCheckedChange={() =>
-                      toggleItem(selectedTypes, type.val, setSelectedTypes)
-                    }
-                  />
-                  <span>{type.label}</span>
-                </label>
-              ))}
-            </FilterSection>
-
             {/* Tags Section */}
             <FilterSection title="Tags" defaultOpen={true}>
-              <div className="space-y-3">
-                <Input
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
-                  onKeyDown={handleAddTag}
-                  placeholder="Type tag & press Enter to filter..."
-                  className="h-9 text-xs"
-                />
-                {selectedTags.length ? (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {selectedTags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-secondary text-secondary-foreground text-xs font-medium"
-                      >
-                        <span>{tag}</span>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() =>
-                            setSelectedTags(
-                              selectedTags.filter((t) => t !== tag),
-                            )
-                          }
-                          className="size-4 p-0 hover:bg-transparent hover:text-destructive"
-                        >
-                          <X className="size-3" />
-                        </Button>
-                      </span>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted-foreground">
-                    No tag filters applied.
-                  </p>
-                )}
-              </div>
+              <TagFilterList
+                storePublicId={storePublicId}
+                type={TAG_TYPE.PRODUCT}
+                selected={selectedTags}
+                onChange={setSelectedTags}
+              />
             </FilterSection>
           </div>
 

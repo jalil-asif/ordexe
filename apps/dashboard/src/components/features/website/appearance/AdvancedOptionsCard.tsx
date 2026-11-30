@@ -6,10 +6,16 @@ import { Label } from "@ordexe/ui/components/label";
 import { Switch } from "@ordexe/ui/components/switch";
 import type { StoreAppearance } from "@ordexe/shared/types/storefront";
 import { DesignCard } from "../shared/DesignCard";
+import { useDesignStorePublicId } from "../store-design-context";
+import { PlanLockedButton } from "@/components/features/billing/PlanLockedButton";
+import { useFeatureEnabled } from "@/hooks/use-billing";
 
 export function AdvancedOptionsCard() {
   const { control, setValue } = useFormContext<StoreAppearance>();
   const showCategories = useWatch({ control, name: "showCategories" }) ?? true;
+  const storePublicId = useDesignStorePublicId();
+  // Not a setting: plans with branding removal hide the badge.
+  const badgeRemoved = useFeatureEnabled(storePublicId, "branding-removal");
 
   return (
     <DesignCard
@@ -37,6 +43,26 @@ export function AdvancedOptionsCard() {
             setValue("showCategories", checked, { shouldDirty: true })
           }
         />
+      </div>
+
+      <div className="flex items-center justify-between gap-4 border-t border-border/60 pt-4 mt-3">
+        <div>
+          <p className="text-sm font-semibold text-foreground">Ordexe badge</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {badgeRemoved
+              ? "Hidden: your plan removes the \"Create your Ordexe app\" badge from your storefront footer."
+              : "Your storefront footer shows a \"Create your Ordexe app\" badge."}
+          </p>
+        </div>
+        {badgeRemoved === false && (
+          <PlanLockedButton
+            storePublicId={storePublicId}
+            message="Removing the Ordexe badge isn't included in your current plan."
+            className="shrink-0"
+          >
+            <span>Hide badge</span>
+          </PlanLockedButton>
+        )}
       </div>
     </DesignCard>
   );

@@ -267,6 +267,25 @@ export function useFeatureLimit(
   return config.limit;
 }
 
+/**
+ * The plan's monthly orders from the store's usage: `full` once they're used
+ * up, when the API refuses new ones from the storefront and the dashboard.
+ * `undefined` while loading, and on plans without a limit.
+ */
+export function useOrderLimit(storePublicId: string | undefined) {
+  const { data } = useStoreEntitlements(storePublicId);
+  const orders = data?.usage["max-orders"];
+  if (!orders || orders.limit === null) return undefined;
+  return {
+    current: orders.current,
+    limit: orders.limit,
+    resetsOn: orders.periodEnd,
+    full: orders.current >= orders.limit,
+    /** Shoppers turned away since, and what their bags were worth. */
+    missed: data?.missedOrders ?? null,
+  };
+}
+
 /* Public: an invoice opened from its emailed link, without signing in. */
 
 /**

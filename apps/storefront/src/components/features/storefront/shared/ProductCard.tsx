@@ -11,9 +11,9 @@ import {
   type StorefrontProduct,
   type StorefrontProductVariant,
 } from "@ordexe/shared/types/storefront";
-import Image from "next/image";
+import { MediaImage } from "@ordexe/ui/components/media-image";
 import Link from "next/link";
-import { formatMoney, getBrandColor } from "@ordexe/shared/lib/format";
+import { formatMoney, getBrandColor, perUnit } from "@ordexe/shared/lib/format";
 import { DEFAULT_BRAND_COLOR, SUCCESS_COLOR } from "@ordexe/shared/lib/constants";
 import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
 import { richTextToPlainText } from "@ordexe/shared/lib/rich-text";
@@ -63,7 +63,7 @@ export function ProductCard({
 
   // Check how many of this product are already in cart
   const cartQty = items
-    .filter((i) => i.productId === product.id)
+    .filter((i) => i.productId === product.publicId)
     .reduce((acc, curr) => acc + curr.quantity, 0);
 
   const handleAddToCart = (e: React.MouseEvent) => {
@@ -79,13 +79,16 @@ export function ProductCard({
         : Number(rawVariantPrice) || 0;
 
     addItem({
-      productId: product.id,
-      variantId: defaultVariant?.id,
+      productId: product.publicId,
+      variantId: defaultVariant?.publicId,
       name: product.name,
       variantName: defaultVariant?.name,
       price: itemPrice,
       image: firstImage || undefined,
       storeSlug,
+      maxQuantity:
+        (defaultVariant ? defaultVariant.stockLeft : product.stockLeft) ??
+        undefined,
     });
 
     setAddedEffect(true);
@@ -102,7 +105,7 @@ export function ProductCard({
           {/* Thumbnail */}
           <div className="size-25 sm:size-30 rounded-xl bg-subtle overflow-hidden shrink-0 flex items-center justify-center border border-border relative">
             {firstImage ? (
-              <Image
+              <MediaImage
                 src={firstImage}
                 alt={product.name}
                 fill
@@ -137,6 +140,9 @@ export function ProductCard({
               style={{ color: safeBrandColor }}
             >
               {formatMoney(priceNum, currency)}
+              <span className="ms-1 text-xs font-medium text-muted-foreground">
+                {perUnit(product.unitValue, product.unit)}
+              </span>
             </p>
           </div>
         </div>
@@ -179,7 +185,7 @@ export function ProductCard({
       {/* Image Header */}
       <div className="aspect-square w-full bg-subtle rounded-2xl overflow-hidden relative flex items-center justify-center ">
         {firstImage ? (
-          <Image
+          <MediaImage
             src={firstImage}
             alt={product.name}
             fill
@@ -211,7 +217,12 @@ export function ProductCard({
           className="font-semibold text-sm sm:text-base truncate flex items-center justify-between"
           style={{ color: safeBrandColor }}
         >
-          <span>{formatMoney(priceNum, currency)}</span>
+          <span>
+            {formatMoney(priceNum, currency)}
+            <span className="ms-1 text-xs font-medium text-muted-foreground">
+              {perUnit(product.unitValue, product.unit)}
+            </span>
+          </span>
           {priceNum < originalPriceNum && (
             <span className="text-sm font-normal line-through text-muted-foreground ms-3">
               {formatMoney(originalPriceNum, currency)}

@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import React, { Suspense } from "react";
 import { ProductsView } from "@/components/features/products/ProductsView";
+
+export const metadata: Metadata = {
+  title: "Products",
+};
 
 export default async function ProductsPage({
   params,

@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import { CsvHistoryView } from "@/components/features/csv/CsvHistoryView";
+
+export const metadata: Metadata = {
+  title: "Imports & exports",
+};
 
 export default async function CsvHistoryPage({
   params,

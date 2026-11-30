@@ -11,6 +11,8 @@ import {
 } from "@/services/order.service";
 import type { OrdersQuery, OrderStatus, AdminOrderPayload } from "@ordexe/shared/types/order";
 import { toastMutationError } from "@/lib/mutation-errors";
+import { billingKeys } from "./use-billing";
+import { usePlanLimitHandler } from "./use-plan-limit-handler";
 
 export const ordersKeys = {
   all: (storePublicId: string) => ["orders", storePublicId] as const,
@@ -51,6 +53,8 @@ export function useUpdateAdminOrder(storePublicId: string, orderPublicId: string
 
 export function useUpdateOrderStatus(storePublicId: string, orderPublicId: string) {
   const queryClient = useQueryClient();
+  // A draft that becomes an order needs one of the month's orders.
+  const handlePlanLimit = usePlanLimitHandler(storePublicId);
   return useMutation({
     mutationFn: (status: OrderStatus) =>
       updateOrderStatus(storePublicId, orderPublicId, status),
@@ -59,8 +63,11 @@ export function useUpdateOrderStatus(storePublicId: string, orderPublicId: strin
       queryClient.invalidateQueries({
         queryKey: ordersKeys.detail(storePublicId, orderPublicId),
       });
+      queryClient.invalidateQueries({ queryKey: billingKeys.entitlements(storePublicId) });
     },
-    onError: toastMutationError,
+    onError: (error) => {
+      if (!handlePlanLimit(error)) toastMutationError(error);
+    },
   });
 }
 
@@ -84,6 +91,8 @@ export function useCreateAdminOrder(storePublicId: string) {
     mutationFn: (payload: AdminOrderPayload) => createAdminOrder(storePublicId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ordersKeys.all(storePublicId) });
+      // One more of the month's orders used.
+      queryClient.invalidateQueries({ queryKey: billingKeys.entitlements(storePublicId) });
     },
   });
 }

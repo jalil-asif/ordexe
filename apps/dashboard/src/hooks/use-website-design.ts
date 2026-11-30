@@ -138,10 +138,12 @@ export function useUpdateStorefrontSection(
           queryKey,
           previous.map((section) => {
             if (section.publicId !== sectionPublicId) return section;
-            const nextCategory = patch.categoryId
-              ? (categories.find((c) => c.id === patch.categoryId) ??
+            // The patch names the category by publicId; the section keeps its id.
+            const { categoryId, ...fields } = patch;
+            const nextCategory = categoryId
+              ? (categories.find((c) => c.publicId === categoryId) ??
                 section.category)
-              : patch.categoryId === null
+              : categoryId === null
                 ? undefined
                 : section.category;
             const nextConfig = patch.config
@@ -149,7 +151,11 @@ export function useUpdateStorefrontSection(
               : section.config;
             return {
               ...section,
-              ...patch,
+              ...fields,
+              categoryId:
+                categoryId === undefined
+                  ? section.categoryId
+                  : (nextCategory?.id ?? null),
               config: nextConfig,
               category: nextCategory,
             };
@@ -194,7 +200,7 @@ export function useReorderStorefrontSections(
   options?: UseMutationOptions<
     StorefrontSection[],
     ApiError,
-    number[],
+    string[],
     SectionsSnapshot
   >,
 ) {
@@ -211,7 +217,7 @@ export function useReorderStorefrontSections(
       const previous = queryClient.getQueryData<StorefrontSection[]>(queryKey);
 
       if (previous) {
-        const byId = new Map(previous.map((s) => [s.id, s]));
+        const byId = new Map(previous.map((s) => [s.publicId, s]));
         queryClient.setQueryData<StorefrontSection[]>(
           queryKey,
           orderedIds
@@ -432,7 +438,7 @@ type MenusSnapshot = { previous?: StoreMenu[] };
 
 export function useReorderStoreMenus(
   storePublicId: string,
-  options?: UseMutationOptions<StoreMenu[], ApiError, number[], MenusSnapshot>,
+  options?: UseMutationOptions<StoreMenu[], ApiError, string[], MenusSnapshot>,
 ) {
   const queryClient = useQueryClient();
   const invalidate = useInvalidateDesign(storePublicId, "menus");
@@ -446,7 +452,7 @@ export function useReorderStoreMenus(
       const previous = queryClient.getQueryData<StoreMenu[]>(queryKey);
 
       if (previous) {
-        const byId = new Map(previous.map((m) => [m.id, m]));
+        const byId = new Map(previous.map((m) => [m.publicId, m]));
         queryClient.setQueryData<StoreMenu[]>(
           queryKey,
           orderedIds

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -25,8 +25,12 @@ import {
   loadRememberedCustomer,
   saveRememberedCustomer,
   useRememberedCustomer,
+  loadCheckoutDraft,
+  saveCheckoutDraft,
+  clearCheckoutDraft,
 } from "@/lib/remembered-customer";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { OrdersPaused } from "./OrdersPaused";
 import {
   CheckoutForm,
   CheckoutSkeleton,
@@ -43,20 +47,20 @@ interface CheckoutClientProps {
 /** Simulated bag contents shown when checkout renders inside the admin design preview iframe. */
 const MOCK_PREVIEW_ITEMS: CheckoutLineItem[] = [
   {
-    productId: -1,
+    productId: "preview-1",
     name: "Oversized Premium T-Shirt",
     variantName: "Color: Black / Size: L",
     price: 1250,
     quantity: 2,
-    variantId: -1,
+    variantId: "preview-1",
   },
   {
-    productId: -2,
+    productId: "preview-2",
     name: "Minimalist Leather Wallet",
     variantName: "Color: Tan Brown",
     price: 850,
     quantity: 1,
-    variantId: -2,
+    variantId: "preview-2",
   },
 ];
 
@@ -70,6 +74,8 @@ export function CheckoutClient({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [isSuccessRedirecting, setIsSuccessRedirecting] = useState(false);
+  // Set when the store's orders ran out while the shopper was filling the form.
+  const [ordersPaused, setOrdersPaused] = useState(false);
 
   const items = useStoreCartItems(storeSlug);
   const cartHydrated = useCartHydrated();
@@ -87,12 +93,21 @@ export function CheckoutClient({
   // A returning shopper on this device: fill in what they typed last time.
   // Read after mount so the server render and the first client render match.
   const remembered = useRememberedCustomer(storeSlug, !isPreviewIframe);
+  // What was typed before leaving for the bag. The form mounts only in the
+  // browser (after the bag is read), so reading the tab's storage is safe.
+  const [draft] = useState(() => loadCheckoutDraft(storeSlug));
+  const keepDraft = useCallback(
+    ({ customerName, customerPhone, customerEmail, customerAddress, note }: Partial<CheckoutSubmitPayload>) =>
+      saveCheckoutDraft(storeSlug, { customerName, customerPhone, customerEmail, customerAddress, note }),
+    [storeSlug],
+  );
 
   const placeOrderMutation = usePlaceCheckoutOrder(storeSlug, {
     onSuccess: (data) => {
       setIsSuccessRedirecting(true);
       toast.success("Order confirmed!");
       clearCart(storeSlug);
+      clearCheckoutDraft(storeSlug);
 
       // Store the whatsappUrl in sessionStorage so the send page can use it
       if (data.whatsappUrl) {
@@ -102,12 +117,9 @@ export function CheckoutClient({
       router.push(sp(`/orders/${data.order?.publicId}/send`));
     },
     onError: (err) => {
-      // The store hit its plan's monthly order cap; the API message is
-      // written for merchants, so shoppers get a neutral one.
+      // The store's orders ran out while the shopper filled the form.
       if (err instanceof ApiError && err.code === PLAN_LIMIT_REACHED) {
-        toast.error("This store can't accept new orders right now", {
-          description: "Please contact the store directly to place your order.",
-        });
+        setOrdersPaused(true);
         return;
       }
       toast.error(err.message || "Failed to place checkout order");
@@ -126,15 +138,13 @@ export function CheckoutClient({
       return;
     }
 
-    // Custom fields are not collected from shoppers.
-    const { customerCustomFields: _customFields, ...order } = payload;
     const customer = {
-      customerName: order.customerName,
-      customerPhone: order.customerPhone,
-      customerEmail: order.customerEmail,
-      customerAddress: order.customerAddress,
+      customerName: payload.customerName,
+      customerPhone: payload.customerPhone,
+      customerEmail: payload.customerEmail,
+      customerAddress: payload.customerAddress,
     };
-    placeOrderMutation.mutate(order, {
+    placeOrderMutation.mutate(payload, {
       // Keep the last address when this order was a pickup.
       onSuccess: () =>
         saveRememberedCustomer(storeSlug, {
@@ -205,6 +215,21 @@ export function CheckoutClient({
     );
   }
 
+  // The store's orders for the month are used up: ordering is paused, and
+  // the bag waits on this device (shoppers aren't told about plans).
+  if (store?.acceptingOrders === false || ordersPaused) {
+    return (
+      <OrdersPaused
+        storeSlug={storeSlug}
+        storeName={store?.name}
+        items={displayItems}
+        brandColor={brandColor}
+        storeHref={sp()}
+        cartHref={sp(`/cart`)}
+      />
+    );
+  }
+
   return (
     <CheckoutForm
       storeSlug={storeSlug}
@@ -213,6 +238,8 @@ export function CheckoutClient({
       items={displayItems}
       cartHref={sp(`/cart`)}
       rememberedCustomer={remembered}
+      initialValues={draft}
+      onValuesChange={keepDraft}
       onForgetCustomer={() => forgetRememberedCustomer(storeSlug)}
       submitLabel={
         placeOrderMutation.isPending ? "Placing Order..." : "Place Order"

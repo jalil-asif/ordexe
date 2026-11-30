@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { Controller, FormProvider, useForm } from "react-hook-form";
+import { PhoneInput } from "@ordexe/ui/components/phone-input";
+import { phoneProblem } from "@ordexe/shared/lib/phone";
 import { toast } from "sonner";
 import { Loader2, SaveIcon, Shield, ArrowLeftIcon } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
@@ -30,7 +32,13 @@ export function AccountSettings() {
       phone: "",
     },
   });
-  const { handleSubmit, reset, register } = form;
+  const {
+    handleSubmit,
+    reset,
+    register,
+    control,
+    formState: { errors },
+  } = form;
 
   useEffect(() => {
     if (user) {
@@ -49,7 +57,7 @@ export function AccountSettings() {
   const onSubmit = (data: AccountFormValues) => {
     const payload: UpdateUserPayload = {
       name: data.name.trim(),
-      phone: data.phone.trim() || null,
+      phone: data.phone || null,
     };
     updateMutation.mutate(payload);
   };
@@ -152,11 +160,28 @@ export function AccountSettings() {
                 {/* WhatsApp Number */}
                 <div className="space-y-2">
                   <Label htmlFor="phone">WhatsApp Number</Label>
-                  <Input
-                    id="phone"
-                    {...register("phone")}
-                    placeholder="+8801700000000"
+                  <Controller
+                    control={control}
+                    name="phone"
+                    rules={{
+                      validate: (phone) =>
+                        !phone || (phoneProblem(phone) ?? true),
+                    }}
+                    render={({ field }) => (
+                      <PhoneInput
+                        id="phone"
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        aria-invalid={Boolean(errors.phone)}
+                      />
+                    )}
                   />
+                  {errors.phone && (
+                    <p className="text-xs text-destructive font-medium">
+                      {errors.phone.message}
+                    </p>
+                  )}
                   <p className="text-xs text-muted-foreground">
                     Used for order notifications and customer communication.
                   </p>

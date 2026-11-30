@@ -34,6 +34,13 @@ import type { Product } from "@ordexe/shared/types/product";
 import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
+/** Units in stock: the product's, or its tracked variants' together; null when none is tracked. */
+function stockCount(product: Product): number | null {
+  if (!product.variants?.length) return product.stock;
+  const tracked = product.variants.filter((v) => v.stock !== null);
+  return tracked.length ? tracked.reduce((sum, v) => sum + (v.stock ?? 0), 0) : null;
+}
+
 interface ProductsTableProps {
   storePublicId: string;
   products: Product[];
@@ -182,9 +189,9 @@ export function ProductsTable({
 
                   {/* Inventory */}
                   <TableCell className="py-3.5 text-xs text-muted-foreground">
-                    {product.trackQuantity ? (
+                    {stockCount(product) !== null ? (
                       <span className="font-medium text-foreground">
-                        {product.stock}
+                        {stockCount(product)}
                       </span>
                     ) : (
                       <span className="opacity-60">-</span>
@@ -355,7 +362,7 @@ export function ProductsTable({
                       Inventory
                     </span>
                     <span className="text-foreground font-medium">
-                      {product.trackQuantity ? `${product.stock}` : "-"}
+                      {stockCount(product) ?? "-"}
                     </span>
                   </div>
                 </div>

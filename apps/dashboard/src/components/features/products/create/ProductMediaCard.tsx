@@ -16,28 +16,49 @@ import {
 } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 import { Input } from "@ordexe/ui/components/input";
+import { formatNumber } from "@ordexe/shared/lib/format";
+import { PlanLockedButton } from "@/components/features/billing/PlanLockedButton";
+import { useStoreEntitlements } from "@/hooks/use-billing";
 import { useImageUpload } from "@/hooks/use-media";
+import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 
 interface ProductMediaCardsProps {
   storePublicId: string;
   setValue: UseFormSetValue<CreateProductFormValues>;
   watch: UseFormWatch<CreateProductFormValues>;
+  /** The photos this product had when the form opened; 0 for a new one. */
+  savedImages?: number;
 }
 
 export function ProductMediaCards({
   storePublicId,
   setValue,
   watch,
+  savedImages = 0,
 }: ProductMediaCardsProps) {
   const images = watch("images") || [];
   const links = watch("links") || [];
   const { uploadMultiple, uploadingFiles, isUploading } =
     useImageUpload(storePublicId, "products");
+  const showUpgrade = useUpgradePrompt(storePublicId);
+
+  // The plan's photos, store-wide: the others, plus the ones in this form.
+  // Variants' photos count too, but only once saved; the API checks on save.
+  const photos = useStoreEntitlements(storePublicId).data?.usage["max-images"];
+  const limit = photos?.limit ?? null;
+  const used = photos ? photos.current - savedImages + images.length : 0;
+  const left = limit === null ? null : Math.max(0, limit - used);
+  const limitMessage = `Your plan allows ${formatNumber(limit ?? 0)} product photos in the store. Remove some, or upgrade for unlimited photos.`;
 
   // Handle image selection via dropzone → upload to R2
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
       if (!acceptedFiles || acceptedFiles.length === 0) return;
+      // Refused before uploading: on save the API would refuse them anyway.
+      if (left !== null && acceptedFiles.length > left) {
+        showUpgrade("Plan limit reached", limitMessage);
+        return;
+      }
 
       const uploadedUrls = await uploadMultiple(acceptedFiles);
 
@@ -49,7 +70,7 @@ export function ProductMediaCards({
         setValue("images", [...images, ...newImages], { shouldValidate: true });
       }
     },
-    [images, setValue, uploadMultiple],
+    [images, setValue, uploadMultiple, left, showUpgrade, limitMessage],
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -106,46 +127,67 @@ export function ProductMediaCards({
     <div className="space-y-6">
       {/* Images Card */}
       <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-4">
-        <h2 className="text-base font-semibold text-foreground tracking-tight">
-          Images
-        </h2>
-
-        {/* Dropzone */}
-        <div
-          {...getRootProps()}
-          className={`rounded-2xl border-2 border-dashed p-6 sm:p-8 cursor-pointer transition-all duration-200 flex flex-col sm:flex-row items-center justify-center gap-4 text-center sm:text-left group ${
-            isDragActive
-              ? "border-primary bg-primary/5 scale-[0.99]"
-              : "border-border/80 bg-background/50 hover:bg-muted/30 hover:border-border"
-          } ${isUploading ? "opacity-60 pointer-events-none" : ""}`}
-        >
-          <input {...getInputProps()} />
-          <div
-            className={`size-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-              isDragActive
-                ? "bg-primary/10 text-primary"
-                : "bg-muted/60 group-hover:bg-muted text-muted-foreground"
-            }`}
-          >
-            {isUploading ? (
-              <Loader2 className="size-5 animate-spin text-primary" />
-            ) : (
-              <ImageIcon className="size-5" />
-            )}
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-foreground">
-              {isUploading
-                ? "Uploading..."
-                : isDragActive
-                  ? "Drop images here to upload..."
-                  : "Drag a file here or click to select one"}
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-base font-semibold text-foreground tracking-tight">
+            Images
+          </h2>
+          {limit !== null && (
+            <p className="text-xs text-muted-foreground">
+              {formatNumber(used)} of {formatNumber(limit)} photos used in this store
             </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              File should not exceed 10mb. Recommended ratio is 1:1.
-            </p>
-          </div>
+          )}
         </div>
+
+        {/* Dropzone, or the plan's limit once it's used up */}
+        {left === 0 ? (
+          <div className="rounded-2xl border-2 border-dashed border-border/80 bg-background/50 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <p className="text-sm text-muted-foreground">{limitMessage}</p>
+            <PlanLockedButton
+              storePublicId={storePublicId}
+              title="Plan limit reached"
+              message={limitMessage}
+              className="shrink-0"
+            >
+              <span>Add photos</span>
+            </PlanLockedButton>
+          </div>
+        ) : (
+          <div
+            {...getRootProps()}
+            className={`rounded-2xl border-2 border-dashed p-6 sm:p-8 cursor-pointer transition-all duration-200 flex flex-col sm:flex-row items-center justify-center gap-4 text-center sm:text-left group ${
+              isDragActive
+                ? "border-primary bg-primary/5 scale-[0.99]"
+                : "border-border/80 bg-background/50 hover:bg-muted/30 hover:border-border"
+            } ${isUploading ? "opacity-60 pointer-events-none" : ""}`}
+          >
+            <input {...getInputProps()} />
+            <div
+              className={`size-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                isDragActive
+                  ? "bg-primary/10 text-primary"
+                  : "bg-muted/60 group-hover:bg-muted text-muted-foreground"
+              }`}
+            >
+              {isUploading ? (
+                <Loader2 className="size-5 animate-spin text-primary" />
+              ) : (
+                <ImageIcon className="size-5" />
+              )}
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-foreground">
+                {isUploading
+                  ? "Uploading..."
+                  : isDragActive
+                    ? "Drop images here to upload..."
+                    : "Drag a file here or click to select one"}
+              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                File should not exceed 10mb. Recommended ratio is 1:1.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Uploading Files Progress */}
         {uploadingFiles.length > 0 && (
@@ -223,8 +265,8 @@ export function ProductMediaCards({
             Links
           </h2>
           <p className="text-xs text-muted-foreground">
-            Add product videos or useful links. YouTube, TikTok, and Instagram
-            video links will be embedded.
+            Add product videos or useful links. YouTube, TikTok, Instagram and
+            Google Maps links will be embedded.
           </p>
         </div>
 

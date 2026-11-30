@@ -40,7 +40,7 @@ export function StorefrontManager() {
       const [moved] = next.splice(index, 1);
       next.splice(targetIndex, 0, moved);
 
-      reorder(next.map((s) => s.id));
+      reorder(next.map((s) => s.publicId));
     },
     [sections, reorder],
   );

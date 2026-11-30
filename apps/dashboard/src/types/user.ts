@@ -23,6 +23,13 @@ export interface UserStore {
   pausesOn: string | null;
 }
 
+/** A store whose plan has fewer seats than its team: this user is paused there. */
+export interface SuspendedStore {
+  publicId: string;
+  name: string;
+  storeLogo: string | null;
+}
+
 export interface User {
   id: number;
   publicId: string;
@@ -36,6 +43,7 @@ export interface User {
   status: string;
   createdAt: string;
   stores: UserStore[];
+  suspendedStores: SuspendedStore[];
 }
 
 export interface UpdateUserPayload {

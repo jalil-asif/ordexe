@@ -16,7 +16,7 @@ import { Button } from "@ordexe/ui/components/button";
 import { useOrder, useUpdateOrderStatus } from "@/hooks/use-orders";
 import { useStore } from "@/hooks/use-stores";
 import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
-import { getCurrencySymbol } from "@ordexe/shared/lib/format";
+import { formatMoney } from "@ordexe/shared/lib/format";
 import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
 import {
   DropdownMenu,
@@ -37,7 +37,7 @@ import {
   type OrderStatus,
   type OrderItem,
 } from "@ordexe/shared/types/order";
-import Image from "next/image";
+import { MediaImage } from "@ordexe/ui/components/media-image";
 import { toast } from "sonner";
 import { whatsAppLink } from "@ordexe/shared/lib/whatsapp";
 
@@ -51,7 +51,8 @@ interface OrderDetailViewProps {
 export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailViewProps) {
   const router = useRouter();
   const { store } = useStore(storePublicId);
-  const currencySymbol = getCurrencySymbol(store?.meta?.currency);
+  const currency = store?.meta?.currency;
+  const money = (amount: number | string) => formatMoney(amount, currency);
   const { data: order, isLoading, isError, error } = useOrder(storePublicId, orderPublicId);
   const updateOrderStatus = useUpdateOrderStatus(storePublicId, orderPublicId);
   const notFound = useRedirectWhenMissing(error, `/admin/stores/${storePublicId}/orders`, "Order");
@@ -81,7 +82,7 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
       `Order: ${order.orderNumber}`,
       `Customer: ${order.customerName}`,
       order.customerAddress ? `Address: ${order.customerAddress}` : null,
-      `Total: ${currencySymbol}${order.total}`,
+      `Total: ${money(order.total)}`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -202,7 +203,7 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
                   >
                     <div className="flex gap-4 flex-1 min-w-0">
                       {item.productImage ? (
-                        <Image
+                        <MediaImage
                           src={item.productImage}
                           width={40}
                           height={40}
@@ -220,15 +221,18 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
                         <p className="font-medium text-blue-500 hover:underline cursor-pointer truncate">
                           {item.productName}
                         </p>
+                        {item.variantName && (
+                          <p className="text-sm text-foreground mt-0.5">
+                            {item.variantName}
+                          </p>
+                        )}
                         <p className="text-sm text-muted-foreground mt-1">
-                          {currencySymbol}
-                          {Number(item.unitPrice).toFixed(2)} x {item.quantity}
+                          {money(item.unitPrice)} x {item.quantity}
                         </p>
                       </div>
                     </div>
                     <div className="font-medium sm:text-right shrink-0">
-                      {currencySymbol}
-                      {Number(item.totalPrice).toFixed(2)}
+                      {money(item.totalPrice)}
                     </div>
                   </div>
                 ))}
@@ -237,26 +241,30 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
               <div className="flex flex-col space-y-3">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">
-                    Items total ({order.items?.length || 0})
+                    Subtotal ({order.items?.length || 0}{" "}
+                    {order.items?.length === 1 ? "item" : "items"})
                   </span>
-                  <span>
-                    {currencySymbol}
-                    {Number(order.subtotal).toFixed(2)}
-                  </span>
+                  <span>{money(order.subtotal)}</span>
                 </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Subtotal</span>
-                  <span>
-                    {currencySymbol}
-                    {Number(order.subtotal).toFixed(2)}
-                  </span>
-                </div>
+                {Number(order.discountAmount) > 0 && (
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">
+                      Discount{order.discountCode ? ` (${order.discountCode})` : ""}
+                    </span>
+                    <span>-{money(order.discountAmount)}</span>
+                  </div>
+                )}
+                {(order.deliveryOptionName || Number(order.deliveryFee) > 0) && (
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">
+                      {order.deliveryOptionName || "Delivery"}
+                    </span>
+                    <span>{money(order.deliveryFee)}</span>
+                  </div>
+                )}
                 <div className="flex items-center justify-between font-semibold pt-3 border-t border-border/50">
                   <span>Total</span>
-                  <span>
-                    {currencySymbol}
-                    {Number(order.total).toFixed(2)}
-                  </span>
+                  <span>{money(order.total)}</span>
                 </div>
               </div>
             </CardContent>

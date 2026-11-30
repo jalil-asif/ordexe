@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BillingView } from "@/components/features/billing/BillingView";
 
 export const metadata: Metadata = {
-  title: "Billing | Ordexe",
+  title: "Billing",
   description: "Your plan and usage",
 };
 

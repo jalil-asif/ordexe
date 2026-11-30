@@ -34,7 +34,7 @@ export function DiscountRequirementsCard({
   watch,
   errors,
 }: DiscountRequirementsCardProps) {
-  const watchMinRequirement = watch("minimumRequirement") as DiscountMinRequirement;
+  const watchMinRequirement = watch("minRequirement") as DiscountMinRequirement;
   const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
 
@@ -51,7 +51,7 @@ export function DiscountRequirementsCard({
       <RadioGroup
         value={watchMinRequirement}
         onValueChange={(val) =>
-          setValue("minimumRequirement", val as DiscountMinRequirement)
+          setValue("minRequirement", val as DiscountMinRequirement)
         }
         className="space-y-3 pt-1"
       >
@@ -81,13 +81,13 @@ export function DiscountRequirementsCard({
                       type="number"
                       step="any"
                       placeholder="0.00"
-                      {...register("minimumPurchaseAmount")}
-                      className={`pl-8 h-10 text-sm ${errors.minimumPurchaseAmount ? "border-destructive focus-visible:ring-destructive" : ""}`}
+                      {...register("minPurchaseAmount")}
+                      className={`pl-8 h-10 text-sm ${errors.minPurchaseAmount ? "border-destructive focus-visible:ring-destructive" : ""}`}
                     />
                   </div>
-                  {errors.minimumPurchaseAmount && (
+                  {errors.minPurchaseAmount && (
                     <p className="text-xs text-destructive font-medium mt-2">
-                      {errors.minimumPurchaseAmount.message}
+                      {errors.minPurchaseAmount.message}
                     </p>
                   )}
                 </div>
@@ -99,12 +99,12 @@ export function DiscountRequirementsCard({
                   <Input
                     type="number"
                     placeholder="0"
-                    {...register("minimumTotalItems")}
-                    className={`h-10 text-sm max-w-xs ${errors.minimumTotalItems ? "border-destructive focus-visible:ring-destructive" : ""}`}
+                    {...register("minTotalItems")}
+                    className={`h-10 text-sm max-w-xs ${errors.minTotalItems ? "border-destructive focus-visible:ring-destructive" : ""}`}
                   />
-                  {errors.minimumTotalItems && (
+                  {errors.minTotalItems && (
                     <p className="text-xs text-destructive font-medium mt-2">
-                      {errors.minimumTotalItems.message}
+                      {errors.minTotalItems.message}
                     </p>
                   )}
                 </div>

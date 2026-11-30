@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { ApiError } from "@ordexe/shared/lib/https";
 import { Button } from "@ordexe/ui/components/button";
 import { Input } from "@ordexe/ui/components/input";
+import { PhoneInput } from "@ordexe/ui/components/phone-input";
+import { phoneProblem } from "@ordexe/shared/lib/phone";
 import { Label } from "@ordexe/ui/components/label";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useBillingDetails, useSaveBillingDetails } from "@/hooks/use-billing";
@@ -15,7 +17,7 @@ import type { BillingDetails } from "@/types/billing";
 const FIELDS: { key: keyof BillingDetails; label: string; type?: string; optional?: boolean }[] = [
   { key: "name", label: "Name" },
   { key: "email", label: "Billing email", type: "email" },
-  { key: "phone", label: "Mobile number", type: "tel" },
+  { key: "phone", label: "Mobile number" },
   { key: "address", label: "Address" },
   { key: "city", label: "City" },
   { key: "state", label: "District / state", optional: true },
@@ -69,7 +71,9 @@ function DetailsFields({
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    setErrors({});
+    const phone = phoneProblem(details.phone ?? "");
+    setErrors(phone ? { phone } : {});
+    if (phone) return;
     save.mutate(details, {
       onSuccess: () => toast.success("Billing details saved"),
       onError: (error) => {
@@ -89,15 +93,26 @@ function DetailsFields({
               {label}
               {optional && <span className="text-muted-foreground font-normal"> (optional)</span>}
             </Label>
-            <Input
-              id={`${id}-${key}`}
-              type={type ?? "text"}
-              value={details[key] ?? ""}
-              required={!optional}
-              onChange={(e) => setDetails({ ...details, [key]: e.target.value })}
-              disabled={!isOwner}
-              aria-invalid={Boolean(errors[key])}
-            />
+            {key === "phone" ? (
+              <PhoneInput
+                id={`${id}-${key}`}
+                value={details.phone}
+                required
+                onChange={(phone) => setDetails({ ...details, phone })}
+                disabled={!isOwner}
+                aria-invalid={Boolean(errors.phone)}
+              />
+            ) : (
+              <Input
+                id={`${id}-${key}`}
+                type={type ?? "text"}
+                value={details[key] ?? ""}
+                required={!optional}
+                onChange={(e) => setDetails({ ...details, [key]: e.target.value })}
+                disabled={!isOwner}
+                aria-invalid={Boolean(errors[key])}
+              />
+            )}
             {errors[key] && <p className="text-xs text-destructive">{errors[key]}</p>}
           </div>
         ))}

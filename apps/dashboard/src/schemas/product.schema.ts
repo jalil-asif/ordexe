@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { PRODUCT_TYPE } from "@ordexe/shared/types/product";
+import { PRODUCT_UNITS } from "@ordexe/shared/types/product";
 
 export const productImageSchema = z.object({
   url: z.string().url("Must be a valid URL"),
@@ -14,37 +14,33 @@ export const productLinkSchema = z.object({
 });
 
 export const productVariantSchema = z.object({
-  /** A saved variant's id: the API keeps the variants that send one, creates the rest. */
-  id: z.number().int().optional(),
+  /** A saved variant's publicId: the API keeps the variants that send one, creates the rest. */
+  id: z.string().optional(),
   name: z.string().min(1, "Variant name is required"),
   price: z.coerce.number().min(0, "Price must be at least 0"),
   originalPrice: z.coerce.number().min(0).optional().nullable(),
   sku: z.string().optional().nullable(),
   weight: z.coerce.number().min(0).optional().nullable(),
-  stock: z.coerce.number().int().min(0).default(0),
+  stock: z.coerce.number().int().min(0).nullable().optional(),
+  image: z.string().nullable().optional(),
 });
 
 export const createProductSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().optional(),
-  type: z
-    .enum([
-      PRODUCT_TYPE.PHYSICAL,
-      PRODUCT_TYPE.DIGITAL,
-      PRODUCT_TYPE.SUBSCRIPTION,
-      PRODUCT_TYPE.BOOKING,
-      PRODUCT_TYPE.OTHERS,
-    ])
-    .default(PRODUCT_TYPE.PHYSICAL),
-  categoryIds: z.array(z.number()).optional(),
+  /** Category publicIds. */
+  categoryIds: z.array(z.string()).optional(),
   sku: z.string().optional(),
   weight: z.coerce.number().min(0).optional(),
 
   // Pricing
   price: z.coerce.number().min(0, "Price must be at least 0"),
   originalPrice: z.coerce.number().min(0).optional(),
-  costPerItem: z.coerce.number().min(0).optional(),
-  displayAsEstimatedPrice: z.boolean().default(false),
+  // The merchant's own cost, for reports; null clears it.
+  costPerItem: z.coerce.number().min(0).nullable().optional(),
+  // Price per unit: both, or null for neither.
+  unitValue: z.coerce.number().positive("Must be more than 0").nullable().optional(),
+  unit: z.enum(PRODUCT_UNITS).nullable().optional(),
 
   // Media
   images: z.array(productImageSchema).default([]),
@@ -57,9 +53,9 @@ export const createProductSchema = z.object({
   // null clears a saved value.
   scheduledLaunchAt: z.string().optional().nullable(),
 
-  // Inventory
+  // Inventory. The API keeps no flag: stock is null when not tracked.
   trackQuantity: z.boolean().default(false),
-  stock: z.coerce.number().int().min(0).optional(),
+  stock: z.coerce.number().int().min(0).nullable().optional(),
   dailyCapacity: z.coerce.number().int().min(1).optional().nullable(),
   maxOrderQuantity: z.coerce.number().int().min(1).optional().nullable(),
   // The storefront takes at most 20 of an item per order (the API's limit).

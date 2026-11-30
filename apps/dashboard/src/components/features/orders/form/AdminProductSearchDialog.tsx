@@ -13,7 +13,7 @@ import {
 import { Input } from "@ordexe/ui/components/input";
 import { Button } from "@ordexe/ui/components/button";
 import { Loader2, SearchIcon, PlusIcon, ChevronLeftIcon } from "lucide-react";
-import Image from "next/image";
+import { MediaImage } from "@ordexe/ui/components/media-image";
 import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
@@ -108,7 +108,7 @@ export function AdminProductSearchDialog({
               <div className="p-2 mb-2 flex items-center gap-3">
                 <div className="relative size-10 rounded shrink-0 overflow-hidden">
                   {selectedProduct.images?.[0]?.url && (
-                    <Image
+                    <MediaImage
                       src={selectedProduct.images[0].url}
                       alt={selectedProduct.name}
                       fill
@@ -162,7 +162,7 @@ export function AdminProductSearchDialog({
                   <div className="flex items-center gap-3 flex-1 min-w-0">
                     <div className="relative size-12 rounded bg-muted shrink-0 overflow-hidden">
                       {product.images?.[0]?.url && (
-                        <Image
+                        <MediaImage
                           src={product.images[0].url}
                           alt={product.name}
                           fill

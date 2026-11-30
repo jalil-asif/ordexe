@@ -6,7 +6,7 @@ import {
   ORDER_STATUS_COLORS,
   type PublicOrder,
 } from "@ordexe/shared/types/order";
-import Image from "next/image";
+import { MediaImage } from "@ordexe/ui/components/media-image";
 import Link from "next/link";
 
 import { Printer, Store as StoreIcon } from "lucide-react";
@@ -78,7 +78,7 @@ export function InvoiceView({ order, backHref }: InvoiceViewProps) {
         {/* Store Info */}
         <div className="flex items-center gap-4 mb-8">
           {storeLogo ? (
-            <Image
+            <MediaImage
               src={storeLogo}
               alt={store?.name || "Store Logo"}
               width={64}

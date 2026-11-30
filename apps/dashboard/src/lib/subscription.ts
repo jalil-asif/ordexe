@@ -2,12 +2,14 @@ import moment from "moment";
 import { formatNumber } from "@ordexe/shared/lib/format";
 import {
   SUBSCRIPTION_CURRENCY,
+  SUBSCRIPTION_FEATURES,
   UNLIMITED_LIMIT,
 } from "@/data/subscription-plans";
 import type {
   BillingCycle,
   SubscriptionFeature,
   SubscriptionFeatureConfig,
+  SubscriptionFeatureKey,
   SubscriptionPlan,
 } from "@/types/subscription";
 import type { PlanPauses } from "@/types/billing";
@@ -87,16 +89,74 @@ export function groupFeaturesByCategory(features: SubscriptionFeature[]) {
 /*                         Catalog, checkout & plan intent                    */
 /* -------------------------------------------------------------------------- */
 
-/** e.g. "Anything beyond the Basic plan will be paused then. 1 other store will be paused on 25 Nov 2026." */
-export function describePauses(pauses: PlanPauses | null, when: string) {
-  let text = `Anything beyond the Basic plan will be paused ${when}.`;
+type PlanFeatures = Partial<Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>>;
+
+/** Said when the plan's orders for the month are used up. */
+export function ordersFullMessage(limit: number, resetsOn?: string) {
+  return `Your plan's ${formatNumber(limit)} orders for this month are used, so new orders, from the storefront or the dashboard, are paused until ${moment(resetsOn).format("D MMM YYYY")}.`;
+}
+
+/** What losing a feature means for the store, said plainly; any other: "<name> isn't in Basic." */
+const LOSSES: Partial<Record<SubscriptionFeatureKey, (basic: SubscriptionFeatureConfig) => string>> = {
+  "custom-domain": () => "Your custom domain is suspended; the store stays at its Ordexe address.",
+  "csv-import-export": () => "CSV import and export turn off.",
+  "branding-removal": () => "The Ordexe badge shows on your storefront again.",
+  "max-orders": (basic) =>
+    `The store takes at most ${limitText(basic)} orders per 30 days, from the storefront or the dashboard.`,
+  "max-images": (basic) =>
+    `At most ${limitText(basic)} product photos: the ones over that stay, but no new ones can be added.`,
+};
+
+const limitText = (config: SubscriptionFeatureConfig) =>
+  isLimitConfig(config) ? formatNumber(config.limit) : "";
+
+/** Whether Basic's `then` takes something away from the plan's `now`. */
+function isLost(now: SubscriptionFeatureConfig, then: SubscriptionFeatureConfig): boolean {
+  if (isLimitConfig(now) && isLimitConfig(then)) {
+    if (isUnlimited(then.limit)) return false;
+    return isUnlimited(now.limit) || then.limit < now.limit;
+  }
+  return !isLimitConfig(now) && !isLimitConfig(then) && now.enabled && !then.enabled;
+}
+
+/** "Rina", "Rina and Sohel", "Rina, Sohel and Tania". */
+function listNames(names: string[]): string {
+  return names.length < 2
+    ? names.join("")
+    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+/**
+ * What moving to Basic `when` ("right away", "then") takes away: a lead,
+ * then each loss: the owner's other stores, the team members over Basic's
+ * seats, and every feature Basic lacks or limits more than the plan `now`.
+ */
+export function describeDowngrade(
+  now: PlanFeatures | undefined,
+  basic: PlanFeatures | undefined,
+  pauses: PlanPauses | null,
+  when: string,
+): { lead: string; losses: string[] } {
+  const losses: string[] = [];
 
   if (pauses && pauses.stores > 0) {
     const stores = pauses.stores === 1 ? "1 other store" : `${pauses.stores} other stores`;
-    text += ` ${stores} will be paused on ${moment(pauses.storesOn).format("D MMM YYYY")}.`;
+    losses.push(`${stores} will be paused on ${moment(pauses.storesOn).format("D MMM YYYY")}.`);
+  }
+  if (pauses && pauses.members.length > 0) {
+    losses.push(`${listNames(pauses.members)} will lose access to the store.`);
+  }
+  for (const feature of SUBSCRIPTION_FEATURES) {
+    // Stores and seats are above, by name; features not built yet lose nothing.
+    if (feature.comingSoon) continue;
+    if (feature.key === "multiple-stores" || feature.key === "max-staff-accounts") continue;
+    const current = now?.[feature.key];
+    const then = basic?.[feature.key];
+    if (!current || !then || !isLost(current, then)) continue;
+    losses.push(LOSSES[feature.key]?.(then) ?? `${feature.name} isn't in Basic.`);
   }
 
-  return text;
+  return { lead: `Anything beyond the Basic plan will be paused ${when}.`, losses };
 }
 
 /** A billing period's length: fixed days, not calendar months or years. */

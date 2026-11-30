@@ -29,14 +29,16 @@ export interface CheckoutFormValues {
   customerEmail?: string;
   customerAddress?: string;
   note?: string;
-  customFields?: Record<string, string>;
-  deliveryOptionId?: number;
+  deliveryOptionId?: string;
 }
 
 /** One line of the order, from the shopper's bag or the admin's picks. */
 export interface CheckoutLineItem {
-  productId: number;
-  variantId?: number;
+  /** The product's and variant's publicIds. */
+  productId: string;
+  variantId?: string;
+  /** The order item's publicId, for a line of the order being edited. */
+  itemId?: string;
   name: string;
   variantName?: string;
   price: number;
@@ -58,11 +60,10 @@ export interface CheckoutSubmitPayload {
   customerPhone: string;
   customerEmail?: string;
   customerAddress?: string;
-  deliveryOptionId?: number;
+  deliveryOptionId?: string;
   discountCode?: string;
   note?: string;
-  customerCustomFields?: Record<string, string>;
-  items: { productId: number; variantId?: number; quantity: number }[];
+  items: { productId: string; variantId?: string; quantity: number; itemId?: string }[];
 }
 
 interface CheckoutFormProps {
@@ -88,6 +89,8 @@ interface CheckoutFormProps {
   /** Details filled in from this device's last order, if any. */
   rememberedCustomer?: RememberedDetails | null;
   onForgetCustomer?: () => void;
+  /** Called as the shopper types, e.g. to keep a draft. */
+  onValuesChange?: (values: Partial<CheckoutFormValues>) => void;
   submitLabel: string;
   submitIcon: ReactNode;
   /** Paint the submit button in the store's brand colour. */
@@ -116,6 +119,7 @@ export function CheckoutForm({
   orderDiscount,
   rememberedCustomer,
   onForgetCustomer,
+  onValuesChange,
   submitLabel,
   submitIcon,
   brandedSubmit,
@@ -170,6 +174,14 @@ export function CheckoutForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rememberedCustomer?.customerName, rememberedCustomer?.customerPhone, form]);
 
+  useEffect(() => {
+    if (!onValuesChange) return;
+    return form.subscribe({
+      formState: { values: true },
+      callback: ({ values }) => onValuesChange(values),
+    });
+  }, [form, onValuesChange]);
+
   const forgetCustomer = () => {
     onForgetCustomer?.();
     form.reset({
@@ -192,6 +204,7 @@ export function CheckoutForm({
         productId: i.productId,
         variantId: i.variantId || undefined,
         quantity: i.quantity,
+        itemId: i.itemId,
       })),
     [items],
   );
@@ -268,10 +281,9 @@ export function CheckoutForm({
       customerAddress: showAddress
         ? values.customerAddress?.trim() || undefined
         : undefined,
-      deliveryOptionId: selectedDelivery?.id,
+      deliveryOptionId: selectedDelivery?.publicId,
       discountCode: discountCodeToSend,
       note: values.note?.trim() || undefined,
-      customerCustomFields: values.customFields,
       items: quoteItems,
     });
   };

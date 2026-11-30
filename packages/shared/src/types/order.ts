@@ -36,6 +36,9 @@ export interface OrderItem {
   orderId: number;
   productId: number;
   variantId?: number | null;
+  /** The dashboard's order page only: what its edit form sends back. */
+  productPublicId?: string | null;
+  variantPublicId?: string | null;
   productName: string;
   variantName?: string | null;
   productImage?: string | null;
@@ -56,13 +59,14 @@ export interface Order {
   customerPhone?: string | null;
   customerEmail?: string | null;
   customerAddress?: string | null;
-  customerCustomFields?: Record<string, unknown> | null;
   items: OrderItem[];
   subtotal: number;
   discountAmount: number;
   discountCode?: string | null;
   deliveryFee: number;
   deliveryOptionId?: number | null;
+  /** The dashboard's order page only. */
+  deliveryOptionPublicId?: string | null;
   deliveryOptionName?: string | null;
   deliveryOptionType?: string | null;
   total: number;
@@ -121,10 +125,12 @@ export interface OrdersQuery {
   limit?: number;
 }
 
+/** Product and variant by publicId; `itemId` keeps a line of the order being edited. */
 export interface OrderPayloadItem {
-  productId: number;
-  variantId?: number;
+  productId: string;
+  variantId?: string;
   quantity: number;
+  itemId?: string;
 }
 
 export interface AdminOrderPayload {
@@ -132,11 +138,10 @@ export interface AdminOrderPayload {
   customerPhone: string;
   customerEmail?: string;
   customerAddress?: string;
-  deliveryOptionId?: number;
+  deliveryOptionId?: string;
   discountCode?: string;
   note?: string;
   status?: OrderStatus;
-  customerCustomFields?: Record<string, unknown> | null;
   items: OrderPayloadItem[];
 }
 

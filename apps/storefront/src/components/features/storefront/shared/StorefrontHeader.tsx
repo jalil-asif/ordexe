@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  MapPinIcon,
   MenuIcon,
   MessageCircle,
   SearchIcon,
@@ -24,7 +23,7 @@ import { StorefrontMenuBar } from "./StorefrontMenuBar";
 import { useStoreCartTotalItems } from "@/store/use-cart-store";
 import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
-import Image from "next/image";
+import { MediaImage } from "@ordexe/ui/components/media-image";
 import { StoreAppearance, StoreMenu } from "@ordexe/shared/types/storefront";
 import { getBrandColor } from "@ordexe/shared/lib/format";
 import {
@@ -33,6 +32,7 @@ import {
 } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 import { resolveStoreLink } from "@ordexe/shared/lib/storefront-path";
 import { safeHref } from "@ordexe/shared/lib/safe-url";
+import { whatsAppLink } from "@ordexe/shared/lib/whatsapp";
 
 interface StorefrontHeaderProps {
   storeSlug: string;
@@ -195,7 +195,7 @@ export function StorefrontHeader({
                 style={{ backgroundColor: brandColor }}
               >
                 {store.storeLogo ? (
-                  <Image
+                  <MediaImage
                     src={store.storeLogo}
                     alt={store.name}
                     width={48}
@@ -210,15 +210,10 @@ export function StorefrontHeader({
                 )}
               </div>
               <div className="min-w-0">
-                <h1 className="font-semibold text-sm sm:text-lg leading-tight truncate text-foreground">
+                {/* Not a heading: each page has its own h1. */}
+                <p className="font-semibold text-sm sm:text-lg leading-tight truncate text-foreground">
                   {store.name || "Storefront"}
-                </h1>
-                {store.location && (
-                  <p className="text-xs text-muted-foreground flex items-center gap-1 truncate mt-0.5">
-                    <MapPinIcon className="h-3 w-3 shrink-0" />
-                    <span>{store.location}</span>
-                  </p>
-                )}
+                </p>
               </div>
             </Link>
           </div>
@@ -240,7 +235,7 @@ export function StorefrontHeader({
             </button>
             {store.phone && (
               <a
-                href={`https://wa.me/${store.phone.replace(/[^0-9]/g, "")}`}
+                href={whatsAppLink(store.phone)}
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`Message ${store.name || "the store"} on WhatsApp`}

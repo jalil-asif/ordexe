@@ -4,7 +4,7 @@ import { RoleGuard } from "@/components/guards/RoleGuard";
 import { STORE_ROLE } from "@/types/team";
 
 export const metadata: Metadata = {
-  title: "Invite team member | Ordexe",
+  title: "Invite team member",
   description: "Invite a new member to your store team",
 };
 

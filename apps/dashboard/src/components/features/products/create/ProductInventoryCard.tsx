@@ -8,6 +8,9 @@ import { Label } from "@ordexe/ui/components/label";
 import { Input } from "@ordexe/ui/components/input";
 import { toast } from "sonner";
 
+/** A stock input's value: blank stays blank (saved as 0 while tracked). */
+const stockInput = (value: string) => (value === "" ? null : parseInt(value, 10));
+
 interface ProductInventoryCardProps {
   setValue: UseFormSetValue<CreateProductFormValues>;
   watch: UseFormWatch<CreateProductFormValues>;
@@ -19,6 +22,7 @@ export function ProductInventoryCard({
 }: ProductInventoryCardProps) {
   const trackQuantity = watch("trackQuantity");
   const stock = watch("stock");
+  const variants = watch("variants") || [];
   const dailyCapacity = watch("dailyCapacity");
   const maxOrderQuantity = watch("maxOrderQuantity");
   const minOrderQuantity = watch("minOrderQuantity");
@@ -64,7 +68,8 @@ export function ProductInventoryCard({
               Track quantity
             </Label>
           </div>
-          {trackQuantity && (
+          {/* One stock for the product, or one per variant. */}
+          {trackQuantity && variants.length === 0 && (
             <div className="pl-9 space-y-1.5 animate-in fade-in-50">
               <Label
                 htmlFor="stock"
@@ -79,16 +84,43 @@ export function ProductInventoryCard({
                 placeholder="e.g. 100"
                 value={stock ?? ""}
                 onChange={(e) =>
-                  setValue(
-                    "stock",
-                    e.target.value === ""
-                      ? undefined
-                      : parseInt(e.target.value, 10),
-                    { shouldValidate: true },
-                  )
+                  setValue("stock", stockInput(e.target.value), {
+                    shouldValidate: true,
+                  })
                 }
                 className="max-w-35"
               />
+            </div>
+          )}
+          {trackQuantity && variants.length > 0 && (
+            <div className="pl-9 space-y-2 animate-in fade-in-50">
+              {variants.map((variant, idx) => (
+                <div key={idx} className="flex items-center justify-between gap-3">
+                  <Label
+                    htmlFor={`variant-stock-${idx}`}
+                    className="text-xs font-semibold text-foreground truncate"
+                  >
+                    {variant.name || `Variant ${idx + 1}`}
+                  </Label>
+                  <Input
+                    id={`variant-stock-${idx}`}
+                    type="number"
+                    min="0"
+                    placeholder="0"
+                    value={variant.stock ?? ""}
+                    onChange={(e) =>
+                      setValue(
+                        "variants",
+                        variants.map((v, i) =>
+                          i === idx ? { ...v, stock: stockInput(e.target.value) } : v,
+                        ),
+                        { shouldValidate: true },
+                      )
+                    }
+                    className="max-w-35"
+                  />
+                </div>
+              ))}
             </div>
           )}
         </div>

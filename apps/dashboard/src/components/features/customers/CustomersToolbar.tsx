@@ -1,9 +1,17 @@
 "use client";
 
 import { useCustomerFilterStore } from "@/store/use-customer-filter-store";
-import { Search } from "lucide-react";
+import { Search, TagIcon } from "lucide-react";
 import { Input } from "@ordexe/ui/components/input";
+import { Button } from "@ordexe/ui/components/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@ordexe/ui/components/popover";
 import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
+import { TagFilterList } from "@/components/features/tags/TagFilterList";
+import { TAG_TYPE } from "@ordexe/shared/types/tag";
 
 interface CustomersToolbarProps {
   storePublicId: string;
@@ -16,7 +24,7 @@ export function CustomersToolbar({
   onExportClick,
   onImportClick,
 }: CustomersToolbarProps) {
-  const { searchQuery, setSearchQuery, isWholesale, setIsWholesale } =
+  const { searchQuery, setSearchQuery, isWholesale, setIsWholesale, tags, setTags } =
     useCustomerFilterStore();
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -73,6 +81,23 @@ export function CustomersToolbar({
             </button>
           );
         })}
+
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="sm" className="ml-auto gap-1.5">
+              <TagIcon className="size-4" />
+              Tags{tags.length > 0 && ` (${tags.length})`}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-60 p-2">
+            <TagFilterList
+              storePublicId={storePublicId}
+              type={TAG_TYPE.CUSTOMER}
+              selected={tags}
+              onChange={setTags}
+            />
+          </PopoverContent>
+        </Popover>
       </div>
     </div>
   );

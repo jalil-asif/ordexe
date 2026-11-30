@@ -1,3 +1,5 @@
+import type { Tag } from "./tag";
+
 export interface Customer {
   id: number;
   publicId: string;
@@ -6,7 +8,8 @@ export interface Customer {
   phone?: string | null;
   email?: string | null;
   referralCode: string;
-  tags?: string[] | null;
+  /** Detail only. */
+  tags?: Tag[];
   isWholesale: boolean;
   totalOrders: number;
   totalSpent: number;
@@ -21,6 +24,8 @@ export interface Customer {
 export interface CustomersQuery {
   search?: string;
   isWholesale?: boolean;
+  /** Tag publicIds, comma-separated. */
+  tags?: string;
   page?: number;
   limit?: number;
 }
