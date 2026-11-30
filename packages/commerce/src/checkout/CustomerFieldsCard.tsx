@@ -1,13 +1,14 @@
 "use client";
 
-import { useFormContext } from "react-hook-form";
+import { Controller, useFormContext } from "react-hook-form";
+import { PhoneInput } from "@ordexe/ui/components/phone-input";
 import { Card, CardContent } from "@ordexe/ui/components/card";
 import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
 import { Textarea } from "@ordexe/ui/components/textarea";
 import type { ResolvedCheckoutFields } from "./checkout-fields";
 import type { CheckoutFormValues } from "./CheckoutForm";
-import { INVALID_PHONE_MESSAGE, isValidPhone } from "@ordexe/shared/lib/phone";
+import { phoneProblem } from "@ordexe/shared/lib/phone";
 
 interface CustomerFieldsCardProps {
   fields: ResolvedCheckoutFields;
@@ -26,6 +27,7 @@ export function CustomerFieldsCard({
 }: CustomerFieldsCardProps) {
   const {
     register,
+    control,
     formState: { errors },
   } = useFormContext<CheckoutFormValues>();
 
@@ -86,19 +88,24 @@ export function CustomerFieldsCard({
                   <span className="text-destructive">*</span>
                 )}
               </Label>
-              <Input
-                id="customerPhone"
-                {...register("customerPhone", {
+              <Controller
+                control={control}
+                name="customerPhone"
+                rules={{
                   required: fields.phone.required
                     ? `${fields.phone.label} is required`
                     : false,
-                  validate: (value) =>
-                    !value?.trim() ||
-                    isValidPhone(value) ||
-                    INVALID_PHONE_MESSAGE,
-                })}
-                inputMode="tel"
-                placeholder={fields.phone.placeholder ?? "01XXXXXXXXX"}
+                  validate: (phone) => !phone || (phoneProblem(phone) ?? true),
+                }}
+                render={({ field }) => (
+                  <PhoneInput
+                    id="customerPhone"
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    aria-invalid={Boolean(errors.customerPhone)}
+                  />
+                )}
               />
               {errors.customerPhone && (
                 <p className="text-xs text-destructive font-medium">

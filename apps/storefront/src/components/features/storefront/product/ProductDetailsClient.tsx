@@ -10,7 +10,7 @@ import {
   usePublicLanding,
   usePublicProductDetail,
 } from "@ordexe/shared/storefront-api/hooks";
-import { useCartStore } from "@/store/use-cart-store";
+import { MAX_CART_QUANTITY, useCartStore } from "@/store/use-cart-store";
 import { formatMoney, getBrandColor, perUnit } from "@ordexe/shared/lib/format";
 import { SUCCESS_COLOR } from "@ordexe/shared/lib/constants";
 import type {
@@ -94,11 +94,17 @@ export function ProductDetailsClient({
   }, [variants, selectedVariantId]);
 
   const isSoldOut = Boolean(product?.isSoldOut || activeVariant?.isSoldOut);
+  // Units left of the chosen option, when few: the most the shopper may pick.
+  const stockLeft =
+    (activeVariant ? activeVariant.stockLeft : product?.stockLeft) ?? undefined;
+  const maxQuantity = Math.min(MAX_CART_QUANTITY, stockLeft ?? MAX_CART_QUANTITY);
 
   // Choosing a variant shows its image, when it has one.
   const selectVariant = (variantId: number) => {
     setSelectedVariantId(variantId);
-    const image = variants.find((v) => v.id === variantId)?.image;
+    const variant = variants.find((v) => v.id === variantId);
+    setQuantity((q) => Math.min(q, variant?.stockLeft ?? MAX_CART_QUANTITY));
+    const image = variant?.image;
     const index = image ? imagesList.indexOf(image) : -1;
     if (index >= 0) setActiveImageIdx(index);
   };
@@ -133,6 +139,7 @@ export function ProductDetailsClient({
         price: priceNum,
         image: activeVariant?.image || activeImageUrl || undefined,
         storeSlug,
+        maxQuantity: stockLeft,
       },
       quantity,
     );
@@ -246,6 +253,7 @@ export function ProductDetailsClient({
               <QuantityStepper
                 quantity={quantity}
                 onChange={setQuantity}
+                max={maxQuantity}
                 // Variants tell theirs in their own rows.
                 stockLeft={product.stockLeft}
               />

@@ -76,6 +76,8 @@ export function StorefrontClient({
     <div
       className="bg-background text-foreground flex flex-col"
     >
+      {/* The page's heading; the header shows the name to sighted shoppers. */}
+      <h1 className="sr-only">{store.name}</h1>
       {/* Hero Banner Section */}
       {store.bannerImage && (
         <div className="max-w-4xl mx-auto px-4 pt-4 w-full">

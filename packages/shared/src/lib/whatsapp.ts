@@ -1,11 +1,12 @@
+import { toE164 } from "./phone";
+
 /**
- * A wa.me link. Local Bangladeshi numbers (01XXXXXXXXX) get the 88 country
- * code, as the API does for the store's number; wa.me needs it. Without a
- * phone, WhatsApp asks who to send the text to.
+ * A wa.me link, which wants the number with its country code. Saved numbers
+ * have it; a local one typed elsewhere (a store's WhatsApp link) gets it.
+ * Without a phone, WhatsApp asks who to send the text to.
  */
 export function whatsAppLink(phone?: string | null, text?: string): string {
-  let digits = (phone ?? "").replace(/\D/g, "");
-  if (digits.startsWith("01") && digits.length === 11) digits = `88${digits}`;
+  const digits = (toE164(phone ?? "") ?? phone ?? "").replace(/\D/g, "");
   const query = text ? `?text=${encodeURIComponent(text)}` : "";
   return `https://wa.me/${digits}${query}`;
 }

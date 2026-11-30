@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { TeamView } from "@/components/features/team/TeamView";
 
 export const metadata: Metadata = {
-  title: "Team | Ordexe",
+  title: "Team",
   description: "Manage your store team members and invitations",
 };
 

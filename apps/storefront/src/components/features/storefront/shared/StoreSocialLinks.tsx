@@ -1,5 +1,6 @@
 import type { SVGProps } from "react";
 import { MessageCircle, Send } from "lucide-react";
+import { whatsAppLink } from "@ordexe/shared/lib/whatsapp";
 
 type Network = "whatsapp" | "telegram" | "instagram" | "facebook";
 
@@ -46,7 +47,7 @@ export function socialHref(network: Network, value: unknown): string | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
   if (network === "whatsapp" && /^\+?[\d\s()-]{6,}$/.test(trimmed)) {
-    return `https://wa.me/${trimmed.replace(/\D/g, "")}`;
+    return whatsAppLink(trimmed);
   }
   const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed)
     ? trimmed

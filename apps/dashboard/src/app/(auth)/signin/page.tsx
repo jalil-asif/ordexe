@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import SignInForm from "@/components/features/auth/SignInForm";
 import Image from "next/image";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Sign in | Ordexe",
+};
 
 const SignIn = () => {
   return (

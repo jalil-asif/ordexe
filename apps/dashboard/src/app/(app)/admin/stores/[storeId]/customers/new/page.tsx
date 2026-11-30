@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import { CustomerFormView } from "@/components/features/customers/form/CustomerFormView";
+
+export const metadata: Metadata = {
+  title: "New customer",
+};
 
 export default async function NewCustomerPage({
   params,

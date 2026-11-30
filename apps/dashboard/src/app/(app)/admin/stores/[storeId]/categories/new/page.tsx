@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import { CategoryFormView } from "@/components/features/categories/form/CategoryFormView";
+
+export const metadata: Metadata = {
+  title: "New category",
+};
 
 export default async function NewCategoryPage({
   params,

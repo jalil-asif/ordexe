@@ -9,12 +9,15 @@ interface QuantityStepperProps {
   onChange: (quantity: number) => void;
   /** Units left, when few are. */
   stockLeft?: number | null;
+  /** Most the shopper may pick: the units left, when known. */
+  max?: number;
 }
 
 export function QuantityStepper({
   quantity,
   onChange,
   stockLeft,
+  max = MAX_CART_QUANTITY,
 }: QuantityStepperProps) {
   return (
     <div className="flex items-center justify-between gap-4">
@@ -49,8 +52,8 @@ export function QuantityStepper({
           variant="ghost"
           size="icon"
           className="size-10 rounded-xl cursor-pointer"
-          disabled={quantity >= MAX_CART_QUANTITY}
-          onClick={() => onChange(Math.min(MAX_CART_QUANTITY, quantity + 1))}
+          disabled={quantity >= max}
+          onClick={() => onChange(Math.min(max, quantity + 1))}
           aria-label="Increase quantity"
         >
           <PlusIcon className="size-4" />

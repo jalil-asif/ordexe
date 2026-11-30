@@ -86,6 +86,9 @@ export function ProductCard({
       price: itemPrice,
       image: firstImage || undefined,
       storeSlug,
+      maxQuantity:
+        (defaultVariant ? defaultVariant.stockLeft : product.stockLeft) ??
+        undefined,
     });
 
     setAddedEffect(true);

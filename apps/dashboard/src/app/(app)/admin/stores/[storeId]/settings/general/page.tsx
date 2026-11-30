@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { SettingsManager } from "@/components/features/stores/settings/SettingsManager";
 
 export const metadata: Metadata = {
-  title: "General Settings | Ordexe",
+  title: "General Settings",
   description: "Manage your store's general settings",
 };
 

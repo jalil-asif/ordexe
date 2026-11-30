@@ -5,7 +5,9 @@ import { persist } from "zustand/middleware";
 /** Most of one item a shopper can put in the bag: the API's limit per order line. */
 export const MAX_CART_QUANTITY = 20;
 
-const clampQuantity = (qty: number) => Math.min(MAX_CART_QUANTITY, qty);
+/** Most of this line the bag takes: the order limit, or the units left when known. */
+export const lineMax = (item: { maxQuantity?: number }) =>
+  Math.min(MAX_CART_QUANTITY, item.maxQuantity ?? MAX_CART_QUANTITY);
 
 const isLine = (
   item: CartItem,
@@ -26,6 +28,8 @@ export interface CartItem {
   quantity: number;
   image?: string;
   storeSlug: string;
+  /** Units left when it was added, if few (5 or fewer): the line's cap. */
+  maxQuantity?: number;
 }
 
 interface CartState {
@@ -57,13 +61,20 @@ export const useCartStore = create<CartState>()(
             return {
               items: state.items.map((i) =>
                 isLine(i, item.storeSlug, item.productId, item.variantId)
-                  ? { ...i, quantity: clampQuantity(i.quantity + qty) }
+                  ? {
+                      ...i,
+                      maxQuantity: item.maxQuantity,
+                      quantity: Math.min(lineMax(item), i.quantity + qty),
+                    }
                   : i,
               ),
             };
           }
           return {
-            items: [...state.items, { ...item, quantity: clampQuantity(qty) }],
+            items: [
+              ...state.items,
+              { ...item, quantity: Math.min(lineMax(item), qty) },
+            ],
           };
         });
       },
@@ -82,7 +93,7 @@ export const useCartStore = create<CartState>()(
         set((state) => ({
           items: state.items.map((i) =>
             isLine(i, storeSlug, productId, variantId)
-              ? { ...i, quantity: clampQuantity(qty) }
+              ? { ...i, quantity: Math.min(lineMax(i), qty) }
               : i,
           ),
         }));

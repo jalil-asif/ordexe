@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useForm, type Resolver } from "react-hook-form";
+import { Controller, useForm, type Resolver } from "react-hook-form";
+import { PhoneInput } from "@ordexe/ui/components/phone-input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useCreateCustomer, useUpdateCustomer } from "@/hooks/use-customers";
@@ -44,6 +45,7 @@ export function CustomerFormView({
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     watch,
@@ -159,7 +161,18 @@ export function CustomerFormView({
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Phone</Label>
-                <Input {...register("phone")} placeholder="+123456789" />
+                <Controller
+                  control={control}
+                  name="phone"
+                  render={({ field }) => (
+                    <PhoneInput
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      aria-invalid={Boolean(errors.phone)}
+                    />
+                  )}
+                />
                 {errors.phone && (
                   <p className="text-sm text-destructive">
                     {errors.phone.message}

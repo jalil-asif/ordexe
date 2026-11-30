@@ -7,7 +7,7 @@ import { Button } from "@ordexe/ui/components/button";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { Trash2Icon, PlusIcon, MinusIcon, ArrowRightIcon } from "lucide-react";
 import {
-  MAX_CART_QUANTITY,
+  lineMax,
   useCartHydrated,
   useCartStore,
   useStoreCartItems,
@@ -169,7 +169,7 @@ export function CartClient({ storeSlug, initialLanding }: CartClientProps) {
                       }
                       disabled={
                         isCheckoutDisabled ||
-                        item.quantity >= MAX_CART_QUANTITY
+                        item.quantity >= lineMax(item)
                       }
                       aria-label={`Add one more ${item.name}`}
                     >

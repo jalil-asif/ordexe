@@ -1,4 +1,5 @@
-import { useFormContext } from "react-hook-form";
+import { Controller, useFormContext } from "react-hook-form";
+import { PhoneInput } from "@ordexe/ui/components/phone-input";
 import {
   Field,
   FieldLabel,
@@ -48,10 +49,24 @@ export function GeneralSettingsCard() {
 
           <Field>
             <FieldLabel>Phone</FieldLabel>
-            <FieldContent>
-              <Input placeholder="+880 1..." {...control.register("phone")} />
-            </FieldContent>
-            <FieldError errors={[control.getFieldState("phone").error]} />
+            {/* The error from fieldState: it re-renders when validation runs. */}
+            <Controller
+              control={control}
+              name="phone"
+              render={({ field, fieldState }) => (
+                <>
+                  <FieldContent>
+                    <PhoneInput
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      aria-invalid={fieldState.invalid}
+                    />
+                  </FieldContent>
+                  <FieldError errors={[fieldState.error]} />
+                </>
+              )}
+            />
           </Field>
 
           <Field>

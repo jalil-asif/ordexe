@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -25,6 +25,9 @@ import {
   loadRememberedCustomer,
   saveRememberedCustomer,
   useRememberedCustomer,
+  loadCheckoutDraft,
+  saveCheckoutDraft,
+  clearCheckoutDraft,
 } from "@/lib/remembered-customer";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 import {
@@ -87,12 +90,21 @@ export function CheckoutClient({
   // A returning shopper on this device: fill in what they typed last time.
   // Read after mount so the server render and the first client render match.
   const remembered = useRememberedCustomer(storeSlug, !isPreviewIframe);
+  // What was typed before leaving for the bag. The form mounts only in the
+  // browser (after the bag is read), so reading the tab's storage is safe.
+  const [draft] = useState(() => loadCheckoutDraft(storeSlug));
+  const keepDraft = useCallback(
+    ({ customerName, customerPhone, customerEmail, customerAddress, note }: Partial<CheckoutSubmitPayload>) =>
+      saveCheckoutDraft(storeSlug, { customerName, customerPhone, customerEmail, customerAddress, note }),
+    [storeSlug],
+  );
 
   const placeOrderMutation = usePlaceCheckoutOrder(storeSlug, {
     onSuccess: (data) => {
       setIsSuccessRedirecting(true);
       toast.success("Order confirmed!");
       clearCart(storeSlug);
+      clearCheckoutDraft(storeSlug);
 
       // Store the whatsappUrl in sessionStorage so the send page can use it
       if (data.whatsappUrl) {
@@ -211,6 +223,8 @@ export function CheckoutClient({
       items={displayItems}
       cartHref={sp(`/cart`)}
       rememberedCustomer={remembered}
+      initialValues={draft}
+      onValuesChange={keepDraft}
       onForgetCustomer={() => forgetRememberedCustomer(storeSlug)}
       submitLabel={
         placeOrderMutation.isPending ? "Placing Order..." : "Place Order"

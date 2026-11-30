@@ -89,6 +89,8 @@ interface CheckoutFormProps {
   /** Details filled in from this device's last order, if any. */
   rememberedCustomer?: RememberedDetails | null;
   onForgetCustomer?: () => void;
+  /** Called as the shopper types, e.g. to keep a draft. */
+  onValuesChange?: (values: Partial<CheckoutFormValues>) => void;
   submitLabel: string;
   submitIcon: ReactNode;
   /** Paint the submit button in the store's brand colour. */
@@ -117,6 +119,7 @@ export function CheckoutForm({
   orderDiscount,
   rememberedCustomer,
   onForgetCustomer,
+  onValuesChange,
   submitLabel,
   submitIcon,
   brandedSubmit,
@@ -170,6 +173,14 @@ export function CheckoutForm({
     // Fill once per remembered shopper, not on every keystroke's render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rememberedCustomer?.customerName, rememberedCustomer?.customerPhone, form]);
+
+  useEffect(() => {
+    if (!onValuesChange) return;
+    return form.subscribe({
+      formState: { values: true },
+      callback: ({ values }) => onValuesChange(values),
+    });
+  }, [form, onValuesChange]);
 
   const forgetCustomer = () => {
     onForgetCustomer?.();

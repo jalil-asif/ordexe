@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import React, { Suspense } from "react";
 import { OrderDetailView } from "@/components/features/orders/OrderDetailView";
+
+export const metadata: Metadata = {
+  title: "Order",
+};
 
 export default async function OrderDetailPage({
   params,

@@ -13,6 +13,7 @@ export interface RememberedCustomer {
 }
 
 import { useSyncExternalStore } from "react";
+import { toE164 } from "@ordexe/shared/lib/phone";
 
 const key = (storeSlug: string) => `ordexe-customer:${storeSlug}`;
 
@@ -46,8 +47,11 @@ function parse(raw: string | null): RememberedCustomer | null {
     }
     return {
       customerName: value.customerName,
+      // Saved before numbers carried their country code: 01712... then.
       customerPhone:
-        typeof value.customerPhone === "string" ? value.customerPhone : "",
+        typeof value.customerPhone === "string"
+          ? (toE164(value.customerPhone) ?? "")
+          : "",
       customerEmail:
         typeof value.customerEmail === "string" ? value.customerEmail : undefined,
       customerAddress:
@@ -96,4 +100,39 @@ export function useRememberedCustomer(
   );
   // The raw string is a stable snapshot; parse it per render.
   return parse(raw);
+}
+
+const draftKey = (storeSlug: string) => `ordexe-checkout-draft:${storeSlug}`;
+
+/**
+ * What the shopper has typed at checkout but not yet ordered, so going back
+ * to the bag and returning keeps it. This tab only: gone when it closes.
+ */
+export function loadCheckoutDraft(storeSlug: string): Record<string, string> {
+  try {
+    const value: unknown = JSON.parse(
+      sessionStorage.getItem(draftKey(storeSlug)) ?? "{}",
+    );
+    return value && typeof value === "object"
+      ? (value as Record<string, string>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveCheckoutDraft(storeSlug: string, values: object): void {
+  try {
+    sessionStorage.setItem(draftKey(storeSlug), JSON.stringify(values));
+  } catch {
+    // No draft; checkout still works.
+  }
+}
+
+export function clearCheckoutDraft(storeSlug: string): void {
+  try {
+    sessionStorage.removeItem(draftKey(storeSlug));
+  } catch {
+    // Nothing to clear.
+  }
 }

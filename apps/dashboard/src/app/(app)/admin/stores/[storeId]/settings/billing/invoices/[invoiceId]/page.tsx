@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { StoreInvoiceView } from "@/components/features/billing/StoreInvoiceView";
 
 export const metadata: Metadata = {
-  title: "Invoice | Ordexe",
+  title: "Invoice",
 };
 
 export default async function StoreInvoicePage({

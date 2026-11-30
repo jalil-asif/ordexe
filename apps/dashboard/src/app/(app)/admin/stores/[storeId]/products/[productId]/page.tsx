@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import { ProductEditView } from "@/components/features/products/edit/ProductEditView";
+
+export const metadata: Metadata = {
+  title: "Product",
+};
 
 export default async function EditProductPage({
   params,

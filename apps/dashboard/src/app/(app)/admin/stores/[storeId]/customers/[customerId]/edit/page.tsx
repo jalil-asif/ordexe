@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import { CustomerEditWrapper } from "@/components/features/customers/form/CustomerEditWrapper";
+
+export const metadata: Metadata = {
+  title: "Edit customer",
+};
 
 export default async function EditCustomerPage({
   params,

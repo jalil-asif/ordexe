@@ -1,12 +1,13 @@
 import * as z from "zod";
 import { storeSlugSchema } from "@ordexe/shared/schemas/store-slug.schema";
+import { optionalPhoneSchema } from "@ordexe/shared/schemas/phone.schema";
 
 export type Currency = string;
 
 export const settingsSchema = z.object({
   name: z.string().min(1, "Store name is required"),
   email: z.string().email("Invalid email address").optional().or(z.literal("")),
-  phone: z.string().optional().or(z.literal("")),
+  phone: optionalPhoneSchema,
   slug: storeSlugSchema,
   category: z.string().optional(),
   currency: z.string().optional(),
