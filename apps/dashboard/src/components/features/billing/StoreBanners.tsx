@@ -5,7 +5,6 @@ import { useParams } from "next/navigation";
 import moment from "moment";
 import { toast } from "sonner";
 import { CalendarClock, CirclePause, ShoppingBag, Trash2 } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@ordexe/ui/components/alert";
 import { Button } from "@ordexe/ui/components/button";
 import { useOrderLimit, useStoreEntitlements } from "@/hooks/use-billing";
 import { useStoreAccess } from "@/hooks/use-store-access";
@@ -15,11 +14,10 @@ import { toastMutationError } from "@/lib/mutation-errors";
 import { formatMoney, formatNumber } from "@ordexe/shared/lib/format";
 import {
   daysLeft as daysUntil,
-  ordersFullMessage,
   RENEWAL_DAYS,
   URGENT_DAYS,
 } from "@/lib/subscription";
-import { DowngradeChanges } from "./DowngradeChanges";
+import { Banner } from "./Banner";
 import type { UserStore } from "@/types/user";
 
 /**
@@ -50,38 +48,33 @@ function OrderLimitBanner({ storePublicId, currency }: { storePublicId: string; 
 
   const { full, missed } = orders;
   const limit = formatNumber(orders.limit);
-  // What the pause has cost so far: shoppers who reached checkout since.
-  const turnedAway =
+  const resets = moment(orders.resetsOn).format("D MMM");
+  const lost =
     missed && missed.count > 0
-      ? `${formatNumber(missed.count)} shopper${missed.count === 1 ? "" : "s"} tried to order ${formatMoney(missed.value, currency)} since then`
+      ? `${formatNumber(missed.count)} shopper${missed.count === 1 ? "" : "s"} tried to order ${formatMoney(missed.value, currency)}`
       : null;
-  const title = !full
-    ? `${formatNumber(orders.current)} of ${limit} orders used this month`
-    : turnedAway
-      ? `New orders are paused: ${turnedAway}`
-      : "New orders are paused";
+  const title = full
+    ? `New orders are paused${lost ? `: ${lost}` : ""}`
+    : `${formatNumber(orders.current)} of ${limit} orders used this month`;
   const message = full
-    ? ordersFullMessage(orders.limit, orders.resetsOn)
-    : `At ${limit}, new orders, from the storefront or the dashboard, are paused until ${moment(orders.resetsOn).format("D MMM YYYY")}.`;
+    ? `Resets ${resets}.${isOwner ? "" : " Ask the store owner to upgrade."}`
+    : `New orders pause at ${limit}, until ${resets}.${isOwner ? "" : " Ask the store owner to upgrade."}`;
 
   return (
-    <Alert variant={full ? "destructive" : "warning"} className="mb-6 print:hidden">
-      <ShoppingBag />
-      <AlertTitle>{title}</AlertTitle>
-      <AlertDescription>
-        <p>
-          {message}
-          {isOwner
-            ? ` Upgrade for unlimited orders${turnedAway ? ", so shoppers can check out again" : ""}.`
-            : " Ask the store owner to upgrade for unlimited orders."}
-        </p>
-        {isOwner && (
-          <Button size="sm" className="mt-3" asChild>
+    <Banner
+      tone={full ? "danger" : "warning"}
+      icon={<ShoppingBag />}
+      title={title}
+      actions={
+        isOwner && (
+          <Button size="sm" asChild>
             <Link href={`/admin/stores/${storePublicId}/settings/billing`}>Upgrade</Link>
           </Button>
-        )}
-      </AlertDescription>
-    </Alert>
+        )
+      }
+    >
+      {message}
+    </Banner>
   );
 }
 
@@ -91,11 +84,10 @@ function PauseBanner({ store }: { store: UserStore }) {
 
   const title = isPaused
     ? "This store is paused"
-    : `This store will be paused on ${moment(store.pausesOn).format("D MMM YYYY, h:mm A")}`;
-
-  const message = isPaused
-    ? "Your plan allows only one store, so its storefront is offline and the dashboard is read-only."
-    : "Your plan allows only one store. On that day its storefront goes offline and the dashboard becomes read-only.";
+    : `This store will be paused on ${moment(store.pausesOn).format("D MMM YYYY")}`;
+  const message = store.isOwner
+    ? "Your plan allows one store."
+    : "Your plan allows one store. Only the owner can change this.";
 
   const handleKeepStore = () => {
     makeLive.mutate(undefined, {
@@ -105,18 +97,13 @@ function PauseBanner({ store }: { store: UserStore }) {
   };
 
   return (
-    <Alert variant={isPaused ? "destructive" : "warning"} className="mb-6">
-      <CirclePause />
-      <AlertTitle>{title}</AlertTitle>
-      <AlertDescription>
-        <p>
-          {message}
-          {store.isOwner
-            ? " Upgrade to keep all your stores, or keep this one instead of the other."
-            : " Only the store owner can change this."}
-        </p>
-        {store.isOwner && (
-          <div className="mt-3 flex flex-wrap gap-2">
+    <Banner
+      tone={isPaused ? "danger" : "warning"}
+      icon={<CirclePause />}
+      title={title}
+      actions={
+        store.isOwner && (
+          <>
             <Button size="sm" asChild>
               <Link href={`/admin/stores/${store.publicId}/settings/billing`}>Upgrade</Link>
             </Button>
@@ -126,12 +113,14 @@ function PauseBanner({ store }: { store: UserStore }) {
               disabled={makeLive.isPending}
               onClick={handleKeepStore}
             >
-              Keep this store instead
+              Keep this one
             </Button>
-          </div>
-        )}
-      </AlertDescription>
-    </Alert>
+          </>
+        )
+      }
+    >
+      {message}
+    </Banner>
   );
 }
 
@@ -140,22 +129,15 @@ function DeletionBanner({ storePublicId, deleteAt }: { storePublicId: string; de
   const { undo } = useStoreDeletionActions(storePublicId);
 
   return (
-    <Alert variant="destructive" className="mb-6">
-      <Trash2 />
-      <AlertTitle>
-        This store will be deleted on {moment(deleteAt).format("D MMM YYYY")}
-      </AlertTitle>
-      <AlertDescription>
-        <p>
-          Everything in it goes then, for good. Until then it works as usual,
-          but its plan can&apos;t change.
-          {!isOwner && " Only the store owner can undo this."}
-        </p>
-        {isOwner && (
+    <Banner
+      tone="danger"
+      icon={<Trash2 />}
+      title={`This store will be deleted on ${moment(deleteAt).format("D MMM YYYY")}`}
+      actions={
+        isOwner && (
           <Button
             size="sm"
             variant="outline"
-            className="mt-3"
             disabled={undo.isPending}
             onClick={() =>
               undo.mutate(undefined, {
@@ -166,9 +148,11 @@ function DeletionBanner({ storePublicId, deleteAt }: { storePublicId: string; de
           >
             Undo deletion
           </Button>
-        )}
-      </AlertDescription>
-    </Alert>
+        )
+      }
+    >
+      {isOwner ? "Everything in it goes for good." : "Everything in it goes for good. Only the owner can undo this."}
+    </Banner>
   );
 }
 
@@ -183,30 +167,26 @@ function RenewalBanner({ storePublicId }: { storePublicId: string }) {
   const daysLeft = daysUntil(plan.endsAt);
   const when = daysLeft === 0 ? "today" : `in ${daysLeft} day${daysLeft === 1 ? "" : "s"}`;
 
-  let message = "Pay the renewal invoice to keep it; otherwise the store moves to the free Basic plan.";
-  if (!plan.renewalDue) {
-    message = "It was cancelled, so the store then moves to the free Basic plan.";
-  } else if (!isOwner) {
-    message = "Ask the store owner to renew it; otherwise the store moves to the free Basic plan.";
-  }
+  let message = "Renew to keep it, or the store moves to Basic.";
+  if (!plan.renewalDue) message = "Cancelled: the store then moves to Basic.";
+  else if (!isOwner) message = "Ask the store owner to renew, or the store moves to Basic.";
 
   return (
-    <Alert variant={daysLeft <= URGENT_DAYS ? "destructive" : "warning"} className="mb-6 print:hidden">
-      <CalendarClock />
-      <AlertTitle>
-        Your {plan.name} plan ends {when}, on {endsAt.format("D MMM YYYY, h:mm A")}
-      </AlertTitle>
-      <AlertDescription>
-        <p>{message}</p>
-        <DowngradeChanges storePublicId={storePublicId} pauses={plan.pauses} when="then" className="mt-1" />
-        {isOwner && (
-          <Button size="sm" className="mt-3" asChild>
+    <Banner
+      tone={daysLeft <= URGENT_DAYS ? "danger" : "warning"}
+      icon={<CalendarClock />}
+      title={`${plan.name} plan ends ${when} (${endsAt.format("D MMM")})`}
+      actions={
+        isOwner && (
+          <Button size="sm" asChild>
             <Link href={`/admin/stores/${storePublicId}/settings/billing`}>
-              {plan.renewalDue ? "Go to billing page" : "View plans"}
+              {plan.renewalDue ? "Renew" : "View plans"}
             </Link>
           </Button>
-        )}
-      </AlertDescription>
-    </Alert>
+        )
+      }
+    >
+      {message}
+    </Banner>
   );
 }
