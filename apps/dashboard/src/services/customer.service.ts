@@ -5,7 +5,6 @@ import type { Paginated } from "@ordexe/shared/types/pagination";
 export const getCustomers = async (storePublicId: string, query: CustomersQuery) => {
   const params = new URLSearchParams();
   if (query.search) params.set("search", query.search);
-  if (query.isWholesale !== undefined) params.set("isWholesale", String(query.isWholesale));
   if (query.tags) params.set("tags", query.tags);
   if (query.page) params.set("page", String(query.page));
   if (query.limit) params.set("limit", String(query.limit));
@@ -25,7 +24,6 @@ export const updateCustomer = async (
     phone?: string;
     email?: string;
     tags?: string[];
-    isWholesale?: boolean;
     notes?: string;
   }
 ) => {
@@ -39,7 +37,6 @@ export const createCustomer = async (
     phone?: string;
     email?: string;
     tags?: string[];
-    isWholesale?: boolean;
     notes?: string;
   }
 ) => {

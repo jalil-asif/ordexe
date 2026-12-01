@@ -167,7 +167,6 @@ export function CustomerDetailView({
             <h1 className="text-xl font-semibold tracking-tight truncate">
               {customer.name || "Anonymous Customer"}
             </h1>
-            {customer.isWholesale && <Badge variant="secondary">Wholesale</Badge>}
           </div>
           <p className="text-sm text-muted-foreground mt-1 ml-10">
             {customer.lastOrderDate

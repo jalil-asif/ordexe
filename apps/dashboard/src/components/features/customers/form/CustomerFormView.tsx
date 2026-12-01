@@ -17,7 +17,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/
 import { Label } from "@ordexe/ui/components/label";
 import { Input } from "@ordexe/ui/components/input";
 import { Textarea } from "@ordexe/ui/components/textarea";
-import { Switch } from "@ordexe/ui/components/switch";
 import { Button } from "@ordexe/ui/components/button";
 import { ArrowLeft, Check } from "lucide-react";
 import { TagInput } from "@/components/features/tags/TagInput";
@@ -60,7 +59,6 @@ export function CustomerFormView({
       phone: "",
       email: "",
       tags: [],
-      isWholesale: false,
       notes: "",
     },
   });
@@ -72,7 +70,6 @@ export function CustomerFormView({
         phone: initialData.phone || "",
         email: initialData.email || "",
         tags: initialData.tags?.map((tag) => tag.label) ?? [],
-        isWholesale: initialData.isWholesale ?? false,
         notes: initialData.notes || "",
       });
     }
@@ -93,7 +90,6 @@ export function CustomerFormView({
       phone: data.phone,
       email: data.email || undefined,
       tags: data.tags,
-      isWholesale: data.isWholesale,
       notes: data.notes || undefined,
     };
 
@@ -116,7 +112,6 @@ export function CustomerFormView({
     }
   };
 
-  const isWholesale = watch("isWholesale");
   const tags = watch("tags") ?? [];
 
   return (
@@ -210,21 +205,6 @@ export function CustomerFormView({
             <CardTitle>Additional Details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <Label>Wholesale Customer</Label>
-                <p className="text-sm text-muted-foreground">
-                  Mark this customer as eligible for wholesale pricing.
-                </p>
-              </div>
-              <Switch
-                checked={isWholesale}
-                onCheckedChange={(val) =>
-                  setValue("isWholesale", val, { shouldDirty: true })
-                }
-              />
-            </div>
-
             <div className="space-y-2">
               <Label>Tags</Label>
               <TagInput

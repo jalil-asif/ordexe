@@ -24,18 +24,12 @@ export function CustomersToolbar({
   onExportClick,
   onImportClick,
 }: CustomersToolbarProps) {
-  const { searchQuery, setSearchQuery, isWholesale, setIsWholesale, tags, setTags } =
+  const { searchQuery, setSearchQuery, tags, setTags } =
     useCustomerFilterStore();
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
   };
-
-  const TABS = [
-    { label: "All", value: "ALL" },
-    { label: "Retail", value: "RETAIL" },
-    { label: "Wholesale", value: "WHOLESALE" },
-  ];
 
   return (
     <div className="flex flex-col gap-4 border-b border-border p-4 bg-background">
@@ -57,31 +51,6 @@ export function CustomersToolbar({
       </div>
 
       <div className="flex items-center gap-2">
-        {TABS.map((tab) => {
-          const isActive =
-            (tab.value === "ALL" && isWholesale === undefined) ||
-            (tab.value === "RETAIL" && isWholesale === false) ||
-            (tab.value === "WHOLESALE" && isWholesale === true);
-
-          return (
-            <button
-              key={tab.value}
-              onClick={() => {
-                if (tab.value === "ALL") setIsWholesale(undefined);
-                else if (tab.value === "RETAIL") setIsWholesale(false);
-                else if (tab.value === "WHOLESALE") setIsWholesale(true);
-              }}
-              className={`px-2 py-0.5 text-sm font-medium rounded-full transition-colors ${
-                isActive
-                  ? "bg-secondary text-secondary-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="sm" className="ml-auto gap-1.5">

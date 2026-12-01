@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import type { Customer } from "@ordexe/shared/types/customer";
 import { Checkbox } from "@ordexe/ui/components/checkbox";
-import { Badge } from "@ordexe/ui/components/badge";
 import { Button } from "@ordexe/ui/components/button";
 import {
   DropdownMenu,
@@ -141,12 +140,6 @@ export function CustomersTable({
                 <span className="font-semibold text-sm text-foreground">
                   {customer.name || "Anonymous"}
                 </span>
-                <Badge
-                  variant={customer.isWholesale ? "default" : "secondary"}
-                  className="uppercase text-[10px] font-bold"
-                >
-                  {customer.isWholesale ? "Wholesale" : "Retail"}
-                </Badge>
               </div>
               <div className="text-sm text-muted-foreground">
                 {customer.phone || customer.email || "-"}
@@ -214,7 +207,6 @@ export function CustomersTable({
                 )}
               </TableHead>
               <TableHead>Phone / Email</TableHead>
-              <TableHead>Type</TableHead>
               <TableHead>Orders</TableHead>
               <TableHead>Total Spent</TableHead>
               <TableHead className="text-right pr-4">Last Order</TableHead>
@@ -253,14 +245,6 @@ export function CustomersTable({
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   {customer.phone || customer.email || "-"}
-                </TableCell>
-                <TableCell>
-                  <Badge
-                    variant={customer.isWholesale ? "default" : "secondary"}
-                    className="uppercase text-[10px] font-bold"
-                  >
-                    {customer.isWholesale ? "Wholesale" : "Retail"}
-                  </Badge>
                 </TableCell>
                 <TableCell>{customer.totalOrders}</TableCell>
                 <TableCell>{currencySymbol}{Number(customer.totalSpent).toFixed(2)}</TableCell>

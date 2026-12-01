@@ -7,7 +7,6 @@ export const customerFormSchema = z.object({
   phone: phoneSchema,
   email: z.string().email("Invalid email address").optional().or(z.literal("")),
   tags: z.array(z.string()).optional(),
-  isWholesale: z.boolean().optional(),
   notes: z.string().optional(),
 });
 

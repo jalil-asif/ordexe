@@ -41,7 +41,6 @@ export function useUpdateCustomer(storePublicId: string, customerPublicId: strin
       phone?: string;
       email?: string;
       tags?: string[];
-      isWholesale?: boolean;
       notes?: string;
     }) =>
       updateCustomer(storePublicId, customerPublicId, payload),
@@ -60,7 +59,6 @@ export function useCreateCustomer(storePublicId: string) {
       phone?: string;
       email?: string;
       tags?: string[];
-      isWholesale?: boolean;
       notes?: string;
     }) => createCustomer(storePublicId, payload),
     onSuccess: () => {

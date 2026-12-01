@@ -10,7 +10,6 @@ export interface Customer {
   referralCode: string;
   /** Detail only. */
   tags?: Tag[];
-  isWholesale: boolean;
   totalOrders: number;
   totalSpent: number;
   lastOrderDate?: string | null;
@@ -23,7 +22,6 @@ export interface Customer {
 
 export interface CustomersQuery {
   search?: string;
-  isWholesale?: boolean;
   /** Tag publicIds, comma-separated. */
   tags?: string;
   page?: number;
