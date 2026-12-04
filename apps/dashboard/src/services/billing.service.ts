@@ -25,6 +25,8 @@ import type { Paginated } from "@ordexe/shared/types/pagination";
 export interface PlanChoicePayload {
   planKey: SubscriptionPlanKey;
   billingCycle: BillingCycle;
+  /** A promo code the store typed. */
+  code?: string;
 }
 
 const billing = (storePublicId: string) => `/stores/${storePublicId}/billing`;
