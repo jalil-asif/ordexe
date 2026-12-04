@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { CheckCircleIcon, TagIcon } from "lucide-react";
 import moment from "moment";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@ordexe/ui/components/alert";
 import { Button } from "@ordexe/ui/components/button";
+import { Input } from "@ordexe/ui/components/input";
+import { Label } from "@ordexe/ui/components/label";
 import {
   Dialog,
   DialogContent,
@@ -22,6 +26,8 @@ import {
 } from "@/hooks/use-billing";
 import { toastMutationError } from "@/lib/mutation-errors";
 import { formatMoney } from "@ordexe/shared/lib/format";
+import { ApiError } from "@ordexe/shared/lib/https";
+import { getQuote } from "@/services/billing.service";
 import { BILLING_PERIODS } from "@/lib/subscription";
 import type { PlanChoicePayload } from "@/services/billing.service";
 import type { Quote, StoreSubscriptionSummary } from "@/types/billing";
@@ -39,7 +45,13 @@ interface PlanChangeDialogProps {
 /** Shows what a plan change costs (the API's quote), then buys it. */
 export function PlanChangeDialog({ storePublicId, choice, onClose }: PlanChangeDialogProps) {
   const [accepted, setAccepted] = useState(false);
+  const [code, setCode] = useState("");
+  // The quote the typed code gave, and the code it was for.
+  const [applied, setApplied] = useState<{ code: string; quote: Quote } | null>(null);
   const quote = useQuote(storePublicId, choice);
+  const applyCode = useMutation({
+    mutationFn: (typed: string) => getQuote(storePublicId, { ...choice!, code: typed }),
+  });
   const details = useBillingDetails(storePublicId);
   const { data: billing } = useStoreBilling(storePublicId);
   const buy = useBuyPlan(storePublicId);
@@ -47,25 +59,58 @@ export function PlanChangeDialog({ storePublicId, choice, onClose }: PlanChangeD
   const close = () => {
     if (buy.isPending) return;
     setAccepted(false);
+    setCode("");
+    setApplied(null);
+    applyCode.reset();
     buy.reset();
     onClose();
   };
 
-  const confirm = () => {
-    if (!choice) return;
-    buy.mutate(choice, {
+  // Asks the API what the code would do. The callbacks are passed to mutate(),
+  // so an answer that arrives after the dialog was closed is dropped.
+  const apply = () => {
+    const typed = code.trim().toUpperCase();
+    if (!typed) return;
+    applyCode.mutate(typed, {
       onSuccess: (result) => {
-        // A redirect leaves for EPS's page; nothing more to do here.
-        if (result.status !== "paid") return;
-        toast.success(`Done: ${result.invoice.planName} is paid from your wallet`);
-        close();
+        // The API takes the biggest offer: the code can be valid and not used.
+        if (result.discountCode !== typed) {
+          toast.info(`${typed} is valid, but a better offer already applies`);
+          return;
+        }
+        setApplied({ code: typed, quote: result });
+        setCode("");
+        toast.success("Promo code applied!");
       },
       onError: toastMutationError,
     });
   };
 
+  const confirm = () => {
+    if (!choice) return;
+    buy.mutate(applied ? { ...choice, code: applied.code } : choice, {
+      onSuccess: (result) => {
+        // A redirect leaves for EPS's page; nothing more to do here.
+        if (result.status !== "paid") return;
+        const { planName, walletAmount } = result.invoice;
+        toast.success(
+          Number(walletAmount) > 0
+            ? `Done: ${planName} is paid from your wallet`
+            : `Done: ${planName} is active`,
+        );
+        close();
+      },
+      onError: (error) => {
+        // A code that stopped working (ended, used up): back to the price without it.
+        if (error instanceof ApiError && error.fields?.code) setApplied(null);
+        toastMutationError(error);
+      },
+    });
+  };
+
   // A quote shown again is asked for again: until then it may be out of date.
-  const ready = quote.data && !quote.isFetching && !quote.isError ? quote.data : null;
+  const base = quote.data && !quote.isFetching && !quote.isError ? quote.data : null;
+  const ready = base && (applied?.quote ?? base);
   const amountDue = ready?.amountDue ?? 0;
   // Until the details have loaded, assume the form is needed: Pay waits.
   const needsDetails = amountDue > 0 && details.data?.saved !== true;
@@ -74,7 +119,9 @@ export function PlanChangeDialog({ storePublicId, choice, onClose }: PlanChangeD
 
   let payLabel = "Pay";
   if (ready && amountDue > 0) payLabel = `Pay ${formatMoney(amountDue)}`;
-  if (ready && amountDue === 0) payLabel = "Confirm, paid from wallet";
+  if (ready && amountDue === 0) {
+    payLabel = ready.walletAmount > 0 ? "Confirm, paid from wallet" : "Confirm, nothing to pay";
+  }
   if (buy.isPending || redirecting) payLabel = "Please wait...";
 
   return (
@@ -100,6 +147,57 @@ export function PlanChangeDialog({ storePublicId, choice, onClose }: PlanChangeD
           <div className="space-y-5">
             <PlanDates quote={ready} current={billing?.subscription} />
             <AmountSummary {...ready} />
+            <div>
+              <Label htmlFor="promo-code" className="mb-2">
+                <TagIcon className="size-4 text-primary" />
+                Have a promo code?
+              </Label>
+              {applied ? (
+                <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <CheckCircleIcon className="size-5 shrink-0" />
+                    <span>
+                      {applied.code} applied! (-{formatMoney(applied.quote.discountAmount)})
+                    </span>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setApplied(null)}
+                    disabled={buy.isPending || redirecting}
+                    className="text-xs hover:bg-transparent text-destructive font-semibold"
+                  >
+                    Remove
+                  </Button>
+                </div>
+              ) : (
+                <form
+                  className="flex items-center gap-2"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    apply();
+                  }}
+                >
+                  <Input
+                    id="promo-code"
+                    value={code}
+                    onChange={(event) => setCode(event.target.value)}
+                    placeholder="Enter promo code..."
+                    maxLength={40}
+                    disabled={buy.isPending || redirecting}
+                    className="uppercase font-mono text-sm flex-1 bg-background"
+                  />
+                  <Button
+                    type="submit"
+                    variant="secondary"
+                    disabled={!code.trim() || applyCode.isPending || buy.isPending || redirecting}
+                  >
+                    {applyCode.isPending ? "Checking..." : "Apply"}
+                  </Button>
+                </form>
+              )}
+            </div>
             {needsDetails ? (
               <div className="space-y-3">
                 <p className="text-sm font-medium">First, who is paying?</p>
@@ -120,7 +218,7 @@ export function PlanChangeDialog({ storePublicId, choice, onClose }: PlanChangeD
           </Button>
           <Button
             onClick={confirm}
-            disabled={!ready || needsDetails || !accepted || buy.isPending || redirecting}
+            disabled={!ready || needsDetails || !accepted || buy.isPending || redirecting || applyCode.isPending}
           >
             {payLabel}
           </Button>
@@ -185,7 +283,8 @@ function titleOf(quote: Quote): string {
 
 function describe(quote: Quote): string {
   const plan = `${quote.price.plan.name} (${quote.price.billingCycle}, ${BILLING_PERIODS[quote.price.billingCycle]})`;
-  if (quote.kind === "renewal") return `${plan}, added after your current period.`;
-  if (quote.kind === "new") return `${plan}, starting as soon as you pay.`;
-  return `${plan}, replacing your current plan as soon as you pay. This price holds until ${day(quote.dueAt)}.`;
+  const months = quote.cycles > 1 ? ` Paid for ${quote.cycles} months at once.` : "";
+  if (quote.kind === "renewal") return `${plan}, added after your current period.${months}`;
+  if (quote.kind === "new") return `${plan}, starting as soon as you pay.${months}`;
+  return `${plan}, replacing your current plan as soon as you pay. This price holds until ${day(quote.dueAt)}.${months}`;
 }

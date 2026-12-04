@@ -85,8 +85,16 @@ export default function RefundPage() {
                 price)
               </p>
               <ul className="list-disc pl-5 space-y-2 mb-4">
+                <li>
+                  &ldquo;Amount paid&rdquo; is what the plan cost after any
+                  Ordexe offer or promo code. A month an offer made free adds
+                  nothing to your credit.
+                </li>
                 <li>The current month counts as a full month used.</li>
-                <li>Credit is never less than ৳0, so a monthly plan gives none.</li>
+                <li>
+                  Credit is never less than ৳0, so a plan paid one month at a time
+                  gives none.
+                </li>
                 <li>
                   A year is made up of twelve 30-day months followed by a final
                   5-day period.

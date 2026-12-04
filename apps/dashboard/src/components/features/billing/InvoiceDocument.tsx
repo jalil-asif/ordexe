@@ -72,7 +72,8 @@ export function InvoiceDocument({ invoice, actions }: InvoiceDocumentProps) {
         <div className="flex justify-between gap-4 py-3">
           <div>
             <p className="font-medium">
-              {invoice.planName} plan, {invoice.billingCycle} ({BILLING_PERIODS[invoice.billingCycle]})
+              {invoice.planName} plan, {invoice.billingCycle} (
+              {invoice.cycles > 1 ? `${invoice.cycles} months` : BILLING_PERIODS[invoice.billingCycle]})
             </p>
             <p className="text-muted-foreground">
               {invoice.periodStart
