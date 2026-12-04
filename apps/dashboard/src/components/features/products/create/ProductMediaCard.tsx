@@ -18,7 +18,7 @@ import { Button } from "@ordexe/ui/components/button";
 import { Input } from "@ordexe/ui/components/input";
 import { formatNumber } from "@ordexe/shared/lib/format";
 import { PlanLockedButton } from "@/components/features/billing/PlanLockedButton";
-import { useStoreEntitlements } from "@/hooks/use-billing";
+import { useFeatureLimit } from "@/hooks/use-billing";
 import { useImageUpload } from "@/hooks/use-media";
 import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 
@@ -26,15 +26,12 @@ interface ProductMediaCardsProps {
   storePublicId: string;
   setValue: UseFormSetValue<CreateProductFormValues>;
   watch: UseFormWatch<CreateProductFormValues>;
-  /** The photos this product had when the form opened; 0 for a new one. */
-  savedImages?: number;
 }
 
 export function ProductMediaCards({
   storePublicId,
   setValue,
   watch,
-  savedImages = 0,
 }: ProductMediaCardsProps) {
   const images = watch("images") || [];
   const links = watch("links") || [];
@@ -42,13 +39,12 @@ export function ProductMediaCards({
     useImageUpload(storePublicId, "products");
   const showUpgrade = useUpgradePrompt(storePublicId);
 
-  // The plan's photos, store-wide: the others, plus the ones in this form.
-  // Variants' photos count too, but only once saved; the API checks on save.
-  const photos = useStoreEntitlements(storePublicId).data?.usage["max-images"];
-  const limit = photos?.limit ?? null;
-  const used = photos ? photos.current - savedImages + images.length : 0;
+  // The plan's images per product: this form's, against the limit.
+  // `null`: no limit. The API checks on save too.
+  const limit = useFeatureLimit(storePublicId, "product-images") ?? null;
+  const used = images.length;
   const left = limit === null ? null : Math.max(0, limit - used);
-  const limitMessage = `Your plan allows ${formatNumber(limit ?? 0)} product photos in the store. Remove some, or upgrade for unlimited photos.`;
+  const limitMessage = `Your plan allows ${formatNumber(limit ?? 0)} ${limit === 1 ? "image" : "images"} per product. Remove one, or upgrade for unlimited images.`;
 
   // Handle image selection via dropzone → upload to R2
   const onDrop = useCallback(
@@ -133,7 +129,7 @@ export function ProductMediaCards({
           </h2>
           {limit !== null && (
             <p className="text-xs text-muted-foreground">
-              {formatNumber(used)} of {formatNumber(limit)} photos used in this store
+              {formatNumber(used)} of {formatNumber(limit)} images used for this product
             </p>
           )}
         </div>
@@ -148,7 +144,7 @@ export function ProductMediaCards({
               message={limitMessage}
               className="shrink-0"
             >
-              <span>Add photos</span>
+              <span>Add images</span>
             </PlanLockedButton>
           </div>
         ) : (

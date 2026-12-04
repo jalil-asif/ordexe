@@ -21,6 +21,7 @@ import {
   saveBillingDetails,
   type PlanChoicePayload,
 } from "@/services/billing.service";
+import { planAllows } from "@/lib/subscription";
 import type { BillingDetails, PayResult } from "@/types/billing";
 import type { SubscriptionFeatureKey } from "@/types/subscription";
 import { useAuth } from "./use-auth";
@@ -235,10 +236,10 @@ export function useStoreEntitlements(storePublicId: string | undefined) {
 }
 
 /**
- * Whether the store's plan includes a toggle feature, from the plan sent
- * with the signed-in user (no request of its own). `undefined` while that
- * loads, so callers can avoid flashing a locked state. The API still
- * enforces it.
+ * Whether the store's plan lets it use a toggle feature, from the plan sent
+ * with the signed-in user (no request of its own). A feature that is
+ * switched off restricts nothing. `undefined` while the user loads, so
+ * callers can avoid flashing a locked state. The API still enforces it.
  */
 export function useFeatureEnabled(
   storePublicId: string | undefined,
@@ -246,9 +247,8 @@ export function useFeatureEnabled(
 ): boolean | undefined {
   const { user } = useAuth();
   if (!user) return undefined;
-  const config = user.stores.find((store) => store.publicId === storePublicId)?.plan
-    ?.features[feature];
-  return Boolean(config && "enabled" in config && config.enabled);
+  const plan = user.stores.find((store) => store.publicId === storePublicId)?.plan;
+  return plan ? planAllows(plan.features, feature) : false;
 }
 
 /**
@@ -263,7 +263,8 @@ export function useFeatureLimit(
   if (!user) return undefined;
   const config = user.stores.find((store) => store.publicId === storePublicId)?.plan
     ?.features[feature];
-  if (!config || !("limit" in config) || config.limit === -1) return null;
+  // No `limit`: the plan has none.
+  if (config?.limit === undefined) return null;
   return config.limit;
 }
 

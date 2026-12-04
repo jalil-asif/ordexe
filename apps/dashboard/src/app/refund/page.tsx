@@ -85,25 +85,33 @@ export default function RefundPage() {
                 price)
               </p>
               <ul className="list-disc pl-5 space-y-2 mb-4">
+                <li>
+                  &ldquo;Amount paid&rdquo; is what the plan cost after any
+                  Ordexe offer or promo code. A month an offer made free adds
+                  nothing to your credit.
+                </li>
                 <li>The current month counts as a full month used.</li>
-                <li>Credit is never less than ৳0, so a monthly plan gives none.</li>
+                <li>
+                  Credit is never less than ৳0, so a plan paid one month at a time
+                  gives none.
+                </li>
                 <li>
                   A year is made up of twelve 30-day months followed by a final
                   5-day period.
                 </li>
               </ul>
               <p className="leading-relaxed mb-2">
-                Examples, using the Business plan at ৳17,988 a year and ৳1,999
-                a month:
+                Examples, using the Pro plan at ৳4,990 a year and ৳499 a
+                month:
               </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
                   You move to Basic in month 3 of a yearly plan. Used: 3 ×
-                  ৳1,999 = ৳5,997. Credit: ৳17,988 − ৳5,997 = ৳11,991.
+                  ৳499 = ৳1,497. Credit: ৳4,990 − ৳1,497 = ৳3,493.
                 </li>
                 <li>
-                  You move in month 9 or later. Used: 9 × ৳1,999 = ৳17,991,
-                  which is more than the ৳17,988 paid, so there is no credit.
+                  You move in month 10 or later. Used: 10 × ৳499 = ৳4,990,
+                  which is all of the ৳4,990 paid, so there is no credit.
                 </li>
               </ul>
             </section>

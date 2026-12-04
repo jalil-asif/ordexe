@@ -49,6 +49,8 @@ export interface StoreSubscriptionSummary {
   cycleStartedAt: string;
   cycleEndsAt: string;
   isFree: boolean;
+  /** The plan is switched off: it ends with the paid time and isn't renewed. */
+  offSale: boolean;
   /** Set while a cancellation is pending: when the plan ends. */
   cancelAt: string | null;
 }
@@ -95,7 +97,13 @@ export interface Invoice {
   status: InvoiceStatus;
   planName: string;
   billingCycle: BillingCycle;
+  /** The list price of the whole period: `cycles` months when an offer prepaid several. */
   unitPrice: string;
+  /** Months paid for: 1, or more when an offer made several free. */
+  cycles: number;
+  /** An offer taken off the price, and its name. */
+  discountName: string | null;
+  discountAmount: string;
   /** An upgrade's or downgrade's credit for the plan it replaces. */
   creditAmount: string;
   walletAmount: string;
@@ -171,6 +179,12 @@ export interface Quote {
   kind: InvoiceKind;
   price: { billingCycle: BillingCycle; plan: { key: SubscriptionPlanKey; name: string } };
   unitPrice: number;
+  /** Months paid for: 1, or more when an offer made several free. */
+  cycles: number;
+  discountName: string | null;
+  /** The promo code of that offer; null for one that applies by itself. */
+  discountCode: string | null;
+  discountAmount: number;
   creditAmount: number;
   walletAmount: number;
   amountDue: number;
@@ -250,8 +264,10 @@ export interface StoreEntitlements {
     isFree: boolean;
     /** When the paid plan ends (its cancellation, if one is pending); null on Basic. */
     endsAt: string | null;
-    /** Ends within 7 days and is renewed only if paid. */
+    /** Ends within 7 days and is renewed only if paid; never on a plan that is switched off. */
     renewalDue: boolean;
+    /** The plan is switched off: it ends with the paid time and isn't renewed. */
+    offSale: boolean;
     /** In the last 7 days: the other stores that pause after it ends, and the members who lose access. */
     pauses: PlanPauses | null;
   };

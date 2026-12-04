@@ -168,7 +168,8 @@ function RenewalBanner({ storePublicId }: { storePublicId: string }) {
   const when = daysLeft === 0 ? "today" : `in ${daysLeft} day${daysLeft === 1 ? "" : "s"}`;
 
   let message = "Renew to keep it, or the store moves to Basic.";
-  if (!plan.renewalDue) message = "Cancelled: the store then moves to Basic.";
+  if (plan.offSale) message = "This plan is no longer sold: the store then moves to Basic.";
+  else if (!plan.renewalDue) message = "Cancelled: the store then moves to Basic.";
   else if (!isOwner) message = "Ask the store owner to renew, or the store moves to Basic.";
 
   return (

@@ -18,6 +18,7 @@ import {
   undoStoreDeletion,
   makeStoreLive,
 } from "@/services/store.service";
+import { planAllows } from "@/lib/subscription";
 import type { User } from "@/types/user";
 import type { CreateStorePayload, Store, UpdateStorePayload } from "@ordexe/shared/types/store";
 import type { ApiError } from "@ordexe/shared/lib/https";
@@ -58,10 +59,7 @@ export function useStoreCreation() {
   const owned = user?.stores.filter((store) => store.isOwner) ?? [];
   const locked =
     owned.length > 0 &&
-    !owned.some((store) => {
-      const config = store.plan?.features["multiple-stores"];
-      return Boolean(config && "enabled" in config && config.enabled);
-    });
+    !owned.some((store) => store.plan && planAllows(store.plan.features, "multiple-stores"));
   const showUpgrade = useUpgradePrompt(owned[0]?.publicId);
 
   const start = useCallback(() => {

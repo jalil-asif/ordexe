@@ -25,6 +25,8 @@ import {
   useVerifyStoreDomain,
 } from "@/hooks/use-domains";
 import { usePlanLimitHandler, useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
+import { usePlans } from "@/hooks/use-plans";
+import { cheapestPlanWith } from "@/lib/subscription";
 import {
   DOMAIN_STATUS,
   DOMAIN_STATUS_COLORS,
@@ -86,12 +88,13 @@ export function CustomDomainCard({ storePublicId }: { storePublicId: string }) {
 
 function UpgradePrompt({ storePublicId }: { storePublicId: string }) {
   const showUpgrade = useUpgradePrompt(storePublicId);
+  const plan = cheapestPlanWith(usePlans() ?? [], "custom-domain");
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-dashed border-border p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3">
         <Lock className="size-4 mt-0.5 text-muted-foreground shrink-0" />
         <p className="text-sm text-muted-foreground">
-          Custom domains are on the Business plan.
+          {plan ? `Custom domains are on the ${plan.name} plan.` : "Custom domains are on paid plans."}
         </p>
       </div>
       <Button

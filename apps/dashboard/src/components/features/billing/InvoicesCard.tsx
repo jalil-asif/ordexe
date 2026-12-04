@@ -46,7 +46,7 @@ export function InvoicesCard({ storePublicId }: { storePublicId: string }) {
                   </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <span className="font-medium">{formatMoney(invoice.unitPrice)}</span>
+                  <span className="font-medium">{formatMoney(Number(invoice.unitPrice) - Number(invoice.discountAmount))}</span>
                   <Badge variant={INVOICE_STATUS_COLORS[invoice.status]}>
                     {STATUS_LABELS[invoice.status]}
                   </Badge>

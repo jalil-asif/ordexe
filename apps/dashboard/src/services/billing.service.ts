@@ -15,6 +15,7 @@ import type {
 } from "@/types/billing";
 import type {
   BillingCycle,
+  SubscriptionFeature,
   SubscriptionFeatureConfig,
   SubscriptionFeatureKey,
   SubscriptionPlanKey,
@@ -24,6 +25,8 @@ import type { Paginated } from "@ordexe/shared/types/pagination";
 export interface PlanChoicePayload {
   planKey: SubscriptionPlanKey;
   billingCycle: BillingCycle;
+  /** A promo code the store typed. */
+  code?: string;
 }
 
 const billing = (storePublicId: string) => `/stores/${storePublicId}/billing`;
@@ -32,13 +35,19 @@ const billing = (storePublicId: string) => `/stores/${storePublicId}/billing`;
 export interface ApiPlan {
   key: SubscriptionPlanKey;
   name: string;
+  description: string | null;
+  isPopular: boolean;
   prices: { billingCycle: BillingCycle; unitPrice: string | null }[];
   features: Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>;
 }
 
 /** The public plan catalog, with the prices and limits the API enforces. */
 export const getPlans = () =>
-  api.get<{ data: ApiPlan[] }>("/billing/plans").then(({ data }) => data);
+  api
+    .get<{ data: { plans: ApiPlan[]; features: SubscriptionFeature[] } }>(
+      "/billing/plans",
+    )
+    .then(({ data }) => data);
 
 export const getStoreBilling = (storePublicId: string) =>
   api.get<StoreBilling>(`${billing(storePublicId)}/subscription`);

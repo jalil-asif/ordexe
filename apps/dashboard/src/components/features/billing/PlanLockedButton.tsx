@@ -8,7 +8,7 @@ import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 
 interface PlanLockedButtonProps {
   storePublicId: string;
-  /** What the dialog says isn't on the plan, e.g. "CSV import & export isn't included in your current plan." */
+  /** What the dialog says isn't on the plan, e.g. "CSV export isn't included in your current plan." */
   message: string;
   title?: string;
   className?: string;

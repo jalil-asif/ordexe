@@ -13,30 +13,26 @@ import {
 } from "@ordexe/ui/components/card";
 import { Badge } from "@ordexe/ui/components/badge";
 import { BillingCycleToggle } from "./BillingCycleToggle";
-import { ComingSoonBadge } from "@/components/common/coming-soon-badge";
-import { formatNumber } from "@ordexe/shared/lib/format";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
-import { SUBSCRIPTION_FEATURES } from "@/data/subscription-plans";
-import { usePlans } from "@/hooks/use-plans";
+import { usePlanCatalog } from "@/hooks/use-plans";
 import {
+  featureLabel,
   formatCurrency,
   getMaxYearlySavingsPercent,
   getPlanPrice,
   isFreePlan,
-  isLimitConfig,
-  isUnlimited,
 } from "@/lib/subscription";
 import type {
   BillingCycle,
   SubscriptionFeature,
-  SubscriptionFeatureConfig,
   SubscriptionPlan,
 } from "@/types/subscription";
 
 export function PricingSection() {
   const [billingCycle, setBillingCycle] =
     React.useState<BillingCycle>("yearly");
-  const plans = usePlans();
+  const catalog = usePlanCatalog();
+  const plans = catalog?.plans;
   const maxYearlySavings = getMaxYearlySavingsPercent(plans ?? []);
 
   return (
@@ -63,11 +59,12 @@ export function PricingSection() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start max-w-5xl mx-auto">
           {!plans &&
             [1, 2, 3].map((n) => <Skeleton key={n} className="h-120 rounded-2xl" />)}
-          {plans?.map((plan, index) => (
+          {catalog && plans?.map((plan, index) => (
             <PricingCard
               key={plan.key}
               plan={plan}
               previousPlan={plans[index - 1]}
+              features={catalog.features}
               billingCycle={billingCycle}
             />
           ))}
@@ -89,31 +86,22 @@ export function PricingSection() {
 interface PricingCardProps {
   plan: SubscriptionPlan;
   previousPlan?: SubscriptionPlan;
+  features: SubscriptionFeature[];
   billingCycle: BillingCycle;
 }
 
-/** A feature's bullet on a pricing card, or null when the plan doesn't include it. */
-function featureLabel(feature: SubscriptionFeature, config: SubscriptionFeatureConfig) {
-  if (feature.type !== "count") {
-    return !isLimitConfig(config) && config.enabled ? feature.name : null;
-  }
-  if (!isLimitConfig(config)) return null;
-  if (isUnlimited(config.limit)) return `Unlimited ${feature.unit.plural}`;
-
-  const unit = config.limit === 1 ? feature.unit.singular : feature.unit.plural;
-  return `${formatNumber(config.limit)} ${unit}`;
-}
-
-function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
-  // Only what's new or better than the tier before ("Everything in X, plus").
-  const highlights = SUBSCRIPTION_FEATURES.flatMap((feature) => {
+function PricingCard({ plan, previousPlan, features, billingCycle }: PricingCardProps) {
+  // The highlighted features, and only what's new or better than the tier
+  // before ("Everything in X, plus").
+  const highlights = features.flatMap((feature) => {
+    if (!feature.isHighlighted) return [];
     const label = featureLabel(feature, plan.features[feature.key]);
     const previousLabel = previousPlan
       ? featureLabel(feature, previousPlan.features[feature.key])
       : null;
     if (label === null || label === previousLabel) return [];
 
-    return [{ label, comingSoon: feature.comingSoon === true }];
+    return [label];
   });
 
   return (
@@ -145,7 +133,7 @@ function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
         )}
 
         <ul className="space-y-3.5">
-          {highlights.map(({ label, comingSoon }) => (
+          {highlights.map((label) => (
             <li
               key={label}
               className="flex items-start gap-3 text-sm text-muted-foreground"
@@ -153,10 +141,7 @@ function PricingCard({ plan, previousPlan, billingCycle }: PricingCardProps) {
               <div className="h-4 w-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-green-500">
                 <Check className="h-2.5 w-2.5 stroke-3 text-white" />
               </div>
-              <span>
-                {label}
-                {comingSoon && <ComingSoonBadge />}
-              </span>
+              <span>{label}</span>
             </li>
           ))}
         </ul>

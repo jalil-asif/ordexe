@@ -266,7 +266,6 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
               storePublicId={storePublicId}
               setValue={setValue}
               watch={watch}
-              savedImages={product?.images?.length ?? 0}
             />
             <ProductVariantsCard storePublicId={storePublicId} setValue={setValue} watch={watch} />
           </div>
