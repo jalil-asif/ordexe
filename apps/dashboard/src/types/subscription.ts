@@ -1,60 +1,47 @@
 /**
  * Subscription plan types.
  *
- * These mirror the subscription module in `ordexe-api`
- * (`src/modules/subscriptions/entities`). Keep them in sync when the API changes.
+ * These mirror `GET /billing/plans` in `ordexe-api` (`src/modules/plans`).
+ * Keep them in sync when the API changes.
  */
 
 export type BillingCycle = "monthly" | "yearly";
 
-export type SubscriptionPlanKey = "basic" | "business" | "ultimate";
+/** A plan key, e.g. "basic", "pro": the catalog decides which exist. */
+export type SubscriptionPlanKey = string;
 
-export type SubscriptionFeatureKey =
-  | "max-orders"
-  | "max-images"
-  | "custom-domain"
-  | "whatsapp-automation"
-  | "branding-removal"
-  | "multiple-stores"
-  | "max-staff-accounts"
-  | "dedicated-account-manager"
-  | "csv-import-export";
+/** A feature key, e.g. "custom-domain": the catalog decides which are live. */
+export type SubscriptionFeatureKey = string;
 
-export type SubscriptionFeatureCategory = "Store & Orders" | "Growth & Support";
-
-interface SubscriptionFeatureBase {
+/** A live feature, as the catalog lists it. */
+export interface SubscriptionFeature {
   key: SubscriptionFeatureKey;
   name: string;
-  category: SubscriptionFeatureCategory;
-  /** Short explanation shown as a tooltip in the comparison table. */
-  description?: string;
-  /** Listed in the plans but not built yet; shown with a "Soon" badge. */
-  comingSoon?: boolean;
+  /** Short explanation, shown as a tooltip in the comparison table. */
+  description: string | null;
+  category: string;
+  /** A toggle is on or off; a limit is a number. */
+  kind: "toggle" | "limit";
+  /** Labels used to render a limit, e.g. "staff account" / "staff accounts". */
+  unitSingular: string | null;
+  unitPlural: string | null;
+  /** Shown on the pricing cards, not only in the comparison table. */
+  isHighlighted: boolean;
 }
 
-/** A numeric limit, e.g. "Max orders per month". */
-export interface CountSubscriptionFeature extends SubscriptionFeatureBase {
-  type: "count";
-  /** Labels used to render a limit, e.g. "1 staff account" / "5 staff accounts". */
-  unit: { singular: string; plural: string };
+/**
+ * A plan's value for a feature. `enabled` is false when the plan doesn't
+ * include it; a limit feature with no `limit` has no limit.
+ */
+export interface SubscriptionFeatureConfig {
+  enabled: boolean;
+  limit?: number;
 }
-
-/** An on/off capability, e.g. "Custom domain". */
-export interface ToggleSubscriptionFeature extends SubscriptionFeatureBase {
-  type: "toggle";
-}
-
-export type SubscriptionFeature =
-  | CountSubscriptionFeature
-  | ToggleSubscriptionFeature;
-
-/** Per-plan feature value. Matches `SubscriptionPlanFeature.config` in the API. */
-export type SubscriptionFeatureConfig = { limit: number } | { enabled: boolean };
 
 export interface SubscriptionPrice {
   billingCycle: BillingCycle;
-  /** Price in the default currency. `null` = custom pricing (not offered yet). */
-  unitPrice: number | null;
+  /** Price in the default currency. */
+  unitPrice: number;
 }
 
 export interface SubscriptionPlan {
@@ -65,9 +52,15 @@ export interface SubscriptionPlan {
   prices: SubscriptionPrice[];
   features: Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>;
   /** Highlights the plan as the recommended choice. */
-  isPopular?: boolean;
+  isPopular: boolean;
   cta: {
     label: string;
     href: string;
   };
+}
+
+/** The plans on sale and the features that are live, with the plans' values. */
+export interface PlanCatalog {
+  plans: SubscriptionPlan[];
+  features: SubscriptionFeature[];
 }

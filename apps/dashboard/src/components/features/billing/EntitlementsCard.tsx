@@ -7,13 +7,11 @@ import {
   TooltipTrigger,
 } from "@ordexe/ui/components/tooltip";
 import { ComparisonValue } from "@/components/features/landing/ComparisonValue";
-import { SUBSCRIPTION_FEATURES } from "@/data/subscription-plans";
-import { groupFeaturesByCategory, isLimitConfig } from "@/lib/subscription";
+import { usePlanCatalog } from "@/hooks/use-plans";
+import { groupFeaturesByCategory, limitLabel } from "@/lib/subscription";
 import { cn } from "@ordexe/ui/lib/utils";
 import type { FeatureUsage, StoreBilling } from "@/types/billing";
 import type { SubscriptionFeature } from "@/types/subscription";
-
-const FEATURE_GROUPS = groupFeaturesByCategory(SUBSCRIPTION_FEATURES);
 
 interface EntitlementsCardProps {
   entitlements: StoreBilling["entitlements"];
@@ -22,6 +20,7 @@ interface EntitlementsCardProps {
 
 /** What the current plan includes, with live usage for metered limits. */
 export function EntitlementsCard({ entitlements, usage }: EntitlementsCardProps) {
+  const features = usePlanCatalog()?.features ?? [];
   return (
     <Card>
       <CardContent>
@@ -34,7 +33,7 @@ export function EntitlementsCard({ entitlements, usage }: EntitlementsCardProps)
 
         <TooltipProvider>
           <div className="space-y-6">
-            {FEATURE_GROUPS.map(({ category, items }) => (
+            {groupFeaturesByCategory(features).map(({ category, items }) => (
               <section key={category} className="space-y-3">
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {category}
@@ -81,20 +80,26 @@ function FeatureRow({ feature, config, usage }: FeatureRowProps) {
     </div>
   );
 
-  if (feature.type === "toggle" || !config || !isLimitConfig(config)) {
-    const enabled = Boolean(config && !isLimitConfig(config) && config.enabled);
+  // A toggle, or a limit nothing counts: a tick, or what the plan allows.
+  if (feature.kind === "toggle" || !usage) {
+    const text = feature.kind === "limit" ? limitLabel(feature, config) : null;
+    const enabled = Boolean(config?.enabled);
     return (
       <li className="flex items-center justify-between gap-4">
         {label}
-        <span className="w-5">
-          <ComparisonValue value={enabled} />
-        </span>
+        {text ? (
+          <span className="text-sm font-medium shrink-0">{text}</span>
+        ) : (
+          <span className="w-5">
+            <ComparisonValue value={enabled} />
+          </span>
+        )}
       </li>
     );
   }
 
-  const limit = usage?.limit ?? null;
-  const current = usage?.current;
+  const limit = usage.limit;
+  const current = usage.current;
 
   return (
     <li className="space-y-1.5">

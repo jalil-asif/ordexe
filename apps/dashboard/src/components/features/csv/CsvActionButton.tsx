@@ -27,7 +27,7 @@ const LABELS: Record<CsvAction, { label: string; icon: ReactNode }> = {
 
 /**
  * Import/Export button (or the History link) gated like the API: exports are
- * admin-only, imports and history admin or staff, and all three need a plan with CSV import & export. Hidden for
+ * admin-only, imports and history admin or staff, and each needs its plan feature (export, or import for import and history). Hidden for
  * roles without access; locked on plans without it, opening the upgrade dialog.
  */
 export function CsvActionButton({
@@ -37,7 +37,10 @@ export function CsvActionButton({
   className,
 }: CsvActionButtonProps) {
   const { data: membership } = useStoreMemberRole(storePublicId);
-  const csvEnabled = useFeatureEnabled(storePublicId, "csv-import-export");
+  const csvEnabled = useFeatureEnabled(
+    storePublicId,
+    action === "export" ? "csv-export" : "csv-import",
+  );
 
   if (!membership) return null;
   const isAdmin = membership.isOwner || membership.role === STORE_ROLE.ADMIN;
@@ -78,7 +81,7 @@ export function CsvActionButton({
   return (
     <PlanLockedButton
       storePublicId={storePublicId}
-      message="CSV import & export isn't included in your current plan."
+      message={`CSV ${action === "export" ? "export" : "import"} isn't included in your current plan.`}
       className={className}
     >
       <span>{label}</span>

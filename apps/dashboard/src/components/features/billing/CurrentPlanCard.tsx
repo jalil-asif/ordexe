@@ -39,9 +39,17 @@ export function CurrentPlanCard({ storePublicId, billing, locked }: CurrentPlanC
         ["Billing cycle", subscription.billingCycle === "yearly" ? "Yearly" : "Monthly"],
         ["Paid until", moment(subscription.cycleEndsAt).format("D MMM YYYY, h:mm A")],
       ];
-  const canCancel = isOwner && !subscription.isFree && !subscription.cancelAt && !locked;
+  // A plan that is switched off ends with the paid time: nothing to cancel or renew.
+  const canCancel =
+    isOwner && !subscription.isFree && !subscription.cancelAt && !subscription.offSale && !locked;
   // When the renewal banner asks to pay: the plan's last days, not cancelled.
   const canRenew = canCancel && daysLeft(subscription.cycleEndsAt) <= RENEWAL_DAYS;
+
+  let description = "Plans don't renew automatically: we email the renewal invoice 7 days before the end.";
+  if (subscription.isFree) description = "Free forever.";
+  else if (subscription.offSale) {
+    description = "This plan is no longer sold: it ends with your paid time, then the store moves to Basic.";
+  }
 
   return (
     <Card>
@@ -49,11 +57,7 @@ export function CurrentPlanCard({ storePublicId, billing, locked }: CurrentPlanC
         <div className="border-b border-border pb-4 mb-5 flex items-start justify-between gap-3">
           <div>
             <h3 className="text-base font-semibold text-foreground">Current plan</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {subscription.isFree
-                ? "Free forever."
-                : "Plans don't renew automatically: we email the renewal invoice 7 days before the end."}
-            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
           </div>
           <Badge variant={SUBSCRIPTION_STATUS_COLORS[subscription.status]} className="capitalize">
             {subscription.status}
@@ -104,7 +108,7 @@ export function CurrentPlanCard({ storePublicId, billing, locked }: CurrentPlanC
                 Then your store moves to Basic. Choosing another plan below
                 replaces the cancellation.
               </p>
-              {isOwner && (
+              {isOwner && !subscription.offSale && (
                 <Button
                   size="sm"
                   variant="outline"

@@ -30,7 +30,7 @@ const features = [
     icon: Globe,
     title: "Your store, your domain.",
     description:
-      "Every store gets its own address at yourstore.ordexe.app. Customize the banner, sections and menu on any plan, and connect a domain you own on Business.",
+      "Every store gets its own address at yourstore.ordexe.app. Customize the banner, sections and menu on any plan, and connect a domain you own on Pro.",
   },
 ];
 

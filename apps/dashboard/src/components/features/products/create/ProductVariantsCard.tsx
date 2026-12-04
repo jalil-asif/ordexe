@@ -14,6 +14,8 @@ import {
 } from "@ordexe/ui/components/collapsible";
 import { toast } from "sonner";
 import { useStore } from "@/hooks/use-stores";
+import { useFeatureEnabled } from "@/hooks/use-billing";
+import { PlanLockedButton } from "@/components/features/billing/PlanLockedButton";
 import { ImageDropzone } from "@/components/common/ImageDropzone";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
@@ -32,6 +34,7 @@ export function ProductVariantsCard({
   const [openStates, setOpenStates] = useState<Record<number, boolean>>({});
   const { store } = useStore(storePublicId);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
+  const variantImagesOn = useFeatureEnabled(storePublicId, "variant-images");
 
   const toggleOpen = (idx: number) => {
     setOpenStates((prev) => ({ ...prev, [idx]: !prev[idx] }));
@@ -128,13 +131,22 @@ export function ProductVariantsCard({
                 </div>
 
                 {/* One image; the storefront shows it when this variant is chosen. */}
-                <ImageDropzone
-                  storePublicId={storePublicId}
-                  folder="products"
-                  caption="Variant image"
-                  value={variant.image}
-                  onChange={(url) => setVariantImage(idx, url)}
-                />
+                {variantImagesOn === false && !variant.image ? (
+                  <PlanLockedButton
+                    storePublicId={storePublicId}
+                    message="Variant images aren't included in your current plan."
+                  >
+                    Variant image
+                  </PlanLockedButton>
+                ) : (
+                  <ImageDropzone
+                    storePublicId={storePublicId}
+                    folder="products"
+                    caption="Variant image"
+                    value={variant.image}
+                    onChange={(url) => setVariantImage(idx, url)}
+                  />
+                )}
 
                 {/* Price & Original Price Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

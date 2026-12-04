@@ -1,10 +1,5 @@
 import moment from "moment";
 import { formatNumber } from "@ordexe/shared/lib/format";
-import {
-  SUBSCRIPTION_CURRENCY,
-  SUBSCRIPTION_FEATURES,
-  UNLIMITED_LIMIT,
-} from "@/data/subscription-plans";
 import type {
   BillingCycle,
   SubscriptionFeature,
@@ -13,6 +8,11 @@ import type {
   SubscriptionPlan,
 } from "@/types/subscription";
 import type { PlanPauses } from "@/types/billing";
+
+export const SUBSCRIPTION_CURRENCY = {
+  code: "BDT",
+  symbol: "৳",
+} as const;
 
 const MONTHS_PER_YEAR = 12;
 
@@ -30,21 +30,58 @@ export function formatCurrency(amount: number): string {
   return `${SUBSCRIPTION_CURRENCY.symbol}${formatNumber(Math.round(amount))}`;
 }
 
-export function isUnlimited(limit: number): boolean {
-  return limit === UNLIMITED_LIMIT;
+/**
+ * A limit feature's value as a phrase ("30 orders per month", "Unlimited
+ * staff accounts"), or null when the plan doesn't include the feature.
+ */
+export function limitLabel(
+  feature: SubscriptionFeature,
+  config: SubscriptionFeatureConfig | undefined,
+): string | null {
+  if (!config?.enabled) return null;
+  const plural = feature.unitPlural ?? feature.name.toLowerCase();
+  if (config.limit === undefined) return `Unlimited ${plural}`;
+  const unit = config.limit === 1 ? (feature.unitSingular ?? plural) : plural;
+  return `${formatNumber(config.limit)} ${unit}`;
 }
 
-export function isLimitConfig(
-  config: SubscriptionFeatureConfig,
-): config is { limit: number } {
-  return "limit" in config;
+/** A feature's bullet on a pricing card, or null when the plan doesn't include it. */
+export function featureLabel(
+  feature: SubscriptionFeature,
+  config: SubscriptionFeatureConfig | undefined,
+): string | null {
+  if (feature.kind === "limit") return limitLabel(feature, config);
+  return config?.enabled ? feature.name : null;
 }
 
-/** Returns the price for a billing cycle, falling back to monthly when the plan has no yearly price. */
+/** A limit shows its number, a toggle a tick or a dash. */
+export function comparisonValue(
+  feature: SubscriptionFeature,
+  config: SubscriptionFeatureConfig | undefined,
+): string | boolean {
+  if (!config?.enabled) return false;
+  if (feature.kind === "toggle") return true;
+  return config.limit === undefined ? "Unlimited" : formatNumber(config.limit);
+}
+
+/**
+ * Whether a plan lets a store use a toggle feature. A feature that is
+ * switched off is missing from the plan's features and restricts nothing,
+ * as in the API.
+ */
+export function planAllows(
+  features: Partial<Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>>,
+  feature: SubscriptionFeatureKey,
+): boolean {
+  return features[feature]?.enabled ?? true;
+}
+
+/** Returns the price for a billing cycle, falling back to monthly (or the only price) when the plan has none for it. */
 export function getPlanPrice(plan: SubscriptionPlan, cycle: BillingCycle) {
   return (
     plan.prices.find((price) => price.billingCycle === cycle) ??
-    plan.prices.find((price) => price.billingCycle === "monthly")
+    plan.prices.find((price) => price.billingCycle === "monthly") ??
+    plan.prices[0]
   );
 }
 
@@ -73,6 +110,19 @@ export function getMaxYearlySavingsPercent(plans: SubscriptionPlan[]): number {
   }, 0);
 }
 
+/** The cheapest plan that includes a feature, by monthly price; undefined if none does. */
+export function cheapestPlanWith(
+  plans: SubscriptionPlan[],
+  feature: SubscriptionFeatureKey,
+): SubscriptionPlan | undefined {
+  const monthly = (plan: SubscriptionPlan) =>
+    plan.prices.find((price) => price.billingCycle === "monthly")?.unitPrice ?? Infinity;
+  return plans
+    .filter((plan) => plan.features[feature]?.enabled)
+    .sort((a, b) => monthly(a) - monthly(b))[0];
+}
+
+/** The catalog's features by category, in the order the catalog lists them. */
 export function groupFeaturesByCategory(features: SubscriptionFeature[]) {
   const groups = new Map<string, SubscriptionFeature[]>();
 
@@ -97,26 +147,27 @@ export function ordersFullMessage(limit: number, resetsOn?: string) {
 }
 
 /** What losing a feature means for the store, said plainly; any other: "<name> isn't in Basic." */
-const LOSSES: Partial<Record<SubscriptionFeatureKey, (basic: SubscriptionFeatureConfig) => string>> = {
+const LOSSES: Record<string, (basic: SubscriptionFeatureConfig) => string> = {
   "custom-domain": () => "Your custom domain is suspended; the store stays at its Ordexe address.",
-  "csv-import-export": () => "CSV import and export turn off.",
+  "csv-import": () => "CSV import turns off.",
+  "csv-export": () => "CSV export turns off.",
   "branding-removal": () => "The Ordexe badge shows on your storefront again.",
   "max-orders": (basic) =>
     `The store takes at most ${limitText(basic)} orders per 30 days, from the storefront or the dashboard.`,
-  "max-images": (basic) =>
-    `At most ${limitText(basic)} product photos: the ones over that stay, but no new ones can be added.`,
+  "product-images": (basic) =>
+    `At most ${limitText(basic)} ${basic.limit === 1 ? "image" : "images"} per product: the images over that stay, but no new ones can be added.`,
+  "variant-images": () => "Variant images turn off: the ones you have stay, but no new ones can be added.",
 };
 
 const limitText = (config: SubscriptionFeatureConfig) =>
-  isLimitConfig(config) ? formatNumber(config.limit) : "";
+  config.limit === undefined ? "" : formatNumber(config.limit);
 
 /** Whether Basic's `then` takes something away from the plan's `now`. */
 function isLost(now: SubscriptionFeatureConfig, then: SubscriptionFeatureConfig): boolean {
-  if (isLimitConfig(now) && isLimitConfig(then)) {
-    if (isUnlimited(then.limit)) return false;
-    return isUnlimited(now.limit) || then.limit < now.limit;
-  }
-  return !isLimitConfig(now) && !isLimitConfig(then) && now.enabled && !then.enabled;
+  if (!now.enabled) return false;
+  if (!then.enabled) return true;
+  if (then.limit === undefined) return false;
+  return now.limit === undefined || then.limit < now.limit;
 }
 
 /** "Rina", "Rina and Sohel", "Rina, Sohel and Tania". */
@@ -136,6 +187,7 @@ export function describeDowngrade(
   basic: PlanFeatures | undefined,
   pauses: PlanPauses | null,
   when: string,
+  features: SubscriptionFeature[],
 ): { lead: string; losses: string[] } {
   const losses: string[] = [];
 
@@ -146,9 +198,8 @@ export function describeDowngrade(
   if (pauses && pauses.members.length > 0) {
     losses.push(`${listNames(pauses.members)} will lose access to the store.`);
   }
-  for (const feature of SUBSCRIPTION_FEATURES) {
-    // Stores and seats are above, by name; features not built yet lose nothing.
-    if (feature.comingSoon) continue;
+  for (const feature of features) {
+    // Stores and seats are above, by name.
     if (feature.key === "multiple-stores" || feature.key === "max-staff-accounts") continue;
     const current = now?.[feature.key];
     const then = basic?.[feature.key];

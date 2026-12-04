@@ -22,6 +22,7 @@ import {
   useDownloadCsvExport,
   useDownloadCsvImport,
 } from "@/hooks/use-csv";
+import { useFeatureEnabled } from "@/hooks/use-billing";
 import { useStoreAccess } from "@/hooks/use-store-access";
 import type { CsvExport, CsvImportStatus, CsvImportSummary } from "@/services/csv.service";
 import { STORE_ROLE } from "@/types/team";
@@ -53,8 +54,10 @@ function HistoryContent({ storePublicId }: { storePublicId: string }) {
   const router = useRouter();
   // Exports are admin-only, like the API.
   const { isAdmin } = useStoreAccess(storePublicId);
+  // And only on plans with CSV export.
+  const exportEnabled = useFeatureEnabled(storePublicId, "csv-export");
   const imports = useCsvImports(storePublicId);
-  const exports = useCsvExports(storePublicId, isAdmin);
+  const exports = useCsvExports(storePublicId, isAdmin && Boolean(exportEnabled));
   const download = useDownloadCsvExport(storePublicId);
   const downloadImport = useDownloadCsvImport(storePublicId);
 
@@ -147,7 +150,7 @@ function HistoryContent({ storePublicId }: { storePublicId: string }) {
         )}
       </HistorySection>
 
-      {isAdmin && (
+      {isAdmin && exportEnabled && (
         <HistorySection
           title="Exports"
           isLoading={exports.isLoading}

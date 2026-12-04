@@ -18,27 +18,15 @@ import {
 } from "@ordexe/ui/components/tooltip";
 import { cn } from "@ordexe/ui/lib/utils";
 import { ComparisonValue } from "./ComparisonValue";
-import { ComingSoonBadge } from "@/components/common/coming-soon-badge";
-import {
-  SUBSCRIPTION_FEATURES,
-} from "@/data/subscription-plans";
-import { formatNumber } from "@ordexe/shared/lib/format";
-import { groupFeaturesByCategory, isLimitConfig, isUnlimited } from "@/lib/subscription";
-import { usePlans } from "@/hooks/use-plans";
-import type { SubscriptionFeatureConfig } from "@/types/subscription";
-
-/** A count feature shows its limit; a toggle shows a tick or a dash. */
-function comparisonValue(config: SubscriptionFeatureConfig): string | boolean {
-  if (!isLimitConfig(config)) return config.enabled;
-  return isUnlimited(config.limit) ? "Unlimited" : formatNumber(config.limit);
-}
-
-const FEATURE_GROUPS = groupFeaturesByCategory(SUBSCRIPTION_FEATURES);
+import { comparisonValue, groupFeaturesByCategory } from "@/lib/subscription";
+import { usePlanCatalog } from "@/hooks/use-plans";
 
 export function CompareTable() {
-  const plans = usePlans();
+  const catalog = usePlanCatalog();
   // The pricing cards above show while the plans load.
-  if (!plans) return null;
+  if (!catalog) return null;
+  const { plans } = catalog;
+  const featureGroups = groupFeaturesByCategory(catalog.features);
   const columnCount = plans.length + 1;
 
   return (
@@ -80,7 +68,7 @@ export function CompareTable() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {FEATURE_GROUPS.map(({ category, items }) => (
+                {featureGroups.map(({ category, items }) => (
                   <React.Fragment key={category}>
                     <TableRow className="hover:bg-transparent bg-muted/30 border-b-border/60">
                       <TableCell
@@ -100,7 +88,6 @@ export function CompareTable() {
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-medium text-muted-foreground">
                               {feature.name}
-                              {feature.comingSoon && <ComingSoonBadge />}
                             </span>
                             {feature.description && (
                               <Tooltip>
@@ -133,7 +120,7 @@ export function CompareTable() {
                             )}
                           >
                             <ComparisonValue
-                              value={comparisonValue(plan.features[feature.key])}
+                              value={comparisonValue(feature, plan.features[feature.key])}
                             />
                           </TableCell>
                         ))}

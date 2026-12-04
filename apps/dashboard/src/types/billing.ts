@@ -49,6 +49,8 @@ export interface StoreSubscriptionSummary {
   cycleStartedAt: string;
   cycleEndsAt: string;
   isFree: boolean;
+  /** The plan is switched off: it ends with the paid time and isn't renewed. */
+  offSale: boolean;
   /** Set while a cancellation is pending: when the plan ends. */
   cancelAt: string | null;
 }
@@ -250,8 +252,10 @@ export interface StoreEntitlements {
     isFree: boolean;
     /** When the paid plan ends (its cancellation, if one is pending); null on Basic. */
     endsAt: string | null;
-    /** Ends within 7 days and is renewed only if paid. */
+    /** Ends within 7 days and is renewed only if paid; never on a plan that is switched off. */
     renewalDue: boolean;
+    /** The plan is switched off: it ends with the paid time and isn't renewed. */
+    offSale: boolean;
     /** In the last 7 days: the other stores that pause after it ends, and the members who lose access. */
     pauses: PlanPauses | null;
   };
