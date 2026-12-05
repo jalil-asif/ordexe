@@ -43,11 +43,9 @@ export interface ApiPlan {
 
 /** The public plan catalog, with the prices and limits the API enforces. */
 export const getPlans = () =>
-  api
-    .get<{ data: { plans: ApiPlan[]; features: SubscriptionFeature[] } }>(
-      "/billing/plans",
-    )
-    .then(({ data }) => data);
+  api.get<{ plans: ApiPlan[]; features: SubscriptionFeature[] }>(
+    "/billing/plans",
+  );
 
 export const getStoreBilling = (storePublicId: string) =>
   api.get<StoreBilling>(`${billing(storePublicId)}/subscription`);
