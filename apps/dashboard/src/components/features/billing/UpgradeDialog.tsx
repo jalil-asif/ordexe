@@ -48,8 +48,6 @@ export function UpgradeDialog() {
   const line =
     request?.message ?? copy?.line ?? (feature ? `${feature.name} isn't included in your current plan.` : "");
 
-  const usage = request?.usage;
-  const unit = usage && feature ? (usage.limit === 1 ? feature.unitSingular : feature.unitPlural) : null;
   // Only the owner changes the plan; undefined while the role loads.
   const isOwner = membership?.isOwner;
   const storePublicId = request?.storePublicId;
@@ -68,27 +66,6 @@ export function UpgradeDialog() {
             <div className="min-w-0 space-y-1.5">
               <DialogTitle className="text-lg">{title}</DialogTitle>
               <DialogDescription>{line}</DialogDescription>
-              {usage && (
-                <div className="max-w-sm space-y-1.5 pt-2">
-                  <div
-                    role="meter"
-                    aria-label={unit ? `Used ${unit}` : "Used"}
-                    aria-valuemin={0}
-                    aria-valuemax={usage.limit}
-                    aria-valuenow={Math.min(usage.used, usage.limit)}
-                    className="h-2 overflow-hidden rounded-full bg-muted"
-                  >
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${usage.limit > 0 ? Math.min(100, (usage.used / usage.limit) * 100) : 100}%` }}
-                    />
-                  </div>
-                  <p className="text-xs tabular-nums text-muted-foreground">
-                    {usage.used} of {usage.limit}
-                    {unit ? ` ${unit}` : ""}
-                  </p>
-                </div>
-              )}
             </div>
           </DialogHeader>
 

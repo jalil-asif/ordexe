@@ -136,7 +136,6 @@ export function TeamMembersTable({
       feature: "max-staff-accounts",
       title: "Member paused",
       message: `${memberLabel(member)} is paused because your plan has no free seat. Upgrade your plan to give them access again.`,
-      usage: seats.usage,
     });
   };
 
