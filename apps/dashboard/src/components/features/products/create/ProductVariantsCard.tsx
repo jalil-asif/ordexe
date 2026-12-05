@@ -15,7 +15,7 @@ import {
 import { toast } from "sonner";
 import { useStore } from "@/hooks/use-stores";
 import { useFeatureEnabled } from "@/hooks/use-billing";
-import { PlanLockedButton } from "@/components/features/billing/PlanLockedButton";
+import { UpgradeBanner } from "@/components/features/billing/UpgradeBanner";
 import { ImageDropzone } from "@/components/common/ImageDropzone";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
@@ -131,14 +131,7 @@ export function ProductVariantsCard({
                 </div>
 
                 {/* One image; the storefront shows it when this variant is chosen. */}
-                {variantImagesOn === false && !variant.image ? (
-                  <PlanLockedButton
-                    storePublicId={storePublicId}
-                    message="Variant images aren't included in your current plan."
-                  >
-                    Variant image
-                  </PlanLockedButton>
-                ) : (
+                {(variantImagesOn !== false || variant.image) && (
                   <ImageDropzone
                     storePublicId={storePublicId}
                     folder="products"
@@ -270,6 +263,10 @@ export function ProductVariantsCard({
           No variants added yet. Add variants if this product has different sizes,
           colors, or models.
         </p>
+      )}
+
+      {variantImagesOn === false && variants.length > 0 && (
+        <UpgradeBanner storePublicId={storePublicId} feature="variant-images" />
       )}
 
       {/* Action Buttons Row */}

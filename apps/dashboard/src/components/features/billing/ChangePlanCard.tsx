@@ -16,7 +16,6 @@ import {
 import type { PlanChoicePayload } from "@/services/billing.service";
 import type { StoreBilling } from "@/types/billing";
 import type { BillingCycle, SubscriptionPlan } from "@/types/subscription";
-import { MoveToBasicDialog } from "./MoveToBasicDialog";
 import { PlanChangeDialog } from "./PlanChangeDialog";
 
 const CYCLE_UNITS: Record<BillingCycle, string> = {
@@ -29,19 +28,20 @@ interface ChangePlanCardProps {
   billing: StoreBilling;
   /** Why plan changes are blocked now, if they are. */
   lockedReason: string | null;
+  /** Opens the dialog that moves the store to Basic. */
+  onMoveToBasic: () => void;
 }
 
 /**
  * Buys, renews, upgrades or downgrades: the dialog shows the API's price for
  * the change, then pays it. Choosing Basic moves there now, with credit.
  */
-export function ChangePlanCard({ storePublicId, billing, lockedReason }: ChangePlanCardProps) {
+export function ChangePlanCard({ storePublicId, billing, lockedReason, onMoveToBasic }: ChangePlanCardProps) {
   const { subscription } = billing;
   const [cycle, setCycle] = useState<BillingCycle>(
     subscription.isFree ? "monthly" : subscription.billingCycle,
   );
   const [choice, setChoice] = useState<PlanChoicePayload | null>(null);
-  const [movingToBasic, setMovingToBasic] = useState(false);
   const plans = usePlans();
 
   return (
@@ -74,7 +74,7 @@ export function ChangePlanCard({ storePublicId, billing, lockedReason }: ChangeP
               disabled={lockedReason !== null}
               onChoose={(planCycle) =>
                 isFreePlan(plan)
-                  ? setMovingToBasic(true)
+                  ? onMoveToBasic()
                   : setChoice({ planKey: plan.key, billingCycle: planCycle })
               }
             />
@@ -86,12 +86,6 @@ export function ChangePlanCard({ storePublicId, billing, lockedReason }: ChangeP
         storePublicId={storePublicId}
         choice={choice}
         onClose={() => setChoice(null)}
-      />
-      <MoveToBasicDialog
-        storePublicId={storePublicId}
-        planName={subscription.planName}
-        open={movingToBasic}
-        onClose={() => setMovingToBasic(false)}
       />
     </Card>
   );

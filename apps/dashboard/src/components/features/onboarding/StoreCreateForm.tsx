@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Controller, useFormContext } from "react-hook-form";
 import { PhoneInput } from "@ordexe/ui/components/phone-input";
 import { useRouter } from "next/navigation";
-import { useCreateStore } from "@/hooks/use-stores";
+import { useCreateStore, useStoreCreation } from "@/hooks/use-stores";
 import { useUpdateAppearance } from "@/hooks/use-website-design";
 import { useOnboardingStore } from "@/store/use-onboarding-store";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
@@ -52,7 +52,9 @@ export function StoreCreateForm() {
 
   const brandColor = watch("brandColor");
 
-  const handlePlanLimit = usePlanLimitHandler();
+  // The store whose plan says no to another one: the first this user owns.
+  const { storePublicId: ownedStorePublicId } = useStoreCreation();
+  const handlePlanLimit = usePlanLimitHandler(ownedStorePublicId);
   const { mutate: createStore, isPending: isCreatingStore } = useCreateStore({
     onSuccess: (data: StoreType) => {
       setCreatedStore(data);

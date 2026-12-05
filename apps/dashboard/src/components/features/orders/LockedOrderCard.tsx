@@ -20,6 +20,7 @@ export function LockedOrderCard({ storePublicId }: { storePublicId: string }) {
         <p className="max-w-md text-sm text-muted-foreground">{LOCKED_ORDER_MESSAGE}</p>
         <PlanLockedButton
           storePublicId={storePublicId}
+          feature="max-orders"
           title="This order is locked"
           message={LOCKED_ORDER_MESSAGE}
           variant="default"

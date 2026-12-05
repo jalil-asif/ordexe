@@ -6,6 +6,9 @@ import {
   featureLabel,
   limitLabel,
   planAllows,
+  planHighlights,
+  planLead,
+  planPriceLines,
 } from "./subscription";
 import type { SubscriptionFeature, SubscriptionPlan } from "@/types/subscription";
 
@@ -104,6 +107,23 @@ describe("cheapestPlanWith", () => {
   it("finds none when no plan includes it", () => {
     expect(cheapestPlanWith(plans, "csv-export")).toBeUndefined();
   });
+
+  it("with `than`, skips a toggle the store already has", () => {
+    expect(cheapestPlanWith(plans, "custom-domain", { enabled: false })?.key).toBe("pro");
+    expect(cheapestPlanWith(plans, "custom-domain", { enabled: true })).toBeUndefined();
+  });
+
+  it("with `than`, finds the cheapest plan with a higher limit, and none above no limit", () => {
+    const seats = [
+      plan("basic", 0, { "max-staff-accounts": { enabled: true, limit: 1 } }),
+      plan("growth", 1299, { "max-staff-accounts": { enabled: true } }),
+      plan("pro", 499, { "max-staff-accounts": { enabled: true, limit: 5 } }),
+    ];
+
+    expect(cheapestPlanWith(seats, "max-staff-accounts", { enabled: true, limit: 1 })?.key).toBe("pro");
+    expect(cheapestPlanWith(seats, "max-staff-accounts", { enabled: true, limit: 5 })?.key).toBe("growth");
+    expect(cheapestPlanWith(seats, "max-staff-accounts", { enabled: true })).toBeUndefined();
+  });
 });
 
 describe("describeDowngrade", () => {
@@ -111,18 +131,12 @@ describe("describeDowngrade", () => {
     now: Parameters<typeof describeDowngrade>[0],
     basic: Parameters<typeof describeDowngrade>[1],
     features: SubscriptionFeature[],
-  ) => describeDowngrade(now, basic, null, "right away", features).losses;
-
-  it("says when the plan is paused", () => {
-    expect(describeDowngrade({}, {}, null, "then", []).lead).toBe(
-      "Anything beyond the Basic plan will be paused then.",
-    );
-  });
+  ) => describeDowngrade(now, basic, null, features).map((loss) => loss.text);
 
   it("names a toggle that Basic lacks, in its own words when it has some", () => {
     expect(
       losses({ "custom-domain": { enabled: true } }, { "custom-domain": { enabled: false } }, [domain]),
-    ).toEqual(["Your custom domain is suspended; the store stays at its Ordexe address."]);
+    ).toEqual(["Custom domain is suspended; the store stays at its Ordexe address"]);
 
     const support = feature({ key: "dedicated-support", name: "Dedicated support" });
     expect(
@@ -131,13 +145,12 @@ describe("describeDowngrade", () => {
         { "dedicated-support": { enabled: false } },
         [support],
       ),
-    ).toEqual(["Dedicated support isn't in Basic."]);
+    ).toEqual(["Dedicated support isn't in Basic"]);
   });
 
   it("counts a limit Basic sets, or lowers, as a loss", () => {
     const basic = { "max-orders": { enabled: true, limit: 30 } };
-    const sentence =
-      "Only 30 orders per 30 days open: the ones after that are still taken from shoppers, but locked until you upgrade.";
+    const sentence = "Only 30 orders per 30 days stay open; extra orders are locked until you upgrade";
 
     expect(losses({ "max-orders": { enabled: true } }, basic, [orders])).toEqual([sentence]);
     expect(losses({ "max-orders": { enabled: true, limit: 100 } }, basic, [orders])).toEqual([sentence]);
@@ -165,16 +178,131 @@ describe("describeDowngrade", () => {
         { "multiple-stores": { enabled: true }, "max-staff-accounts": { enabled: true } },
         { "multiple-stores": { enabled: false }, "max-staff-accounts": { enabled: true, limit: 1 } },
         pauses,
-        "then",
         [multiple, staff],
-      ).losses,
+      ),
     ).toEqual([
-      "1 other store will be paused on 20 Dec 2026.",
-      "Rina and Sohel will lose access to the store.",
+      { key: "multiple-stores", text: "1 other store pauses on 20 Dec" },
+      { key: "max-staff-accounts", text: "Rina and Sohel lose access to this store" },
     ]);
+  });
+
+  it("uses the verb that fits one or several", () => {
+    const text = (pauses: Parameters<typeof describeDowngrade>[2]) =>
+      describeDowngrade({}, {}, pauses, []).map((loss) => loss.text);
+
+    expect(text({ stores: 2, storesOn: "2026-12-20T12:00:00", members: ["Rina"] })).toEqual([
+      "2 other stores pause on 20 Dec",
+      "Rina loses access to this store",
+    ]);
+  });
+
+  it("lists what hurts most first, not in the catalog's order", () => {
+    const images = feature({ key: "product-images", name: "Images per product", kind: "limit" });
+    const support = feature({ key: "dedicated-support", name: "Dedicated support" });
+    const now = {
+      "product-images": { enabled: true },
+      "dedicated-support": { enabled: true },
+      "custom-domain": { enabled: true },
+    };
+    const basic = {
+      "product-images": { enabled: true, limit: 1 },
+      "dedicated-support": { enabled: false },
+      "custom-domain": { enabled: false },
+    };
+
+    expect(describeDowngrade(now, basic, null, [images, support, domain]).map((loss) => loss.key)).toEqual([
+      "custom-domain",
+      "product-images",
+      "dedicated-support",
+    ]);
+  });
+
+  it("keys a feature's loss by the feature, for its icon", () => {
+    expect(
+      describeDowngrade({ "custom-domain": { enabled: true } }, { "custom-domain": { enabled: false } }, null, [domain]),
+    ).toEqual([{ key: "custom-domain", text: "Custom domain is suspended; the store stays at its Ordexe address" }]);
   });
 
   it("says nothing while Basic's features load", () => {
     expect(losses({ "custom-domain": { enabled: true } }, undefined, [domain])).toEqual([]);
+  });
+
+  it("still lists the stores and members that pause when the plans are missing", () => {
+    const pauses = { stores: 1, storesOn: "2026-12-20T12:00:00", members: ["Rina"] };
+
+    expect(describeDowngrade(undefined, undefined, pauses, []).map((loss) => loss.key)).toEqual(["multiple-stores", "max-staff-accounts"]);
+  });
+});
+
+describe("planHighlights", () => {
+  const live = [
+    feature({ key: "custom-domain", name: "Custom domain", isHighlighted: true }),
+    feature({ key: "csv-export", name: "CSV export" }),
+    { ...staff, isHighlighted: true },
+  ];
+  const basic = plan("basic", 0, {
+    "custom-domain": { enabled: false },
+    "csv-export": { enabled: false },
+    "max-staff-accounts": { enabled: true, limit: 1 },
+  });
+  const pro = plan("pro", 499, {
+    "custom-domain": { enabled: true },
+    "csv-export": { enabled: true },
+    "max-staff-accounts": { enabled: true, limit: 5 },
+  });
+  const growth = plan("growth", 1299, { ...pro.features, "max-staff-accounts": { enabled: true } });
+  const labels = (items: { label: string }[]) => items.map((item) => item.label);
+
+  it("lists every highlighted feature the first plan has", () => {
+    expect(labels(planHighlights(basic, undefined, live))).toEqual(["1 staff account"]);
+  });
+
+  it("lists only what is new or better than the plan before it", () => {
+    expect(labels(planHighlights(pro, basic, live))).toEqual(["Custom domain", "5 staff accounts"]);
+    expect(labels(planHighlights(growth, pro, live))).toEqual(["Unlimited staff accounts"]);
+  });
+
+  it("also lists the feature a prompt is about, though it is not highlighted", () => {
+    expect(planHighlights(pro, basic, live, "csv-export").map((item) => item.key)).toEqual([
+      "custom-domain",
+      "csv-export",
+      "max-staff-accounts",
+    ]);
+  });
+});
+
+describe("planPriceLines", () => {
+  const priced = (monthly: number, yearly?: number) => ({
+    ...plan("pro", monthly, {}),
+    prices: [
+      { billingCycle: "monthly" as const, unitPrice: monthly },
+      ...(yearly === undefined ? [] : [{ billingCycle: "yearly" as const, unitPrice: yearly }]),
+    ],
+  });
+
+  it("says free for a plan that costs nothing", () => {
+    expect(planPriceLines(plan("basic", 0, {}), "yearly")).toEqual({
+      perMonth: 0,
+      billed: "Free forever, no card required",
+    });
+  });
+
+  it("spreads a yearly price over twelve months and says what is billed", () => {
+    expect(planPriceLines(priced(499, 4990), "yearly")).toEqual({
+      perMonth: 416,
+      billed: "Billed yearly at ৳4,990",
+    });
+  });
+
+  it("shows the monthly price for a monthly cycle, or when there is no yearly one", () => {
+    expect(planPriceLines(priced(499, 4990), "monthly")).toEqual({ perMonth: 499, billed: "Billed monthly" });
+    expect(planPriceLines(priced(499), "yearly")).toEqual({ perMonth: 499, billed: "Billed monthly" });
+  });
+});
+
+describe("planLead", () => {
+  it("says what a plan adds to the one before, and what the first plan includes", () => {
+    expect(planLead(plan("basic", 0, {}))).toBe("Everything in basic, plus:");
+    expect(planLead(undefined)).toBe("What's included:");
   });
 });

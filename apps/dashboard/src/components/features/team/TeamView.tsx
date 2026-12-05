@@ -16,6 +16,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 import { STORE_ROLE } from "@/types/team";
+import { UpgradeBanner } from "@/components/features/billing/UpgradeBanner";
 import { RoleGuard } from "@/components/guards/RoleGuard";
 import { TeamMembersTable } from "./TeamMembersTable";
 import { TeamInvitesTable } from "./TeamInvitesTable";
@@ -112,12 +113,7 @@ export function TeamView({ storePublicId }: TeamViewProps) {
               <Button
                 size="sm"
                 className="gap-2"
-                onClick={() =>
-                  showUpgrade(
-                    "Plan limit reached",
-                    `Staff accounts: your plan allows ${seats.limit}. Upgrade your plan to add more.`,
-                  )
-                }
+                onClick={() => showUpgrade({ feature: "max-staff-accounts", usage: seats.usage })}
               >
                 <Lock className="size-4" />
                 <span>Invite member</span>
@@ -133,6 +129,15 @@ export function TeamView({ storePublicId }: TeamViewProps) {
           </RoleGuard>
         </div>
       </div>
+
+      {canManageMembers && seats.full && seats.usage && (
+        <UpgradeBanner
+          storePublicId={storePublicId}
+          feature="max-staff-accounts"
+          usage={seats.usage}
+          className="mb-4"
+        />
+      )}
 
       <Card className="overflow-hidden mb-6 p-0">
         {isErrorMembers ? (

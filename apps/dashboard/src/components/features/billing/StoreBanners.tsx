@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { CalendarClock, CirclePause, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 import { useOrderLimit, useStoreEntitlements } from "@/hooks/use-billing";
+import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 import { useStoreAccess } from "@/hooks/use-store-access";
 import { useAuth } from "@/hooks/use-auth";
 import { useMakeStoreLive, useStore, useStoreDeletionActions } from "@/hooks/use-stores";
@@ -47,6 +48,7 @@ export function StoreBanners() {
 function OrderLimitBanner({ storePublicId }: { storePublicId: string }) {
   const { isOwner } = useStoreAccess(storePublicId);
   const orders = useOrderLimit(storePublicId);
+  const showUpgrade = useUpgradePrompt(storePublicId);
   if (!orders) return null;
 
   const { locked } = orders;
@@ -69,8 +71,8 @@ function OrderLimitBanner({ storePublicId }: { storePublicId: string }) {
       title={title}
       actions={
         isOwner && (
-          <Button size="sm" asChild>
-            <Link href={`/admin/stores/${storePublicId}/settings/billing`}>Upgrade</Link>
+          <Button size="sm" variant="outline" onClick={() => showUpgrade({ feature: "max-orders" })}>
+            Upgrade
           </Button>
         )
       }

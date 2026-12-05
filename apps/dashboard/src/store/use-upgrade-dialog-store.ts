@@ -1,14 +1,28 @@
 import { create } from "zustand";
+import type { SubscriptionFeatureKey } from "@/types/subscription";
 
-interface UpgradeRequest {
-  title: string;
-  message: string;
-  /** Whose plan "See plans" opens. */
+/**
+ * Why the upgrade dialog opens. Give the `feature` and the dialog says what it
+ * does and which plan has more of it; `title` and `message` replace its words
+ * (a locked order, a paused member) or stand alone when the API gave only text.
+ */
+export interface UpgradeReason {
+  feature?: SubscriptionFeatureKey;
+  title?: string;
+  message?: string;
+  /** A counted limit that is used up. */
+  usage?: { used: number; limit: number };
+}
+
+interface UpgradeRequest extends UpgradeReason {
+  /** Whose plan the dialog's Choose buttons change. */
   storePublicId?: string;
 }
 
 interface UpgradeDialogStore {
+  /** The last one asked for: kept while the dialog fades out. */
   request: UpgradeRequest | null;
+  isOpen: boolean;
   open: (request: UpgradeRequest) => void;
   close: () => void;
 }
@@ -16,6 +30,7 @@ interface UpgradeDialogStore {
 /** The one upgrade dialog: a locked feature or a plan error from the API opens it. */
 export const useUpgradeDialogStore = create<UpgradeDialogStore>()((set) => ({
   request: null,
-  open: (request) => set({ request }),
-  close: () => set({ request: null }),
+  isOpen: false,
+  open: (request) => set({ request, isOpen: true }),
+  close: () => set({ isOpen: false }),
 }));

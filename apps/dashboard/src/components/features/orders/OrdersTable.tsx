@@ -148,6 +148,25 @@ function InternalNoteCell({
   );
 }
 
+/**
+ * What a locked order's row says where its customer would be. Quiet on
+ * purpose: the banner above the list is the one Upgrade button. A click
+ * anywhere on the row opens the plans; this is the part a keyboard can reach
+ * (its click bubbles up to the row).
+ */
+function LockedHint({ orderNumber }: { orderNumber: string }) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      className="h-auto p-0 font-normal text-muted-foreground hover:bg-transparent"
+      aria-label={`Order #${orderNumber.replace("ORD-", "")} is locked. Upgrade to see it.`}
+    >
+      Locked
+    </Button>
+  );
+}
+
 export function OrdersTable({
   storePublicId,
   orders = [],
@@ -159,7 +178,8 @@ export function OrdersTable({
   const [selectedPublicIds, setSelectedPublicIds] = useState<string[]>([]);
   const bulkDelete = useBulkDeleteOrders(storePublicId);
   const showUpgrade = useUpgradePrompt(storePublicId);
-  const showLocked = () => showUpgrade("This order is locked", LOCKED_ORDER_MESSAGE);
+  const showLocked = () =>
+    showUpgrade({ feature: "max-orders", title: "This order is locked", message: LOCKED_ORDER_MESSAGE });
   // Locked orders can't be picked: they can't be deleted either.
   const openOrders = orders.filter((order) => !order.locked);
 
@@ -256,10 +276,7 @@ export function OrdersTable({
                 >
                   {order.status}
                 </Badge>
-                <Button type="button" size="sm" className="gap-1.5">
-                  <Lock className="size-3.5" />
-                  Upgrade to see this order
-                </Button>
+                <LockedHint orderNumber={order.orderNumber} />
               </div>
             </div>
           </div>
@@ -399,10 +416,7 @@ export function OrdersTable({
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Button type="button" size="sm" className="gap-1.5">
-                    <Lock className="size-3.5" />
-                    Upgrade to see this order
-                  </Button>
+                  <LockedHint orderNumber={order.orderNumber} />
                 </TableCell>
                 <TableCell>{formatMoney(order.total, currency)}</TableCell>
                 <TableCell>

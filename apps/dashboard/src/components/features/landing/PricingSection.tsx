@@ -6,7 +6,6 @@ import { Check } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 import {
   Card,
-  CardContent,
   CardHeader,
   CardTitle,
   CardFooter,
@@ -16,11 +15,12 @@ import { BillingCycleToggle } from "./BillingCycleToggle";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { usePlanCatalog } from "@/hooks/use-plans";
 import {
-  featureLabel,
   formatCurrency,
   getMaxYearlySavingsPercent,
-  getPlanPrice,
   isFreePlan,
+  planHighlights,
+  planLead,
+  planPriceLines,
 } from "@/lib/subscription";
 import type {
   BillingCycle,
@@ -56,9 +56,9 @@ export function PricingSection() {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 md:gap-x-6 max-w-5xl mx-auto">
           {!plans &&
-            [1, 2, 3].map((n) => <Skeleton key={n} className="h-120 rounded-2xl" />)}
+            [1, 2, 3].map((n) => <Skeleton key={n} className="h-120 rounded-2xl max-md:mb-6" />)}
           {catalog && plans?.map((plan, index) => (
             <PricingCard
               key={plan.key}
@@ -90,22 +90,17 @@ interface PricingCardProps {
   billingCycle: BillingCycle;
 }
 
+/**
+ * A subgrid over 5 rows the three cards share (header, description, lead
+ * line, features, button), so the lists start level and the buttons sit on
+ * one line. The features inside a card flow on their own: a label that wraps
+ * in one card leaves the others alone.
+ */
 function PricingCard({ plan, previousPlan, features, billingCycle }: PricingCardProps) {
-  // The highlighted features, and only what's new or better than the tier
-  // before ("Everything in X, plus").
-  const highlights = features.flatMap((feature) => {
-    if (!feature.isHighlighted) return [];
-    const label = featureLabel(feature, plan.features[feature.key]);
-    const previousLabel = previousPlan
-      ? featureLabel(feature, previousPlan.features[feature.key])
-      : null;
-    if (label === null || label === previousLabel) return [];
-
-    return [label];
-  });
+  const highlights = planHighlights(plan, previousPlan, features);
 
   return (
-    <Card className="flex flex-col h-full">
+    <Card className="row-span-5 grid grid-rows-subgrid gap-y-0 max-md:mb-6">
 
       <CardHeader className="relative z-10">
         <div className="flex items-center gap-3">
@@ -123,31 +118,27 @@ function PricingCard({ plan, previousPlan, features, billingCycle }: PricingCard
         <PlanPrice plan={plan} billingCycle={billingCycle} />
       </CardHeader>
 
-      <CardContent className="flex-1 relative z-10">
-        <p className="text-sm font-semibold mb-5">{plan.description}</p>
+      <p className="relative z-10 px-6 pt-6 text-sm font-semibold">{plan.description}</p>
 
-        {previousPlan && (
-          <p className="text-sm font-medium mb-3 text-foreground">
-            Everything in {previousPlan.name}, plus:
-          </p>
-        )}
+      <p className="relative z-10 px-6 pt-5 text-sm font-medium text-foreground">
+        {planLead(previousPlan)}
+      </p>
 
-        <ul className="space-y-3.5">
-          {highlights.map((label) => (
-            <li
-              key={label}
-              className="flex items-start gap-3 text-sm text-muted-foreground"
-            >
-              <div className="h-4 w-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-green-500">
-                <Check className="h-2.5 w-2.5 stroke-3 text-white" />
-              </div>
-              <span>{label}</span>
-            </li>
-          ))}
-        </ul>
-      </CardContent>
+      <ul className="relative z-10 space-y-3.5 px-6 pt-3.5">
+        {highlights.map(({ key, label }) => (
+          <li
+            key={key}
+            className="flex items-start gap-3 text-sm text-muted-foreground"
+          >
+            <div className="h-4 w-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-green-500">
+              <Check className="h-2.5 w-2.5 stroke-3 text-white" />
+            </div>
+            <span>{label}</span>
+          </li>
+        ))}
+      </ul>
 
-      <CardFooter className="mt-6 relative z-10">
+      <CardFooter className="relative z-10 pt-12">
         <Button asChild variant="outline" className="w-full h-11">
           <Link href={plan.cta.href}>{plan.cta.label}</Link>
         </Button>
@@ -162,41 +153,19 @@ interface PlanPriceProps {
 }
 
 function PlanPrice({ plan, billingCycle }: PlanPriceProps) {
-  const captionClass = "text-xs mt-2 text-muted-foreground";
-
-  if (isFreePlan(plan)) {
-    return (
-      <>
-        <div className="mt-4 flex items-baseline text-5xl font-semibold tracking-tight">
-          {formatCurrency(0)}
-        </div>
-        <p className={captionClass}>Free forever, no card required</p>
-      </>
-    );
-  }
-
-  const price = getPlanPrice(plan, billingCycle);
-  let monthlyEquivalent: number | null = null;
-  if (price && price.unitPrice !== null) {
-    monthlyEquivalent =
-      price.billingCycle === "yearly" ? Math.round(price.unitPrice / 12) : price.unitPrice;
-  }
-  const yearlyTotal =
-    price?.billingCycle === "yearly" ? price.unitPrice : null;
+  const { perMonth, billed } = planPriceLines(plan, billingCycle);
 
   return (
     <>
       <div className="mt-4 flex items-baseline gap-1 text-5xl font-semibold tracking-tight">
-        {monthlyEquivalent !== null && formatCurrency(monthlyEquivalent)}
-        <span className="text-base font-normal text-muted-foreground">
-          /month
-        </span>
+        {perMonth !== null && formatCurrency(perMonth)}
+        {!isFreePlan(plan) && (
+          <span className="text-base font-normal text-muted-foreground">
+            /month
+          </span>
+        )}
       </div>
-      <p className={captionClass}>
-        {yearlyTotal !== null
-          ? `Billed yearly at ${formatCurrency(yearlyTotal)}`
-          : "Billed monthly"}
-      </p>
+      <p className="text-xs mt-2 text-muted-foreground">{billed}</p>
     </>
   );
 }

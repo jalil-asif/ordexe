@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import moment from "moment";
 import { AlertCircle, RefreshCwIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@ordexe/ui/components/alert";
@@ -12,10 +12,12 @@ import { useStore } from "@/hooks/use-stores";
 import { useStoreAccess } from "@/hooks/use-store-access";
 import { STORE_ROLE } from "@/types/team";
 import { BillingDetailsCard } from "./BillingDetailsCard";
+import { CancelPlanDialog } from "./CancelPlanDialog";
 import { ChangePlanCard } from "./ChangePlanCard";
 import { CurrentPlanCard } from "./CurrentPlanCard";
 import { EntitlementsCard } from "./EntitlementsCard";
 import { InvoicesCard } from "./InvoicesCard";
+import { MoveToBasicDialog } from "./MoveToBasicDialog";
 import { OpenInvoiceCard } from "./OpenInvoiceCard";
 import { PaymentReturnNotice } from "./PaymentReturnNotice";
 import { WalletCard } from "./WalletCard";
@@ -34,6 +36,8 @@ function BillingContent({ storePublicId }: { storePublicId: string }) {
   const { store } = useStore(storePublicId);
   // Admins can see billing; only the owner manages it.
   const { isOwner } = useStoreAccess(storePublicId);
+  // Leaving a paid plan: at the end of what was paid (cancel), or now with credit.
+  const [dialog, setDialog] = useState<"cancel" | "move-to-basic" | null>(null);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-20">
@@ -79,6 +83,7 @@ function BillingContent({ storePublicId }: { storePublicId: string }) {
             storePublicId={storePublicId}
             billing={billing}
             locked={Boolean(store?.deleteAt)}
+            onCancel={() => setDialog("cancel")}
           />
           {billing.openInvoice && (
             <OpenInvoiceCard storePublicId={storePublicId} invoice={billing.openInvoice} />
@@ -90,6 +95,27 @@ function BillingContent({ storePublicId }: { storePublicId: string }) {
               isOwner
                 ? lockedReason(store?.deleteAt ?? null)
                 : "Only the store owner can change the plan."
+            }
+            onMoveToBasic={() => setDialog("move-to-basic")}
+          />
+          <CancelPlanDialog
+            storePublicId={storePublicId}
+            planName={billing.subscription.planName}
+            open={dialog === "cancel"}
+            onClose={() => setDialog(null)}
+            onMoveNow={() => setDialog("move-to-basic")}
+          />
+          <MoveToBasicDialog
+            storePublicId={storePublicId}
+            planName={billing.subscription.planName}
+            endsAt={billing.subscription.cycleEndsAt}
+            open={dialog === "move-to-basic"}
+            onClose={() => setDialog(null)}
+            // A plan already ending, or switched off, has no cancelling left to offer.
+            onCancelInstead={
+              billing.subscription.cancelAt || billing.subscription.offSale
+                ? undefined
+                : () => setDialog("cancel")
             }
           />
           <WalletCard storePublicId={storePublicId} />
