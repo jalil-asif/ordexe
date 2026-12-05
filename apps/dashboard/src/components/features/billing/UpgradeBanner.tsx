@@ -6,7 +6,6 @@ import { cn } from "@ordexe/ui/lib/utils";
 import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 import { useUpgradeTarget } from "@/hooks/use-plans";
 import { useStoreMemberRole } from "@/hooks/use-team";
-import type { UpgradeReason } from "@/store/use-upgrade-dialog-store";
 import type { SubscriptionFeatureKey } from "@/types/subscription";
 import { UPGRADE_COPY } from "./upgrade-copy";
 
@@ -15,8 +14,6 @@ interface UpgradeBannerProps {
   feature: SubscriptionFeatureKey;
   /** What the plan adds, after its name. The feature's own title when left out. */
   message?: string;
-  /** A counted limit that is used up: the plans dialog shows it. */
-  usage?: UpgradeReason["usage"];
   className?: string;
 }
 
@@ -26,7 +23,7 @@ interface UpgradeBannerProps {
  * most, or while who is asking is still loading. Only the owner changes the
  * plan, so anyone else is told to ask them.
  */
-export function UpgradeBanner({ storePublicId, feature, message, usage, className }: UpgradeBannerProps) {
+export function UpgradeBanner({ storePublicId, feature, message, className }: UpgradeBannerProps) {
   const target = useUpgradeTarget(storePublicId, feature);
   const { data: membership } = useStoreMemberRole(storePublicId);
   const showUpgrade = useUpgradePrompt(storePublicId);
@@ -54,7 +51,7 @@ export function UpgradeBanner({ storePublicId, feature, message, usage, classNam
           variant="outline"
           size="sm"
           className="shrink-0 bg-background"
-          onClick={() => showUpgrade({ feature, usage })}
+          onClick={() => showUpgrade({ feature })}
         >
           Upgrade
         </Button>

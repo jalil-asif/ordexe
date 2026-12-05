@@ -124,6 +124,16 @@ describe("cheapestPlanWith", () => {
     expect(cheapestPlanWith(seats, "max-staff-accounts", { enabled: true, limit: 5 })?.key).toBe("growth");
     expect(cheapestPlanWith(seats, "max-staff-accounts", { enabled: true })).toBeUndefined();
   });
+
+  it("with `than`, skips a plan that seats the same: Basic and Pro both seat the owner alone", () => {
+    const seats = [
+      plan("basic", 0, { "max-staff-accounts": { enabled: true, limit: 1 } }),
+      plan("pro", 499, { "max-staff-accounts": { enabled: true, limit: 1 } }),
+      plan("growth", 1299, { "max-staff-accounts": { enabled: true } }),
+    ];
+
+    expect(cheapestPlanWith(seats, "max-staff-accounts", { enabled: true, limit: 1 })?.key).toBe("growth");
+  });
 });
 
 describe("describeDowngrade", () => {
@@ -248,7 +258,7 @@ describe("planHighlights", () => {
   const pro = plan("pro", 499, {
     "custom-domain": { enabled: true },
     "csv-export": { enabled: true },
-    "max-staff-accounts": { enabled: true, limit: 5 },
+    "max-staff-accounts": { enabled: true, limit: 1 },
   });
   const growth = plan("growth", 1299, { ...pro.features, "max-staff-accounts": { enabled: true } });
   const labels = (items: { label: string }[]) => items.map((item) => item.label);
@@ -258,7 +268,8 @@ describe("planHighlights", () => {
   });
 
   it("lists only what is new or better than the plan before it", () => {
-    expect(labels(planHighlights(pro, basic, live))).toEqual(["Custom domain", "5 staff accounts"]);
+    // Pro seats the same as Basic, so only Custom domain is new; Growth has no limit.
+    expect(labels(planHighlights(pro, basic, live))).toEqual(["Custom domain"]);
     expect(labels(planHighlights(growth, pro, live))).toEqual(["Unlimited staff accounts"]);
   });
 
@@ -266,7 +277,6 @@ describe("planHighlights", () => {
     expect(planHighlights(pro, basic, live, "csv-export").map((item) => item.key)).toEqual([
       "custom-domain",
       "csv-export",
-      "max-staff-accounts",
     ]);
   });
 });
