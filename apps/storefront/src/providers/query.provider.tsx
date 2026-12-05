@@ -19,6 +19,10 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
             staleTime: 60 * 1000,
             refetchOnWindowFocus: false,
             retry: retryOutagesOnce,
+            // A failed query is not asked again by every component that mounts
+            // on it. The checkout form did, which put the page back to its
+            // loading skeleton and unmounted the form: requests in a loop.
+            retryOnMount: false,
           },
         },
       }),
