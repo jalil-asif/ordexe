@@ -41,7 +41,6 @@ import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import {
   ORDER_STATUS_COLORS,
-  type Order,
 } from "@ordexe/shared/types/order";
 import { whatsAppLink } from "@ordexe/shared/lib/whatsapp";
 import { Pager } from "@/components/common/Pager";
@@ -347,7 +346,7 @@ export function CustomerDetailView({
                 </div>
               ) : orders?.data.length ? (
                 <div className="divide-y divide-border">
-                  {orders.data.map((order: Order) => (
+                  {orders.data.filter((order) => !order.locked).map((order) => (
                     <Link
                       key={order.id}
                       href={`${base}/orders/${order.publicId}`}

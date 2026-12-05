@@ -5,12 +5,10 @@ export const ORDER_STATUS = {
   PENDING: 'pending',
   CONFIRMED: 'confirmed',
   PROCESSING: 'processing',
-  SHIPPED: 'shipped',
+  DELIVERING: 'delivering',
   DELIVERED: 'delivered',
   COMPLETED: 'completed',
   CANCELLED: 'cancelled',
-  REFUNDED: 'refunded',
-  DRAFT: 'draft',
 } as const;
 
 export type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
@@ -18,16 +16,24 @@ export type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 /** How shoppers pay: cash on delivery is the only way for now. */
 export const CASH_ON_DELIVERY_LABEL = "Cash on delivery";
 
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  [ORDER_STATUS.PENDING]: 'Pending',
+  [ORDER_STATUS.CONFIRMED]: 'Confirmed',
+  [ORDER_STATUS.PROCESSING]: 'Processing',
+  [ORDER_STATUS.DELIVERING]: 'Delivering',
+  [ORDER_STATUS.DELIVERED]: 'Delivered',
+  [ORDER_STATUS.COMPLETED]: 'Completed',
+  [ORDER_STATUS.CANCELLED]: 'Cancelled',
+};
+
 export const ORDER_STATUS_COLORS: Record<OrderStatus, "default" | "secondary" | "destructive" | "warning" | "success" | "outline"> = {
   [ORDER_STATUS.PENDING]: 'secondary',
   [ORDER_STATUS.CONFIRMED]: 'default',
   [ORDER_STATUS.PROCESSING]: 'warning',
-  [ORDER_STATUS.SHIPPED]: 'default',
+  [ORDER_STATUS.DELIVERING]: 'default',
   [ORDER_STATUS.DELIVERED]: 'success',
   [ORDER_STATUS.COMPLETED]: 'success',
   [ORDER_STATUS.CANCELLED]: 'destructive',
-  [ORDER_STATUS.REFUNDED]: 'destructive',
-  [ORDER_STATUS.DRAFT]: 'outline',
 };
 
 export interface OrderItem {
@@ -48,6 +54,8 @@ export interface OrderItem {
 }
 
 export interface Order {
+  /** Dashboard only: false on an order you can open (see `LockedOrder`). */
+  locked?: false;
   id: number;
   publicId: string;
   storeId: number;
@@ -77,6 +85,21 @@ export interface Order {
   /** Dashboard only: the text the storefront sends on WhatsApp. */
   whatsappMessage?: string;
 }
+
+/**
+ * An order past the plan's monthly limit: taken from the shopper, but locked
+ * for the seller until the plan is upgraded. Only that it is there shows.
+ * No `publicId`: it is the address of the shopper's order page, which shows
+ * the name and items. `items` is empty on the order's own page.
+ */
+export interface LockedOrder
+  extends Pick<Order, "id" | "orderNumber" | "total" | "status" | "createdAt"> {
+  locked: true;
+  items?: [];
+}
+
+/** A row of the dashboard's order list: an order, or a locked one. */
+export type ListedOrder = Order | LockedOrder;
 
 /**
  * An order as the storefront sees it (GET /s/:slug/orders/:id and checkout).

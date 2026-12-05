@@ -53,7 +53,7 @@ export function useUpdateAdminOrder(storePublicId: string, orderPublicId: string
 
 export function useUpdateOrderStatus(storePublicId: string, orderPublicId: string) {
   const queryClient = useQueryClient();
-  // A draft that becomes an order needs one of the month's orders.
+  // A locked order refuses a status change: the upgrade dialog opens instead.
   const handlePlanLimit = usePlanLimitHandler(storePublicId);
   return useMutation({
     mutationFn: (status: OrderStatus) =>
@@ -91,7 +91,7 @@ export function useCreateAdminOrder(storePublicId: string) {
     mutationFn: (payload: AdminOrderPayload) => createAdminOrder(storePublicId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ordersKeys.all(storePublicId) });
-      // One more of the month's orders used.
+      // One more of the month's orders used, maybe one more locked.
       queryClient.invalidateQueries({ queryKey: billingKeys.entitlements(storePublicId) });
     },
   });

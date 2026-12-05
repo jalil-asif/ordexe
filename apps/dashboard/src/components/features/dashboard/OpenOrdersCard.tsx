@@ -12,7 +12,7 @@ const PIPELINE: { status: OrderStatus; label: string; dot: string }[] = [
   { status: ORDER_STATUS.PENDING, label: "Pending", dot: "bg-amber-500" },
   { status: ORDER_STATUS.CONFIRMED, label: "Confirmed", dot: "bg-sky-500" },
   { status: ORDER_STATUS.PROCESSING, label: "Processing", dot: "bg-violet-500" },
-  { status: ORDER_STATUS.SHIPPED, label: "Shipped", dot: "bg-emerald-500" },
+  { status: ORDER_STATUS.DELIVERING, label: "Delivering", dot: "bg-emerald-500" },
 ];
 
 /** Orders still in progress, whenever they were placed, plus the plan cap. */
@@ -27,7 +27,7 @@ export function OpenOrdersCard({
     (sum, step) => sum + (data.openOrders[step.status] ?? 0),
     0,
   );
-  const { used, limit } = data.planOrders;
+  const { used, limit, locked } = data.planOrders;
   const usedShare = limit ? Math.min(used / limit, 1) : 0;
 
   return (
@@ -86,6 +86,11 @@ export function OpenOrdersCard({
           ) : (
             <p className="text-xs text-muted-foreground">
               No monthly limit on your plan.
+            </p>
+          )}
+          {locked > 0 && (
+            <p className="text-xs text-destructive">
+              {formatNumber(locked)} {locked === 1 ? "order is" : "orders are"} locked until you upgrade.
             </p>
           )}
         </div>

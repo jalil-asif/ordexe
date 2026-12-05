@@ -269,8 +269,8 @@ export function useFeatureLimit(
 }
 
 /**
- * The plan's monthly orders from the store's usage: `full` once they're used
- * up, when the API refuses new ones from the storefront and the dashboard.
+ * The plan's monthly orders from the store's usage. Orders past `limit` are
+ * taken, but locked until the plan is upgraded: `locked` is how many.
  * `undefined` while loading, and on plans without a limit.
  */
 export function useOrderLimit(storePublicId: string | undefined) {
@@ -281,9 +281,7 @@ export function useOrderLimit(storePublicId: string | undefined) {
     current: orders.current,
     limit: orders.limit,
     resetsOn: orders.periodEnd,
-    full: orders.current >= orders.limit,
-    /** Shoppers turned away since, and what their bags were worth. */
-    missed: data?.missedOrders ?? null,
+    locked: data?.lockedOrders ?? 0,
   };
 }
 

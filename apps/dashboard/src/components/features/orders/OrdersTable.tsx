@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, Lock, Plus } from "lucide-react";
 import moment from "moment";
 import {
   ORDER_STATUS,
+  type ListedOrder,
   type Order,
   type OrderStatus,
   ORDER_STATUS_COLORS,
+  ORDER_STATUS_LABELS,
 } from "@ordexe/shared/types/order";
 import { Checkbox } from "@ordexe/ui/components/checkbox";
 import { Badge } from "@ordexe/ui/components/badge";
@@ -31,6 +33,8 @@ import {
   useBulkDeleteOrders,
 } from "@/hooks/use-orders";
 import { useStore } from "@/hooks/use-stores";
+import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
+import { LOCKED_ORDER_MESSAGE } from "./LockedOrderCard";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import {
   Table,
@@ -43,7 +47,7 @@ import {
 
 interface OrdersTableProps {
   storePublicId: string;
-  orders?: Order[];
+  orders?: ListedOrder[];
   isLoading: boolean;
 }
 
@@ -74,8 +78,7 @@ function OrderStatusCell({
               key={status}
               onClick={() => updateStatus.mutate(status as OrderStatus)}
             >
-              {status.replace(/_/g, " ").charAt(0).toUpperCase() +
-                status.replace(/_/g, " ").slice(1).toLowerCase()}
+              {ORDER_STATUS_LABELS[status]}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
@@ -155,6 +158,10 @@ export function OrdersTable({
   const currency = store?.meta?.currency;
   const [selectedPublicIds, setSelectedPublicIds] = useState<string[]>([]);
   const bulkDelete = useBulkDeleteOrders(storePublicId);
+  const showUpgrade = useUpgradePrompt(storePublicId);
+  const showLocked = () => showUpgrade("This order is locked", LOCKED_ORDER_MESSAGE);
+  // Locked orders can't be picked: they can't be deleted either.
+  const openOrders = orders.filter((order) => !order.locked);
 
   const handleBulkDelete = () => {
     if (confirm("Are you sure you want to delete the selected orders?")) {
@@ -188,7 +195,7 @@ export function OrdersTable({
           <div className="flex items-center gap-3">
             <Checkbox
               checked={
-                selectedPublicIds.length === orders.length && orders.length
+                selectedPublicIds.length === openOrders.length && openOrders.length
                   ? true
                   : selectedPublicIds.length
                     ? "indeterminate"
@@ -196,7 +203,7 @@ export function OrdersTable({
               }
               onCheckedChange={(checked) => {
                 if (checked) {
-                  setSelectedPublicIds(orders.map((o) => o.publicId));
+                  setSelectedPublicIds(openOrders.map((o) => o.publicId));
                 } else {
                   setSelectedPublicIds([]);
                 }
@@ -227,7 +234,36 @@ export function OrdersTable({
             </DropdownMenu>
           )}
         </div>
-        {orders.map((order) => (
+        {orders.map((order) => order.locked ? (
+          <div
+            key={order.id}
+            onClick={showLocked}
+            className="flex items-start gap-4 p-4 border-b border-border last:border-0 bg-subtle/30 cursor-pointer"
+          >
+            <Lock className="mt-1 size-4 text-muted-foreground" />
+            <div className="flex flex-col gap-1 w-full">
+              <span className="font-semibold text-sm">
+                #{order.orderNumber.replace("ORD-", "")}
+              </span>
+              <div className="text-sm text-muted-foreground">
+                {formatMoney(order.total, currency)}{" "}
+                {moment(order.createdAt).format("DD MMM YYYY HH:mm")}
+              </div>
+              <div className="flex items-center gap-2 mt-1 flex-wrap">
+                <Badge
+                  variant={ORDER_STATUS_COLORS[order.status]}
+                  className="uppercase text-[10px] font-bold"
+                >
+                  {order.status}
+                </Badge>
+                <Button type="button" size="sm" className="gap-1.5">
+                  <Lock className="size-3.5" />
+                  Upgrade to see this order
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : (
           <div
             key={order.id}
             onClick={() =>
@@ -299,7 +335,7 @@ export function OrdersTable({
               <TableHead className="w-12 pl-4">
                 <Checkbox
                   checked={
-                    selectedPublicIds.length === orders.length && orders.length
+                    selectedPublicIds.length === openOrders.length && openOrders.length
                       ? true
                       : selectedPublicIds.length
                         ? "indeterminate"
@@ -307,7 +343,7 @@ export function OrdersTable({
                   }
                   onCheckedChange={(checked) => {
                     if (checked) {
-                      setSelectedPublicIds(orders.map((o) => o.publicId));
+                      setSelectedPublicIds(openOrders.map((o) => o.publicId));
                     } else {
                       setSelectedPublicIds([]);
                     }
@@ -347,7 +383,39 @@ export function OrdersTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {orders.map((order) => (
+            {orders.map((order) => order.locked ? (
+              <TableRow
+                key={order.id}
+                onClick={showLocked}
+                className="cursor-pointer border-border bg-subtle/30 hover:bg-subtle/50 transition-colors"
+              >
+                <TableCell className="pl-4">
+                  <Lock className="size-4 text-muted-foreground" />
+                </TableCell>
+                <TableCell className="font-medium">
+                  #{order.orderNumber.replace("ORD-", "")}
+                  <div className="text-xs font-normal text-muted-foreground">
+                    {moment(order.createdAt).format("DD MMM YYYY HH:mm")}
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Button type="button" size="sm" className="gap-1.5">
+                    <Lock className="size-3.5" />
+                    Upgrade to see this order
+                  </Button>
+                </TableCell>
+                <TableCell>{formatMoney(order.total, currency)}</TableCell>
+                <TableCell>
+                  <Badge
+                    variant={ORDER_STATUS_COLORS[order.status]}
+                    className="uppercase text-[10px] font-bold"
+                  >
+                    {order.status}
+                  </Badge>
+                </TableCell>
+                <TableCell colSpan={3} />
+              </TableRow>
+            ) : (
               <TableRow
                 key={order.id}
                 className="cursor-pointer border-border hover:bg-subtle/30 transition-colors group"

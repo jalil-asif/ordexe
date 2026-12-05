@@ -11,6 +11,9 @@ interface PlanLockedButtonProps {
   /** What the dialog says isn't on the plan, e.g. "CSV export isn't included in your current plan." */
   message: string;
   title?: string;
+  /** "default" is the solid button, for when the upgrade is the point of the screen. */
+  variant?: "outline" | "default";
+  size?: "sm" | "default";
   className?: string;
   children: ReactNode;
 }
@@ -23,6 +26,8 @@ export function PlanLockedButton({
   storePublicId,
   message,
   title = "Not on your plan",
+  variant = "outline",
+  size = "sm",
   className,
   children,
 }: PlanLockedButtonProps) {
@@ -30,9 +35,9 @@ export function PlanLockedButton({
   return (
     <Button
       type="button"
-      variant="outline"
-      size="sm"
-      className={cn("gap-1.5 text-muted-foreground", className)}
+      variant={variant}
+      size={size}
+      className={cn("gap-1.5", variant === "outline" && "text-muted-foreground", className)}
       onClick={() => showUpgrade(title, message)}
     >
       <Lock className="size-3.5" />

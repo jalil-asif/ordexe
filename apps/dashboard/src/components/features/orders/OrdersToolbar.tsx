@@ -1,7 +1,7 @@
 "use client";
 
 import { useOrderFilterStore } from "@/store/use-order-filter-store";
-import { ORDER_STATUS } from "@ordexe/shared/types/order";
+import { ORDER_STATUS, ORDER_STATUS_LABELS } from "@ordexe/shared/types/order";
 import { Search } from "lucide-react";
 import { Input } from "@ordexe/ui/components/input";
 import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
@@ -21,10 +21,10 @@ export function OrdersToolbar({ storePublicId, onExportClick }: OrdersToolbarPro
 
   const TABS = [
     { label: "All", value: "ALL" },
-    { label: "Pending", value: ORDER_STATUS.PENDING },
-    { label: "Confirmed", value: ORDER_STATUS.CONFIRMED },
-    { label: "Completed", value: ORDER_STATUS.COMPLETED },
-    { label: "Draft", value: ORDER_STATUS.DRAFT },
+    ...Object.values(ORDER_STATUS).map((status) => ({
+      label: ORDER_STATUS_LABELS[status],
+      value: status as string,
+    })),
   ];
 
   return (
@@ -44,7 +44,7 @@ export function OrdersToolbar({ storePublicId, onExportClick }: OrdersToolbarPro
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {TABS.map((tab) => {
           const isActive =
             (tab.value === "ALL" && selectedStatus.length === 0) ||
