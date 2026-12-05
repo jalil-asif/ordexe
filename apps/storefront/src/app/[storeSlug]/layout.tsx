@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { StorefrontHeader } from "@/components/features/storefront/shared/StorefrontHeader";
 import { StorefrontFooter } from "@/components/features/storefront/shared/StorefrontFooter";
 import { getCachedPublicLandingData } from "@ordexe/shared/storefront-api/public";
+import { ApiError } from "@ordexe/shared/lib/https";
 import { StorefrontBaseProvider } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 import { getStorefrontBase } from "@/lib/storefront-base.server";
 import { storefrontOrigin, storefrontPath } from "@ordexe/shared/lib/storefront-path";
@@ -23,10 +24,6 @@ export async function generateMetadata({
   try {
     const landingData = await getCachedPublicLandingData(storeSlug);
     const store = landingData?.store;
-
-    if (!store) {
-      return notFound();
-    }
 
     const brandLogo = store.storeLogo || "/favicon.ico";
     const base = await getStorefrontBase(storeSlug);
@@ -64,7 +61,10 @@ export async function generateMetadata({
         images: brandLogo !== "/favicon.ico" ? [brandLogo] : [],
       },
     };
-  } catch {
+  } catch (error) {
+    // No such store: the 404 page, not metadata for it. Any other failure
+    // (an outage) falls back to a plain title.
+    if (error instanceof ApiError && error.status === 404) notFound();
     return {
       title: "Storefront",
     };
@@ -81,8 +81,10 @@ export default async function StorefrontLayout({
   let landingData = null;
   try {
     landingData = await getCachedPublicLandingData(storeSlug);
-  } catch {
-    // If SSR fetch fails, client components will gracefully fallback
+  } catch (error) {
+    // No such store: the 404 page, whichever page of it was asked for. Any
+    // other failure (an outage) is left to the client components to retry.
+    if (error instanceof ApiError && error.status === 404) notFound();
   }
 
   const store = landingData?.store;
