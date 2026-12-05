@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getMyMembership,
@@ -66,19 +65,19 @@ export function useTeamInvites(storePublicId: string) {
 }
 
 /**
- * Staff seats as the API counts them: members other than the owner, and
- * invites that haven't expired, against the plan's limit (null = unlimited).
+ * Whether every staff seat is taken, counted as the API counts them: the owner,
+ * the other active members and the invites that haven't expired, against the
+ * plan's limit (none = unlimited). A limit of 1 is the owner alone.
  */
 export function useStaffSeats(storePublicId: string) {
   const { data: members } = useTeamMembers(storePublicId);
   const { data: invites } = useTeamInvites(storePublicId);
   const limit = useFeatureLimit(storePublicId, "max-staff-accounts");
   const used =
+    1 + // the owner always has a seat, even before the lists load
     (members?.data ?? []).filter((member) => !member.isOwner && member.status === "active").length +
     (invites?.data ?? []).filter((invite) => !invite.isExpired).length;
-  // For the upgrade dialog; the same object until a number changes.
-  const usage = useMemo(() => (typeof limit === "number" ? { used, limit } : undefined), [used, limit]);
-  return { usage, full: typeof limit === "number" && used >= limit };
+  return { full: typeof limit === "number" && used >= limit };
 }
 
 export function useRemoveMember(storePublicId: string) {

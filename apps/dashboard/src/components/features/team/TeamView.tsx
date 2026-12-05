@@ -113,7 +113,7 @@ export function TeamView({ storePublicId }: TeamViewProps) {
               <Button
                 size="sm"
                 className="gap-2"
-                onClick={() => showUpgrade({ feature: "max-staff-accounts", usage: seats.usage })}
+                onClick={() => showUpgrade({ feature: "max-staff-accounts" })}
               >
                 <Lock className="size-4" />
                 <span>Invite member</span>
@@ -130,11 +130,10 @@ export function TeamView({ storePublicId }: TeamViewProps) {
         </div>
       </div>
 
-      {canManageMembers && seats.full && seats.usage && (
+      {canManageMembers && seats.full && (
         <UpgradeBanner
           storePublicId={storePublicId}
           feature="max-staff-accounts"
-          usage={seats.usage}
           className="mb-4"
         />
       )}

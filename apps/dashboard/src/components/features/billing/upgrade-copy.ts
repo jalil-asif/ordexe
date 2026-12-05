@@ -56,7 +56,7 @@ export const UPGRADE_COPY: Record<string, { icon: LucideIcon; title: string; lin
   },
   "max-staff-accounts": {
     icon: Users,
-    title: "Add more team members",
+    title: "Add more staff accounts",
     line: "Give more people their own login to help run your store.",
   },
   "max-orders": {

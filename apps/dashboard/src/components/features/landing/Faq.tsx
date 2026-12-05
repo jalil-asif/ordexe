@@ -13,7 +13,7 @@ const faqItems = [
   {
     question: "Is Ordexe free?",
     answer:
-      "Yes. The Basic plan is free forever and needs no card. Paid plans raise the limits on orders, product images and team members, and add features such as connecting your own domain. See Pricing for details.",
+      "Yes. The Basic plan is free forever and needs no card. Paid plans raise the limits on orders and product images, and add features such as connecting your own domain. See Pricing for details.",
   },
   {
     question: "How do my customers place an order?",
@@ -41,9 +41,9 @@ const faqItems = [
       "Your shoppers can still order: nothing is turned away. But the orders after the 30th, in each 30-day period (counted from the day your plan started), are locked: you see that they are there and their total, and they open when you upgrade to Pro.",
   },
   {
-    question: "Can my team help manage the store?",
+    question: "Can my staff help manage the store?",
     answer:
-      "Yes. Invite team members from your store settings. Basic includes one team member besides you, and Pro includes five.",
+      "Yes, on the Growth plan. Invite staff from your store settings. Basic and Pro are for you alone, and Growth has no limit on staff accounts.",
   },
 ];
 
