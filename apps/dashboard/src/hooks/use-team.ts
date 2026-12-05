@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getMyMembership,
@@ -75,7 +76,9 @@ export function useStaffSeats(storePublicId: string) {
   const used =
     (members?.data ?? []).filter((member) => !member.isOwner && member.status === "active").length +
     (invites?.data ?? []).filter((invite) => !invite.isExpired).length;
-  return { limit, full: typeof limit === "number" && used >= limit };
+  // For the upgrade dialog; the same object until a number changes.
+  const usage = useMemo(() => (typeof limit === "number" ? { used, limit } : undefined), [used, limit]);
+  return { usage, full: typeof limit === "number" && used >= limit };
 }
 
 export function useRemoveMember(storePublicId: string) {

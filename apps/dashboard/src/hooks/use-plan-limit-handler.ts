@@ -1,24 +1,23 @@
 "use client";
 
 import { useCallback } from "react";
-import { useAuth } from "@/hooks/use-auth";
-import { useUpgradeDialogStore } from "@/store/use-upgrade-dialog-store";
+import { useUpgradeDialogStore, type UpgradeReason } from "@/store/use-upgrade-dialog-store";
 import { ApiError } from "@ordexe/shared/lib/https";
 import { FEATURE_NOT_AVAILABLE, ORDER_LOCKED, PLAN_LIMIT_REACHED } from "@ordexe/shared/lib/api-errors";
 
 /**
- * Opens the upgrade dialog with `title` and `message`.
+ * Opens the upgrade dialog for a `reason`: a plan `feature` (the dialog says
+ * what it does and which plan has more of it), or a `title` and `message`.
  *
- * @param storePublicId Store whose plan "See plans" opens. Defaults to the user's first store.
+ * @param storePublicId Store whose plan the dialog's Choose buttons change and
+ * charge. Without one the dialog only tells: it offers no purchase.
  */
 export function useUpgradePrompt(storePublicId?: string) {
-  const { user } = useAuth();
   const open = useUpgradeDialogStore((state) => state.open);
-  const target = storePublicId ?? user?.stores?.[0]?.publicId;
 
   return useCallback(
-    (title: string, message: string) => open({ title, message, storePublicId: target }),
-    [open, target],
+    (reason: UpgradeReason) => open({ ...reason, storePublicId }),
+    [open, storePublicId],
   );
 }
 
@@ -35,15 +34,15 @@ export function usePlanLimitHandler(storePublicId?: string) {
     (error: unknown): boolean => {
       if (!(error instanceof ApiError)) return false;
       if (error.code === PLAN_LIMIT_REACHED) {
-        showUpgrade("Plan limit reached", error.message);
+        showUpgrade({ title: "Plan limit reached", message: error.message });
         return true;
       }
       if (error.code === FEATURE_NOT_AVAILABLE) {
-        showUpgrade("Not on your plan", error.message);
+        showUpgrade({ title: "Not on your plan", message: error.message });
         return true;
       }
       if (error.code === ORDER_LOCKED) {
-        showUpgrade("This order is locked", error.message);
+        showUpgrade({ title: "This order is locked", message: error.message });
         return true;
       }
       return false;

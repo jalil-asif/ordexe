@@ -17,7 +17,7 @@ import {
 import { Button } from "@ordexe/ui/components/button";
 import { Input } from "@ordexe/ui/components/input";
 import { formatNumber } from "@ordexe/shared/lib/format";
-import { PlanLockedButton } from "@/components/features/billing/PlanLockedButton";
+import { UpgradeBanner } from "@/components/features/billing/UpgradeBanner";
 import { useFeatureLimit } from "@/hooks/use-billing";
 import { useImageUpload } from "@/hooks/use-media";
 import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
@@ -44,7 +44,7 @@ export function ProductMediaCards({
   const limit = useFeatureLimit(storePublicId, "product-images") ?? null;
   const used = images.length;
   const left = limit === null ? null : Math.max(0, limit - used);
-  const limitMessage = `Your plan allows ${formatNumber(limit ?? 0)} ${limit === 1 ? "image" : "images"} per product. Remove one, or upgrade for unlimited images.`;
+  const limitMessage = `Your plan allows ${formatNumber(limit ?? 0)} ${limit === 1 ? "image" : "images"} per product.`;
 
   // Handle image selection via dropzone → upload to R2
   const onDrop = useCallback(
@@ -52,7 +52,7 @@ export function ProductMediaCards({
       if (!acceptedFiles || acceptedFiles.length === 0) return;
       // Refused before uploading: on save the API would refuse them anyway.
       if (left !== null && acceptedFiles.length > left) {
-        showUpgrade("Plan limit reached", limitMessage);
+        showUpgrade({ feature: "product-images" });
         return;
       }
 
@@ -66,7 +66,7 @@ export function ProductMediaCards({
         setValue("images", [...images, ...newImages], { shouldValidate: true });
       }
     },
-    [images, setValue, uploadMultiple, left, showUpgrade, limitMessage],
+    [images, setValue, uploadMultiple, left, showUpgrade],
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -134,20 +134,8 @@ export function ProductMediaCards({
           )}
         </div>
 
-        {/* Dropzone, or the plan's limit once it's used up */}
-        {left === 0 ? (
-          <div className="rounded-2xl border-2 border-dashed border-border/80 bg-background/50 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-            <p className="text-sm text-muted-foreground">{limitMessage}</p>
-            <PlanLockedButton
-              storePublicId={storePublicId}
-              title="Plan limit reached"
-              message={limitMessage}
-              className="shrink-0"
-            >
-              <span>Add images</span>
-            </PlanLockedButton>
-          </div>
-        ) : (
+        {/* The dropzone, until the plan's limit is used up */}
+        {left !== 0 && (
           <div
             {...getRootProps()}
             className={`rounded-2xl border-2 border-dashed p-6 sm:p-8 cursor-pointer transition-all duration-200 flex flex-col sm:flex-row items-center justify-center gap-4 text-center sm:text-left group ${
@@ -251,6 +239,15 @@ export function ProductMediaCards({
               </div>
             ))}
           </div>
+        )}
+
+        {/* The plan's limit, once it's used up */}
+        {left === 0 && (
+          <UpgradeBanner
+            storePublicId={storePublicId}
+            feature="product-images"
+            message={limitMessage}
+          />
         )}
       </div>
 

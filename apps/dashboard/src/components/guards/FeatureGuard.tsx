@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useFeatureEnabled } from "@/hooks/use-billing";
 import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
-import { usePlanCatalog } from "@/hooks/use-plans";
 import type { SubscriptionFeatureKey } from "@/types/subscription";
 
 /**
@@ -23,13 +22,12 @@ export function FeatureGuard({
   const router = useRouter();
   const enabled = useFeatureEnabled(storeId, feature);
   const showUpgrade = useUpgradePrompt(storeId);
-  const name = usePlanCatalog()?.features.find((item) => item.key === feature)?.name ?? "This feature";
 
   useEffect(() => {
     if (enabled !== false) return;
-    showUpgrade("Not on your plan", `${name} isn't included in your current plan.`);
+    showUpgrade({ feature });
     router.replace(`/admin/stores/${storeId}`);
-  }, [enabled, name, showUpgrade, router, storeId]);
+  }, [enabled, feature, showUpgrade, router, storeId]);
 
   // Nothing while the plan loads (undefined) or while leaving (false).
   if (!enabled) return null;

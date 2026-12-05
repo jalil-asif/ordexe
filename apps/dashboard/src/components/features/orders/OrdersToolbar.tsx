@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { useOrderFilterStore } from "@/store/use-order-filter-store";
 import { ORDER_STATUS, ORDER_STATUS_LABELS } from "@ordexe/shared/types/order";
 import { Search } from "lucide-react";
 import { Input } from "@ordexe/ui/components/input";
+import { UpgradeBanner } from "@/components/features/billing/UpgradeBanner";
 import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
 
 interface OrdersToolbarProps {
@@ -14,6 +16,8 @@ interface OrdersToolbarProps {
 export function OrdersToolbar({ storePublicId, onExportClick }: OrdersToolbarProps) {
   const { searchQuery, setSearchQuery, selectedStatus, setSelectedStatus } =
     useOrderFilterStore();
+  // A click on a locked Export shows the banner here, not a dialog.
+  const [exportLocked, setExportLocked] = useState(false);
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -40,9 +44,16 @@ export function OrdersToolbar({ storePublicId, onExportClick }: OrdersToolbarPro
           />
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <CsvActionButton storePublicId={storePublicId} action="export" onClick={onExportClick} />
+          <CsvActionButton
+            storePublicId={storePublicId}
+            action="export"
+            onClick={onExportClick}
+            onLocked={() => setExportLocked(true)}
+          />
         </div>
       </div>
+
+      {exportLocked && <UpgradeBanner storePublicId={storePublicId} feature="csv-export" />}
 
       <div className="flex flex-wrap items-center gap-2">
         {TABS.map((tab) => {

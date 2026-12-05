@@ -110,15 +110,65 @@ export function getMaxYearlySavingsPercent(plans: SubscriptionPlan[]): number {
   }, 0);
 }
 
-/** The cheapest plan that includes a feature, by monthly price; undefined if none does. */
+/**
+ * A plan card's highlighted features, with only what's new or better than the
+ * plan before it ("Everything in X, plus"). `include` is one more feature to
+ * list even when it isn't highlighted: the one a prompt is about.
+ */
+export function planHighlights(
+  plan: SubscriptionPlan,
+  previous: SubscriptionPlan | undefined,
+  features: SubscriptionFeature[],
+  include?: SubscriptionFeatureKey,
+): { key: SubscriptionFeatureKey; label: string }[] {
+  return features.flatMap((feature) => {
+    if (!feature.isHighlighted && feature.key !== include) return [];
+    const label = featureLabel(feature, plan.features[feature.key]);
+    const before = previous ? featureLabel(feature, previous.features[feature.key]) : null;
+    return label === null || label === before ? [] : [{ key: feature.key, label }];
+  });
+}
+
+/** The line above a plan card's features: what it adds to the plan before it; the first plan says what it includes. */
+export function planLead(previous: SubscriptionPlan | undefined): string {
+  return previous ? `Everything in ${previous.name}, plus:` : "What's included:";
+}
+
+/**
+ * A plan card's price: the monthly figure (a yearly price is spread over 12
+ * months) and how it is billed.
+ */
+export function planPriceLines(
+  plan: SubscriptionPlan,
+  cycle: BillingCycle,
+): { perMonth: number | null; billed: string } {
+  if (isFreePlan(plan)) return { perMonth: 0, billed: "Free forever, no card required" };
+  const price = getPlanPrice(plan, cycle);
+  if (!price || price.unitPrice === null || price.billingCycle !== "yearly") {
+    return { perMonth: price?.unitPrice ?? null, billed: "Billed monthly" };
+  }
+  return {
+    perMonth: Math.round(price.unitPrice / MONTHS_PER_YEAR),
+    billed: `Billed yearly at ${formatCurrency(price.unitPrice)}`,
+  };
+}
+
+/**
+ * The cheapest plan, by monthly price, that includes a feature; undefined if
+ * none does. With `than`, the cheapest that gives more of it: a toggle
+ * `than` lacks, or a higher limit (no limit is the most).
+ */
 export function cheapestPlanWith(
   plans: SubscriptionPlan[],
   feature: SubscriptionFeatureKey,
+  than?: SubscriptionFeatureConfig,
 ): SubscriptionPlan | undefined {
   const monthly = (plan: SubscriptionPlan) =>
     plan.prices.find((price) => price.billingCycle === "monthly")?.unitPrice ?? Infinity;
+  const size = (config: SubscriptionFeatureConfig | undefined) =>
+    config?.enabled ? (config.limit ?? Infinity) : -1;
   return plans
-    .filter((plan) => plan.features[feature]?.enabled)
+    .filter((plan) => size(plan.features[feature]) > size(than))
     .sort((a, b) => monthly(a) - monthly(b))[0];
 }
 
@@ -141,17 +191,27 @@ export function groupFeaturesByCategory(features: SubscriptionFeature[]) {
 
 type PlanFeatures = Partial<Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>>;
 
-/** What losing a feature means for the store, said plainly; any other: "<name> isn't in Basic." */
+/**
+ * What losing a feature means for the store, said plainly; any other: "<name>
+ * isn't in Basic". The order is the order they are listed in: what hurts most
+ * first, features not here last.
+ */
 const LOSSES: Record<string, (basic: SubscriptionFeatureConfig) => string> = {
-  "custom-domain": () => "Your custom domain is suspended; the store stays at its Ordexe address.",
-  "csv-import": () => "CSV import turns off.",
-  "csv-export": () => "CSV export turns off.",
-  "branding-removal": () => "The Ordexe badge shows on your storefront again.",
+  "custom-domain": () => "Custom domain is suspended; the store stays at its Ordexe address",
   "max-orders": (basic) =>
-    `Only ${limitText(basic)} orders per 30 days open: the ones after that are still taken from shoppers, but locked until you upgrade.`,
+    `Only ${limitText(basic)} orders per 30 days stay open; extra orders are locked until you upgrade`,
+  "branding-removal": () => "The Ordexe badge shows on your storefront again",
+  "csv-export": () => "CSV export turns off",
+  "csv-import": () => "CSV import turns off",
   "product-images": (basic) =>
-    `At most ${limitText(basic)} ${basic.limit === 1 ? "image" : "images"} per product: the images over that stay, but no new ones can be added.`,
-  "variant-images": () => "Variant images turn off: the ones you have stay, but no new ones can be added.",
+    `At most ${limitText(basic)} ${basic.limit === 1 ? "image" : "images"} per product; the extras you have stay, but no new ones`,
+  "variant-images": () => "Variant images turn off; the ones you have stay",
+};
+
+/** Where a feature's loss goes in the list; features without words of their own go last. */
+const lossRank = (key: string) => {
+  const place = Object.keys(LOSSES).indexOf(key);
+  return place === -1 ? Object.keys(LOSSES).length : place;
 };
 
 const limitText = (config: SubscriptionFeatureConfig) =>
@@ -173,36 +233,47 @@ function listNames(names: string[]): string {
 }
 
 /**
- * What moving to Basic `when` ("right away", "then") takes away: a lead,
- * then each loss: the owner's other stores, the team members over Basic's
- * seats, and every feature Basic lacks or limits more than the plan `now`.
+ * One thing moving to Basic takes away, by the feature it is: the owner's
+ * other stores are Multiple stores, the members over Basic's seats Staff
+ * accounts.
+ */
+export interface DowngradeLoss {
+  key: string;
+  text: string;
+}
+
+/**
+ * What moving to Basic takes away, one line each: the owner's other stores,
+ * the team members over Basic's seats, and every feature Basic lacks or
+ * limits more than the plan `now`.
  */
 export function describeDowngrade(
   now: PlanFeatures | undefined,
   basic: PlanFeatures | undefined,
   pauses: PlanPauses | null,
-  when: string,
   features: SubscriptionFeature[],
-): { lead: string; losses: string[] } {
-  const losses: string[] = [];
+): DowngradeLoss[] {
+  const losses: DowngradeLoss[] = [];
 
   if (pauses && pauses.stores > 0) {
-    const stores = pauses.stores === 1 ? "1 other store" : `${pauses.stores} other stores`;
-    losses.push(`${stores} will be paused on ${moment(pauses.storesOn).format("D MMM YYYY")}.`);
+    const stores = pauses.stores === 1 ? "1 other store pauses" : `${pauses.stores} other stores pause`;
+    losses.push({ key: "multiple-stores", text: `${stores} on ${moment(pauses.storesOn).format("D MMM")}` });
   }
   if (pauses && pauses.members.length > 0) {
-    losses.push(`${listNames(pauses.members)} will lose access to the store.`);
+    const verb = pauses.members.length === 1 ? "loses" : "lose";
+    losses.push({ key: "max-staff-accounts", text: `${listNames(pauses.members)} ${verb} access to this store` });
   }
+  const lost: DowngradeLoss[] = [];
   for (const feature of features) {
     // Stores and seats are above, by name.
     if (feature.key === "multiple-stores" || feature.key === "max-staff-accounts") continue;
     const current = now?.[feature.key];
     const then = basic?.[feature.key];
     if (!current || !then || !isLost(current, then)) continue;
-    losses.push(LOSSES[feature.key]?.(then) ?? `${feature.name} isn't in Basic.`);
+    lost.push({ key: feature.key, text: LOSSES[feature.key]?.(then) ?? `${feature.name} isn't in Basic` });
   }
 
-  return { lead: `Anything beyond the Basic plan will be paused ${when}.`, losses };
+  return [...losses, ...lost.sort((a, b) => lossRank(a.key) - lossRank(b.key))];
 }
 
 /** A billing period's length: fixed days, not calendar months or years. */

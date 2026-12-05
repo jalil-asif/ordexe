@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   ExternalLink,
   Loader2,
-  Lock,
   RefreshCw,
   Trash2,
   TriangleAlert,
@@ -18,15 +17,14 @@ import { Badge } from "@ordexe/ui/components/badge";
 import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent } from "@ordexe/ui/components/card";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
+import { UpgradeBanner } from "@/components/features/billing/UpgradeBanner";
 import { useFeatureEnabled } from "@/hooks/use-billing";
 import {
   useRemoveStoreDomain,
   useStoreDomain,
   useVerifyStoreDomain,
 } from "@/hooks/use-domains";
-import { usePlanLimitHandler, useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
-import { usePlans } from "@/hooks/use-plans";
-import { cheapestPlanWith } from "@/lib/subscription";
+import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
 import {
   DOMAIN_STATUS,
   DOMAIN_STATUS_COLORS,
@@ -79,36 +77,10 @@ export function CustomDomainCard({ storePublicId }: { storePublicId: string }) {
         ) : featureEnabled ? (
           <AddDomainForm storePublicId={storePublicId} />
         ) : (
-          <UpgradePrompt storePublicId={storePublicId} />
+          <UpgradeBanner storePublicId={storePublicId} feature="custom-domain" />
         )}
       </CardContent>
     </Card>
-  );
-}
-
-function UpgradePrompt({ storePublicId }: { storePublicId: string }) {
-  const showUpgrade = useUpgradePrompt(storePublicId);
-  const plan = cheapestPlanWith(usePlans() ?? [], "custom-domain");
-  return (
-    <div className="flex flex-col gap-3 rounded-xl border border-dashed border-border p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-start gap-3">
-        <Lock className="size-4 mt-0.5 text-muted-foreground shrink-0" />
-        <p className="text-sm text-muted-foreground">
-          {plan ? `Custom domains are on the ${plan.name} plan.` : "Custom domains are on paid plans."}
-        </p>
-      </div>
-      <Button
-        size="sm"
-        variant="outline"
-        className="shrink-0"
-        onClick={() =>
-          showUpgrade("Not on your plan", "Custom domain isn't included in your current plan.")
-        }
-      >
-        <Lock className="size-3.5" />
-        Connect a domain
-      </Button>
-    </div>
   );
 }
 

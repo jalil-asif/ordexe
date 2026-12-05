@@ -14,7 +14,6 @@ import { toastMutationError } from "@/lib/mutation-errors";
 import { daysLeft, RENEWAL_DAYS } from "@/lib/subscription";
 import type { PlanChoicePayload } from "@/services/billing.service";
 import { SUBSCRIPTION_STATUS_COLORS, type StoreBilling } from "@/types/billing";
-import { CancelPlanDialog } from "./CancelPlanDialog";
 import { PlanChangeDialog } from "./PlanChangeDialog";
 
 interface CurrentPlanCardProps {
@@ -22,13 +21,14 @@ interface CurrentPlanCardProps {
   billing: StoreBilling;
   /** Plan changes wait while the store is scheduled for deletion. */
   locked: boolean;
+  /** Opens the dialog that cancels the plan. */
+  onCancel: () => void;
 }
 
 const date = (value: string) => moment(value).format("D MMM YYYY");
 
-export function CurrentPlanCard({ storePublicId, billing, locked }: CurrentPlanCardProps) {
+export function CurrentPlanCard({ storePublicId, billing, locked, onCancel }: CurrentPlanCardProps) {
   const { subscription } = billing;
-  const [cancelling, setCancelling] = useState(false);
   const [renewal, setRenewal] = useState<PlanChoicePayload | null>(null);
   const keep = useKeepPlan(storePublicId);
   const { isOwner } = useStoreAccess(storePublicId);
@@ -78,7 +78,7 @@ export function CurrentPlanCard({ storePublicId, billing, locked }: CurrentPlanC
           </div>
           {canCancel && (
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => setCancelling(true)}>
+              <Button variant="outline" size="sm" onClick={onCancel}>
                 Cancel plan
               </Button>
               {canRenew && (
@@ -131,12 +131,6 @@ export function CurrentPlanCard({ storePublicId, billing, locked }: CurrentPlanC
 
       </CardContent>
 
-      <CancelPlanDialog
-        storePublicId={storePublicId}
-        planName={subscription.planName}
-        open={cancelling}
-        onClose={() => setCancelling(false)}
-      />
       <PlanChangeDialog
         storePublicId={storePublicId}
         choice={renewal}

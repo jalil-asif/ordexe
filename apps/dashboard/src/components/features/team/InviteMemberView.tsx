@@ -63,12 +63,9 @@ export function InviteMemberView({ storePublicId }: InviteMemberViewProps) {
   // Opened by URL with every seat taken: back to the team, with the reason.
   useEffect(() => {
     if (!seats.full || sending) return;
-    showUpgrade(
-      "Plan limit reached",
-      `Staff accounts: your plan allows ${seats.limit}. Upgrade your plan to add more.`,
-    );
+    showUpgrade({ feature: "max-staff-accounts", usage: seats.usage });
     router.replace(`/admin/stores/${storePublicId}/settings/team`);
-  }, [seats.full, seats.limit, sending, showUpgrade, router, storePublicId]);
+  }, [seats.full, seats.usage, sending, showUpgrade, router, storePublicId]);
   // Only the owner can invite admins; the API enforces the same rule.
   const roleOptions = membership?.isOwner
     ? ROLE_OPTIONS

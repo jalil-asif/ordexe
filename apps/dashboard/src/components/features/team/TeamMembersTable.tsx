@@ -132,10 +132,12 @@ export function TeamMembersTable({
   };
 
   const handleUpgrade = (member: TeamMember) => {
-    showUpgrade(
-      "Member paused",
-      `${memberLabel(member)} is paused because your plan has no free seat. Upgrade your plan to give them access again.`,
-    );
+    showUpgrade({
+      feature: "max-staff-accounts",
+      title: "Member paused",
+      message: `${memberLabel(member)} is paused because your plan has no free seat. Upgrade your plan to give them access again.`,
+      usage: seats.usage,
+    });
   };
 
   const renderActions = (member: TeamMember) => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useCustomerFilterStore } from "@/store/use-customer-filter-store";
 import { Search, TagIcon } from "lucide-react";
 import { Input } from "@ordexe/ui/components/input";
@@ -9,6 +10,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@ordexe/ui/components/popover";
+import { UpgradeBanner } from "@/components/features/billing/UpgradeBanner";
 import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
 import { TagFilterList } from "@/components/features/tags/TagFilterList";
 import { TAG_TYPE } from "@ordexe/shared/types/tag";
@@ -26,6 +28,8 @@ export function CustomersToolbar({
 }: CustomersToolbarProps) {
   const { searchQuery, setSearchQuery, tags, setTags } =
     useCustomerFilterStore();
+  // A click on a locked Export shows the banner here, not a dialog.
+  const [exportLocked, setExportLocked] = useState(false);
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -46,9 +50,16 @@ export function CustomersToolbar({
         <div className="ml-auto flex items-center gap-2">
           <CsvActionButton storePublicId={storePublicId} action="history" />
           <CsvActionButton storePublicId={storePublicId} action="import" onClick={onImportClick} />
-          <CsvActionButton storePublicId={storePublicId} action="export" onClick={onExportClick} />
+          <CsvActionButton
+            storePublicId={storePublicId}
+            action="export"
+            onClick={onExportClick}
+            onLocked={() => setExportLocked(true)}
+          />
         </div>
       </div>
+
+      {exportLocked && <UpgradeBanner storePublicId={storePublicId} feature="csv-export" />}
 
       <div className="flex items-center gap-2">
         <Popover>

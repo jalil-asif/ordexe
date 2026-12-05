@@ -22,10 +22,12 @@ interface CancelPlanDialogProps {
   planName: string;
   open: boolean;
   onClose: () => void;
+  /** Given when the plan can also be left now, with credit for the unused months. */
+  onMoveNow?: () => void;
 }
 
 /** Stops renewals: the plan runs to the end of what was paid, then Basic. */
-export function CancelPlanDialog({ storePublicId, planName, open, onClose }: CancelPlanDialogProps) {
+export function CancelPlanDialog({ storePublicId, planName, open, onClose, onMoveNow }: CancelPlanDialogProps) {
   const preview = useCancellation(storePublicId, open);
   const cancel = useCancelPlan(storePublicId);
   // Asked again on every open: until then the last answer may be out of date.
@@ -46,34 +48,46 @@ export function CancelPlanDialog({ storePublicId, planName, open, onClose }: Can
         <DialogHeader>
           <DialogTitle>Cancel {planName}?</DialogTitle>
           <DialogDescription>
-            It won&apos;t renew, and your store moves to the free Basic plan when it ends.
+            It won&apos;t renew, and your store moves to the free plan when it ends.
           </DialogDescription>
         </DialogHeader>
 
-        {preview.isFetching && <Skeleton className="h-20 rounded-xl" />}
+        {preview.isFetching && (
+          <div className="space-y-4">
+            <Skeleton className="h-16 rounded-2xl" />
+            <Skeleton className="h-24 rounded-2xl" />
+          </div>
+        )}
         {preview.isError && (
           <Alert variant="destructive">
             <AlertDescription>{preview.error.message}</AlertDescription>
           </Alert>
         )}
         {ready && (
-          <div className="space-y-2 text-sm">
-            <p>
-              You keep {planName} until{" "}
-              <strong>{moment(ready.endsAt).format("D MMM YYYY, h:mm A")}</strong>,
-              the end of what you paid for. Nothing is credited back.
-            </p>
-            <DowngradeChanges
-              storePublicId={storePublicId}
-              pauses={ready.pauses}
-              when="then"
-              className="text-destructive"
-            />
-            <p className="text-muted-foreground">
-              Until then you can undo this with &quot;Keep my plan&quot;. To
-              switch to Basic now and get your unused months back as wallet
-              credit, choose Basic under Change plan instead.
-            </p>
+          <div className="space-y-5">
+            <div className="rounded-2xl bg-muted/50 p-4 text-sm">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <p className="font-medium text-foreground">{planName} runs until</p>
+                <p className="font-semibold tabular-nums text-foreground">
+                  {moment(ready.endsAt).format("D MMM YYYY, h:mm A")}
+                </p>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                The end of what you paid for. Nothing is credited back, and you can undo this until then with
+                &quot;Keep my plan&quot;.
+              </p>
+            </div>
+
+            <DowngradeChanges storePublicId={storePublicId} pauses={ready.pauses} />
+
+            {onMoveNow && (
+              <p className="text-sm text-muted-foreground">
+                Want the unused time back as credit now?{" "}
+                <Button variant="link" className="h-auto p-0 text-sm" onClick={onMoveNow} disabled={cancel.isPending}>
+                  Move to Basic now
+                </Button>
+              </p>
+            )}
           </div>
         )}
 
@@ -81,11 +95,7 @@ export function CancelPlanDialog({ storePublicId, planName, open, onClose }: Can
           <Button variant="outline" onClick={onClose} disabled={cancel.isPending}>
             Keep {planName}
           </Button>
-          <Button
-            variant="destructive"
-            onClick={confirm}
-            disabled={!ready || cancel.isPending}
-          >
+          <Button variant="secondary" onClick={confirm} disabled={!ready || cancel.isPending}>
             {cancel.isPending ? "Cancelling..." : "Cancel plan"}
           </Button>
         </DialogFooter>

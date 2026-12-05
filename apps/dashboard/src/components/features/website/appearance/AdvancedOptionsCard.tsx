@@ -7,7 +7,7 @@ import { Switch } from "@ordexe/ui/components/switch";
 import type { StoreAppearance } from "@ordexe/shared/types/storefront";
 import { DesignCard } from "../shared/DesignCard";
 import { useDesignStorePublicId } from "../store-design-context";
-import { PlanLockedButton } from "@/components/features/billing/PlanLockedButton";
+import { UpgradeBanner } from "@/components/features/billing/UpgradeBanner";
 import { useFeatureEnabled } from "@/hooks/use-billing";
 
 export function AdvancedOptionsCard() {
@@ -45,7 +45,7 @@ export function AdvancedOptionsCard() {
         />
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-t border-border/60 pt-4 mt-3">
+      <div className="space-y-3 border-t border-border/60 pt-4 mt-3">
         <div>
           <p className="text-sm font-semibold text-foreground">Ordexe badge</p>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -55,13 +55,7 @@ export function AdvancedOptionsCard() {
           </p>
         </div>
         {badgeRemoved === false && (
-          <PlanLockedButton
-            storePublicId={storePublicId}
-            message="Removing the Ordexe badge isn't included in your current plan."
-            className="shrink-0"
-          >
-            <span>Hide badge</span>
-          </PlanLockedButton>
+          <UpgradeBanner storePublicId={storePublicId} feature="branding-removal" />
         )}
       </div>
     </DesignCard>

@@ -60,16 +60,18 @@ export function useStoreCreation() {
   const locked =
     owned.length > 0 &&
     !owned.some((store) => store.plan && planAllows(store.plan.features, "multiple-stores"));
-  const showUpgrade = useUpgradePrompt(owned[0]?.publicId);
+  const storePublicId = owned[0]?.publicId;
+  const showUpgrade = useUpgradePrompt(storePublicId);
 
   const start = useCallback(() => {
     if (locked) {
-      showUpgrade("Plan limit reached", "Stores: your plan allows 1. Upgrade your plan to add more.");
+      showUpgrade({ feature: "multiple-stores" });
       return;
     }
     router.push("/onboarding");
   }, [locked, showUpgrade, router]);
-  return { locked, start };
+  // `storePublicId`: the store whose plan decides, for the banner that says so.
+  return { locked, start, storePublicId };
 }
 
 /**
