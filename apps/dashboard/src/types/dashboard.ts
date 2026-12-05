@@ -10,8 +10,9 @@ export interface DashboardPeriod {
   newCustomers: number;
 }
 
-/** GET /stores/:storeId/dashboard. Sales figures leave out cancelled,
- * refunded and draft orders; days are the store's local days. */
+/** GET /stores/:storeId/dashboard. Sales figures leave out cancelled orders;
+ * only `planOrders.used` counts the plan's locked ones; days are the store's
+ * local days. */
 export interface DashboardData {
   days: number;
   timezone: string;
