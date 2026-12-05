@@ -221,7 +221,8 @@ export function useKeepPlan(storePublicId: string) {
   const refresh = useRefreshBilling();
   return useMutation({
     mutationFn: () => keepPlan(storePublicId),
-    onSuccess: () => refresh(),
+    // Also when refused ("not set to end"): the plan on screen was out of date.
+    onSettled: () => refresh(),
   });
 }
 

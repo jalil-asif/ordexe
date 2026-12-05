@@ -12,6 +12,8 @@ export interface UpgradeReason {
   message?: string;
   /** A counted limit that is used up. */
   usage?: { used: number; limit: number };
+  /** The store's own plan is ending: any paid plan may be chosen, the cheaper ones too. */
+  anyPlan?: boolean;
 }
 
 interface UpgradeRequest extends UpgradeReason {

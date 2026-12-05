@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
 import { useParams } from "next/navigation";
 import moment from "moment";
 import { toast } from "sonner";
 import { CalendarClock, CirclePause, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
-import { useOrderLimit, useStoreEntitlements } from "@/hooks/use-billing";
+import { useKeepPlan, useOrderLimit, useStoreBilling, useStoreEntitlements } from "@/hooks/use-billing";
 import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 import { useStoreAccess } from "@/hooks/use-store-access";
 import { useAuth } from "@/hooks/use-auth";
@@ -18,7 +18,10 @@ import {
   RENEWAL_DAYS,
   URGENT_DAYS,
 } from "@/lib/subscription";
+import type { PlanChoicePayload } from "@/services/billing.service";
+import type { StoreEntitlements } from "@/types/billing";
 import { Banner } from "./Banner";
+import { PlanChangeDialog } from "./PlanChangeDialog";
 import type { UserStore } from "@/types/user";
 
 /**
@@ -29,14 +32,18 @@ export function StoreBanners() {
   const { storeId } = useParams<{ storeId: string }>();
   const { store } = useStore(storeId);
   const { user } = useAuth();
+  // The plan being paid for again from the renewal banner. It lives here, not
+  // in the banner, which goes away as soon as the payment counts.
+  const [renewal, setRenewal] = useState<PlanChoicePayload | null>(null);
   const userStore = user?.stores.find((s) => s.publicId === storeId);
   if (!store) return null;
   if (store.deleteAt) return <DeletionBanner storePublicId={storeId} deleteAt={store.deleteAt} />;
   if (userStore?.pausedAt || userStore?.pausesOn) return <PauseBanner store={userStore} />;
   return (
     <>
-      <RenewalBanner storePublicId={storeId} />
+      <RenewalBanner storePublicId={storeId} onRenew={setRenewal} />
       <OrderLimitBanner storePublicId={storeId} />
+      {renewal && <PlanChangeDialog storePublicId={storeId} choice={renewal} onClose={() => setRenewal(null)} />}
     </>
   );
 }
@@ -84,6 +91,7 @@ function OrderLimitBanner({ storePublicId }: { storePublicId: string }) {
 
 function PauseBanner({ store }: { store: UserStore }) {
   const makeLive = useMakeStoreLive(store.publicId);
+  const showUpgrade = useUpgradePrompt(store.publicId);
   const isPaused = Boolean(store.pausedAt);
 
   const title = isPaused
@@ -108,8 +116,17 @@ function PauseBanner({ store }: { store: UserStore }) {
       actions={
         store.isOwner && (
           <>
-            <Button size="sm" asChild>
-              <Link href={`/admin/stores/${store.publicId}/settings/billing`}>Upgrade</Link>
+            <Button
+              size="sm"
+              onClick={() =>
+                showUpgrade({
+                  feature: "multiple-stores",
+                  title: "Keep this store live",
+                  message: "Your plan allows one store. A plan with multiple stores keeps all your stores live.",
+                })
+              }
+            >
+              Upgrade
             </Button>
             <Button
               size="sm"
@@ -160,7 +177,14 @@ function DeletionBanner({ storePublicId, deleteAt }: { storePublicId: string; de
   );
 }
 
-function RenewalBanner({ storePublicId }: { storePublicId: string }) {
+function RenewalBanner({
+  storePublicId,
+  onRenew,
+}: {
+  storePublicId: string;
+  /** Opens the dialog that pays for the plan again. */
+  onRenew: (choice: PlanChoicePayload) => void;
+}) {
   const { data } = useStoreEntitlements(storePublicId);
   const { isOwner } = useStoreAccess(storePublicId);
   const plan = data?.plan;
@@ -183,15 +207,91 @@ function RenewalBanner({ storePublicId }: { storePublicId: string }) {
       title={`${plan.name} plan ends ${when} (${endsAt.format("D MMM")})`}
       actions={
         isOwner && (
-          <Button size="sm" asChild>
-            <Link href={`/admin/stores/${storePublicId}/settings/billing`}>
-              {plan.renewalDue ? "Renew" : "View plans"}
-            </Link>
-          </Button>
+          <RenewalActions
+            storePublicId={storePublicId}
+            plan={plan}
+            endsOn={endsAt.format("D MMM")}
+            onRenew={onRenew}
+          />
         )
       }
     >
       {message}
     </Banner>
+  );
+}
+
+/**
+ * What the owner can do about a plan that is ending without leaving the page:
+ * pay for it again, keep a cancelled one, or choose another plan.
+ */
+function RenewalActions({
+  storePublicId,
+  plan,
+  endsOn,
+  onRenew,
+}: {
+  storePublicId: string;
+  plan: StoreEntitlements["plan"];
+  endsOn: string;
+  onRenew: (choice: PlanChoicePayload) => void;
+}) {
+  // Only a renewal needs the plan and cycle to pay for again.
+  const { data: billing, isPending, refetch } = useStoreBilling(plan.renewalDue ? storePublicId : undefined);
+  const keep = useKeepPlan(storePublicId);
+  const showUpgrade = useUpgradePrompt(storePublicId);
+
+  // This plan is ending anyway, so every plan may be chosen, cheaper ones too.
+  const choosePlan = () =>
+    showUpgrade({
+      title: "Choose your next plan",
+      message: `${plan.name} ends on ${endsOn}, then the store moves to Basic. Pick a plan to keep it going.`,
+      anyPlan: true,
+    });
+
+  const renew = async () => {
+    // The first request may have failed: ask again before giving up.
+    const current = billing ?? (await refetch()).data;
+    if (!current) {
+      toast.error("Couldn't load your plan. Please try again.");
+      return;
+    }
+    const { planKey, billingCycle } = current.subscription;
+    onRenew({ planKey, billingCycle });
+  };
+
+  if (plan.renewalDue) {
+    return (
+      <Button size="sm" disabled={isPending} onClick={renew}>
+        Renew
+      </Button>
+    );
+  }
+  if (plan.offSale) {
+    return (
+      <Button size="sm" onClick={choosePlan}>
+        Choose a plan
+      </Button>
+    );
+  }
+  // Cancelled: the plan can be kept for free, or another one bought.
+  return (
+    <>
+      <Button
+        size="sm"
+        disabled={keep.isPending}
+        onClick={() =>
+          keep.mutate(undefined, {
+            onSuccess: () => toast.success(`You're keeping ${plan.name}`),
+            onError: toastMutationError,
+          })
+        }
+      >
+        Keep my plan
+      </Button>
+      <Button size="sm" variant="outline" onClick={choosePlan}>
+        See plans
+      </Button>
+    </>
   );
 }
