@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 import moment from "moment";
 import {
   CheckCircle2,
@@ -24,7 +23,7 @@ import {
   useStoreDomain,
   useVerifyStoreDomain,
 } from "@/hooks/use-domains";
-import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
+import { usePlanLimitHandler, useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 import {
   DOMAIN_STATUS,
   DOMAIN_STATUS_COLORS,
@@ -95,6 +94,7 @@ function ConnectedDomain({
 }) {
   const remove = useRemoveStoreDomain(storePublicId);
   const handlePlanLimit = usePlanLimitHandler(storePublicId);
+  const showUpgrade = useUpgradePrompt(storePublicId);
   const isBusy = verify.isPending || remove.isPending;
 
   const handleVerify = () =>
@@ -172,12 +172,13 @@ function ConnectedDomain({
           <AlertDescription>
             {domain.lastError ?? "Your plan no longer includes custom domains."}{" "}
             It turns back on when the store is on a plan with custom domains.{" "}
-            <Link
-              href={`/admin/stores/${storePublicId}/settings/billing`}
-              className="underline"
+            <Button
+              variant="link"
+              className="h-auto p-0 text-sm underline"
+              onClick={() => showUpgrade({ feature: "custom-domain" })}
             >
-              See plan
-            </Link>
+              See plans
+            </Button>
           </AlertDescription>
         </Alert>
       ) : (

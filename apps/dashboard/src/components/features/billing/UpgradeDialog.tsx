@@ -95,7 +95,7 @@ export function UpgradeDialog() {
           {catalog ? (
             <PlanPicker
               catalog={catalog}
-              currentName={plan?.name}
+              currentName={request?.anyPlan ? undefined : plan?.name}
               recommendedKey={target?.key}
               feature={key}
               defaultCycle={defaultCycle}
