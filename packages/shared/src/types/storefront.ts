@@ -198,8 +198,6 @@ export interface StoreAppearance {
   showCategories?: boolean;
   /** False when the store's plan removes the "Powered by Ordexe" line. */
   showPoweredBy?: boolean;
-  /** False once the plan's orders for the month are used up. */
-  acceptingOrders?: boolean;
   meta?: Partial<StoreMeta>; // Add settings to type (using any or partial StoreMeta since it's injected)
 }
 

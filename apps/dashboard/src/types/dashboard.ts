@@ -49,5 +49,6 @@ export interface DashboardData {
     }[];
   };
   /** Orders in the plan's current 30-day period, and when it renews. */
-  planOrders: { used: number; limit: number | null; resetsAt: string | null };
+  /** `locked`: orders past the limit, in `used` but in no other figure. */
+  planOrders: { used: number; limit: number | null; resetsAt: string | null; locked: number };
 }

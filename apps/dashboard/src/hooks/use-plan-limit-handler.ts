@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useUpgradeDialogStore } from "@/store/use-upgrade-dialog-store";
 import { ApiError } from "@ordexe/shared/lib/https";
-import { FEATURE_NOT_AVAILABLE, PLAN_LIMIT_REACHED } from "@ordexe/shared/lib/api-errors";
+import { FEATURE_NOT_AVAILABLE, ORDER_LOCKED, PLAN_LIMIT_REACHED } from "@ordexe/shared/lib/api-errors";
 
 /**
  * Opens the upgrade dialog with `title` and `message`.
@@ -24,7 +24,7 @@ export function useUpgradePrompt(storePublicId?: string) {
 
 /**
  * Returns a handler for mutation errors. When the API reports
- * PLAN_LIMIT_REACHED or FEATURE_NOT_AVAILABLE it opens the upgrade dialog
+ * PLAN_LIMIT_REACHED, FEATURE_NOT_AVAILABLE or ORDER_LOCKED it opens the upgrade dialog
  * with the API's message and returns true; otherwise it returns false so the
  * caller falls through to its usual error toast.
  */
@@ -40,6 +40,10 @@ export function usePlanLimitHandler(storePublicId?: string) {
       }
       if (error.code === FEATURE_NOT_AVAILABLE) {
         showUpgrade("Not on your plan", error.message);
+        return true;
+      }
+      if (error.code === ORDER_LOCKED) {
+        showUpgrade("This order is locked", error.message);
         return true;
       }
       return false;

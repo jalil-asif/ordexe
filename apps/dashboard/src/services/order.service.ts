@@ -1,5 +1,11 @@
 import { api } from "@ordexe/shared/lib/https";
-import type { Order, OrdersQuery, OrderStatus, AdminOrderPayload } from "@ordexe/shared/types/order";
+import type {
+  ListedOrder,
+  Order,
+  OrdersQuery,
+  OrderStatus,
+  AdminOrderPayload,
+} from "@ordexe/shared/types/order";
 import type { Paginated } from "@ordexe/shared/types/pagination";
 
 export const getOrders = async (storePublicId: string, query: OrdersQuery) => {
@@ -10,11 +16,11 @@ export const getOrders = async (storePublicId: string, query: OrdersQuery) => {
   if (query.page) params.set("page", String(query.page));
   if (query.limit) params.set("limit", String(query.limit));
 
-  return api.get<Paginated<Order>>(`/stores/${storePublicId}/orders?${params.toString()}`);
+  return api.get<Paginated<ListedOrder>>(`/stores/${storePublicId}/orders?${params.toString()}`);
 };
 
 export const getOrderById = async (storePublicId: string, orderPublicId: string) => {
-  return api.get<Order>(`/stores/${storePublicId}/orders/${orderPublicId}`);
+  return api.get<ListedOrder>(`/stores/${storePublicId}/orders/${orderPublicId}`);
 };
 
 export const updateAdminOrder = async (storePublicId: string, orderPublicId: string, data: AdminOrderPayload) => {
