@@ -10,11 +10,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## What this is
 
-The web side of Ordexe, a multi-tenant e-commerce SaaS (stores, products, orders, customers, plans and billing). Two Next.js 16 apps in one pnpm + Turborepo workspace; the API is in `../ordexe-api` (NestJS, `:4000`, prefix `/api`) and is released together with the web build.
+The web side of Ordexe, a multi-tenant e-commerce SaaS (stores, products, orders, customers, plans and billing). Two Next.js 16 apps in one pnpm + Turborepo workspace; the API is in `../ordexe-api` (NestJS, `:4000` here, the code's default is 5000; prefix `/api`) and is released together with the web build.
 
 - `apps/dashboard` (`:3000`, `ordexe.app`): marketing and legal pages, Google sign-in, and the merchant dashboard at `/admin/stores/:storeId/...` (`storeId` is the store's publicId).
 - `apps/storefront` (`:3001`, `<slug>.ordexe.app` and merchants' own domains): every store's public shop. `src/proxy.ts` rewrites a store host to `/<slug>/...`; in local dev it is `localhost:3001/<slug>`.
-- `packages/shared` (`@ordexe/shared`): types, the API client, the public storefront API and hooks, host and URL rules, phone, money and WhatsApp helpers. Has the Vitest tests.
+- `packages/shared` (`@ordexe/shared`): types, the API client, the public storefront API and hooks, host and URL rules, phone, money and WhatsApp helpers. Has most of the Vitest tests (the dashboard's plan helpers, `src/lib/subscription.test.ts`, are the other).
 - `packages/ui` (`@ordexe/ui`): shadcn/Radix primitives, theme CSS, `PhoneInput`.
 - `packages/commerce` (`@ordexe/commerce`): the checkout form and invoice pieces both apps use.
 
@@ -32,9 +32,9 @@ Env lives in `apps/<app>/.env.local` (see `.env.example`); never print or commit
 
 ## Conventions
 
-- **The API is the source of truth.** Never mirror what it decides: plans, limits, prices and features come from the API (`usePlans()`, `useStoreEntitlements`, the user's `stores[].plan`), not from hard-coded values. The API enforces everything; the UI only shows it early.
-- **Plan features in the dashboard:** show the control, locked, instead of hiding it. `PlanLockedButton` opens the upgrade dialog; `FeatureGuard` guards pages opened by URL; `usePlanLimitHandler` turns the API's `PLAN_LIMIT_REACHED` / `FEATURE_NOT_AVAILABLE` errors into that dialog. A downgrade warning lists everything lost (`DowngradeChanges`).
-- **Order cap:** at the cap the dashboard locks "Create order" and shows a banner; the storefront shows "Orders are paused" with the bag saved, and reports the bag as a missed order (`useRecordMissedOrder`). Never offer a way around the cap, and never tell shoppers about plans.
+- **The API is the source of truth.** Never mirror what it decides: plans, limits, prices and features come from the API (`usePlans()`, `useStoreEntitlements`, the user's `stores[].plan`), not from hard-coded values. The API enforces everything; the UI only shows it early. The exceptions are words. Basic is the fixed fallback plan (the API's `DEFAULT_PLAN_KEY`, always on sale), so the billing screens say "Basic" and `DowngradeChanges` finds it by its key. The marketing and legal copy also names plans and numbers: the pricing page's description and the FAQ say 30 orders, the FAQ says Basic has one team member besides the owner and Pro five, `KeyFeatures` names Pro, the terms name Basic, and the refund page's examples use Pro at ৳499 a month and ৳4,990 a year. Edit those when a plan, price or limit changes.
+- **Plan features in the dashboard:** show the control, locked, instead of hiding it. `PlanLockedButton` opens the upgrade dialog; `FeatureGuard` guards pages opened by URL; `usePlanLimitHandler` turns the API's `PLAN_LIMIT_REACHED` / `FEATURE_NOT_AVAILABLE` / `ORDER_LOCKED` errors into that dialog. A downgrade warning lists everything lost (`DowngradeChanges`).
+- **Order lock:** past a plan's monthly order limit the API still takes the order but locks it (`locked: true`, with no `publicId`; only its number, time, total and status). The dashboard shows it as a greyed row with "Upgrade to see this order" (a click opens the upgrade dialog), its page as a locked box (`LockedOrderCard`), and a banner, the attention card and the usage meter with the count (`useOrderLimit`); the create-order form warns once the limit is used. Checkout never pauses: the storefront never says "paused" or reports anything, a locked order's shopper gets no WhatsApp link to the store, and shoppers never hear about plans.
 - **Phones:** always `PhoneInput` (fixed `+880`, Bangladesh only for now); values are E.164 (`+8801712345678`). Validate with `@ordexe/shared/lib/phone`, never your own regex. One phone number is one customer.
 - **Money and numbers:** `formatMoney` / `formatNumber` from `@ordexe/shared/lib/format`; no `toLocaleString` or `Intl`.
 - **Server data** goes through a service in `src/services`, a hook in `src/hooks` (TanStack Query, with keys invalidated after writes), then components. Forms use React Hook Form with a zod schema in `src/schemas`; show an API field error on its field, not only in a toast.
