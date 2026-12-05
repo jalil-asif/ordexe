@@ -257,8 +257,8 @@ export interface StoreEntitlements {
   features: Partial<Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>>;
   /** Orders, product photos and seats used, against the plan's limits. */
   usage: Partial<Record<SubscriptionFeatureKey, FeatureUsage>>;
-  /** Shoppers' bags the storefront turned away this period, and their value; null on plans without a cap. */
-  missedOrders: { count: number; value: number } | null;
+  /** Orders past the plan's monthly limit: taken, but locked until the plan is upgraded. */
+  lockedOrders: number;
   plan: {
     name: string;
     isFree: boolean;

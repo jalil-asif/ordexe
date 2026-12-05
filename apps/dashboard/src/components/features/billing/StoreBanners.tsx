@@ -11,7 +11,7 @@ import { useStoreAccess } from "@/hooks/use-store-access";
 import { useAuth } from "@/hooks/use-auth";
 import { useMakeStoreLive, useStore, useStoreDeletionActions } from "@/hooks/use-stores";
 import { toastMutationError } from "@/lib/mutation-errors";
-import { formatMoney, formatNumber } from "@ordexe/shared/lib/format";
+import { formatNumber } from "@ordexe/shared/lib/format";
 import {
   daysLeft as daysUntil,
   RENEWAL_DAYS,
@@ -22,7 +22,7 @@ import type { UserStore } from "@/types/user";
 
 /**
  * Shown on every page of a store: deletion, pause or plan-ending notice, in
- * that order, then the order cap's while the store isn't paused.
+ * that order, then the order limit's while the store isn't paused.
  */
 export function StoreBanners() {
   const { storeId } = useParams<{ storeId: string }>();
@@ -35,34 +35,36 @@ export function StoreBanners() {
   return (
     <>
       <RenewalBanner storePublicId={storeId} />
-      <OrderLimitBanner storePublicId={storeId} currency={store.meta?.currency} />
+      <OrderLimitBanner storePublicId={storeId} />
     </>
   );
 }
 
-/** From 80% of the plan's monthly orders: at 100% the storefront stops taking them. */
-function OrderLimitBanner({ storePublicId, currency }: { storePublicId: string; currency?: string }) {
+/**
+ * From 80% of the plan's monthly orders, and whenever orders wait locked (the
+ * month before's too): how many.
+ */
+function OrderLimitBanner({ storePublicId }: { storePublicId: string }) {
   const { isOwner } = useStoreAccess(storePublicId);
   const orders = useOrderLimit(storePublicId);
-  if (!orders || orders.current < orders.limit * 0.8) return null;
+  if (!orders) return null;
 
-  const { full, missed } = orders;
+  const { locked } = orders;
+  if (locked === 0 && orders.current < orders.limit * 0.8) return null;
   const limit = formatNumber(orders.limit);
   const resets = moment(orders.resetsOn).format("D MMM");
-  const lost =
-    missed && missed.count > 0
-      ? `${formatNumber(missed.count)} shopper${missed.count === 1 ? "" : "s"} tried to order ${formatMoney(missed.value, currency)}`
-      : null;
-  const title = full
-    ? `New orders are paused${lost ? `: ${lost}` : ""}`
-    : `${formatNumber(orders.current)} of ${limit} orders used this month`;
-  const message = full
-    ? `Resets ${resets}.${isOwner ? "" : " Ask the store owner to upgrade."}`
-    : `New orders pause at ${limit}, until ${resets}.${isOwner ? "" : " Ask the store owner to upgrade."}`;
+  const title =
+    locked > 0
+      ? `${formatNumber(locked)} new ${locked === 1 ? "order is" : "orders are"} waiting. Upgrade to see ${locked === 1 ? "it" : "them"}.`
+      : `${formatNumber(orders.current)} of ${limit} orders used this month`;
+  const message =
+    locked > 0
+      ? `Your plan opens ${limit} orders a month. The rest are saved and open when you upgrade.${isOwner ? "" : " Ask the store owner to upgrade."}`
+      : `Orders after the ${limit}th are locked until you upgrade. It resets ${resets}.${isOwner ? "" : " Ask the store owner to upgrade."}`;
 
   return (
     <Banner
-      tone={full ? "danger" : "warning"}
+      tone={locked > 0 ? "danger" : "warning"}
       icon={<ShoppingBag />}
       title={title}
       actions={

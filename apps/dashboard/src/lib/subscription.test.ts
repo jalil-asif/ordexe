@@ -136,7 +136,8 @@ describe("describeDowngrade", () => {
 
   it("counts a limit Basic sets, or lowers, as a loss", () => {
     const basic = { "max-orders": { enabled: true, limit: 30 } };
-    const sentence = "The store takes at most 30 orders per 30 days, from the storefront or the dashboard.";
+    const sentence =
+      "Only 30 orders per 30 days open: the ones after that are still taken from shoppers, but locked until you upgrade.";
 
     expect(losses({ "max-orders": { enabled: true } }, basic, [orders])).toEqual([sentence]);
     expect(losses({ "max-orders": { enabled: true, limit: 100 } }, basic, [orders])).toEqual([sentence]);

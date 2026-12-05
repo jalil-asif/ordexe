@@ -34,12 +34,14 @@ import {
 import {
   ORDER_STATUS,
   ORDER_STATUS_COLORS,
+  ORDER_STATUS_LABELS,
   type OrderStatus,
   type OrderItem,
 } from "@ordexe/shared/types/order";
 import { MediaImage } from "@ordexe/ui/components/media-image";
 import { toast } from "sonner";
 import { whatsAppLink } from "@ordexe/shared/lib/whatsapp";
+import { LockedOrderCard } from "./LockedOrderCard";
 
 const ORDER_STATUSES: OrderStatus[] = Object.values(ORDER_STATUS);
 
@@ -71,6 +73,33 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
     return (
       <div className="p-12 text-center text-sm font-medium text-destructive">
         Failed to load order.
+      </div>
+    );
+  }
+
+  if (order.locked) {
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <Button
+            onClick={() => router.back()}
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Back to orders"
+          >
+            <ArrowLeft className="size-4" />
+          </Button>
+          <div>
+            <h1 className="text-lg font-semibold">
+              #{order.orderNumber.replace("ORD-", "")} : {money(order.total)}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {moment(order.createdAt).format("DD MMM YYYY HH:mm:ss")}
+            </p>
+          </div>
+        </div>
+        <LockedOrderCard storePublicId={storePublicId} />
       </div>
     );
   }
@@ -173,10 +202,9 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
                     <Button
                       variant={ORDER_STATUS_COLORS[order.status]}
                       size="sm"
-                      className="capitalize"
                       disabled={updateOrderStatus.isPending}
                     >
-                      {order.status.toLowerCase()}{" "}
+                      {ORDER_STATUS_LABELS[order.status]}{" "}
                       <ChevronDown className="w-4 h-4 ml-1" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -185,9 +213,8 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
                       <DropdownMenuItem
                         key={status}
                         onClick={() => updateOrderStatus.mutate(status)}
-                        className="capitalize"
                       >
-                        {status.toLowerCase().replace("_", " ")}
+                        {ORDER_STATUS_LABELS[status]}
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuContent>

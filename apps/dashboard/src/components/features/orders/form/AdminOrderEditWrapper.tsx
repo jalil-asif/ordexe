@@ -5,6 +5,7 @@ import { useOrder } from "@/hooks/use-orders";
 import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { AdminOrderForm } from "./AdminOrderForm";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
+import { LockedOrderCard } from "../LockedOrderCard";
 
 interface AdminOrderEditWrapperProps {
   storePublicId: string;
@@ -34,6 +35,8 @@ export function AdminOrderEditWrapper({ storePublicId, orderPublicId }: AdminOrd
       </div>
     );
   }
+
+  if (order.locked) return <LockedOrderCard storePublicId={storePublicId} />;
 
   return (
     <AdminOrderForm storePublicId={storePublicId} storeSlug={store.slug} initialOrder={order} />

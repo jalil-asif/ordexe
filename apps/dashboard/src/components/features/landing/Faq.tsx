@@ -38,7 +38,7 @@ const faqItems = [
   {
     question: "What happens when I reach 30 orders on Basic?",
     answer:
-      "Your store stops taking new orders until your 30-day period renews (counted from the day your plan started), or until you upgrade to Pro for unlimited orders.",
+      "Your shoppers can still order: nothing is turned away. But the orders after the 30th, in each 30-day period (counted from the day your plan started), are locked: you see that they are there and their total, and they open when you upgrade to Pro.",
   },
   {
     question: "Can my team help manage the store?",

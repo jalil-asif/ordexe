@@ -3,11 +3,9 @@
 import { useStore } from "@/hooks/use-stores";
 import { useCustomer } from "@/hooks/use-customers";
 import { AdminOrderForm } from "./AdminOrderForm";
-import Link from "next/link";
-import { Button } from "@ordexe/ui/components/button";
+import { Alert, AlertDescription, AlertTitle } from "@ordexe/ui/components/alert";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useOrderLimit } from "@/hooks/use-billing";
-import { ordersFullMessage } from "@/lib/subscription";
 
 interface AdminOrderCreationWrapperProps {
   storePublicId: string;
@@ -36,20 +34,6 @@ export function AdminOrderCreationWrapper({
     );
   }
 
-  // The banner above says so, with the way to upgrade.
-  if (orders?.full) {
-    return (
-      <div className="rounded-2xl border border-dashed border-border p-8 text-center space-y-3">
-        <p className="text-sm text-muted-foreground max-w-md mx-auto">
-          {ordersFullMessage(orders.limit, orders.resetsOn)}
-        </p>
-        <Button variant="outline" size="sm" asChild>
-          <Link href={`/admin/stores/${storePublicId}/orders`}>Back to orders</Link>
-        </Button>
-      </div>
-    );
-  }
-
   if (isError || !store) {
     return (
       <div className="p-6 text-destructive text-center font-medium mt-10">
@@ -59,19 +43,30 @@ export function AdminOrderCreationWrapper({
   }
 
   return (
-    <AdminOrderForm
-      storePublicId={storePublicId}
-      storeSlug={store.slug}
-      prefillCustomer={
-        customer
-          ? {
-              customerName: customer.name,
-              customerPhone: customer.phone ?? "",
-              customerEmail: customer.email ?? "",
-              customerAddress: customer.deliveryAddress ?? "",
-            }
-          : undefined
-      }
-    />
+    <div className="space-y-6">
+      {orders && orders.current >= orders.limit && (
+        <Alert variant="warning">
+          <AlertTitle>This order will be locked</AlertTitle>
+          <AlertDescription>
+            Your plan&apos;s {orders.limit} orders for this period are used. The order is saved, but
+            you can&apos;t open it until you upgrade.
+          </AlertDescription>
+        </Alert>
+      )}
+      <AdminOrderForm
+        storePublicId={storePublicId}
+        storeSlug={store.slug}
+        prefillCustomer={
+          customer
+            ? {
+                customerName: customer.name,
+                customerPhone: customer.phone ?? "",
+                customerEmail: customer.email ?? "",
+                customerAddress: customer.deliveryAddress ?? "",
+              }
+            : undefined
+        }
+      />
+    </div>
   );
 }

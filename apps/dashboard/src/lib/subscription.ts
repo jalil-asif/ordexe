@@ -141,11 +141,6 @@ export function groupFeaturesByCategory(features: SubscriptionFeature[]) {
 
 type PlanFeatures = Partial<Record<SubscriptionFeatureKey, SubscriptionFeatureConfig>>;
 
-/** Said when the plan's orders for the month are used up. */
-export function ordersFullMessage(limit: number, resetsOn?: string) {
-  return `Your plan's ${formatNumber(limit)} orders for this month are used, so new orders, from the storefront or the dashboard, are paused until ${moment(resetsOn).format("D MMM YYYY")}.`;
-}
-
 /** What losing a feature means for the store, said plainly; any other: "<name> isn't in Basic." */
 const LOSSES: Record<string, (basic: SubscriptionFeatureConfig) => string> = {
   "custom-domain": () => "Your custom domain is suspended; the store stays at its Ordexe address.",
@@ -153,7 +148,7 @@ const LOSSES: Record<string, (basic: SubscriptionFeatureConfig) => string> = {
   "csv-export": () => "CSV export turns off.",
   "branding-removal": () => "The Ordexe badge shows on your storefront again.",
   "max-orders": (basic) =>
-    `The store takes at most ${limitText(basic)} orders per 30 days, from the storefront or the dashboard.`,
+    `Only ${limitText(basic)} orders per 30 days open: the ones after that are still taken from shoppers, but locked until you upgrade.`,
   "product-images": (basic) =>
     `At most ${limitText(basic)} ${basic.limit === 1 ? "image" : "images"} per product: the images over that stay, but no new ones can be added.`,
   "variant-images": () => "Variant images turn off: the ones you have stay, but no new ones can be added.",
