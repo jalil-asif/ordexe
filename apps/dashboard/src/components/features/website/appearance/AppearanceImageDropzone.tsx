@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Label } from "@ordexe/ui/components/label";
 import { useImageUpload } from "@/hooks/use-media";
-import { useDesignStorePublicId } from "../store-design-context";
+import { useCanEditWebsite, useDesignStorePublicId } from "../store-design-context";
 
 interface AppearanceImageDropzoneProps {
   label: string;
@@ -33,6 +33,8 @@ export function AppearanceImageDropzone({
   className,
 }: AppearanceImageDropzoneProps) {
   const storePublicId = useDesignStorePublicId();
+  // Someone who only looks sees the image, with no way to drop, replace or remove one.
+  const canEdit = useCanEditWebsite();
   const { upload, uploadingFiles, isUploading } =
     useImageUpload(storePublicId, "appearance");
 
@@ -57,7 +59,7 @@ export function AppearanceImageDropzone({
       "image/gif": [".gif"],
     },
     multiple: false,
-    disabled: isUploading,
+    disabled: isUploading || !canEdit,
   });
 
   const handleRemove = (e: React.MouseEvent) => {
@@ -71,7 +73,7 @@ export function AppearanceImageDropzone({
     <div className={`${className ?? ""} space-y-2.5`}>
       <div className="flex items-center justify-between">
         <Label className="text-xs font-semibold text-foreground">{label}</Label>
-        {value && (
+        {value && canEdit && (
           <button
             type="button"
             onClick={handleRemove}
@@ -111,7 +113,7 @@ export function AppearanceImageDropzone({
       ) : value ? (
         <div
           {...getRootProps()}
-          className={`group relative overflow-hidden border border-border bg-muted/30 shadow-2xs cursor-pointer ${
+          className={`group relative overflow-hidden border border-border bg-muted/30 shadow-2xs ${canEdit ? "cursor-pointer" : ""} ${
             aspect === "banner"
               ? "w-full h-36 sm:h-44 rounded-xl"
               : "h-36 w-36 sm:h-40 sm:w-40 rounded-full"
@@ -119,12 +121,22 @@ export function AppearanceImageDropzone({
         >
           <input {...getInputProps()} />
           <img src={value} alt={label} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-            <span className="px-3.5 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold flex items-center gap-1.5 shadow-md hover:bg-primary/90 transition-colors">
-              <Upload className="size-3.5" />
-              <span>Upload image</span>
-            </span>
-          </div>
+          {canEdit && (
+            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <span className="px-3.5 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold flex items-center gap-1.5 shadow-md hover:bg-primary/90 transition-colors">
+                <Upload className="size-3.5" />
+                <span>Upload image</span>
+              </span>
+            </div>
+          )}
+        </div>
+      ) : !canEdit ? (
+        <div
+          className={`flex items-center justify-center border border-dashed border-border bg-muted/20 text-xs text-muted-foreground ${
+            aspect === "banner" ? "h-36 sm:h-40 rounded-xl" : "h-36 w-36 rounded-full"
+          }`}
+        >
+          No image
         </div>
       ) : (
         <div

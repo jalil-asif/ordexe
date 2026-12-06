@@ -9,7 +9,7 @@ import {
   useStoreMenus,
   useReorderStoreMenus,
 } from "@/hooks/use-website-design";
-import { useDesignStorePublicId } from "../store-design-context";
+import { useCanEditWebsite, useDesignStorePublicId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";
 import type { MoveDirection } from "../shared/ReorderButtons";
 import { MenuItemRow } from "./MenuItemRow";
@@ -17,6 +17,7 @@ import { AddMenuLinkForm } from "./AddMenuLinkForm";
 
 export function MenuManager() {
   const storePublicId = useDesignStorePublicId();
+  const canEdit = useCanEditWebsite();
   const [isAdding, setIsAdding] = useState(false);
 
   const { menus, isLoading } = useStoreMenus(storePublicId);
@@ -55,8 +56,9 @@ export function MenuManager() {
             </div>
           ) : menus.length === 0 ? (
             <div className="rounded-xl border border-dashed p-8 text-center text-muted-foreground text-sm">
-              No navigation links added yet. Click Add menu link below to
-              create custom header links (WhatsApp Support, FAQ, #about).
+              {canEdit
+                ? "No navigation links added yet. Click Add menu link below to create custom header links (WhatsApp Support, FAQ, #about)."
+                : "No navigation links added yet."}
             </div>
           ) : (
             <div className="divide-y divide-border">
@@ -74,21 +76,22 @@ export function MenuManager() {
             </div>
           )}
 
-          {!isAdding ? (
-            <div className="pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsAdding(true)}
-                className="w-full border-dashed gap-1.5 cursor-pointer"
-              >
-                <PlusIcon className="size-4" />
-                <span>Add menu link</span>
-              </Button>
-            </div>
-          ) : (
-            <AddMenuLinkForm onClose={() => setIsAdding(false)} />
-          )}
+          {canEdit &&
+            (!isAdding ? (
+              <div className="pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsAdding(true)}
+                  className="w-full border-dashed gap-1.5 cursor-pointer"
+                >
+                  <PlusIcon className="size-4" />
+                  <span>Add menu link</span>
+                </Button>
+              </div>
+            ) : (
+              <AddMenuLinkForm onClose={() => setIsAdding(false)} />
+            ))}
         </div>
       </DesignCard>
     </div>

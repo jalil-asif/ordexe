@@ -16,6 +16,7 @@ import type {
 } from "@ordexe/shared/types/storefront";
 import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
+import { EditOnly } from "../../shared/EditOnly";
 import { LayoutStyleToggle } from "../../shared/LayoutStyleToggle";
 import {
   ReorderButtons,
@@ -114,16 +115,18 @@ export const CategorySectionCard = memo(function CategorySectionCard({
             </Label>
           </div>
 
-          <Button
-            type="button"
-            variant="destructive"
-            size="icon"
-            onClick={() => deleteMutation.mutate(section.publicId)}
-            disabled={deleteMutation.isPending}
-            title="Delete section"
-          >
-            <Trash2Icon className="size-4" />
-          </Button>
+          <EditOnly>
+            <Button
+              type="button"
+              variant="destructive"
+              size="icon"
+              onClick={() => deleteMutation.mutate(section.publicId)}
+              disabled={deleteMutation.isPending}
+              title="Delete section"
+            >
+              <Trash2Icon className="size-4" />
+            </Button>
+          </EditOnly>
         </div>
       </div>
     </DesignCard>

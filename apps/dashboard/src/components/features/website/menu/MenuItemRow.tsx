@@ -16,6 +16,7 @@ import {
   ReorderButtons,
   type MoveDirection,
 } from "../shared/ReorderButtons";
+import { EditOnly } from "../shared/EditOnly";
 
 interface MenuItemRowProps {
   menu: StoreMenu;
@@ -90,19 +91,21 @@ export const MenuItemRow = memo(function MenuItemRow({
           onMove={(direction) => onMove(index, direction)}
         />
 
-        {!menu.isSystem && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-8 text-muted-foreground hover:text-destructive shrink-0 cursor-pointer ml-1"
-            disabled={deleteMutation.isPending}
-            onClick={() => deleteMutation.mutate(menu.publicId)}
-            title="Delete menu item"
-          >
-            <Trash2Icon className="size-4" />
-          </Button>
-        )}
+        <EditOnly>
+          {!menu.isSystem && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-8 text-muted-foreground hover:text-destructive shrink-0 cursor-pointer ml-1"
+              disabled={deleteMutation.isPending}
+              onClick={() => deleteMutation.mutate(menu.publicId)}
+              title="Delete menu item"
+            >
+              <Trash2Icon className="size-4" />
+            </Button>
+          )}
+        </EditOnly>
       </div>
     </div>
   );

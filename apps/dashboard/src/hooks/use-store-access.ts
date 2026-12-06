@@ -13,6 +13,8 @@ export interface StoreAccess {
   canViewCustomers: boolean;
   /** The team's members; the invitations are for owner and admins only. */
   canViewTeam: boolean;
+  /** Change the website (sections, menu, checkout fields, appearance); everyone else may only look. */
+  canEditWebsite: boolean;
 }
 
 /**
@@ -33,5 +35,6 @@ export function useStoreAccess(storePublicId: string | undefined): StoreAccess {
     canDelete: isAdmin,
     canViewCustomers: isAdmin || isStaff,
     canViewTeam: isAdmin || isStaff,
+    canEditWebsite: isAdmin,
   };
 }
