@@ -4,6 +4,8 @@ import React from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
+import { Can } from "@/components/guards/Access";
+import { Permission } from "@/lib/permissions";
 
 interface CategoriesHeaderProps {
   storePublicId?: string;
@@ -35,13 +37,15 @@ export function CategoriesHeader({
       </div>
 
       <div className="flex items-center gap-2.5 flex-wrap">
-        {storePublicId ? (
-          <Link href={`/admin/stores/${storePublicId}/categories/new`}>
-            {addButton}
-          </Link>
-        ) : (
-          addButton
-        )}
+        <Can permission={Permission.CATEGORIES_CREATE}>
+          {storePublicId ? (
+            <Link href={`/admin/stores/${storePublicId}/categories/new`}>
+              {addButton}
+            </Link>
+          ) : (
+            addButton
+          )}
+        </Can>
       </div>
     </div>
   );

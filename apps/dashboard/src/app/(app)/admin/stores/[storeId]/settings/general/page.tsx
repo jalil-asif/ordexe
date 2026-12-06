@@ -1,5 +1,7 @@
 import { Metadata } from "next";
+import { Access } from "@/components/guards/Access";
 import { SettingsManager } from "@/components/features/stores/settings/SettingsManager";
+import { Permission } from "@/lib/permissions";
 
 export const metadata: Metadata = {
   title: "General Settings",
@@ -15,7 +17,9 @@ export default async function GeneralSettingsPage({
 
   return (
     <div className="flex-1 space-y-4 mt-6">
-      <SettingsManager storePublicId={resolvedParams.storeId} />
+      <Access read={Permission.STORES_UPDATE}>
+        <SettingsManager storePublicId={resolvedParams.storeId} />
+      </Access>
     </div>
   );
 }

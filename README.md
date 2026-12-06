@@ -161,9 +161,9 @@ an int id. Store links take the publicId, e.g. `` `/admin/stores/${store.publicI
 The API sets an httpOnly `accessToken` cookie after Google sign-in, and the
 dashboard sends it with every request. The storefront never signs in: its
 API calls are public and sent without cookies, and the API refuses
-credentials from store origins. In the dashboard, the proxy and the
-`RoleGuard` component only decide which pages are shown; the API checks every
-permission itself.
+credentials from store origins. In the dashboard, the proxy and the member's
+permission list (`<Access>`, `useCan`) only decide which pages and buttons are
+shown; the API checks every permission itself.
 
 ## Deployment
 

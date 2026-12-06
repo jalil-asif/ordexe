@@ -13,7 +13,7 @@ import {
 import type { StorefrontSection, MapConfig } from "@ordexe/shared/types/storefront";
 import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
-import { EditOnly } from "../../shared/EditOnly";
+import { Can } from "@/components/guards/Access";
 import {
   ReorderButtons,
   type MoveDirection,
@@ -146,7 +146,7 @@ export const MapSectionCard = memo(function MapSectionCard({
           </div>
         </div>
 
-        <EditOnly>
+        <Can>
           <div className="flex items-center justify-between pt-2 border-t border-border">
             <span className="text-xs text-muted-foreground">Changes save automatically</span>
             <Button
@@ -161,7 +161,7 @@ export const MapSectionCard = memo(function MapSectionCard({
               <Trash2Icon className="size-4" />
             </Button>
           </div>
-        </EditOnly>
+        </Can>
       </div>
     </DesignCard>
   );

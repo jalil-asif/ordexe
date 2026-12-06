@@ -12,7 +12,8 @@ import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
 import { Textarea } from "@ordexe/ui/components/textarea";
 import { RadioGroup, RadioGroupItem } from "@ordexe/ui/components/radio-group";
-import { getInvitationUrl, useInviteMember, useStoreMemberRole, useStaffSeats } from "@/hooks/use-team";
+import { getInvitationUrl, useInviteMember, useStaffSeats } from "@/hooks/use-team";
+import { usePermissions } from "@/hooks/use-permissions";
 import { usePlanLimitHandler, useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 import { STORE_ROLE, type StoreRole } from "@/types/team";
 
@@ -51,7 +52,7 @@ const ROLE_OPTIONS: {
 export function InviteMemberView({ storePublicId }: InviteMemberViewProps) {
   const router = useRouter();
   const { mutateAsync: inviteMember, isPending } = useInviteMember(storePublicId);
-  const { data: membership } = useStoreMemberRole(storePublicId);
+  const { manageableRoles } = usePermissions();
   const handlePlanLimit = usePlanLimitHandler(storePublicId);
   const seats = useStaffSeats(storePublicId);
   const showUpgrade = useUpgradePrompt(storePublicId);
@@ -66,10 +67,8 @@ export function InviteMemberView({ storePublicId }: InviteMemberViewProps) {
     showUpgrade({ feature: "max-staff-accounts" });
     router.replace(`/admin/stores/${storePublicId}/settings/team`);
   }, [seats.full, sending, showUpgrade, router, storePublicId]);
-  // Only the owner can invite admins; the API enforces the same rule.
-  const roleOptions = membership?.isOwner
-    ? ROLE_OPTIONS
-    : ROLE_OPTIONS.filter((option) => option.value !== STORE_ROLE.ADMIN);
+  // Only the roles this member may hand out; the API enforces the same rule.
+  const roleOptions = ROLE_OPTIONS.filter((option) => manageableRoles.includes(option.value));
 
   const {
     register,

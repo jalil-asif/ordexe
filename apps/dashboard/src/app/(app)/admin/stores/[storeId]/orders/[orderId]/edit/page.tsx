@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { AdminOrderEditWrapper } from "@/components/features/orders/form/AdminOrderEditWrapper";
+import { Access } from "@/components/guards/Access";
+import { Permission } from "@/lib/permissions";
 
 export const metadata: Metadata = {
   title: "Edit order",
@@ -14,7 +16,9 @@ export default async function EditOrderPage({
 
   return (
     <div className="py-6">
-      <AdminOrderEditWrapper storePublicId={storePublicId} orderPublicId={orderPublicId} />
+      <Access read={Permission.ORDERS_UPDATE}>
+        <AdminOrderEditWrapper storePublicId={storePublicId} orderPublicId={orderPublicId} />
+      </Access>
     </div>
   );
 }

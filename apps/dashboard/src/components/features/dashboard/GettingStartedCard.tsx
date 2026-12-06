@@ -6,6 +6,8 @@ import { Check, Copy, Package, Palette, Share2 } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
 import { cn } from "@ordexe/ui/lib/utils";
+import { Can } from "@/components/guards/Access";
+import { Permission } from "@/lib/permissions";
 
 /** Shown until the store's first order: the steps that lead to one. */
 export function GettingStartedCard({
@@ -35,12 +37,16 @@ export function GettingStartedCard({
       title: "Add your first product",
       detail: "Photos, price and stock",
       done: hasProducts,
-      action: (
-        <Button size="sm" variant={hasProducts ? "ghost" : "default"} asChild>
-          <Link href={`${base}/products${hasProducts ? "" : "/new"}`}>
-            {hasProducts ? "View" : "Add product"}
-          </Link>
+      action: hasProducts ? (
+        <Button size="sm" variant="ghost" asChild>
+          <Link href={`${base}/products`}>View</Link>
         </Button>
+      ) : (
+        <Can permission={Permission.PRODUCTS_CREATE}>
+          <Button size="sm" asChild>
+            <Link href={`${base}/products/new`}>Add product</Link>
+          </Button>
+        </Can>
       ),
     },
     {
@@ -49,9 +55,11 @@ export function GettingStartedCard({
       detail: "Logo, colours, banner and sections",
       done: false,
       action: (
-        <Button size="sm" variant="outline" asChild>
-          <Link href={`${base}/website/storefront`}>Customise</Link>
-        </Button>
+        <Can permission={Permission.DESIGN_SECTIONS_UPDATE}>
+          <Button size="sm" variant="outline" asChild>
+            <Link href={`${base}/website/storefront`}>Customise</Link>
+          </Button>
+        </Can>
       ),
     },
     {

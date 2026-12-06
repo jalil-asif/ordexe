@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { ProductEditView } from "@/components/features/products/edit/ProductEditView";
+import { Access } from "@/components/guards/Access";
+import { Permission } from "@/lib/permissions";
 
 export const metadata: Metadata = {
   title: "Product",
@@ -14,7 +16,9 @@ export default async function EditProductPage({
 
   return (
     <div className="py-6">
-      <ProductEditView storePublicId={storePublicId} productPublicId={productPublicId} />
+      <Access read={Permission.PRODUCTS_READ} edit={Permission.PRODUCTS_UPDATE}>
+        <ProductEditView storePublicId={storePublicId} productPublicId={productPublicId} />
+      </Access>
     </div>
   );
 }

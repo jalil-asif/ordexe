@@ -6,9 +6,10 @@ import moment from "moment";
 import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent } from "@ordexe/ui/components/card";
 import type { Invoice } from "@/types/billing";
-import { useStoreAccess } from "@/hooks/use-store-access";
+import { useCan } from "@/hooks/use-permissions";
 import { AmountSummary } from "./AmountSummary";
 import { PayInvoiceDialog } from "./PayInvoiceDialog";
+import { Permission } from "@/lib/permissions";
 
 const KINDS = {
   new: "New plan",
@@ -25,7 +26,7 @@ interface OpenInvoiceCardProps {
 /** The store's unpaid invoice (one at most), e.g. the renewal emailed 7 days ahead. */
 export function OpenInvoiceCard({ storePublicId, invoice }: OpenInvoiceCardProps) {
   const [paying, setPaying] = useState<Invoice | null>(null);
-  const { isOwner } = useStoreAccess(storePublicId);
+  const canManageBilling = useCan(Permission.BILLING_MANAGE);
 
   return (
     <Card className="border-warning/40">
@@ -46,7 +47,7 @@ export function OpenInvoiceCard({ storePublicId, invoice }: OpenInvoiceCardProps
                 View
               </Link>
             </Button>
-            {isOwner && (
+            {canManageBilling && (
               <Button size="sm" onClick={() => setPaying(invoice)}>
                 Pay now
               </Button>

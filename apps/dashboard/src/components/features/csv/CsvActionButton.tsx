@@ -6,9 +6,9 @@ import { Download, History, Upload } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 import { useFeatureEnabled } from "@/hooks/use-billing";
 import { PlanLockedButton } from "@/components/features/billing/PlanLockedButton";
-import { useStoreMemberRole } from "@/hooks/use-team";
+import { useCan } from "@/hooks/use-permissions";
 import { cn } from "@ordexe/ui/lib/utils";
-import { isAdminMember, STORE_ROLE } from "@/types/team";
+import { Permission } from "@/lib/permissions";
 
 type CsvAction = "import" | "export" | "history";
 
@@ -28,10 +28,11 @@ const LABELS: Record<CsvAction, { label: string; icon: ReactNode }> = {
 };
 
 /**
- * Import/Export button (or the History link) gated like the API: exports are
- * admin-only, imports and history admin or staff, and each needs its plan feature (export, or import for import and history). Hidden for
- * roles without access; locked on plans without it, opening the upgrade dialog
- * (or running `onLocked`).
+ * Import/Export button (or the History link) gated like the API: exports need
+ * csv.export, imports and history csv.import, and each needs its plan feature
+ * (export, or import for import and history). Hidden for members without the
+ * permission; locked on plans without it, opening the upgrade dialog (or
+ * running `onLocked`).
  */
 export function CsvActionButton({
   storePublicId,
@@ -40,15 +41,11 @@ export function CsvActionButton({
   onLocked,
   className,
 }: CsvActionButtonProps) {
-  const { data: membership } = useStoreMemberRole(storePublicId);
+  const allowed = useCan(action === "export" ? Permission.CSV_EXPORT : Permission.CSV_IMPORT);
   const feature = action === "export" ? "csv-export" : "csv-import";
   const csvEnabled = useFeatureEnabled(storePublicId, feature);
 
-  if (!membership) return null;
-  const isAdmin = isAdminMember(membership);
-  const allowedByRole =
-    action === "export" ? isAdmin : isAdmin || membership.role === STORE_ROLE.STAFF;
-  if (!allowedByRole) return null;
+  if (!allowed) return null;
 
   const { label, icon } = LABELS[action];
 

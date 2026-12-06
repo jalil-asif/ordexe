@@ -11,11 +11,12 @@ import {
   type DiscountFilters,
 } from "./DiscountFilterSheet";
 import { useDiscounts, useDeleteDiscount } from "@/hooks/use-discounts";
-import { useStoreAccess } from "@/hooks/use-store-access";
+import { useCan } from "@/hooks/use-permissions";
 import { useDebounce } from "@/hooks/use-debounce";
 import { toast } from "sonner";
 import type { Discount } from "@/types/discount";
 import { DISCOUNT_FILTER_STATUS } from "@/types/discount";
+import { Permission } from "@/lib/permissions";
 
 interface DiscountsViewProps {
   storePublicId: string;
@@ -23,7 +24,7 @@ interface DiscountsViewProps {
 
 export function DiscountsView({ storePublicId }: DiscountsViewProps) {
   const router = useRouter();
-  const { canDelete } = useStoreAccess(storePublicId);
+  const canDelete = useCan(Permission.DISCOUNTS_DELETE);
 
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery.trim(), 300);

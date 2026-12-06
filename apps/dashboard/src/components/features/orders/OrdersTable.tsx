@@ -34,6 +34,8 @@ import {
 } from "@/hooks/use-orders";
 import { useStore } from "@/hooks/use-stores";
 import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
+import { useCan } from "@/hooks/use-permissions";
+import { Permission } from "@/lib/permissions";
 import { LOCKED_ORDER_MESSAGE } from "./LockedOrderCard";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import {
@@ -59,6 +61,16 @@ function OrderStatusCell({
   storePublicId: string;
 }) {
   const updateStatus = useUpdateOrderStatus(storePublicId, order.publicId);
+  const canUpdate = useCan(Permission.ORDERS_UPDATE);
+
+  // Whoever may not change an order sees its status, with no menu to change it.
+  if (!canUpdate) {
+    return (
+      <Badge variant={ORDER_STATUS_COLORS[order.status]} className="uppercase text-[10px] font-bold">
+        {order.status}
+      </Badge>
+    );
+  }
 
   return (
     <div onClick={(e) => e.stopPropagation()}>
@@ -95,6 +107,7 @@ function InternalNoteCell({
   storePublicId: string;
 }) {
   const updateNote = useUpdateOrderNote(storePublicId, order.publicId);
+  const canUpdate = useCan(Permission.ORDERS_UPDATE);
   const [note, setNote] = useState(order.note || "");
   const [isOpen, setIsOpen] = useState(false);
 
@@ -110,6 +123,13 @@ function InternalNoteCell({
       onSuccess: () => setIsOpen(false),
     });
   };
+
+  // Whoever may not change an order reads its note, with no way to write one.
+  if (!canUpdate) {
+    return order.note ? (
+      <div className="text-xs text-muted-foreground truncate max-w-37.5">{order.note}</div>
+    ) : null;
+  }
 
   return (
     <div onClick={(e) => e.stopPropagation()}>
@@ -177,6 +197,11 @@ export function OrdersTable({
   const currency = store?.meta?.currency;
   const [selectedPublicIds, setSelectedPublicIds] = useState<string[]>([]);
   const bulkDelete = useBulkDeleteOrders(storePublicId);
+  const canDelete = useCan(Permission.ORDERS_DELETE);
+  // The first column holds the picker, and the lock of a locked order: with neither, it is not there,
+  // and the next one takes its gutter.
+  const hasFirstColumn = canDelete || orders.some((order) => order.locked);
+  const lead = hasFirstColumn ? "" : "pl-4";
   const showUpgrade = useUpgradePrompt(storePublicId);
   const showLocked = () =>
     showUpgrade({ feature: "max-orders", title: "This order is locked", message: LOCKED_ORDER_MESSAGE });
@@ -211,49 +236,51 @@ export function OrdersTable({
     <div className="w-full">
       {/* Mobile View */}
       <div className="flex flex-col sm:hidden w-full">
-        <div className="flex items-center justify-between px-4 py-1 h-12 border-b border-border bg-subtle/50">
-          <div className="flex items-center gap-3">
-            <Checkbox
-              checked={
-                selectedPublicIds.length === openOrders.length && openOrders.length
-                  ? true
-                  : selectedPublicIds.length
-                    ? "indeterminate"
-                    : false
-              }
-              onCheckedChange={(checked) => {
-                if (checked) {
-                  setSelectedPublicIds(openOrders.map((o) => o.publicId));
-                } else {
-                  setSelectedPublicIds([]);
+        {canDelete && (
+          <div className="flex items-center justify-between px-4 py-1 h-12 border-b border-border bg-subtle/50">
+            <div className="flex items-center gap-3">
+              <Checkbox
+                checked={
+                  selectedPublicIds.length === openOrders.length && openOrders.length
+                    ? true
+                    : selectedPublicIds.length
+                      ? "indeterminate"
+                      : false
                 }
-              }}
-            />
-            <span className="text-sm font-medium">
-              {selectedPublicIds.length
-                ? `${selectedPublicIds.length} selected`
-                : "Select all"}
-            </span>
+                onCheckedChange={(checked) => {
+                  if (checked) {
+                    setSelectedPublicIds(openOrders.map((o) => o.publicId));
+                  } else {
+                    setSelectedPublicIds([]);
+                  }
+                }}
+              />
+              <span className="text-sm font-medium">
+                {selectedPublicIds.length
+                  ? `${selectedPublicIds.length} selected`
+                  : "Select all"}
+              </span>
+            </div>
+            {selectedPublicIds.length && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    Actions <ChevronDown className="ml-2 h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive"
+                    onClick={handleBulkDelete}
+                    disabled={bulkDelete.isPending}
+                  >
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
-          {selectedPublicIds.length && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm">
-                  Actions <ChevronDown className="ml-2 h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  className="text-destructive focus:text-destructive"
-                  onClick={handleBulkDelete}
-                  disabled={bulkDelete.isPending}
-                >
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
+        )}
         {orders.map((order) => order.locked ? (
           <div
             key={order.id}
@@ -288,20 +315,22 @@ export function OrdersTable({
             }
             className="flex items-start gap-4 p-4 border-b border-border last:border-0 hover:bg-subtle/30 cursor-pointer"
           >
-            <div className="pt-1" onClick={(e) => e.stopPropagation()}>
-              <Checkbox
-                checked={selectedPublicIds.includes(order.publicId)}
-                onCheckedChange={(checked) => {
-                  if (checked) {
-                    setSelectedPublicIds((prev) => [...prev, order.publicId]);
-                  } else {
-                    setSelectedPublicIds((prev) =>
-                      prev.filter((id) => id !== order.publicId),
-                    );
-                  }
-                }}
-              />
-            </div>
+            {canDelete && (
+              <div className="pt-1" onClick={(e) => e.stopPropagation()}>
+                <Checkbox
+                  checked={selectedPublicIds.includes(order.publicId)}
+                  onCheckedChange={(checked) => {
+                    if (checked) {
+                      setSelectedPublicIds((prev) => [...prev, order.publicId]);
+                    } else {
+                      setSelectedPublicIds((prev) =>
+                        prev.filter((id) => id !== order.publicId),
+                      );
+                    }
+                  }}
+                />
+              </div>
+            )}
             <div className="flex flex-col gap-1 w-full">
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-sm">
@@ -349,26 +378,30 @@ export function OrdersTable({
         <Table>
           <TableHeader className="bg-subtle/50">
             <TableRow className="border-border">
-              <TableHead className="w-12 pl-4">
-                <Checkbox
-                  checked={
-                    selectedPublicIds.length === openOrders.length && openOrders.length
-                      ? true
-                      : selectedPublicIds.length
-                        ? "indeterminate"
-                        : false
-                  }
-                  onCheckedChange={(checked) => {
-                    if (checked) {
-                      setSelectedPublicIds(openOrders.map((o) => o.publicId));
-                    } else {
-                      setSelectedPublicIds([]);
-                    }
-                  }}
-                  aria-label="Select all"
-                />
-              </TableHead>
-              <TableHead>
+              {hasFirstColumn && (
+                <TableHead className="w-12 pl-4">
+                  {canDelete && (
+                    <Checkbox
+                      checked={
+                        selectedPublicIds.length === openOrders.length && openOrders.length
+                          ? true
+                          : selectedPublicIds.length
+                            ? "indeterminate"
+                            : false
+                      }
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          setSelectedPublicIds(openOrders.map((o) => o.publicId));
+                        } else {
+                          setSelectedPublicIds([]);
+                        }
+                      }}
+                      aria-label="Select all"
+                    />
+                  )}
+                </TableHead>
+              )}
+              <TableHead className={lead}>
                 {selectedPublicIds.length ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -437,24 +470,28 @@ export function OrdersTable({
                   router.push(`/admin/stores/${storePublicId}/orders/${order.publicId}`)
                 }
               >
-                <TableCell
-                  className="pl-4"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Checkbox
-                    checked={selectedPublicIds.includes(order.publicId)}
-                    onCheckedChange={(checked) => {
-                      if (checked) {
-                        setSelectedPublicIds((prev) => [...prev, order.publicId]);
-                      } else {
-                        setSelectedPublicIds((prev) =>
-                          prev.filter((id) => id !== order.publicId),
-                        );
-                      }
-                    }}
-                  />
-                </TableCell>
-                <TableCell className="font-medium text-blue-600 hover:underline">
+                {hasFirstColumn && (
+                  <TableCell
+                    className="pl-4"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {canDelete && (
+                      <Checkbox
+                        checked={selectedPublicIds.includes(order.publicId)}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setSelectedPublicIds((prev) => [...prev, order.publicId]);
+                          } else {
+                            setSelectedPublicIds((prev) =>
+                              prev.filter((id) => id !== order.publicId),
+                            );
+                          }
+                        }}
+                      />
+                    )}
+                  </TableCell>
+                )}
+                <TableCell className={`font-medium text-blue-600 hover:underline ${lead}`}>
                   #{order.orderNumber.replace("ORD-", "")}
                 </TableCell>
                 <TableCell>{order.customerName}</TableCell>

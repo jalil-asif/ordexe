@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Access } from "@/components/guards/Access";
 import { CsvImportView } from "@/components/features/csv/CsvImportView";
+import { Permission } from "@/lib/permissions";
 
 export const metadata: Metadata = {
   title: "Import",
@@ -13,7 +15,9 @@ export default async function CsvImportPage({
   const { storeId: storePublicId, importId } = await params;
   return (
     <div className="py-6">
-      <CsvImportView storePublicId={storePublicId} importId={importId} />
+      <Access read={Permission.CSV_IMPORT}>
+        <CsvImportView storePublicId={storePublicId} importId={importId} />
+      </Access>
     </div>
   );
 }

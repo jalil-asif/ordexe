@@ -9,7 +9,7 @@ import { ProductsFooter } from "./ProductsFooter";
 import { ProductDeleteSheet } from "./ProductDeleteSheet";
 import { CsvImportDialog } from "../csv/CsvImportDialog";
 import { useProducts } from "@/hooks/use-products";
-import { useStoreAccess } from "@/hooks/use-store-access";
+import { useCan } from "@/hooks/use-permissions";
 import {
   useExportCsv,
   useDownloadProductTemplate,
@@ -20,6 +20,7 @@ import {
   serializeProductFiltersToURL,
 } from "@/store/use-product-filter-store";
 import type { ProductsQuery, Product } from "@ordexe/shared/types/product";
+import { Permission } from "@/lib/permissions";
 
 interface ProductsViewProps {
   storePublicId: string;
@@ -168,7 +169,7 @@ export function ProductsView({ storePublicId }: ProductsViewProps) {
 
   const { mutate: exportProducts } = useExportCsv(storePublicId, "products");
   const { mutate: downloadTemplate } = useDownloadProductTemplate(storePublicId);
-  const { canDelete } = useStoreAccess(storePublicId);
+  const canDelete = useCan(Permission.PRODUCTS_DELETE);
 
   const handleAddProduct = () => {
     router.push(`/admin/stores/${storePublicId}/products/new`);

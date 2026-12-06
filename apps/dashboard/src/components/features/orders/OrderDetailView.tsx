@@ -12,9 +12,11 @@ import {
   FileText,
   MoreHorizontal,
 } from "lucide-react";
+import { Badge } from "@ordexe/ui/components/badge";
 import { Button } from "@ordexe/ui/components/button";
 import { useOrder, useUpdateOrderStatus } from "@/hooks/use-orders";
 import { useStore } from "@/hooks/use-stores";
+import { useCan } from "@/hooks/use-permissions";
 import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { formatMoney } from "@ordexe/shared/lib/format";
 import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
@@ -42,6 +44,7 @@ import { MediaImage } from "@ordexe/ui/components/media-image";
 import { toast } from "sonner";
 import { whatsAppLink } from "@ordexe/shared/lib/whatsapp";
 import { LockedOrderCard } from "./LockedOrderCard";
+import { Permission } from "@/lib/permissions";
 
 const ORDER_STATUSES: OrderStatus[] = Object.values(ORDER_STATUS);
 
@@ -57,6 +60,7 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
   const money = (amount: number | string) => formatMoney(amount, currency);
   const { data: order, isLoading, isError, error } = useOrder(storePublicId, orderPublicId);
   const updateOrderStatus = useUpdateOrderStatus(storePublicId, orderPublicId);
+  const canUpdate = useCan(Permission.ORDERS_UPDATE);
   const notFound = useRedirectWhenMissing(error, `/admin/stores/${storePublicId}/orders`, "Order");
 
   if (isLoading) {
@@ -197,28 +201,34 @@ export function OrderDetailView({ storePublicId, orderPublicId }: OrderDetailVie
             <CardHeader>
               <CardTitle>Items</CardTitle>
               <CardAction>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant={ORDER_STATUS_COLORS[order.status]}
-                      size="sm"
-                      disabled={updateOrderStatus.isPending}
-                    >
-                      {ORDER_STATUS_LABELS[order.status]}{" "}
-                      <ChevronDown className="w-4 h-4 ml-1" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {ORDER_STATUSES.map((status) => (
-                      <DropdownMenuItem
-                        key={status}
-                        onClick={() => updateOrderStatus.mutate(status)}
+                {canUpdate ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant={ORDER_STATUS_COLORS[order.status]}
+                        size="sm"
+                        disabled={updateOrderStatus.isPending}
                       >
-                        {ORDER_STATUS_LABELS[status]}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                        {ORDER_STATUS_LABELS[order.status]}{" "}
+                        <ChevronDown className="w-4 h-4 ml-1" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {ORDER_STATUSES.map((status) => (
+                        <DropdownMenuItem
+                          key={status}
+                          onClick={() => updateOrderStatus.mutate(status)}
+                        >
+                          {ORDER_STATUS_LABELS[status]}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : (
+                  <Badge variant={ORDER_STATUS_COLORS[order.status]}>
+                    {ORDER_STATUS_LABELS[order.status]}
+                  </Badge>
+                )}
               </CardAction>
             </CardHeader>
             <CardContent>

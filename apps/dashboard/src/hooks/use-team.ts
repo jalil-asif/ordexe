@@ -19,7 +19,9 @@ import { authQueryKey } from "@/hooks/use-auth";
 import { storesQueryKey } from "@/hooks/use-stores";
 import { useFeatureLimit } from "@/hooks/use-billing";
 import type { ApiError } from "@ordexe/shared/lib/https";
-import { isAdminMember, type InviteMemberPayload, type StoreRole } from "@/types/team";
+import { useCan } from "@/hooks/use-permissions";
+import type { InviteMemberPayload, StoreRole } from "@/types/team";
+import { Permission } from "@/lib/permissions";
 
 export const teamKeys = {
   all: (storePublicId: string) => ["team", storePublicId] as const,
@@ -36,15 +38,19 @@ export const receivedInvitationKeys = {
 /**
  * Cached per-store membership for the current user. Fetched once and reused
  * across the app — the backend remains the real-time enforcer on every request.
+ * A refused request asks again (`handleForbidden`), which covers permissions taken
+ * away; a permission given to a member while a tab is open is picked up when the
+ * tab regains focus (once it is stale: no request more often than every 5 minutes).
  */
 export function useStoreMemberRole(storePublicId: string) {
   return useQuery({
     queryKey: teamKeys.me(storePublicId),
     queryFn: () => getMyMembership(storePublicId),
     enabled: Boolean(storePublicId),
-    retry: false,
     staleTime: 5 * 60 * 1000,
     gcTime: Infinity,
+    // The app turns this off for every query; this one is what the whole menu hangs on.
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -56,13 +62,13 @@ export function useTeamMembers(storePublicId: string) {
   });
 }
 
-/** Only the owner and admins may list the invitations: the API refuses staff, so they aren't asked. */
+/** The API refuses the invitations to anyone without invites.read, so they are not asked for. */
 export function useTeamInvites(storePublicId: string) {
-  const { data: membership } = useStoreMemberRole(storePublicId);
+  const canList = useCan(Permission.INVITES_READ);
   return useQuery({
     queryKey: teamKeys.invites(storePublicId),
     queryFn: () => getTeamInvites(storePublicId),
-    enabled: Boolean(storePublicId) && isAdminMember(membership),
+    enabled: Boolean(storePublicId) && canList,
   });
 }
 

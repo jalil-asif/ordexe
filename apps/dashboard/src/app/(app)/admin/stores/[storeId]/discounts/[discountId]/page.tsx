@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { DiscountEditView } from "@/components/features/discounts/form/DiscountEditView";
+import { Access } from "@/components/guards/Access";
+import { Permission } from "@/lib/permissions";
 
 export const metadata: Metadata = {
   title: "Discount",
@@ -14,7 +16,9 @@ export default async function EditDiscountPage({
 
   return (
     <div className="py-6">
-      <DiscountEditView storePublicId={storePublicId} discountPublicId={discountPublicId} />
+      <Access read={Permission.DISCOUNTS_READ} edit={Permission.DISCOUNTS_UPDATE}>
+        <DiscountEditView storePublicId={storePublicId} discountPublicId={discountPublicId} />
+      </Access>
     </div>
   );
 }

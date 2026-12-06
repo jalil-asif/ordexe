@@ -20,6 +20,8 @@ import type { CustomersQuery } from "@ordexe/shared/types/customer";
 import { Button } from "@ordexe/ui/components/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
+import { Can } from "@/components/guards/Access";
+import { Permission } from "@/lib/permissions";
 
 interface CustomersViewProps {
   storePublicId: string;
@@ -125,12 +127,14 @@ export function CustomersView({ storePublicId }: CustomersViewProps) {
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Customers</h2>
         </div>
-        <Button size="sm" asChild>
-          <Link href={`/admin/stores/${storePublicId}/customers/new`}>
-            <Plus />
-            Add customer
-          </Link>
-        </Button>
+        <Can permission={Permission.CUSTOMERS_CREATE}>
+          <Button size="sm" asChild>
+            <Link href={`/admin/stores/${storePublicId}/customers/new`}>
+              <Plus />
+              Add customer
+            </Link>
+          </Button>
+        </Can>
       </div>
 
       <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">

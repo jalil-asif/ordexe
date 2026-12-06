@@ -10,7 +10,8 @@ import {
   useSeedCheckoutFields,
 } from "@/hooks/use-website-design";
 import type { CheckoutField } from "@ordexe/shared/types/storefront";
-import { useCanEditWebsite, useDesignStorePublicId } from "../store-design-context";
+import { useCan } from "@/hooks/use-permissions";
+import { useDesignStorePublicId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";
 import { CheckoutFieldRow } from "./CheckoutFieldRow";
 import { CartItemsToggleCard } from "./CartItemsToggleCard";
@@ -22,7 +23,7 @@ const isCustomerField = (field: CheckoutField) => field.fieldKey !== "showCartIt
 
 export function CheckoutManager() {
   const storePublicId = useDesignStorePublicId();
-  const canEdit = useCanEditWebsite();
+  const canEdit = useCan();
   const { fields, isLoading } = useCheckoutFields(storePublicId);
 
   const seedMutation = useSeedCheckoutFields(storePublicId, {

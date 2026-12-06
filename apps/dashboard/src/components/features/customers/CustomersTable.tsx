@@ -24,6 +24,8 @@ import {
 } from "@ordexe/ui/components/table";
 import { useStore } from "@/hooks/use-stores";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
+import { useCan } from "@/hooks/use-permissions";
+import { Permission } from "@/lib/permissions";
 
 interface CustomersTableProps {
   storePublicId: string;
@@ -41,6 +43,9 @@ export function CustomersTable({
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
   const [selectedPublicIds, setSelectedPublicIds] = useState<string[]>([]);
   const bulkDelete = useBulkDeleteCustomers(storePublicId);
+  const canDelete = useCan(Permission.CUSTOMERS_DELETE);
+  // Without the picker column, the first one left takes its gutter.
+  const lead = canDelete ? "" : "pl-4";
 
   const handleBulkDelete = () => {
     if (confirm("Are you sure you want to delete the selected customers?")) {
@@ -70,49 +75,51 @@ export function CustomersTable({
     <div className="w-full">
       {/* Mobile View */}
       <div className="flex flex-col sm:hidden w-full">
-        <div className="flex items-center justify-between px-4 py-1 h-12 border-b border-border bg-subtle/50">
-          <div className="flex items-center gap-3">
-            <Checkbox
-              checked={
-                selectedPublicIds.length === customers.length && customers.length
-                  ? true
-                  : selectedPublicIds.length
-                    ? "indeterminate"
-                    : false
-              }
-              onCheckedChange={(checked) => {
-                if (checked) {
-                  setSelectedPublicIds(customers.map((c) => c.publicId));
-                } else {
-                  setSelectedPublicIds([]);
+        {canDelete && (
+          <div className="flex items-center justify-between px-4 py-1 h-12 border-b border-border bg-subtle/50">
+            <div className="flex items-center gap-3">
+              <Checkbox
+                checked={
+                  selectedPublicIds.length === customers.length && customers.length
+                    ? true
+                    : selectedPublicIds.length
+                      ? "indeterminate"
+                      : false
                 }
-              }}
-            />
-            <span className="text-sm font-medium">
-              {selectedPublicIds.length
-                ? `${selectedPublicIds.length} selected`
-                : "Select all"}
-            </span>
+                onCheckedChange={(checked) => {
+                  if (checked) {
+                    setSelectedPublicIds(customers.map((c) => c.publicId));
+                  } else {
+                    setSelectedPublicIds([]);
+                  }
+                }}
+              />
+              <span className="text-sm font-medium">
+                {selectedPublicIds.length
+                  ? `${selectedPublicIds.length} selected`
+                  : "Select all"}
+              </span>
+            </div>
+            {selectedPublicIds.length && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    Actions <ChevronDown className="ml-2 h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive"
+                    onClick={handleBulkDelete}
+                    disabled={bulkDelete.isPending}
+                  >
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
-          {selectedPublicIds.length && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm">
-                  Actions <ChevronDown className="ml-2 h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  className="text-destructive focus:text-destructive"
-                  onClick={handleBulkDelete}
-                  disabled={bulkDelete.isPending}
-                >
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
+        )}
         {customers.map((customer) => (
           <div
             key={customer.id}
@@ -121,20 +128,22 @@ export function CustomersTable({
             }
             className="flex items-start gap-4 p-4 border-b border-border last:border-0 hover:bg-subtle/30 cursor-pointer"
           >
-            <div className="pt-1" onClick={(e) => e.stopPropagation()}>
-              <Checkbox
-                checked={selectedPublicIds.includes(customer.publicId)}
-                onCheckedChange={(checked) => {
-                  if (checked) {
-                    setSelectedPublicIds((prev) => [...prev, customer.publicId]);
-                  } else {
-                    setSelectedPublicIds((prev) =>
-                      prev.filter((id) => id !== customer.publicId),
-                    );
-                  }
-                }}
-              />
-            </div>
+            {canDelete && (
+              <div className="pt-1" onClick={(e) => e.stopPropagation()}>
+                <Checkbox
+                  checked={selectedPublicIds.includes(customer.publicId)}
+                  onCheckedChange={(checked) => {
+                    if (checked) {
+                      setSelectedPublicIds((prev) => [...prev, customer.publicId]);
+                    } else {
+                      setSelectedPublicIds((prev) =>
+                        prev.filter((id) => id !== customer.publicId),
+                      );
+                    }
+                  }}
+                />
+              </div>
+            )}
             <div className="flex flex-col gap-1 w-full">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-sm text-foreground">
@@ -164,26 +173,28 @@ export function CustomersTable({
         <Table>
           <TableHeader className="bg-subtle/50">
             <TableRow className="border-border">
-              <TableHead className="w-12 pl-4">
-                <Checkbox
-                  checked={
-                    selectedPublicIds.length === customers.length && customers.length
-                      ? true
-                      : selectedPublicIds.length
-                        ? "indeterminate"
-                        : false
-                  }
-                  onCheckedChange={(checked) => {
-                    if (checked) {
-                      setSelectedPublicIds(customers.map((c) => c.publicId));
-                    } else {
-                      setSelectedPublicIds([]);
+              {canDelete && (
+                <TableHead className="w-12 pl-4">
+                  <Checkbox
+                    checked={
+                      selectedPublicIds.length === customers.length && customers.length
+                        ? true
+                        : selectedPublicIds.length
+                          ? "indeterminate"
+                          : false
                     }
-                  }}
-                  aria-label="Select all"
-                />
-              </TableHead>
-              <TableHead>
+                    onCheckedChange={(checked) => {
+                      if (checked) {
+                        setSelectedPublicIds(customers.map((c) => c.publicId));
+                      } else {
+                        setSelectedPublicIds([]);
+                      }
+                    }}
+                    aria-label="Select all"
+                  />
+                </TableHead>
+              )}
+              <TableHead className={lead}>
                 {selectedPublicIds.length ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -223,24 +234,26 @@ export function CustomersTable({
                   )
                 }
               >
-                <TableCell
-                  className="pl-4"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Checkbox
-                    checked={selectedPublicIds.includes(customer.publicId)}
-                    onCheckedChange={(checked) => {
-                      if (checked) {
-                        setSelectedPublicIds((prev) => [...prev, customer.publicId]);
-                      } else {
-                        setSelectedPublicIds((prev) =>
-                          prev.filter((id) => id !== customer.publicId),
-                        );
-                      }
-                    }}
-                  />
-                </TableCell>
-                <TableCell className="font-medium text-foreground">
+                {canDelete && (
+                  <TableCell
+                    className="pl-4"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Checkbox
+                      checked={selectedPublicIds.includes(customer.publicId)}
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          setSelectedPublicIds((prev) => [...prev, customer.publicId]);
+                        } else {
+                          setSelectedPublicIds((prev) =>
+                            prev.filter((id) => id !== customer.publicId),
+                          );
+                        }
+                      }}
+                    />
+                  </TableCell>
+                )}
+                <TableCell className={`font-medium text-foreground ${lead}`}>
                   {customer.name || "Anonymous"}
                 </TableCell>
                 <TableCell className="text-muted-foreground">

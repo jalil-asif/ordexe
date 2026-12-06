@@ -16,7 +16,7 @@ import {
   ReorderButtons,
   type MoveDirection,
 } from "../shared/ReorderButtons";
-import { EditOnly } from "../shared/EditOnly";
+import { Can } from "@/components/guards/Access";
 
 interface MenuItemRowProps {
   menu: StoreMenu;
@@ -91,7 +91,7 @@ export const MenuItemRow = memo(function MenuItemRow({
           onMove={(direction) => onMove(index, direction)}
         />
 
-        <EditOnly>
+        <Can>
           {!menu.isSystem && (
             <Button
               type="button"
@@ -105,7 +105,7 @@ export const MenuItemRow = memo(function MenuItemRow({
               <Trash2Icon className="size-4" />
             </Button>
           )}
-        </EditOnly>
+        </Can>
       </div>
     </div>
   );

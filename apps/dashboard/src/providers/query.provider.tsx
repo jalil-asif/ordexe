@@ -26,6 +26,20 @@ function handleSignedOut(queryClient: QueryClient, error: unknown) {
   void signOut(queryClient, `${pathname}${search}`);
 }
 
+/**
+ * A request was refused (403): the member's permissions may have changed since the dashboard last
+ * asked, say an admin changed their role. Ask again, so every page follows. The membership
+ * query's own answer is left alone, or a refusal there would ask again forever.
+ */
+export function handleForbidden(queryClient: QueryClient, error: unknown, failedKey?: readonly unknown[]) {
+  if (!(error instanceof ApiError) || error.status !== 403 || error.code !== "FORBIDDEN") return;
+  // ["team", storeId, "me"] is the membership: see teamKeys.me.
+  const isMembership = (key: readonly unknown[]) => key[0] === "team" && key[2] === "me";
+  if (failedKey && isMembership(failedKey)) return;
+  // A request already on its way is left alone: six refusals at once are one question, not six.
+  void queryClient.invalidateQueries({ predicate: (query) => isMembership(query.queryKey) }, { cancelRefetch: false });
+}
+
 /** Retry outages once; a 4xx answer will not change by asking again. */
 const retryOutagesOnce = (failureCount: number, error: unknown) =>
   failureCount < 1 &&
@@ -38,10 +52,14 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
         onError: (error, query) => {
           if (query.queryKey[0] === authQueryKey[0]) return;
           handleSignedOut(client, error);
+          handleForbidden(client, error, query.queryKey);
         },
       }),
       mutationCache: new MutationCache({
-        onError: (error) => handleSignedOut(client, error),
+        onError: (error) => {
+          handleSignedOut(client, error);
+          handleForbidden(client, error);
+        },
       }),
       defaultOptions: {
         queries: {

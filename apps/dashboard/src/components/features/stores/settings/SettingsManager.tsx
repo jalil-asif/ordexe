@@ -5,8 +5,6 @@ import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button } from "@ordexe/ui/components/button";
-import { RoleGuard } from "@/components/guards/RoleGuard";
-import { STORE_ROLE } from "@/types/team";
 import { GeneralSettingsCard } from "./GeneralSettingsCard";
 import { RegionalSettingsCard } from "./RegionalSettingsCard";
 import { CommunitiesCard } from "./CommunitiesCard";
@@ -23,16 +21,8 @@ import {
   Currency,
 } from "@/schemas/settings.schema";
 
-/** The store's details, region and delete zone: for the owner and admins; the API refuses anyone else's save. */
+/** The store's details, region and delete zone. Its page is for whoever may update the store; the API refuses anyone else's save. */
 export function SettingsManager({ storePublicId }: { storePublicId: string }) {
-  return (
-    <RoleGuard storePublicId={storePublicId} requiredRoles={[STORE_ROLE.ADMIN]}>
-      <SettingsContent storePublicId={storePublicId} />
-    </RoleGuard>
-  );
-}
-
-function SettingsContent({ storePublicId }: { storePublicId: string }) {
   const { store, isLoading, error } = useStore(storePublicId);
   const updateStore = useUpdateStore();
   const form = useForm<SettingsFormValues>({

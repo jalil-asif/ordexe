@@ -44,6 +44,8 @@ import {
 } from "@ordexe/shared/types/order";
 import { whatsAppLink } from "@ordexe/shared/lib/whatsapp";
 import { Pager } from "@/components/common/Pager";
+import { Can } from "@/components/guards/Access";
+import { Permission } from "@/lib/permissions";
 
 interface CustomerDetailViewProps {
   storePublicId: string;
@@ -176,12 +178,14 @@ export function CustomerDetailView({
 
         <div className="flex items-center gap-2 pl-10 md:pl-0">
           <div className="hidden lg:flex items-center gap-2">
-            <Button variant="outline" size="sm" asChild>
-              <Link href={createOrderHref}>
-                <Plus className="size-4" />
-                Create order
-              </Link>
-            </Button>
+            <Can permission={Permission.ORDERS_CREATE}>
+              <Button variant="outline" size="sm" asChild>
+                <Link href={createOrderHref}>
+                  <Plus className="size-4" />
+                  Create order
+                </Link>
+              </Button>
+            </Can>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -216,21 +220,25 @@ export function CustomerDetailView({
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button variant="outline" size="sm" asChild>
-              <Link href={editHref}>
-                <Pencil className="size-4" />
-                Edit
-              </Link>
-            </Button>
+            <Can permission={Permission.CUSTOMERS_UPDATE}>
+              <Button variant="outline" size="sm" asChild>
+                <Link href={editHref}>
+                  <Pencil className="size-4" />
+                  Edit
+                </Link>
+              </Button>
+            </Can>
 
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleDelete}
-              disabled={deleteCustomer.isPending}
-            >
-              {deleteCustomer.isPending ? "Deleting..." : "Delete"}
-            </Button>
+            <Can permission={Permission.CUSTOMERS_DELETE}>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={handleDelete}
+                disabled={deleteCustomer.isPending}
+              >
+                {deleteCustomer.isPending ? "Deleting..." : "Delete"}
+              </Button>
+            </Can>
           </div>
 
           {/* Phone actions */}
@@ -247,18 +255,22 @@ export function CustomerDetailView({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem asChild>
-                  <Link href={createOrderHref}>
-                    <Plus className="size-4 mr-2" />
-                    Create order
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href={editHref}>
-                    <Pencil className="size-4 mr-2" />
-                    Edit
-                  </Link>
-                </DropdownMenuItem>
+                <Can permission={Permission.ORDERS_CREATE}>
+                  <DropdownMenuItem asChild>
+                    <Link href={createOrderHref}>
+                      <Plus className="size-4 mr-2" />
+                      Create order
+                    </Link>
+                  </DropdownMenuItem>
+                </Can>
+                <Can permission={Permission.CUSTOMERS_UPDATE}>
+                  <DropdownMenuItem asChild>
+                    <Link href={editHref}>
+                      <Pencil className="size-4 mr-2" />
+                      Edit
+                    </Link>
+                  </DropdownMenuItem>
+                </Can>
                 <DropdownMenuItem asChild disabled={!cleanPhone}>
                   <a href={whatsAppLink(cleanPhone)} target="_blank" rel="noreferrer">
                     <MessageCircle className="size-4 mr-2" />
@@ -275,14 +287,16 @@ export function CustomerDetailView({
                   <Copy className="size-4 mr-2" />
                   Copy details
                 </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={handleDelete}
-                  className="text-destructive focus:bg-destructive/10 focus:text-destructive"
-                >
-                  <Trash2 className="size-4 mr-2" />
-                  Delete
-                </DropdownMenuItem>
+                <Can permission={Permission.CUSTOMERS_DELETE}>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={handleDelete}
+                    className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                  >
+                    <Trash2 className="size-4 mr-2" />
+                    Delete
+                  </DropdownMenuItem>
+                </Can>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -384,12 +398,14 @@ export function CustomerDetailView({
                   <p className="text-sm text-muted-foreground">
                     No orders yet.
                   </p>
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href={createOrderHref}>
-                      <Plus className="size-4" />
-                      Create their first order
-                    </Link>
-                  </Button>
+                  <Can permission={Permission.ORDERS_CREATE}>
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href={createOrderHref}>
+                        <Plus className="size-4" />
+                        Create their first order
+                      </Link>
+                    </Button>
+                  </Can>
                 </div>
               )}
             </CardContent>
@@ -400,13 +416,15 @@ export function CustomerDetailView({
           <Card>
             <CardHeader>
               <CardTitle>Contact</CardTitle>
-              <CardAction>
-                <Button variant="outline" size="icon" className="rounded-lg" asChild>
-                  <Link href={editHref} aria-label="Edit customer">
-                    <Pencil />
-                  </Link>
-                </Button>
-              </CardAction>
+              <Can permission={Permission.CUSTOMERS_UPDATE}>
+                <CardAction>
+                  <Button variant="outline" size="icon" className="rounded-lg" asChild>
+                    <Link href={editHref} aria-label="Edit customer">
+                      <Pencil />
+                    </Link>
+                  </Button>
+                </CardAction>
+              </Can>
             </CardHeader>
             <CardContent>
               <dl className="space-y-4">

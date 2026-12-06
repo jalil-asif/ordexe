@@ -19,7 +19,6 @@ import {
   TableRow,
 } from "@ordexe/ui/components/table";
 import { cn } from "@ordexe/ui/lib/utils";
-import { RoleGuard } from "@/components/guards/RoleGuard";
 import {
   useCsvImport,
   useDownloadCsvImport,
@@ -27,10 +26,10 @@ import {
   useDownloadProductTemplate,
   useStartCsvImport,
 } from "@/hooks/use-csv";
-import { useStoreAccess } from "@/hooks/use-store-access";
+import { useCan } from "@/hooks/use-permissions";
 import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import type { CsvImport } from "@/services/csv.service";
-import { STORE_ROLE } from "@/types/team";
+import { Permission } from "@/lib/permissions";
 
 interface CsvImportViewProps {
   storePublicId: string;
@@ -38,22 +37,11 @@ interface CsvImportViewProps {
 }
 
 /** An uploaded CSV: map its columns, then follow the import to its result. */
-export function CsvImportView(props: CsvImportViewProps) {
-  return (
-    <RoleGuard
-      storePublicId={props.storePublicId}
-      requiredRoles={[STORE_ROLE.ADMIN, STORE_ROLE.STAFF]}
-    >
-      <ImportContent {...props} />
-    </RoleGuard>
-  );
-}
-
-function ImportContent({ storePublicId, importId }: CsvImportViewProps) {
+export function CsvImportView({ storePublicId, importId }: CsvImportViewProps) {
   const router = useRouter();
   const { data: csvImport, isLoading, error } = useCsvImport(storePublicId, importId);
-  // Downloading the file is admin-only, like exports.
-  const { isAdmin } = useStoreAccess(storePublicId);
+  // Downloading the file needs csv.export, like exports.
+  const canExport = useCan(Permission.CSV_EXPORT);
   const download = useDownloadCsvImport(storePublicId);
   const listHref = csvImport && `/admin/stores/${storePublicId}/${csvImport.type}`;
   const historyHref = `/admin/stores/${storePublicId}/imports`;
@@ -86,7 +74,7 @@ function ImportContent({ storePublicId, importId }: CsvImportViewProps) {
           </p>
         </div>
         <div className="ml-auto flex shrink-0 gap-2">
-          {csvImport?.fileAvailable && isAdmin && (
+          {csvImport?.fileAvailable && canExport && (
             <Button
               variant="outline"
               size="sm"

@@ -14,7 +14,7 @@ import {
   useDeleteProduct,
 } from "@/hooks/use-products";
 import { usePlanLimitHandler } from "@/hooks/use-plan-limit-handler";
-import { useStoreAccess } from "@/hooks/use-store-access";
+import { useCan } from "@/hooks/use-permissions";
 import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
 import { formatApiErrorDetails } from "@ordexe/shared/lib/https";
 import { cleanProductVariants, stockToSave } from "@/lib/product-payload";
@@ -31,6 +31,7 @@ import { ProductTagsCard } from "../create/ProductTagsCard";
 import { Button } from "@ordexe/ui/components/button";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { Trash2, AlertTriangle, Loader2 } from "lucide-react";
+import { Permission } from "@/lib/permissions";
 
 interface ProductEditViewProps {
   storePublicId: string;
@@ -140,7 +141,7 @@ export function ProductEditView({ storePublicId, productPublicId }: ProductEditV
   }, [product, reset]);
 
   const handlePlanLimit = usePlanLimitHandler(storePublicId);
-  const { canDelete } = useStoreAccess(storePublicId);
+  const canDelete = useCan(Permission.PRODUCTS_DELETE);
 
   const onSubmit = ({ trackQuantity, ...values }: CreateProductFormValues) => {
     // A product with variants keeps its stock on them.

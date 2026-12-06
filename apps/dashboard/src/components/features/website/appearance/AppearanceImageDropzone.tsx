@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import { Label } from "@ordexe/ui/components/label";
 import { useImageUpload } from "@/hooks/use-media";
-import { useCanEditWebsite, useDesignStorePublicId } from "../store-design-context";
+import { useCan } from "@/hooks/use-permissions";
+import { useDesignStorePublicId } from "../store-design-context";
 
 interface AppearanceImageDropzoneProps {
   label: string;
@@ -34,7 +35,7 @@ export function AppearanceImageDropzone({
 }: AppearanceImageDropzoneProps) {
   const storePublicId = useDesignStorePublicId();
   // Someone who only looks sees the image, with no way to drop, replace or remove one.
-  const canEdit = useCanEditWebsite();
+  const canEdit = useCan();
   const { upload, uploadingFiles, isUploading } =
     useImageUpload(storePublicId, "appearance");
 

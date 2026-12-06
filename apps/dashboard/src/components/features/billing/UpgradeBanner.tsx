@@ -5,9 +5,10 @@ import { Button } from "@ordexe/ui/components/button";
 import { cn } from "@ordexe/ui/lib/utils";
 import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 import { useUpgradeTarget } from "@/hooks/use-plans";
-import { useStoreMemberRole } from "@/hooks/use-team";
+import { useMemberPermissions } from "@/components/guards/StorePermissions";
 import type { SubscriptionFeatureKey } from "@/types/subscription";
 import { UPGRADE_COPY } from "./upgrade-copy";
+import { Permission } from "@/lib/permissions";
 
 interface UpgradeBannerProps {
   storePublicId: string;
@@ -25,9 +26,11 @@ interface UpgradeBannerProps {
  */
 export function UpgradeBanner({ storePublicId, feature, message, className }: UpgradeBannerProps) {
   const target = useUpgradeTarget(storePublicId, feature);
-  const { data: membership } = useStoreMemberRole(storePublicId);
+  // By its own store, not the layout's: the stores list shows this banner outside any store.
+  const { status, can } = useMemberPermissions(storePublicId);
+  const canManageBilling = can(Permission.BILLING_MANAGE);
   const showUpgrade = useUpgradePrompt(storePublicId);
-  if (!target || !membership) return null;
+  if (!target || status !== "ready") return null;
 
   return (
     <div
@@ -40,12 +43,12 @@ export function UpgradeBanner({ storePublicId, feature, message, className }: Up
         <Gem className="mt-0.5 size-4 shrink-0 text-primary" />
         <p className="flex flex-wrap gap-x-2 text-sm leading-5">
           <span className="font-semibold text-primary">
-            {membership.isOwner ? `Upgrade to ${target.name}` : `Ask the store owner to upgrade to ${target.name}`}
+            {canManageBilling ? `Upgrade to ${target.name}` : `Ask the store owner to upgrade to ${target.name}`}
           </span>
           <span className="text-muted-foreground">{message ?? UPGRADE_COPY[feature]?.title}</span>
         </p>
       </div>
-      {membership.isOwner && (
+      {canManageBilling && (
         <Button
           type="button"
           variant="outline"

@@ -9,16 +9,16 @@ import { Button } from "@ordexe/ui/components/button";
 import {
   useTeamMembers,
   useTeamInvites,
-  useStoreMemberRole,
   useLeaveStore,
   useStaffSeats,
 } from "@/hooks/use-team";
 import { useAuth } from "@/hooks/use-auth";
 import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
-import { isAdminMember } from "@/types/team";
+import { usePermissions } from "@/hooks/use-permissions";
 import { UpgradeBanner } from "@/components/features/billing/UpgradeBanner";
 import { TeamMembersTable } from "./TeamMembersTable";
 import { TeamInvitesTable } from "./TeamInvitesTable";
+import { Permission } from "@/lib/permissions";
 
 interface TeamViewProps {
   storePublicId: string;
@@ -42,11 +42,7 @@ export function TeamView({ storePublicId }: TeamViewProps) {
     refetch: refetchInvites,
     isRefetching: isRefetchingInvites,
   } = useTeamInvites(storePublicId);
-  const { data: myMembership } = useStoreMemberRole(storePublicId);
-
-  const canManageMembers = isAdminMember(myMembership);
-
-  const isOwner = myMembership?.isOwner ?? false;
+  const { status, isOwner, can } = usePermissions();
   const members = membersData?.data ?? [];
   const invites = invitesData?.data ?? [];
   const seats = useStaffSeats(storePublicId);
@@ -87,7 +83,7 @@ export function TeamView({ storePublicId }: TeamViewProps) {
             />
             <span>Refresh</span>
           </Button>
-          {myMembership && !isOwner && (
+          {status === "ready" && !isOwner && (
             <Button
               variant="outline"
               size="sm"
@@ -99,7 +95,7 @@ export function TeamView({ storePublicId }: TeamViewProps) {
               <span>Leave store</span>
             </Button>
           )}
-          {canManageMembers &&
+          {can(Permission.INVITES_CREATE) &&
             (seats.full ? (
               <Button
                 size="sm"
@@ -120,7 +116,7 @@ export function TeamView({ storePublicId }: TeamViewProps) {
         </div>
       </div>
 
-      {canManageMembers && seats.full && (
+      {can(Permission.INVITES_CREATE) && seats.full && (
         <UpgradeBanner
           storePublicId={storePublicId}
           feature="max-staff-accounts"
@@ -138,14 +134,12 @@ export function TeamView({ storePublicId }: TeamViewProps) {
             storePublicId={storePublicId}
             members={members}
             isLoading={isLoadingMembers}
-            canManage={canManageMembers}
-            isOwner={isOwner}
             currentUserId={user?.id}
           />
         )}
       </Card>
-      {/* Who has been invited is for the owner and admins; staff see only the members. */}
-      {canManageMembers && (
+      {/* Who has been invited is for those who may read the invitations. */}
+      {can(Permission.INVITES_READ) && (
         <>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-2xl font-medium">Invitations</h2>
@@ -173,8 +167,6 @@ export function TeamView({ storePublicId }: TeamViewProps) {
                 storePublicId={storePublicId}
                 invites={invites}
                 isLoading={isLoadingInvites}
-                canManage={canManageMembers}
-                isOwner={isOwner}
               />
             )}
           </Card>
