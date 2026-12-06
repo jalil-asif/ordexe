@@ -8,7 +8,7 @@ import { CalendarClock, CirclePause, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 import { useKeepPlan, useOrderLimit, useStoreBilling, useStoreEntitlements } from "@/hooks/use-billing";
 import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
-import { useStoreAccess } from "@/hooks/use-store-access";
+import { useCan, usePermissions } from "@/hooks/use-permissions";
 import { useAuth } from "@/hooks/use-auth";
 import { useMakeStoreLive, useStore, useStoreDeletionActions } from "@/hooks/use-stores";
 import { toastMutationError } from "@/lib/mutation-errors";
@@ -23,6 +23,7 @@ import type { StoreEntitlements } from "@/types/billing";
 import { Banner } from "./Banner";
 import { PlanChangeDialog } from "./PlanChangeDialog";
 import type { UserStore } from "@/types/user";
+import { Permission } from "@/lib/permissions";
 
 /**
  * Shown on every page of a store: deletion, pause or plan-ending notice, in
@@ -53,7 +54,7 @@ export function StoreBanners() {
  * month before's too): how many.
  */
 function OrderLimitBanner({ storePublicId }: { storePublicId: string }) {
-  const { isOwner } = useStoreAccess(storePublicId);
+  const canManageBilling = useCan(Permission.BILLING_MANAGE);
   const orders = useOrderLimit(storePublicId);
   const showUpgrade = useUpgradePrompt(storePublicId);
   if (!orders) return null;
@@ -68,8 +69,8 @@ function OrderLimitBanner({ storePublicId }: { storePublicId: string }) {
       : `${formatNumber(orders.current)} of ${limit} orders used this month`;
   const message =
     locked > 0
-      ? `Your plan opens ${limit} orders a month. The rest are saved and open when you upgrade.${isOwner ? "" : " Ask the store owner to upgrade."}`
-      : `Orders after the ${limit}th are locked until you upgrade. It resets ${resets}.${isOwner ? "" : " Ask the store owner to upgrade."}`;
+      ? `Your plan opens ${limit} orders a month. The rest are saved and open when you upgrade.${canManageBilling ? "" : " Ask the store owner to upgrade."}`
+      : `Orders after the ${limit}th are locked until you upgrade. It resets ${resets}.${canManageBilling ? "" : " Ask the store owner to upgrade."}`;
 
   return (
     <Banner
@@ -77,7 +78,7 @@ function OrderLimitBanner({ storePublicId }: { storePublicId: string }) {
       icon={<ShoppingBag />}
       title={title}
       actions={
-        isOwner && (
+        canManageBilling && (
           <Button size="sm" variant="outline" onClick={() => showUpgrade({ feature: "max-orders" })}>
             Upgrade
           </Button>
@@ -93,11 +94,12 @@ function PauseBanner({ store }: { store: UserStore }) {
   const makeLive = useMakeStoreLive(store.publicId);
   const showUpgrade = useUpgradePrompt(store.publicId);
   const isPaused = Boolean(store.pausedAt);
+  const { isOwner } = usePermissions();
 
   const title = isPaused
     ? "This store is paused"
     : `This store will be paused on ${moment(store.pausesOn).format("D MMM YYYY")}`;
-  const message = store.isOwner
+  const message = isOwner
     ? "Your plan allows one store."
     : "Your plan allows one store. Only the owner can change this.";
 
@@ -114,7 +116,7 @@ function PauseBanner({ store }: { store: UserStore }) {
       icon={<CirclePause />}
       title={title}
       actions={
-        store.isOwner && (
+        isOwner && (
           <>
             <Button
               size="sm"
@@ -146,7 +148,7 @@ function PauseBanner({ store }: { store: UserStore }) {
 }
 
 function DeletionBanner({ storePublicId, deleteAt }: { storePublicId: string; deleteAt: string }) {
-  const { isOwner } = useStoreAccess(storePublicId);
+  const { isOwner } = usePermissions();
   const { undo } = useStoreDeletionActions(storePublicId);
 
   return (
@@ -186,7 +188,7 @@ function RenewalBanner({
   onRenew: (choice: PlanChoicePayload) => void;
 }) {
   const { data } = useStoreEntitlements(storePublicId);
-  const { isOwner } = useStoreAccess(storePublicId);
+  const canManageBilling = useCan(Permission.BILLING_MANAGE);
   const plan = data?.plan;
   // A paid plan in its last days, renewed or cancelled.
   if (!plan?.endsAt || daysUntil(plan.endsAt) > RENEWAL_DAYS) return null;
@@ -198,7 +200,7 @@ function RenewalBanner({
   let message = "Renew to keep it, or the store moves to Basic.";
   if (plan.offSale) message = "This plan is no longer sold: the store then moves to Basic.";
   else if (!plan.renewalDue) message = "Cancelled: the store then moves to Basic.";
-  else if (!isOwner) message = "Ask the store owner to renew, or the store moves to Basic.";
+  else if (!canManageBilling) message = "Ask the store owner to renew, or the store moves to Basic.";
 
   return (
     <Banner
@@ -206,7 +208,7 @@ function RenewalBanner({
       icon={<CalendarClock />}
       title={`${plan.name} plan ends ${when} (${endsAt.format("D MMM")})`}
       actions={
-        isOwner && (
+        canManageBilling && (
           <RenewalActions
             storePublicId={storePublicId}
             plan={plan}

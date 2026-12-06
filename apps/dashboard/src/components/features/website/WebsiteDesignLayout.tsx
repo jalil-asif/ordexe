@@ -4,20 +4,13 @@ import { PropsWithChildren } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@ordexe/ui/components/button";
-import { ExternalLinkIcon, EyeIcon } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@ordexe/ui/components/alert";
+import { ExternalLinkIcon } from "lucide-react";
 import { useStore } from "@/hooks/use-stores";
-import { useStoreAccess } from "@/hooks/use-store-access";
+import { usePermissions } from "@/hooks/use-permissions";
 import { WebsitePhonePreview } from "@/components/features/website/WebsitePhonePreview";
 import { StoreDesignProvider } from "./store-design-context";
+import { WEBSITE_PAGES } from "./website-pages";
 import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
-
-const DESIGN_TABS = [
-  { label: "Storefront", segment: "storefront" },
-  { label: "Checkout", segment: "checkout" },
-  { label: "Appearance", segment: "appearance" },
-  { label: "Menu", segment: "menu" },
-];
 
 interface WebsiteDesignLayoutProps extends PropsWithChildren {
   storePublicId: string;
@@ -30,14 +23,14 @@ export function WebsiteDesignLayout({
   const pathname = usePathname() || "";
 
   const { store } = useStore(storePublicId);
-  const { isReady, canEditWebsite } = useStoreAccess(storePublicId);
+  const { can } = usePermissions();
 
   const liveStoreUrl = store ? getStorefrontUrl(store) : "";
-  // Nobody but the owner and admins may even read the appearance, so they get no tab for it.
-  const tabs = DESIGN_TABS.filter((tab) => tab.segment !== "appearance" || canEditWebsite);
+  // A page this member may not read gets no tab.
+  const tabs = WEBSITE_PAGES.filter((page) => can(page.read));
 
   return (
-    <StoreDesignProvider storePublicId={storePublicId} canEdit={canEditWebsite}>
+    <StoreDesignProvider storePublicId={storePublicId}>
       <div className="space-y-6 pt-2 pb-16">
         {liveStoreUrl && (
           <Button
@@ -74,20 +67,7 @@ export function WebsiteDesignLayout({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start pt-2">
           {/* Left Form Column */}
           <div className="lg:col-span-7 space-y-6 w-full min-w-0">
-            {isReady && !canEditWebsite && (
-              <Alert>
-                <EyeIcon className="h-4 w-4" />
-                <AlertTitle>View only</AlertTitle>
-                <AlertDescription>
-                  Only the store owner and admins can change the website. You can see how it is set up here, and how
-                  it looks in the preview.
-                </AlertDescription>
-              </Alert>
-            )}
-            {/* Read-only: every field, switch and button inside is disabled, so nothing can be changed or saved. */}
-            <fieldset disabled={!canEditWebsite} className="m-0 min-w-0 space-y-6 border-0 p-0">
-              {children}
-            </fieldset>
+            {children}
           </div>
 
           {/* Right Phone Preview Column */}

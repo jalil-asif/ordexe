@@ -7,9 +7,10 @@ import { CategoriesToolbar, CATEGORY_TAB, type CategoryTab } from "./CategoriesT
 import { CategoriesTable } from "./CategoriesTable";
 import { CategoriesFooter } from "./CategoriesFooter";
 import { CategoryDeleteSheet } from "./CategoryDeleteSheet";
-import { useStoreAccess } from "@/hooks/use-store-access";
+import { useCan } from "@/hooks/use-permissions";
 import { useCategories } from "@/hooks/use-categories";
 import type { ProductCategory } from "@ordexe/shared/types/product";
+import { Permission } from "@/lib/permissions";
 
 interface CategoriesViewProps {
   storePublicId: string;
@@ -18,7 +19,7 @@ interface CategoriesViewProps {
 export function CategoriesView({ storePublicId }: CategoriesViewProps) {
   const router = useRouter();
   const { categories, isLoading, isError } = useCategories(storePublicId);
-  const { canDelete } = useStoreAccess(storePublicId);
+  const canDelete = useCan(Permission.CATEGORIES_DELETE);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<CategoryTab>(CATEGORY_TAB.ALL);
   const [pageSize, setPageSize] = useState(50);

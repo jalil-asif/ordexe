@@ -9,12 +9,13 @@ import { Badge } from "@ordexe/ui/components/badge";
 import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent } from "@ordexe/ui/components/card";
 import { useKeepPlan } from "@/hooks/use-billing";
-import { useStoreAccess } from "@/hooks/use-store-access";
+import { useCan } from "@/hooks/use-permissions";
 import { toastMutationError } from "@/lib/mutation-errors";
 import { daysLeft, RENEWAL_DAYS } from "@/lib/subscription";
 import type { PlanChoicePayload } from "@/services/billing.service";
 import { SUBSCRIPTION_STATUS_COLORS, type StoreBilling } from "@/types/billing";
 import { PlanChangeDialog } from "./PlanChangeDialog";
+import { Permission } from "@/lib/permissions";
 
 interface CurrentPlanCardProps {
   storePublicId: string;
@@ -31,7 +32,7 @@ export function CurrentPlanCard({ storePublicId, billing, locked, onCancel }: Cu
   const { subscription } = billing;
   const [renewal, setRenewal] = useState<PlanChoicePayload | null>(null);
   const keep = useKeepPlan(storePublicId);
-  const { isOwner } = useStoreAccess(storePublicId);
+  const canManageBilling = useCan(Permission.BILLING_MANAGE);
 
   const rows: [string, string][] = subscription.isFree
     ? [["Price", "Free"]]
@@ -41,7 +42,7 @@ export function CurrentPlanCard({ storePublicId, billing, locked, onCancel }: Cu
       ];
   // A plan that is switched off ends with the paid time: nothing to cancel or renew.
   const canCancel =
-    isOwner && !subscription.isFree && !subscription.cancelAt && !subscription.offSale && !locked;
+    canManageBilling && !subscription.isFree && !subscription.cancelAt && !subscription.offSale && !locked;
   // When the renewal banner asks to pay: the plan's last days, not cancelled.
   const canRenew = canCancel && daysLeft(subscription.cycleEndsAt) <= RENEWAL_DAYS;
 
@@ -108,7 +109,7 @@ export function CurrentPlanCard({ storePublicId, billing, locked, onCancel }: Cu
                 Then your store moves to Basic. Choosing another plan below
                 replaces the cancellation.
               </p>
-              {isOwner && !subscription.offSale && (
+              {canManageBilling && !subscription.offSale && (
                 <Button
                   size="sm"
                   variant="outline"

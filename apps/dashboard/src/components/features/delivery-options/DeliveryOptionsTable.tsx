@@ -10,10 +10,11 @@ import {
   useUpdateDeliveryOption,
   useDeleteDeliveryOption,
 } from "@/hooks/use-delivery-options";
-import { useStoreAccess } from "@/hooks/use-store-access";
+import { useCan } from "@/hooks/use-permissions";
 import type { DeliveryOption } from "@ordexe/shared/types/storefront";
 import { DELIVERY_OPTION_TYPE } from "@ordexe/shared/types/storefront";
 import { formatNumber } from "@ordexe/shared/lib/format";
+import { Permission } from "@/lib/permissions";
 
 interface DeliveryOptionsTableProps {
   storePublicId: string;
@@ -30,7 +31,8 @@ export function DeliveryOptionsTable({
 }: DeliveryOptionsTableProps) {
   const { mutateAsync: updateOption } = useUpdateDeliveryOption(storePublicId);
   const { mutateAsync: deleteOption } = useDeleteDeliveryOption(storePublicId);
-  const { canDelete } = useStoreAccess(storePublicId);
+  const canUpdate = useCan(Permission.DELIVERY_OPTIONS_UPDATE);
+  const canDelete = useCan(Permission.DELIVERY_OPTIONS_DELETE);
 
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
@@ -120,20 +122,23 @@ export function DeliveryOptionsTable({
                 <Switch
                   checked={opt.isActive}
                   onCheckedChange={() => toggleStatus(opt)}
+                  disabled={!canUpdate}
                 />
                 <span className="text-xs font-medium text-muted-foreground">
                   {opt.isActive ? "Active" : "Inactive"}
                 </span>
               </div>
               <div className="flex items-center justify-end gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                  onClick={() => onEdit(opt)}
-                >
-                  <PencilIcon className="size-4" />
-                </Button>
+                {canUpdate && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                    onClick={() => onEdit(opt)}
+                  >
+                    <PencilIcon className="size-4" />
+                  </Button>
+                )}
                 {canDelete && (
                   <Button
                     variant="ghost"
@@ -191,18 +196,21 @@ export function DeliveryOptionsTable({
                   <Switch
                     checked={opt.isActive}
                     onCheckedChange={() => toggleStatus(opt)}
+                    disabled={!canUpdate}
                   />
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-2">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                      onClick={() => onEdit(opt)}
-                    >
-                      <PencilIcon className="size-4" />
-                    </Button>
+                    {canUpdate && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                        onClick={() => onEdit(opt)}
+                      >
+                        <PencilIcon className="size-4" />
+                      </Button>
+                    )}
                     {canDelete && (
                       <Button
                         variant="ghost"

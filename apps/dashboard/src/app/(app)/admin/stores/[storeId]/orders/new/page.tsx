@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { AdminOrderCreationWrapper } from "@/components/features/orders/form/AdminOrderCreationWrapper";
+import { Access } from "@/components/guards/Access";
+import { Permission } from "@/lib/permissions";
 
 export const metadata: Metadata = {
   title: "New order",
@@ -19,7 +21,9 @@ export default async function NewOrderPage({
 
   return (
     <div className="py-6">
-      <AdminOrderCreationWrapper storePublicId={storePublicId} customerPublicId={customerPublicId} />
+      <Access read={Permission.ORDERS_CREATE}>
+        <AdminOrderCreationWrapper storePublicId={storePublicId} customerPublicId={customerPublicId} />
+      </Access>
     </div>
   );
 }

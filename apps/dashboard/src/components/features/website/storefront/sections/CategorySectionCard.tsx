@@ -16,7 +16,7 @@ import type {
 } from "@ordexe/shared/types/storefront";
 import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
-import { EditOnly } from "../../shared/EditOnly";
+import { Can } from "@/components/guards/Access";
 import { LayoutStyleToggle } from "../../shared/LayoutStyleToggle";
 import {
   ReorderButtons,
@@ -115,7 +115,7 @@ export const CategorySectionCard = memo(function CategorySectionCard({
             </Label>
           </div>
 
-          <EditOnly>
+          <Can>
             <Button
               type="button"
               variant="destructive"
@@ -126,7 +126,7 @@ export const CategorySectionCard = memo(function CategorySectionCard({
             >
               <Trash2Icon className="size-4" />
             </Button>
-          </EditOnly>
+          </Can>
         </div>
       </div>
     </DesignCard>

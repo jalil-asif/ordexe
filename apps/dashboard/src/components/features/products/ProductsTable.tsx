@@ -32,6 +32,8 @@ import { toast } from "sonner";
 import { useUpdateProduct } from "@/hooks/use-products";
 import type { Product } from "@ordexe/shared/types/product";
 import { useStore } from "@/hooks/use-stores";
+import { useCan } from "@/hooks/use-permissions";
+import { Permission } from "@/lib/permissions";
 import { getCurrencySymbol } from "@ordexe/shared/lib/format";
 
 /** Units in stock: the product's, or its tracked variants' together; null when none is tracked. */
@@ -58,6 +60,7 @@ export function ProductsTable({
   onDelete,
 }: ProductsTableProps) {
   const { store } = useStore(storePublicId);
+  const canUpdate = useCan(Permission.PRODUCTS_UPDATE);
   const currencySymbol = getCurrencySymbol(store?.meta?.currency);
   const { mutate: updateProduct, isPending } = useUpdateProduct({
     onSuccess: (updated) => {
@@ -204,7 +207,7 @@ export function ProductsTable({
                       <Switch
                         checked={product.isSoldOut}
                         onCheckedChange={() => handleToggleSoldOut(product)}
-                        disabled={isPending}
+                        disabled={isPending || !canUpdate}
                         aria-label={`Mark ${product.name} as sold out`}
                       />
                     </div>
@@ -374,7 +377,7 @@ export function ProductsTable({
                   <Switch
                     checked={product.isSoldOut}
                     onCheckedChange={() => handleToggleSoldOut(product)}
-                    disabled={isPending}
+                    disabled={isPending || !canUpdate}
                     aria-label={`Mark ${product.name} as sold out`}
                   />
                 </div>

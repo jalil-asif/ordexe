@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
+import { Can } from "@/components/guards/Access";
 
 interface CategoryFormHeaderProps {
   storePublicId: string;
@@ -20,17 +21,17 @@ export function CategoryFormHeader({
     <div className="flex items-center justify-between gap-4 pb-2">
       {/* Left: Back Arrow & Title */}
       <div className="flex items-center gap-3">
-        <Link href={`/admin/stores/${storePublicId}/categories`}>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Back to categories"
-            className="size-9 cursor-pointer -ml-2"
-          >
+        <Button
+          asChild
+          variant="ghost"
+          size="icon"
+          aria-label="Back to categories"
+          className="size-9 cursor-pointer -ml-2"
+        >
+          <Link href={`/admin/stores/${storePublicId}/categories`}>
             <ArrowLeft className="size-5" />
-          </Button>
-        </Link>
+          </Link>
+        </Button>
         <h1 className="text-2xl font-heading font-bold tracking-tight text-foreground">
           {isEditing ? "Edit Category" : "Category"}
         </h1>
@@ -38,24 +39,19 @@ export function CategoryFormHeader({
 
       {/* Right: Cancel & Save Buttons */}
       <div className="flex items-center gap-2.5">
-        <Link href={`/admin/stores/${storePublicId}/categories`}>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="cursor-pointer"
-          >
-            Cancel
-          </Button>
-        </Link>
-        <Button
-          type="submit"
-          size="sm"
-          disabled={isSubmitting}
-          className="cursor-pointer shadow-sm px-5 font-medium"
-        >
-          {isSubmitting ? "Saving..." : "Save"}
+        <Button asChild variant="outline" size="sm" className="cursor-pointer">
+          <Link href={`/admin/stores/${storePublicId}/categories`}>Cancel</Link>
         </Button>
+        <Can>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={isSubmitting}
+            className="cursor-pointer shadow-sm px-5 font-medium"
+          >
+            {isSubmitting ? "Saving..." : "Save"}
+          </Button>
+        </Can>
       </div>
     </div>
   );

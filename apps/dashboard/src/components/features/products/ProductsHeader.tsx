@@ -4,6 +4,8 @@ import React from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 import { CsvActionButton } from "@/components/features/csv/CsvActionButton";
+import { Can } from "@/components/guards/Access";
+import { Permission } from "@/lib/permissions";
 
 interface ProductsHeaderProps {
   storePublicId: string;
@@ -32,15 +34,17 @@ export function ProductsHeader({
           className="flex-1 sm:flex-none"
         />
 
-        <Button
-          type="button"
-          size="sm"
-          onClick={onAddProduct}
-          className="gap-1.5 w-full sm:w-auto"
-        >
-          <Plus className="size-4" />
-          <span>Add product</span>
-        </Button>
+        <Can permission={Permission.PRODUCTS_CREATE}>
+          <Button
+            type="button"
+            size="sm"
+            onClick={onAddProduct}
+            className="gap-1.5 w-full sm:w-auto"
+          >
+            <Plus className="size-4" />
+            <span>Add product</span>
+          </Button>
+        </Can>
       </div>
     </div>
   );

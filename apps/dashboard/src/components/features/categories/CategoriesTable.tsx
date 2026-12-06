@@ -27,6 +27,8 @@ import {
 } from "@ordexe/ui/components/dropdown-menu";
 import { toast } from "sonner";
 import { useUpdateCategory } from "@/hooks/use-categories";
+import { useCan } from "@/hooks/use-permissions";
+import { Permission } from "@/lib/permissions";
 import type { ProductCategory } from "@ordexe/shared/types/product";
 
 interface CategoriesTableProps {
@@ -45,6 +47,7 @@ export function CategoriesTable({
   onEdit,
   onDelete,
 }: CategoriesTableProps) {
+  const canUpdate = useCan(Permission.CATEGORIES_UPDATE);
   const { mutate: updateCategory, isPending } = useUpdateCategory({
     onSuccess: (updated) => {
       toast.success(
@@ -177,7 +180,7 @@ export function CategoriesTable({
                       <Switch
                         checked={category.isActive}
                         onCheckedChange={() => handleToggleActive(category)}
-                        disabled={isPending}
+                        disabled={isPending || !canUpdate}
                         aria-label={`Toggle active status for ${category.name}`}
                       />
                     </div>
@@ -304,7 +307,7 @@ export function CategoriesTable({
                   <Switch
                     checked={category.isActive}
                     onCheckedChange={() => handleToggleActive(category)}
-                    disabled={isPending}
+                    disabled={isPending || !canUpdate}
                     aria-label={`Toggle active status for ${category.name}`}
                   />
                 </div>

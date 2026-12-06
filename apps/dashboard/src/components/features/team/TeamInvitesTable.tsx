@@ -3,7 +3,8 @@
 import { useState } from "react";
 import moment from "moment";
 import { Link2, MoreHorizontal, RotateCw } from "lucide-react";
-import { STORE_ROLE, type TeamInvite } from "@/types/team";
+import type { TeamInvite } from "@/types/team";
+import { usePermissions } from "@/hooks/use-permissions";
 import { Badge } from "@ordexe/ui/components/badge";
 import { Button } from "@ordexe/ui/components/button";
 import {
@@ -27,15 +28,12 @@ import {
 } from "@/hooks/use-team";
 import { toast } from "sonner";
 import { RoleBadge } from "./role-badge";
+import { Permission } from "@/lib/permissions";
 
 interface TeamInvitesTableProps {
   storePublicId: string;
   invites: TeamInvite[];
   isLoading: boolean;
-  /** Owner or store admin. */
-  canManage: boolean;
-  /** Only the owner manages invitations for the admin role. */
-  isOwner: boolean;
 }
 
 async function copyInviteLink(invite: TeamInvite) {
@@ -64,16 +62,20 @@ export function TeamInvitesTable({
   storePublicId,
   invites,
   isLoading,
-  canManage,
-  isOwner,
 }: TeamInvitesTableProps) {
   const revokeInvite = useRevokeInvite(storePublicId);
   const renewInvite = useRenewInvite(storePublicId);
   const [revokingId, setRevokingId] = useState<number | null>(null);
   const [renewingId, setRenewingId] = useState<number | null>(null);
 
+  const { can, manageableRoles } = usePermissions();
+  const canRenew = can(Permission.INVITES_CREATE);
+  const canRevoke = can(Permission.INVITES_REVOKE);
+  const showActions = canRenew || canRevoke;
+
+  // Each invitation only by someone who may manage its role.
   const canManageInvite = (invite: TeamInvite) =>
-    canManage && (isOwner || invite.role !== STORE_ROLE.ADMIN);
+    manageableRoles.includes(invite.role) && (canRenew || canRevoke);
 
   const handleRevoke = (invite: TeamInvite) => {
     if (confirm(`Revoke the invite sent to ${invite.email}?`)) {
@@ -115,20 +117,24 @@ export function TeamInvitesTable({
               Copy invite link
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem
-            onClick={() => handleRenew(invite)}
-            disabled={renewingId === invite.id}
-          >
-            <RotateCw className="size-3" />
-            {invite.isExpired ? "Renew invite" : "Extend 7 days"}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="text-destructive focus:text-destructive"
-            onClick={() => handleRevoke(invite)}
-            disabled={revokingId === invite.id}
-          >
-            Revoke
-          </DropdownMenuItem>
+          {canRenew && (
+            <DropdownMenuItem
+              onClick={() => handleRenew(invite)}
+              disabled={renewingId === invite.id}
+            >
+              <RotateCw className="size-3" />
+              {invite.isExpired ? "Renew invite" : "Extend 7 days"}
+            </DropdownMenuItem>
+          )}
+          {canRevoke && (
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onClick={() => handleRevoke(invite)}
+              disabled={revokingId === invite.id}
+            >
+              Revoke
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     );
@@ -180,7 +186,7 @@ export function TeamInvitesTable({
               <TableHead>Role</TableHead>
               <TableHead>Sent</TableHead>
               <TableHead>Status</TableHead>
-              {canManage && <TableHead className="text-right pr-4 w-12" />}
+              {showActions && <TableHead className="text-right pr-4 w-12" />}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -199,7 +205,7 @@ export function TeamInvitesTable({
                 <TableCell>
                   <InviteStatus invite={invite} />
                 </TableCell>
-                {canManage && (
+                {showActions && (
                   <TableCell className="text-right pr-4">{renderActions(invite)}</TableCell>
                 )}
               </TableRow>

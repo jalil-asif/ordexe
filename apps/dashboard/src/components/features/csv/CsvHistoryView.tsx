@@ -15,7 +15,6 @@ import {
   TableHeader,
   TableRow,
 } from "@ordexe/ui/components/table";
-import { RoleGuard } from "@/components/guards/RoleGuard";
 import {
   useCsvExports,
   useCsvImports,
@@ -23,9 +22,9 @@ import {
   useDownloadCsvImport,
 } from "@/hooks/use-csv";
 import { useFeatureEnabled } from "@/hooks/use-billing";
-import { useStoreAccess } from "@/hooks/use-store-access";
+import { useCan } from "@/hooks/use-permissions";
 import type { CsvExport, CsvImportStatus, CsvImportSummary } from "@/services/csv.service";
-import { STORE_ROLE } from "@/types/team";
+import { Permission } from "@/lib/permissions";
 
 /** Export statuses are a subset of these. */
 const STATUS_BADGES: Record<
@@ -43,21 +42,13 @@ const dateTime = (value: string) => moment(value).format("D MMM YYYY, h:mm A");
 
 /** The store's imports and exports; their files are kept 7 days. */
 export function CsvHistoryView({ storePublicId }: { storePublicId: string }) {
-  return (
-    <RoleGuard storePublicId={storePublicId} requiredRoles={[STORE_ROLE.ADMIN, STORE_ROLE.STAFF]}>
-      <HistoryContent storePublicId={storePublicId} />
-    </RoleGuard>
-  );
-}
-
-function HistoryContent({ storePublicId }: { storePublicId: string }) {
   const router = useRouter();
-  // Exports are admin-only, like the API.
-  const { isAdmin } = useStoreAccess(storePublicId);
+  // Exports, and downloading any file, need csv.export, like the API.
+  const canExport = useCan(Permission.CSV_EXPORT);
   // And only on plans with CSV export.
   const exportEnabled = useFeatureEnabled(storePublicId, "csv-export");
   const imports = useCsvImports(storePublicId);
-  const exports = useCsvExports(storePublicId, isAdmin && Boolean(exportEnabled));
+  const exports = useCsvExports(storePublicId, canExport && Boolean(exportEnabled));
   const download = useDownloadCsvExport(storePublicId);
   const downloadImport = useDownloadCsvImport(storePublicId);
 
@@ -93,7 +84,7 @@ function HistoryContent({ storePublicId }: { storePublicId: string }) {
                 <TableHead>By</TableHead>
                 <TableHead>Started</TableHead>
                 <TableHead>Finished</TableHead>
-                {isAdmin && <TableHead>Download</TableHead>}
+                {canExport && <TableHead>Download</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -125,7 +116,7 @@ function HistoryContent({ storePublicId }: { storePublicId: string }) {
                   <TableCell className="text-muted-foreground">
                     {row.finishedAt ? dateTime(row.finishedAt) : "—"}
                   </TableCell>
-                  {isAdmin && (
+                  {canExport && (
                     <TableCell>
                       {row.fileAvailable ? (
                         <Button
@@ -150,7 +141,7 @@ function HistoryContent({ storePublicId }: { storePublicId: string }) {
         )}
       </HistorySection>
 
-      {isAdmin && exportEnabled && (
+      {canExport && exportEnabled && (
         <HistorySection
           title="Exports"
           isLoading={exports.isLoading}

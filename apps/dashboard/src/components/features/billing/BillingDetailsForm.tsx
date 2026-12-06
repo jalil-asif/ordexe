@@ -10,9 +10,10 @@ import { phoneProblem } from "@ordexe/shared/lib/phone";
 import { Label } from "@ordexe/ui/components/label";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useBillingDetails, useSaveBillingDetails } from "@/hooks/use-billing";
-import { useStoreAccess } from "@/hooks/use-store-access";
+import { useMemberPermissions } from "@/components/guards/StorePermissions";
 import { toastMutationError } from "@/lib/mutation-errors";
 import type { BillingDetails } from "@/types/billing";
+import { Permission } from "@/lib/permissions";
 
 const FIELDS: { key: keyof BillingDetails; label: string; type?: string; optional?: boolean }[] = [
   { key: "name", label: "Name" },
@@ -65,7 +66,8 @@ function DetailsFields({
   const [details, setDetails] = useState(initial);
   const [errors, setErrors] = useState<Partial<Record<keyof BillingDetails, string>>>({});
   const save = useSaveBillingDetails(storePublicId);
-  const { isOwner } = useStoreAccess(storePublicId);
+  // By its own store, not the layout's: the upgrade dialog shows this form above every store.
+  const canManageBilling = useMemberPermissions(storePublicId).can(Permission.BILLING_MANAGE);
   // The pay dialog's form and the billing card's can be on the page together.
   const id = useId();
 
@@ -99,7 +101,7 @@ function DetailsFields({
                 value={details.phone}
                 required
                 onChange={(phone) => setDetails({ ...details, phone })}
-                disabled={!isOwner}
+                disabled={!canManageBilling}
                 aria-invalid={Boolean(errors.phone)}
               />
             ) : (
@@ -109,7 +111,7 @@ function DetailsFields({
                 value={details[key] ?? ""}
                 required={!optional}
                 onChange={(e) => setDetails({ ...details, [key]: e.target.value })}
-                disabled={!isOwner}
+                disabled={!canManageBilling}
                 aria-invalid={Boolean(errors[key])}
               />
             )}
@@ -117,7 +119,7 @@ function DetailsFields({
           </div>
         ))}
       </div>
-      {isOwner && (
+      {canManageBilling && (
         <Button type="submit" disabled={save.isPending}>
           {save.isPending ? "Saving..." : submitLabel}
         </Button>

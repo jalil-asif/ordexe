@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { CustomerFormView } from "@/components/features/customers/form/CustomerFormView";
+import { Access } from "@/components/guards/Access";
+import { Permission } from "@/lib/permissions";
 
 export const metadata: Metadata = {
   title: "New customer",
@@ -14,7 +16,9 @@ export default async function NewCustomerPage({
 
   return (
     <div className="py-6">
-      <CustomerFormView storePublicId={storePublicId} />
+      <Access read={Permission.CUSTOMERS_CREATE}>
+        <CustomerFormView storePublicId={storePublicId} />
+      </Access>
     </div>
   );
 }

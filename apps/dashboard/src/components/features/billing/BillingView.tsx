@@ -6,11 +6,9 @@ import { AlertCircle, RefreshCwIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@ordexe/ui/components/alert";
 import { Button } from "@ordexe/ui/components/button";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
-import { RoleGuard } from "@/components/guards/RoleGuard";
 import { useRefreshBilling, useStoreBilling } from "@/hooks/use-billing";
 import { useStore } from "@/hooks/use-stores";
-import { useStoreAccess } from "@/hooks/use-store-access";
-import { STORE_ROLE } from "@/types/team";
+import { useCan } from "@/hooks/use-permissions";
 import { BillingDetailsCard } from "./BillingDetailsCard";
 import { CancelPlanDialog } from "./CancelPlanDialog";
 import { ChangePlanCard } from "./ChangePlanCard";
@@ -21,21 +19,14 @@ import { MoveToBasicDialog } from "./MoveToBasicDialog";
 import { OpenInvoiceCard } from "./OpenInvoiceCard";
 import { PaymentReturnNotice } from "./PaymentReturnNotice";
 import { WalletCard } from "./WalletCard";
+import { Permission } from "@/lib/permissions";
 
 export function BillingView({ storePublicId }: { storePublicId: string }) {
-  return (
-    <RoleGuard storePublicId={storePublicId} requiredRoles={[STORE_ROLE.ADMIN]}>
-      <BillingContent storePublicId={storePublicId} />
-    </RoleGuard>
-  );
-}
-
-function BillingContent({ storePublicId }: { storePublicId: string }) {
   const { data: billing, isLoading, isRefetching } = useStoreBilling(storePublicId);
   const refresh = useRefreshBilling();
   const { store } = useStore(storePublicId);
-  // Admins can see billing; only the owner manages it.
-  const { isOwner } = useStoreAccess(storePublicId);
+  // Whoever may read billing sees it; only whoever may manage it (the owner) changes it.
+  const canManageBilling = useCan(Permission.BILLING_MANAGE);
   // Leaving a paid plan: at the end of what was paid (cancel), or now with credit.
   const [dialog, setDialog] = useState<"cancel" | "move-to-basic" | null>(null);
 
@@ -92,7 +83,7 @@ function BillingContent({ storePublicId }: { storePublicId: string }) {
             storePublicId={storePublicId}
             billing={billing}
             lockedReason={
-              isOwner
+              canManageBilling
                 ? lockedReason(store?.deleteAt ?? null)
                 : "Only the store owner can change the plan."
             }

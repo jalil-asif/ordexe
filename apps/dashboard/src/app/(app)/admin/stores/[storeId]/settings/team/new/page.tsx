@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { InviteMemberView } from "@/components/features/team/InviteMemberView";
-import { RoleGuard } from "@/components/guards/RoleGuard";
-import { STORE_ROLE } from "@/types/team";
+import { Access } from "@/components/guards/Access";
+import { Permission } from "@/lib/permissions";
 
 export const metadata: Metadata = {
   title: "Invite team member",
@@ -17,9 +17,9 @@ export default async function NewTeamInvitePage({
 
   return (
     <div className="py-6">
-      <RoleGuard storePublicId={storePublicId} requiredRoles={[STORE_ROLE.ADMIN]}>
+      <Access read={Permission.INVITES_CREATE}>
         <InviteMemberView storePublicId={storePublicId} />
-      </RoleGuard>
+      </Access>
     </div>
   );
 }

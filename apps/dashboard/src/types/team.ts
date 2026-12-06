@@ -1,3 +1,5 @@
+import type { Permission } from "@/lib/permissions";
+
 /**
  * Must match the backend StoreRole enum (store-member.entity.ts).
  * Store ownership is tracked separately via stores.creatorId, not as a role.
@@ -13,14 +15,10 @@ export type StoreRole = (typeof STORE_ROLE)[keyof typeof STORE_ROLE];
 export interface StoreMembership {
   role: StoreRole;
   isOwner: boolean;
-}
-
-/**
- * Whether this member counts as an admin: the owner, or the admin role. The one
- * place that says so; the API's admin permissions go to the same people.
- */
-export function isAdminMember(membership: StoreMembership | null | undefined): boolean {
-  return Boolean(membership?.isOwner || membership?.role === STORE_ROLE.ADMIN);
+  /** Everything this member may do, as the API enforces it: the owner has them all. */
+  permissions: Permission[];
+  /** The roles this member may invite, change or remove. */
+  manageableRoles: StoreRole[];
 }
 
 export interface TeamMember {

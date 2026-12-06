@@ -12,6 +12,8 @@ import {
 import { Checkbox } from "@ordexe/ui/components/checkbox";
 import { Badge } from "@ordexe/ui/components/badge";
 import { useCategories, useCreateCategory } from "@/hooks/use-categories";
+import { useCan } from "@/hooks/use-permissions";
+import { Permission } from "@/lib/permissions";
 import { Plus, Loader2, Check, ChevronsUpDown, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -30,6 +32,7 @@ export function ProductCategorySelect({
   error,
 }: ProductCategorySelectProps) {
   const { categories, isLoading: isCategoriesLoading } = useCategories(storePublicId);
+  const canCreateCategory = useCan(Permission.CATEGORIES_CREATE);
   const { mutate: createCategory, isPending: isCreatingCategory } =
     useCreateCategory();
 
@@ -87,7 +90,7 @@ export function ProductCategorySelect({
         >
           Categories
         </Label>
-        {storePublicId && !isAddingCategory && (
+        {storePublicId && canCreateCategory && !isAddingCategory && (
           <button
             type="button"
             onClick={() => setIsAddingCategory(true)}

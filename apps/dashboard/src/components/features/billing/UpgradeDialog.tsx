@@ -14,12 +14,13 @@ import {
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useAuth } from "@/hooks/use-auth";
 import { usePlanCatalog, useUpgradeTarget } from "@/hooks/use-plans";
-import { useStoreMemberRole } from "@/hooks/use-team";
+import { useMemberPermissions } from "@/components/guards/StorePermissions";
 import type { PlanChoicePayload } from "@/services/billing.service";
 import { useUpgradeDialogStore } from "@/store/use-upgrade-dialog-store";
 import { PlanChangeDialog } from "./PlanChangeDialog";
 import { PlanPicker } from "./PlanPicker";
 import { UPGRADE_COPY } from "./upgrade-copy";
+import { Permission } from "@/lib/permissions";
 
 /**
  * Mounted once. Says what the plan doesn't allow in terms of what it would let
@@ -30,7 +31,7 @@ export function UpgradeDialog() {
   const { request, isOpen, close } = useUpgradeDialogStore();
   const { user } = useAuth();
   const catalog = usePlanCatalog();
-  const { data: membership } = useStoreMemberRole(request?.storePublicId ?? "");
+  const permissions = useMemberPermissions(request?.storePublicId ?? "");
   // The plan being bought: its dialog takes over when this one closes.
   const [choice, setChoice] = useState<PlanChoicePayload | null>(null);
 
@@ -45,8 +46,8 @@ export function UpgradeDialog() {
   const line =
     request?.message ?? copy?.line ?? (feature ? `${feature.name} isn't included in your current plan.` : "");
 
-  // Only the owner changes the plan; undefined while the role loads.
-  const isOwner = membership?.isOwner;
+  // Only who may manage billing (the owner) changes the plan; undefined while that loads.
+  const canManageBilling = permissions.status === "ready" ? permissions.can(Permission.BILLING_MANAGE) : undefined;
   const storePublicId = request?.storePublicId;
 
   return (
@@ -71,7 +72,7 @@ export function UpgradeDialog() {
               recommendedKey={target?.key}
               feature={key}
               onChoose={
-                isOwner && storePublicId
+                canManageBilling && storePublicId
                   ? (chosen, billingCycle) => {
                       close();
                       setChoice({ planKey: chosen.key, billingCycle });
@@ -87,20 +88,20 @@ export function UpgradeDialog() {
             </div>
           )}
 
-          {isOwner === false && (
+          {canManageBilling === false && (
             <p className="text-sm text-muted-foreground">
               Only the store owner can change the plan. Ask them to upgrade{target ? ` to ${target.name}` : ""}.
             </p>
           )}
 
           <DialogFooter className="items-center sm:justify-between">
-            {isOwner && (
+            {canManageBilling && (
               <p className="text-xs text-muted-foreground">
                 You&apos;ll see the exact total, and can add a promo code, before you pay.
               </p>
             )}
             <Button variant="ghost" className="sm:ml-auto" onClick={close}>
-              {isOwner === false ? "Got it" : "Not now"}
+              {canManageBilling === false ? "Got it" : "Not now"}
             </Button>
           </DialogFooter>
         </DialogContent>

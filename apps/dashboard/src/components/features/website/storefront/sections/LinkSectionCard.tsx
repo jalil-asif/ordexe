@@ -13,7 +13,7 @@ import {
 import type { StorefrontSection, LinkConfig } from "@ordexe/shared/types/storefront";
 import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
-import { EditOnly } from "../../shared/EditOnly";
+import { Can } from "@/components/guards/Access";
 import {
   ReorderButtons,
   type MoveDirection,
@@ -101,7 +101,7 @@ export const LinkSectionCard = memo(function LinkSectionCard({
           />
         </div>
 
-        <EditOnly>
+        <Can>
           <div className="flex items-center justify-between pt-2 border-t border-border">
             <span className="text-xs text-muted-foreground">Changes save automatically</span>
             <Button
@@ -116,7 +116,7 @@ export const LinkSectionCard = memo(function LinkSectionCard({
               <Trash2Icon className="size-4" />
             </Button>
           </div>
-        </EditOnly>
+        </Can>
       </div>
     </DesignCard>
   );

@@ -14,6 +14,7 @@ import {
 import { Label } from "@ordexe/ui/components/label";
 import { Button } from "@ordexe/ui/components/button";
 import { useImageUpload } from "@/hooks/use-media";
+import { useCan } from "@/hooks/use-permissions";
 
 interface ImageDropzoneProps {
   storePublicId: string;
@@ -42,6 +43,8 @@ export function ImageDropzone({
     storePublicId,
     folder,
   );
+  // A view-only form takes no drops: a disabled fieldset cannot lock a drop zone.
+  const canEdit = useCan();
 
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
@@ -66,7 +69,7 @@ export function ImageDropzone({
       },
       maxFiles: 1,
       maxSize: 5 * 1024 * 1024, // 5MB
-      disabled: isUploading,
+      disabled: isUploading || !canEdit,
     });
 
   const handleRemove = (e: React.MouseEvent) => {

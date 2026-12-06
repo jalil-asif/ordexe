@@ -29,19 +29,18 @@ import { ChevronsUpDownIcon } from "lucide-react";
 import { useStoreCreation, useStore } from "@/hooks/use-stores";
 import { getBrandColor } from "@ordexe/shared/lib/format";
 import { useStoreBilling } from "@/hooks/use-billing";
-import { useStoreMemberRole } from "@/hooks/use-team";
-import { isAdminMember } from "@/types/team";
+import { useCan } from "@/hooks/use-permissions";
 import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
+import { Permission } from "@/lib/permissions";
 
 export function SidebarBrand({ storePublicId }: { storePublicId: string }) {
   const { isMobile } = useSidebar();
   const { store } = useStore(storePublicId);
   const storeCreation = useStoreCreation();
-  const { data: membership } = useStoreMemberRole(storePublicId);
-  // Billing is admin-only; don't request it for staff or viewers.
-  const canManageBilling = isAdminMember(membership);
+  // Don't request billing for anyone who may not read it.
+  const canReadBilling = useCan(Permission.BILLING_READ);
   const { data: billing } = useStoreBilling(
-    canManageBilling ? storePublicId : undefined,
+    canReadBilling ? storePublicId : undefined,
   );
   const billingHref = `/admin/stores/${storePublicId}/settings/billing`;
 
@@ -79,7 +78,7 @@ export function SidebarBrand({ storePublicId }: { storePublicId: string }) {
             align="end"
             sideOffset={4}
           >
-            {canManageBilling && (
+            {canReadBilling && (
               <>
                 <DropdownMenuGroup>
                   <DropdownMenuItem asChild>

@@ -7,7 +7,8 @@ import {
   useStorefrontSections,
   useReorderStorefrontSections,
 } from "@/hooks/use-website-design";
-import { useCanEditWebsite, useDesignStorePublicId } from "../store-design-context";
+import { useCan } from "@/hooks/use-permissions";
+import { useDesignStorePublicId } from "../store-design-context";
 import { STOREFRONT_SECTION_TYPE } from "@ordexe/shared/types/storefront";
 import type { MoveDirection } from "../shared/ReorderButtons";
 import { AddSectionControl } from "./AddSectionControl";
@@ -23,7 +24,7 @@ import {
 
 export function StorefrontManager() {
   const storePublicId = useDesignStorePublicId();
-  const canEdit = useCanEditWebsite();
+  const canEdit = useCan();
   const { sections, isLoading } = useStorefrontSections(storePublicId);
 
   const reorderMutation = useReorderStorefrontSections(storePublicId, {

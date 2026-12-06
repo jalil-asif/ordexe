@@ -6,32 +6,23 @@ import { ArrowLeft, Printer } from "lucide-react";
 import { Alert, AlertDescription } from "@ordexe/ui/components/alert";
 import { Button } from "@ordexe/ui/components/button";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
-import { RoleGuard } from "@/components/guards/RoleGuard";
 import { useInvoice } from "@/hooks/use-billing";
 import { useRedirectWhenMissing } from "@/hooks/use-redirect-when-missing";
-import { useStoreAccess } from "@/hooks/use-store-access";
-import { STORE_ROLE } from "@/types/team";
+import { useCan } from "@/hooks/use-permissions";
 import type { Invoice } from "@/types/billing";
 import { InvoiceDocument } from "./InvoiceDocument";
 import { PayInvoiceDialog } from "./PayInvoiceDialog";
+import { Permission } from "@/lib/permissions";
 
 interface StoreInvoiceViewProps {
   storePublicId: string;
   invoicePublicId: string;
 }
 
-export function StoreInvoiceView(props: StoreInvoiceViewProps) {
-  return (
-    <RoleGuard storePublicId={props.storePublicId} requiredRoles={[STORE_ROLE.ADMIN]}>
-      <InvoiceContent {...props} />
-    </RoleGuard>
-  );
-}
-
-function InvoiceContent({ storePublicId, invoicePublicId }: StoreInvoiceViewProps) {
+export function StoreInvoiceView({ storePublicId, invoicePublicId }: StoreInvoiceViewProps) {
   const { data: invoice, isLoading, isError, error } = useInvoice(storePublicId, invoicePublicId);
   const [paying, setPaying] = useState<Invoice | null>(null);
-  const { isOwner } = useStoreAccess(storePublicId);
+  const canManageBilling = useCan(Permission.BILLING_MANAGE);
   const notFound = useRedirectWhenMissing(
     error,
     `/admin/stores/${storePublicId}/settings/billing`,
@@ -66,7 +57,7 @@ function InvoiceContent({ storePublicId, invoicePublicId }: StoreInvoiceViewProp
           invoice={invoice}
           actions={
             invoice.status === "open" &&
-            isOwner && (
+            canManageBilling && (
               <Button onClick={() => setPaying(invoice)}>Pay this invoice</Button>
             )
           }

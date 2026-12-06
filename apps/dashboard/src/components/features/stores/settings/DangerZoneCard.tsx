@@ -2,7 +2,7 @@ import { useFormContext, Controller } from "react-hook-form";
 import { Card, CardContent } from "@ordexe/ui/components/card";
 import { Switch } from "@ordexe/ui/components/switch";
 import { Label } from "@ordexe/ui/components/label";
-import { useStoreMemberRole } from "@/hooks/use-team";
+import { usePermissions } from "@/hooks/use-permissions";
 import type { Store } from "@ordexe/shared/types/store";
 import { DeleteStoreSection } from "./DeleteStoreSection";
 
@@ -12,8 +12,8 @@ interface DangerZoneCardProps {
 
 export function DangerZoneCard({ store }: DangerZoneCardProps) {
   const { control } = useFormContext();
-  const { data: membership } = useStoreMemberRole(store.publicId);
-  const isOwner = membership?.isOwner ?? false;
+  // Admins hold stores.delete, but the API lets only the owner delete the store: ask who made it, not useCan.
+  const { isOwner } = usePermissions();
 
   return (
     <Card>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Controller, useForm, type Resolver } from "react-hook-form";
 import { PhoneInput } from "@ordexe/ui/components/phone-input";
@@ -20,6 +21,7 @@ import { Textarea } from "@ordexe/ui/components/textarea";
 import { Button } from "@ordexe/ui/components/button";
 import { ArrowLeft, Check } from "lucide-react";
 import { TagInput } from "@/components/features/tags/TagInput";
+import { Can } from "@/components/guards/Access";
 import { TAG_TYPE } from "@ordexe/shared/types/tag";
 
 interface CustomerFormViewProps {
@@ -118,29 +120,30 @@ export function CustomerFormView({
     <div className="max-w-2xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <Button
-            onClick={() => router.back()}
-            variant="ghost"
-            size="icon"
-            aria-label="Back"
-          >
-            <ArrowLeft />
+          <Button asChild variant="ghost" size="icon" aria-label="Back">
+            <Link
+              href={`/admin/stores/${storePublicId}/customers${isEditing ? `/${initialData?.publicId}` : ""}`}
+            >
+              <ArrowLeft />
+            </Link>
           </Button>
           <h1 className="text-xl font-semibold">
             {isEditing ? "Edit Customer" : "Create Customer"}
           </h1>
         </div>
         {/* Sits outside the form, so it names the form it submits. */}
-        <Button
-          type="submit"
-          form="customer-form"
-          disabled={isPending}
-          className="gap-2"
-          size="sm"
-        >
-          <Check className="size-4" />
-          {isPending ? "Saving..." : "Save"}
-        </Button>
+        <Can>
+          <Button
+            type="submit"
+            form="customer-form"
+            disabled={isPending}
+            className="gap-2"
+            size="sm"
+          >
+            <Check className="size-4" />
+            {isPending ? "Saving..." : "Save"}
+          </Button>
+        </Can>
       </div>
       <form
         id="customer-form"

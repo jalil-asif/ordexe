@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Lock, MoreHorizontal, Trash2, UserCheck, UserCog } from "lucide-react";
-import { STORE_ROLE, type StoreRole, type TeamMember } from "@/types/team";
+import type { StoreRole, TeamMember } from "@/types/team";
+import { usePermissions } from "@/hooks/use-permissions";
 import { Avatar, AvatarImage, AvatarFallback } from "@ordexe/ui/components/avatar";
 import { Badge } from "@ordexe/ui/components/badge";
 import { Button } from "@ordexe/ui/components/button";
@@ -35,19 +36,14 @@ import {
 import { usePlanLimitHandler, useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 import { toast } from "sonner";
 import { OwnerBadge, ROLE_LABELS, RoleBadge } from "./role-badge";
+import { Permission } from "@/lib/permissions";
 
 interface TeamMembersTableProps {
   storePublicId: string;
   members: TeamMember[];
   isLoading: boolean;
-  /** Owner or store admin. */
-  canManage: boolean;
-  /** Whether the current user owns the store. */
-  isOwner: boolean;
   currentUserId: number | undefined;
 }
-
-const ALL_ROLES: StoreRole[] = [STORE_ROLE.ADMIN, STORE_ROLE.STAFF, STORE_ROLE.VIEWER];
 
 function MemberStatus({ member }: { member: TeamMember }) {
   if (member.status === "suspended") {
@@ -69,8 +65,6 @@ export function TeamMembersTable({
   storePublicId,
   members,
   isLoading,
-  canManage,
-  isOwner,
   currentUserId,
 }: TeamMembersTableProps) {
   const removeMember = useRemoveMember(storePublicId);
@@ -81,17 +75,17 @@ export function TeamMembersTable({
   const handlePlanLimit = usePlanLimitHandler(storePublicId);
   const [busyId, setBusyId] = useState<number | null>(null);
 
-  // Mirrors the API: nobody manages the owner or themselves here, and only
-  // the owner manages admins.
-  const canManageMember = (member: TeamMember) =>
-    canManage &&
-    !member.isOwner &&
-    member.id !== currentUserId &&
-    (isOwner || member.role !== STORE_ROLE.ADMIN);
+  const { can, manageableRoles } = usePermissions();
+  const canChange = can(Permission.MEMBERS_UPDATE);
+  const canRemove = can(Permission.MEMBERS_REMOVE);
+  const showActions = canChange || canRemove;
 
-  const assignableRoles = isOwner
-    ? ALL_ROLES
-    : ALL_ROLES.filter((role) => role !== STORE_ROLE.ADMIN);
+  // Mirrors the API: nobody manages the owner or themselves here, and each
+  // member only by someone who may manage their role.
+  const canManageMember = (member: TeamMember) =>
+    !member.isOwner && member.id !== currentUserId && manageableRoles.includes(member.role);
+
+  const assignableRoles = manageableRoles;
 
   const memberLabel = (member: TeamMember) => member.name || member.email;
 
@@ -140,10 +134,10 @@ export function TeamMembersTable({
   };
 
   const renderActions = (member: TeamMember) => {
-    if (!canManageMember(member)) return null;
+    if (!canManageMember(member) || !(canChange || canRemove)) return null;
 
     // A paused member comes back right away if there's a free seat.
-    if (member.status === "suspended" && !seats.full) {
+    if (member.status === "suspended" && canChange && !seats.full) {
       return (
         <Button
           variant="outline"
@@ -158,7 +152,7 @@ export function TeamMembersTable({
       );
     }
 
-    if (member.status === "suspended") {
+    if (member.status === "suspended" && canChange) {
       return (
         <Button size="sm" className="gap-2" onClick={() => handleUpgrade(member)}>
           <Lock className="size-4" />
@@ -181,32 +175,36 @@ export function TeamMembersTable({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <UserCog className="size-4" />
-              Change role
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <DropdownMenuRadioGroup
-                value={member.role}
-                onValueChange={(value) => handleRoleChange(member, value as StoreRole)}
-              >
-                {assignableRoles.map((role) => (
-                  <DropdownMenuRadioItem key={role} value={role}>
-                    {ROLE_LABELS[role]}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            className="text-destructive focus:text-destructive"
-            onClick={() => handleRemove(member)}
-          >
-            <Trash2 className="size-4" />
-            Remove
-          </DropdownMenuItem>
+          {canChange && (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <UserCog className="size-4" />
+                Change role
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuRadioGroup
+                  value={member.role}
+                  onValueChange={(value) => handleRoleChange(member, value as StoreRole)}
+                >
+                  {assignableRoles.map((role) => (
+                    <DropdownMenuRadioItem key={role} value={role}>
+                      {ROLE_LABELS[role]}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          )}
+          {canChange && canRemove && <DropdownMenuSeparator />}
+          {canRemove && (
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onClick={() => handleRemove(member)}
+            >
+              <Trash2 className="size-4" />
+              Remove
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     );
@@ -276,7 +274,7 @@ export function TeamMembersTable({
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
               <TableHead>Status</TableHead>
-              {canManage && <TableHead className="text-right pr-4 w-12" />}
+              {showActions && <TableHead className="text-right pr-4 w-12" />}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -303,7 +301,7 @@ export function TeamMembersTable({
                 <TableCell>
                   <MemberStatus member={member} />
                 </TableCell>
-                {canManage && (
+                {showActions && (
                   <TableCell className="text-right pr-4">{renderActions(member)}</TableCell>
                 )}
               </TableRow>

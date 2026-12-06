@@ -9,7 +9,8 @@ import {
   useStoreMenus,
   useReorderStoreMenus,
 } from "@/hooks/use-website-design";
-import { useCanEditWebsite, useDesignStorePublicId } from "../store-design-context";
+import { useCan } from "@/hooks/use-permissions";
+import { useDesignStorePublicId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";
 import type { MoveDirection } from "../shared/ReorderButtons";
 import { MenuItemRow } from "./MenuItemRow";
@@ -17,7 +18,7 @@ import { AddMenuLinkForm } from "./AddMenuLinkForm";
 
 export function MenuManager() {
   const storePublicId = useDesignStorePublicId();
-  const canEdit = useCanEditWebsite();
+  const canEdit = useCan();
   const [isAdding, setIsAdding] = useState(false);
 
   const { menus, isLoading } = useStoreMenus(storePublicId);

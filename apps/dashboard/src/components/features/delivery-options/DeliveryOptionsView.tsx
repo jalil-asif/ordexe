@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { PlusIcon } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
+import { Can } from "@/components/guards/Access";
+import { Permission } from "@/lib/permissions";
 import { DeliveryOptionsTable } from "./DeliveryOptionsTable";
 import { DeliveryOptionDialog } from "./DeliveryOptionDialog";
 import { useDeliveryOptions } from "@/hooks/use-delivery-options";
@@ -41,10 +43,12 @@ export function DeliveryOptionsView({ storePublicId }: DeliveryOptionsViewProps)
             Delivery options
           </h2>
         </div>
-        <Button onClick={handleCreateNew} size="sm" className="gap-2 shrink-0">
-          <PlusIcon className="size-4" />
-          <span>New Option</span>
-        </Button>
+        <Can permission={Permission.DELIVERY_OPTIONS_CREATE}>
+          <Button onClick={handleCreateNew} size="sm" className="gap-2 shrink-0">
+            <PlusIcon className="size-4" />
+            <span>New Option</span>
+          </Button>
+        </Can>
       </div>
 
       <div className="rounded-2xl border border-border bg-card overflow-hidden">

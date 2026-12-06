@@ -2,10 +2,8 @@
 
 import { Card, CardContent } from "@ordexe/ui/components/card";
 import { CopyButton } from "@/components/common/CopyButton";
-import { RoleGuard } from "@/components/guards/RoleGuard";
 import { useStore } from "@/hooks/use-stores";
 import { formatStoreAddress } from "@ordexe/shared/lib/storefront-host";
-import { STORE_ROLE } from "@/types/team";
 import { CustomDomainCard } from "./CustomDomainCard";
 
 interface DomainSettingsViewProps {
@@ -14,18 +12,16 @@ interface DomainSettingsViewProps {
 
 export function DomainSettingsView({ storePublicId }: DomainSettingsViewProps) {
   return (
-    <RoleGuard storePublicId={storePublicId} requiredRoles={[STORE_ROLE.ADMIN]}>
-      <div className="max-w-2xl mx-auto space-y-6 pb-20">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight">Domain</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Where customers find your store.
-          </p>
-        </div>
-        <DefaultAddressCard storePublicId={storePublicId} />
-        <CustomDomainCard storePublicId={storePublicId} />
+    <div className="max-w-2xl mx-auto space-y-6 pb-20">
+      <div>
+        <h2 className="text-2xl font-semibold tracking-tight">Domain</h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Where customers find your store.
+        </p>
       </div>
-    </RoleGuard>
+      <DefaultAddressCard storePublicId={storePublicId} />
+      <CustomDomainCard storePublicId={storePublicId} />
+    </div>
   );
 }
 

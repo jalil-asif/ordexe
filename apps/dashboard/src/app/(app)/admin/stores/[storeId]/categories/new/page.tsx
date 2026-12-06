@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { CategoryFormView } from "@/components/features/categories/form/CategoryFormView";
+import { Access } from "@/components/guards/Access";
+import { Permission } from "@/lib/permissions";
 
 export const metadata: Metadata = {
   title: "New category",
@@ -14,7 +16,9 @@ export default async function NewCategoryPage({
 
   return (
     <div className="py-6">
-      <CategoryFormView storePublicId={storePublicId} />
+      <Access read={Permission.CATEGORIES_CREATE}>
+        <CategoryFormView storePublicId={storePublicId} />
+      </Access>
     </div>
   );
 }

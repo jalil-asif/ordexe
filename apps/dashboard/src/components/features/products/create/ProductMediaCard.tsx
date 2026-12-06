@@ -20,6 +20,7 @@ import { formatNumber } from "@ordexe/shared/lib/format";
 import { UpgradeBanner } from "@/components/features/billing/UpgradeBanner";
 import { useFeatureLimit } from "@/hooks/use-billing";
 import { useImageUpload } from "@/hooks/use-media";
+import { useCan } from "@/hooks/use-permissions";
 import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
 
 interface ProductMediaCardsProps {
@@ -38,6 +39,8 @@ export function ProductMediaCards({
   const { uploadMultiple, uploadingFiles, isUploading } =
     useImageUpload(storePublicId, "products");
   const showUpgrade = useUpgradePrompt(storePublicId);
+  // A view-only form takes no drops: a disabled fieldset cannot lock a drop zone.
+  const canEdit = useCan();
 
   // The plan's images per product: this form's, against the limit.
   // `null`: no limit. The API checks on save too.
@@ -78,7 +81,7 @@ export function ProductMediaCards({
       "image/gif": [".gif"],
     },
     multiple: true,
-    disabled: isUploading,
+    disabled: isUploading || !canEdit,
   });
 
   // The file stays in R2: the product may not be saved without it.
