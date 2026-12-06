@@ -14,6 +14,7 @@ import {
 import type { StorefrontSection, TextConfig } from "@ordexe/shared/types/storefront";
 import { useDesignStorePublicId } from "../../store-design-context";
 import { DesignCard } from "../../shared/DesignCard";
+import { EditOnly } from "../../shared/EditOnly";
 import {
   ReorderButtons,
   type MoveDirection,
@@ -102,20 +103,22 @@ export const TextSectionCard = memo(function TextSectionCard({
           />
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-border">
-          <span className="text-xs text-muted-foreground">Changes save automatically</span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-8 text-muted-foreground hover:text-destructive shrink-0 cursor-pointer"
-            disabled={deleteMutation.isPending}
-            onClick={() => deleteMutation.mutate(section.publicId)}
-            title="Delete section"
-          >
-            <Trash2Icon className="size-4" />
-          </Button>
-        </div>
+        <EditOnly>
+          <div className="flex items-center justify-between pt-2 border-t border-border">
+            <span className="text-xs text-muted-foreground">Changes save automatically</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-8 text-muted-foreground hover:text-destructive shrink-0 cursor-pointer"
+              disabled={deleteMutation.isPending}
+              onClick={() => deleteMutation.mutate(section.publicId)}
+              title="Delete section"
+            >
+              <Trash2Icon className="size-4" />
+            </Button>
+          </div>
+        </EditOnly>
       </div>
     </DesignCard>
   );

@@ -37,10 +37,8 @@ interface ChangePlanCardProps {
  * the change, then pays it. Choosing Basic moves there now, with credit.
  */
 export function ChangePlanCard({ storePublicId, billing, lockedReason, onMoveToBasic }: ChangePlanCardProps) {
-  const { subscription } = billing;
-  const [cycle, setCycle] = useState<BillingCycle>(
-    subscription.isFree ? "monthly" : subscription.billingCycle,
-  );
+  // Yearly first, as on the pricing page.
+  const [cycle, setCycle] = useState<BillingCycle>("yearly");
   const [choice, setChoice] = useState<PlanChoicePayload | null>(null);
   const plans = usePlans();
 

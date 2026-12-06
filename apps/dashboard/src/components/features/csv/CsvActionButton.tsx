@@ -8,7 +8,7 @@ import { useFeatureEnabled } from "@/hooks/use-billing";
 import { PlanLockedButton } from "@/components/features/billing/PlanLockedButton";
 import { useStoreMemberRole } from "@/hooks/use-team";
 import { cn } from "@ordexe/ui/lib/utils";
-import { STORE_ROLE } from "@/types/team";
+import { isAdminMember, STORE_ROLE } from "@/types/team";
 
 type CsvAction = "import" | "export" | "history";
 
@@ -45,7 +45,7 @@ export function CsvActionButton({
   const csvEnabled = useFeatureEnabled(storePublicId, feature);
 
   if (!membership) return null;
-  const isAdmin = membership.isOwner || membership.role === STORE_ROLE.ADMIN;
+  const isAdmin = isAdminMember(membership);
   const allowedByRole =
     action === "export" ? isAdmin : isAdmin || membership.role === STORE_ROLE.STAFF;
   if (!allowedByRole) return null;

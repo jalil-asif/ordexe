@@ -2,6 +2,7 @@
 
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
+import { useCanEditWebsite } from "../store-design-context";
 
 export const MOVE_DIRECTION = {
   UP: "UP",
@@ -23,6 +24,9 @@ export function ReorderButtons({
   disabled,
   onMove,
 }: ReorderButtonsProps) {
+  const canEdit = useCanEditWebsite();
+  if (!canEdit) return null;
+
   return (
     <div className="flex items-center gap-1">
       <Button

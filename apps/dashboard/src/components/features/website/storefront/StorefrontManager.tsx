@@ -7,7 +7,7 @@ import {
   useStorefrontSections,
   useReorderStorefrontSections,
 } from "@/hooks/use-website-design";
-import { useDesignStorePublicId } from "../store-design-context";
+import { useCanEditWebsite, useDesignStorePublicId } from "../store-design-context";
 import { STOREFRONT_SECTION_TYPE } from "@ordexe/shared/types/storefront";
 import type { MoveDirection } from "../shared/ReorderButtons";
 import { AddSectionControl } from "./AddSectionControl";
@@ -23,6 +23,7 @@ import {
 
 export function StorefrontManager() {
   const storePublicId = useDesignStorePublicId();
+  const canEdit = useCanEditWebsite();
   const { sections, isLoading } = useStorefrontSections(storePublicId);
 
   const reorderMutation = useReorderStorefrontSections(storePublicId, {
@@ -47,7 +48,7 @@ export function StorefrontManager() {
 
   return (
     <div className="space-y-6">
-      <AddSectionControl />
+      {canEdit && <AddSectionControl />}
 
       {isLoading ? (
         <div className="space-y-3">
@@ -58,8 +59,9 @@ export function StorefrontManager() {
         <div className="rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground space-y-2 bg-card">
           <p className="font-semibold text-foreground">No sections added yet</p>
           <p className="text-xs">
-            Click Add storefront section above to customize and showcase content
-            on your storefront.
+            {canEdit
+              ? "Click Add storefront section above to customize and showcase content on your storefront."
+              : "The store owner or an admin can add some."}
           </p>
         </div>
       ) : (

@@ -10,7 +10,7 @@ import {
   useSeedCheckoutFields,
 } from "@/hooks/use-website-design";
 import type { CheckoutField } from "@ordexe/shared/types/storefront";
-import { useDesignStorePublicId } from "../store-design-context";
+import { useCanEditWebsite, useDesignStorePublicId } from "../store-design-context";
 import { DesignCard } from "../shared/DesignCard";
 import { CheckoutFieldRow } from "./CheckoutFieldRow";
 import { CartItemsToggleCard } from "./CartItemsToggleCard";
@@ -22,6 +22,7 @@ const isCustomerField = (field: CheckoutField) => field.fieldKey !== "showCartIt
 
 export function CheckoutManager() {
   const storePublicId = useDesignStorePublicId();
+  const canEdit = useCanEditWebsite();
   const { fields, isLoading } = useCheckoutFields(storePublicId);
 
   const seedMutation = useSeedCheckoutFields(storePublicId, {
@@ -32,13 +33,13 @@ export function CheckoutManager() {
 
   const { mutate: seed, isIdle: seedNotAttempted } = seedMutation;
 
-  // Auto-seed defaults exactly once per mount; isIdle guards against an
-  // endless retry loop when seeding fails.
+  // Auto-seed defaults exactly once per mount, and only for someone who may
+  // write them; isIdle guards against an endless retry loop when seeding fails.
   useEffect(() => {
-    if (!isLoading && fields.length === 0 && seedNotAttempted) {
+    if (canEdit && !isLoading && fields.length === 0 && seedNotAttempted) {
       seed();
     }
-  }, [isLoading, fields.length, seedNotAttempted, seed]);
+  }, [canEdit, isLoading, fields.length, seedNotAttempted, seed]);
 
   const customerFields = useMemo(() => fields.filter(isCustomerField), [fields]);
 
@@ -50,7 +51,7 @@ export function CheckoutManager() {
         title="Customer Fields"
         description="Configure contact and identification information requested when placing an order."
         headerAction={
-          fields.length ? (
+          fields.length && canEdit ? (
             <Button
               type="button"
               variant="outline"
@@ -77,15 +78,17 @@ export function CheckoutManager() {
             <p className="text-sm">
               No checkout fields configured for this store yet.
             </p>
-            <Button
-              type="button"
-              onClick={() => seedMutation.mutate()}
-              disabled={seedMutation.isPending}
-            >
-              {seedMutation.isPending
-                ? "Initializing..."
-                : "Initialize default fields"}
-            </Button>
+            {canEdit && (
+              <Button
+                type="button"
+                onClick={() => seedMutation.mutate()}
+                disabled={seedMutation.isPending}
+              >
+                {seedMutation.isPending
+                  ? "Initializing..."
+                  : "Initialize default fields"}
+              </Button>
+            )}
           </div>
         ) : (
           <div className="divide-y divide-border">

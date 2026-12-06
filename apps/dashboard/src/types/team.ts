@@ -15,6 +15,14 @@ export interface StoreMembership {
   isOwner: boolean;
 }
 
+/**
+ * Whether this member counts as an admin: the owner, or the admin role. The one
+ * place that says so; the API's admin permissions go to the same people.
+ */
+export function isAdminMember(membership: StoreMembership | null | undefined): boolean {
+  return Boolean(membership?.isOwner || membership?.role === STORE_ROLE.ADMIN);
+}
+
 export interface TeamMember {
   id: number;
   publicId: string;

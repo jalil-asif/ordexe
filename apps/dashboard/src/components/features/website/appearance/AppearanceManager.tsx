@@ -6,7 +6,9 @@ import { toast } from "sonner";
 import { Loader2, SaveIcon } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
+import { RoleGuard } from "@/components/guards/RoleGuard";
 import { useAppearance, useUpdateAppearance } from "@/hooks/use-website-design";
+import { STORE_ROLE } from "@/types/team";
 import type { StoreAppearance } from "@ordexe/shared/types/storefront";
 import { useDesignStorePublicId } from "../store-design-context";
 import { ProfileCard } from "./ProfileCard";
@@ -14,8 +16,17 @@ import { BrandCard } from "./BrandCard";
 import { DEFAULT_BRAND_COLOR } from "@ordexe/shared/lib/constants";
 import { AdvancedOptionsCard } from "./AdvancedOptionsCard";
 
+/** The owner's and admins' alone: nobody else may even read the appearance. */
 export function AppearanceManager() {
   const storePublicId = useDesignStorePublicId();
+  return (
+    <RoleGuard storePublicId={storePublicId} requiredRoles={[STORE_ROLE.ADMIN]}>
+      <AppearanceContent storePublicId={storePublicId} />
+    </RoleGuard>
+  );
+}
+
+function AppearanceContent({ storePublicId }: { storePublicId: string }) {
   const { appearance, isLoading } = useAppearance(storePublicId);
 
   const form = useForm<StoreAppearance>();

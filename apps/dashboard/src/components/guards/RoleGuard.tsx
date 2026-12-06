@@ -2,13 +2,12 @@
 
 import { ReactNode } from "react";
 import { useStoreMemberRole } from "@/hooks/use-team";
-import { STORE_ROLE, type StoreRole } from "@/types/team";
+import { isAdminMember, STORE_ROLE, type StoreRole } from "@/types/team";
 
 interface RoleGuardProps {
   storePublicId: string;
   requiredRoles: StoreRole[];
   children: ReactNode;
-  fallback?: ReactNode;
 }
 
 /**
@@ -20,7 +19,6 @@ export function RoleGuard({
   storePublicId,
   requiredRoles,
   children,
-  fallback,
 }: RoleGuardProps) {
   const { data, isLoading, isError } = useStoreMemberRole(storePublicId);
 
@@ -32,18 +30,14 @@ export function RoleGuard({
     );
   }
 
-  const effectiveRole: StoreRole | null = data
-    ? data.isOwner
-      ? STORE_ROLE.ADMIN
-      : data.role
-    : null;
+  const effectiveRole: StoreRole | null = isAdminMember(data)
+    ? STORE_ROLE.ADMIN
+    : (data?.role ?? null);
   const hasAccess =
     !isError && effectiveRole !== null && requiredRoles.includes(effectiveRole);
 
   if (!hasAccess) {
-    return fallback ? (
-      <>{fallback}</>
-    ) : (
+    return (
       <div className="flex flex-col items-center justify-center p-12 text-center">
         <h2 className="text-2xl font-semibold mb-2">Access Denied</h2>
         <p className="text-muted-foreground">

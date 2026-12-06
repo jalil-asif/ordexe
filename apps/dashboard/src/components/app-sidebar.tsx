@@ -25,7 +25,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const params = useParams();
   const storePublicId = params?.storeId as string | undefined;
   // Hide sections the API would refuse for this role (display only).
-  const { canViewCustomers, canViewTeam, isAdmin } = useStoreAccess(storePublicId);
+  const { canViewCustomers, canViewTeam, canEditWebsite, isAdmin } = useStoreAccess(storePublicId);
 
   const dynamicNavMain = [
     ...(storePublicId
@@ -94,14 +94,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       url: "#",
       icon: <Settings2Icon />,
       items: [
-        {
-          title: "General",
-          url: storePublicId
-            ? `/admin/stores/${storePublicId}/settings/general`
-            : "/admin/stores",
-        },
+        // The store's details and address are for the owner and admins.
         ...(isAdmin
           ? [
+              {
+                title: "General",
+                url: storePublicId
+                  ? `/admin/stores/${storePublicId}/settings/general`
+                  : "/admin/stores",
+              },
               {
                 title: "Domain",
                 url: storePublicId
@@ -156,10 +157,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               title: "Checkout",
               url: `/admin/stores/${storePublicId}/website/checkout`,
             },
-            {
-              title: "Appearance",
-              url: `/admin/stores/${storePublicId}/website/appearance`,
-            },
+            // Only the owner and admins may open the appearance.
+            ...(canEditWebsite
+              ? [
+                  {
+                    title: "Appearance",
+                    url: `/admin/stores/${storePublicId}/website/appearance`,
+                  },
+                ]
+              : []),
             {
               title: "Menu",
               url: `/admin/stores/${storePublicId}/website/menu`,
