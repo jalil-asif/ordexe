@@ -19,7 +19,7 @@ import { authQueryKey } from "@/hooks/use-auth";
 import { storesQueryKey } from "@/hooks/use-stores";
 import { useFeatureLimit } from "@/hooks/use-billing";
 import type { ApiError } from "@ordexe/shared/lib/https";
-import type { InviteMemberPayload, StoreRole } from "@/types/team";
+import { isAdminMember, type InviteMemberPayload, type StoreRole } from "@/types/team";
 
 export const teamKeys = {
   all: (storePublicId: string) => ["team", storePublicId] as const,
@@ -56,11 +56,13 @@ export function useTeamMembers(storePublicId: string) {
   });
 }
 
+/** Only the owner and admins may list the invitations: the API refuses staff, so they aren't asked. */
 export function useTeamInvites(storePublicId: string) {
+  const { data: membership } = useStoreMemberRole(storePublicId);
   return useQuery({
     queryKey: teamKeys.invites(storePublicId),
     queryFn: () => getTeamInvites(storePublicId),
-    enabled: Boolean(storePublicId),
+    enabled: Boolean(storePublicId) && isAdminMember(membership),
   });
 }
 

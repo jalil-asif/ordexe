@@ -1,5 +1,5 @@
 import { useStoreMemberRole } from "@/hooks/use-team";
-import { STORE_ROLE } from "@/types/team";
+import { isAdminMember, STORE_ROLE } from "@/types/team";
 
 export interface StoreAccess {
   /** False until the membership has loaded. */
@@ -11,7 +11,7 @@ export interface StoreAccess {
   canDelete: boolean;
   /** Customer records and their personal data. */
   canViewCustomers: boolean;
-  /** Team members and invitations. */
+  /** The team's members; the invitations are for owner and admins only. */
   canViewTeam: boolean;
 }
 
@@ -23,7 +23,7 @@ export interface StoreAccess {
 export function useStoreAccess(storePublicId: string | undefined): StoreAccess {
   const { data } = useStoreMemberRole(storePublicId ?? "");
   const isOwner = data?.isOwner ?? false;
-  const isAdmin = isOwner || data?.role === STORE_ROLE.ADMIN;
+  const isAdmin = isAdminMember(data);
   const isStaff = data?.role === STORE_ROLE.STAFF;
 
   return {

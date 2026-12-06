@@ -15,9 +15,8 @@ import {
 } from "@/hooks/use-team";
 import { useAuth } from "@/hooks/use-auth";
 import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
-import { STORE_ROLE } from "@/types/team";
+import { isAdminMember } from "@/types/team";
 import { UpgradeBanner } from "@/components/features/billing/UpgradeBanner";
-import { RoleGuard } from "@/components/guards/RoleGuard";
 import { TeamMembersTable } from "./TeamMembersTable";
 import { TeamInvitesTable } from "./TeamInvitesTable";
 
@@ -43,13 +42,9 @@ export function TeamView({ storePublicId }: TeamViewProps) {
     refetch: refetchInvites,
     isRefetching: isRefetchingInvites,
   } = useTeamInvites(storePublicId);
-  const { data: myMembership, isPending: isLoadingMembership } =
-    useStoreMemberRole(storePublicId);
+  const { data: myMembership } = useStoreMemberRole(storePublicId);
 
-  const canManageMembers =
-    !isLoadingMembership &&
-    myMembership != null &&
-    (myMembership.isOwner || myMembership.role === STORE_ROLE.ADMIN);
+  const canManageMembers = isAdminMember(myMembership);
 
   const isOwner = myMembership?.isOwner ?? false;
   const members = membersData?.data ?? [];
@@ -104,12 +99,8 @@ export function TeamView({ storePublicId }: TeamViewProps) {
               <span>Leave store</span>
             </Button>
           )}
-          <RoleGuard
-            storePublicId={storePublicId}
-            requiredRoles={[STORE_ROLE.ADMIN]}
-            fallback={null}
-          >
-            {seats.full ? (
+          {canManageMembers &&
+            (seats.full ? (
               <Button
                 size="sm"
                 className="gap-2"
@@ -125,8 +116,7 @@ export function TeamView({ storePublicId }: TeamViewProps) {
                   <span>Invite member</span>
                 </Link>
               </Button>
-            )}
-          </RoleGuard>
+            ))}
         </div>
       </div>
 
@@ -154,37 +144,42 @@ export function TeamView({ storePublicId }: TeamViewProps) {
           />
         )}
       </Card>
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl font-medium">Invitations</h2>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-2"
-          onClick={() => refetchInvites()}
-          disabled={isRefetchingInvites}
-        >
-          <RefreshCwIcon
-            className={`size-4 ${isRefetchingInvites ? "animate-spin" : ""}`}
-          />
-          <span>Refresh</span>
-        </Button>
-      </div>
-
-      <Card className="overflow-hidden p-0">
-        {isErrorInvites ? (
-          <div className="px-6 py-10 text-center text-muted-foreground">
-            Failed to load invites. Please refresh the page.
+      {/* Who has been invited is for the owner and admins; staff see only the members. */}
+      {canManageMembers && (
+        <>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-2xl font-medium">Invitations</h2>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-2"
+              onClick={() => refetchInvites()}
+              disabled={isRefetchingInvites}
+            >
+              <RefreshCwIcon
+                className={`size-4 ${isRefetchingInvites ? "animate-spin" : ""}`}
+              />
+              <span>Refresh</span>
+            </Button>
           </div>
-        ) : (
-          <TeamInvitesTable
-            storePublicId={storePublicId}
-            invites={invites}
-            isLoading={isLoadingInvites}
-            canManage={canManageMembers}
-            isOwner={isOwner}
-          />
-        )}
-      </Card>
+
+          <Card className="overflow-hidden p-0">
+            {isErrorInvites ? (
+              <div className="px-6 py-10 text-center text-muted-foreground">
+                Failed to load invites. Please refresh the page.
+              </div>
+            ) : (
+              <TeamInvitesTable
+                storePublicId={storePublicId}
+                invites={invites}
+                isLoading={isLoadingInvites}
+                canManage={canManageMembers}
+                isOwner={isOwner}
+              />
+            )}
+          </Card>
+        </>
+      )}
     </>
   );
 }

@@ -30,7 +30,7 @@ import { useStoreCreation, useStore } from "@/hooks/use-stores";
 import { getBrandColor } from "@ordexe/shared/lib/format";
 import { useStoreBilling } from "@/hooks/use-billing";
 import { useStoreMemberRole } from "@/hooks/use-team";
-import { STORE_ROLE } from "@/types/team";
+import { isAdminMember } from "@/types/team";
 import { getStorefrontUrl } from "@ordexe/shared/lib/storefront-url";
 
 export function SidebarBrand({ storePublicId }: { storePublicId: string }) {
@@ -39,9 +39,7 @@ export function SidebarBrand({ storePublicId }: { storePublicId: string }) {
   const storeCreation = useStoreCreation();
   const { data: membership } = useStoreMemberRole(storePublicId);
   // Billing is admin-only; don't request it for staff or viewers.
-  const canManageBilling = Boolean(
-    membership && (membership.isOwner || membership.role === STORE_ROLE.ADMIN),
-  );
+  const canManageBilling = isAdminMember(membership);
   const { data: billing } = useStoreBilling(
     canManageBilling ? storePublicId : undefined,
   );

@@ -94,14 +94,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       url: "#",
       icon: <Settings2Icon />,
       items: [
-        {
-          title: "General",
-          url: storePublicId
-            ? `/admin/stores/${storePublicId}/settings/general`
-            : "/admin/stores",
-        },
+        // The store's details and address are for the owner and admins.
         ...(isAdmin
           ? [
+              {
+                title: "General",
+                url: storePublicId
+                  ? `/admin/stores/${storePublicId}/settings/general`
+                  : "/admin/stores",
+              },
               {
                 title: "Domain",
                 url: storePublicId
