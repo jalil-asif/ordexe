@@ -260,13 +260,6 @@ function RenewalActions({
     onRenew({ planKey, billingCycle });
   };
 
-  if (plan.renewalDue) {
-    return (
-      <Button size="sm" disabled={isPending} onClick={renew}>
-        Renew
-      </Button>
-    );
-  }
   if (plan.offSale) {
     return (
       <Button size="sm" onClick={choosePlan}>
@@ -274,21 +267,27 @@ function RenewalActions({
       </Button>
     );
   }
-  // Cancelled: the plan can be kept for free, or another one bought.
+  // Pay for the plan again, or keep a cancelled one for free; or look at the other plans.
   return (
     <>
-      <Button
-        size="sm"
-        disabled={keep.isPending}
-        onClick={() =>
-          keep.mutate(undefined, {
-            onSuccess: () => toast.success(`You're keeping ${plan.name}`),
-            onError: toastMutationError,
-          })
-        }
-      >
-        Keep my plan
-      </Button>
+      {plan.renewalDue ? (
+        <Button size="sm" disabled={isPending} onClick={renew}>
+          Renew
+        </Button>
+      ) : (
+        <Button
+          size="sm"
+          disabled={keep.isPending}
+          onClick={() =>
+            keep.mutate(undefined, {
+              onSuccess: () => toast.success(`You're keeping ${plan.name}`),
+              onError: toastMutationError,
+            })
+          }
+        >
+          Keep my plan
+        </Button>
+      )}
       <Button size="sm" variant="outline" onClick={choosePlan}>
         See plans
       </Button>

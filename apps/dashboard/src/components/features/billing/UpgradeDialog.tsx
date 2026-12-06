@@ -13,7 +13,6 @@ import {
 } from "@ordexe/ui/components/dialog";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { useAuth } from "@/hooks/use-auth";
-import { useStoreBilling } from "@/hooks/use-billing";
 import { usePlanCatalog, useUpgradeTarget } from "@/hooks/use-plans";
 import { useStoreMemberRole } from "@/hooks/use-team";
 import type { PlanChoicePayload } from "@/services/billing.service";
@@ -32,8 +31,6 @@ export function UpgradeDialog() {
   const { user } = useAuth();
   const catalog = usePlanCatalog();
   const { data: membership } = useStoreMemberRole(request?.storePublicId ?? "");
-  // Billing only picks the cycle shown first, and only the owner buys; staff may not read it (403).
-  const { data: billing } = useStoreBilling(isOpen && membership?.isOwner ? request?.storePublicId : undefined);
   // The plan being bought: its dialog takes over when this one closes.
   const [choice, setChoice] = useState<PlanChoicePayload | null>(null);
 
@@ -51,9 +48,6 @@ export function UpgradeDialog() {
   // Only the owner changes the plan; undefined while the role loads.
   const isOwner = membership?.isOwner;
   const storePublicId = request?.storePublicId;
-  // A paid store starts on its own cycle.
-  const subscription = billing?.subscription;
-  const defaultCycle = subscription && !subscription.isFree ? subscription.billingCycle : "monthly";
 
   return (
     <>
@@ -72,10 +66,10 @@ export function UpgradeDialog() {
           {catalog ? (
             <PlanPicker
               catalog={catalog}
-              currentName={request?.anyPlan ? undefined : plan?.name}
+              currentName={plan?.name}
+              anyPlan={request?.anyPlan}
               recommendedKey={target?.key}
               feature={key}
-              defaultCycle={defaultCycle}
               onChoose={
                 isOwner && storePublicId
                   ? (chosen, billingCycle) => {

@@ -28,12 +28,15 @@ interface PlanPickerProps {
   catalog: PlanCatalog;
   /** The store's plan, by name: marked as theirs, and the plans below it get no button. */
   currentName?: string;
+  /**
+   * The store's own plan is ending: every paid plan may be bought, theirs again
+   * and the cheaper ones too, and theirs is the one to look at first.
+   */
+  anyPlan?: boolean;
   /** The plan that gives what was asked for: the one to look at first. */
   recommendedKey?: string;
   /** What was asked for: listed first in its plans. */
   feature?: SubscriptionFeatureKey;
-  /** The cycle shown until one is picked. */
-  defaultCycle: BillingCycle;
   /** Given for the store owner only: choosing a plan to buy, with the cycle shown. */
   onChoose?: (plan: SubscriptionPlan, cycle: BillingCycle) => void;
 }
@@ -45,24 +48,21 @@ interface PlanPickerProps {
  * the buttons sit on one line. The features inside a card flow on their own: a
  * label that wraps in one card leaves the others alone.
  */
-export function PlanPicker({
-  catalog,
-  currentName,
-  recommendedKey,
-  feature,
-  defaultCycle,
-  onChoose,
-}: PlanPickerProps) {
-  const [picked, setPicked] = useState<BillingCycle | null>(null);
-  const cycle = picked ?? defaultCycle;
+export function PlanPicker({ catalog, currentName, anyPlan, recommendedKey, feature, onChoose }: PlanPickerProps) {
+  // Yearly first, as on the pricing page.
+  const [cycle, setCycle] = useState<BillingCycle>("yearly");
   const { plans, features } = catalog;
   const currentIndex = plans.findIndex((plan) => plan.name === currentName);
+  // The plan to look at first: the one that gives what was asked for. When the store's own
+  // plan is ending, that plan; once it is no longer sold (no index), the popular one.
+  const highlightKey =
+    recommendedKey ?? (anyPlan ? (plans[currentIndex] ?? plans.find((plan) => plan.isPopular))?.key : undefined);
 
   return (
     <div className="space-y-4">
       <BillingCycleToggle
         value={cycle}
-        onChange={setPicked}
+        onChange={setCycle}
         yearlySavingsPercent={getMaxYearlySavingsPercent(plans)}
         className="mx-auto h-10 w-fit"
       />
@@ -71,9 +71,10 @@ export function PlanPicker({
         {plans.map((plan, index) => {
           const previous = plans[index - 1];
           const isCurrent = index === currentIndex;
-          const isBelow = currentIndex !== -1 && index < currentIndex;
-          const recommended = plan.key === recommendedKey;
-          const canBuy = Boolean(onChoose) && !isCurrent && !isBelow && !isFreePlan(plan);
+          const isBelow = !anyPlan && currentIndex !== -1 && index < currentIndex;
+          const highlighted = plan.key === highlightKey;
+          const badge = plan.key === recommendedKey ? "Unlocks this" : isCurrent ? "Your plan" : highlighted ? "Popular" : null;
+          const canBuy = Boolean(onChoose) && !isFreePlan(plan) && (anyPlan || !(isCurrent || isBelow));
           const { perMonth, billed } = planPriceLines(plan, cycle);
           // What was asked for comes first; the sort keeps the rest in order.
           const items = planHighlights(plan, previous, features, feature).sort(
@@ -86,17 +87,16 @@ export function PlanPicker({
               key={plan.key}
               className={cn(
                 "row-span-7 grid grid-rows-subgrid rounded-2xl border p-5 transition-colors max-sm:mb-3",
-                recommended
+                highlighted
                   ? "border-primary/60 bg-primary/5 shadow-sm ring-1 ring-primary/20 max-sm:order-first"
                   : "border-border bg-card",
-                isCurrent && "bg-muted/40",
+                isCurrent && !highlighted && "bg-muted/40",
                 isBelow && "opacity-60",
               )}
             >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-heading text-base font-semibold text-foreground">{plan.name}</h3>
-                {recommended && <Badge>Unlocks this</Badge>}
-                {isCurrent && <Badge variant="outline">Your plan</Badge>}
+                {badge && <Badge variant={isCurrent ? "outline" : "default"}>{badge}</Badge>}
               </div>
               <p className="mt-1 text-xs text-muted-foreground">{plan.description}</p>
 
@@ -130,7 +130,7 @@ export function PlanPicker({
               <div className="pt-5">
                 {canBuy && (
                   <Button
-                    variant={recommended ? "default" : "outline"}
+                    variant={highlighted ? "default" : "outline"}
                     className="h-10 w-full"
                     onClick={() => onChoose?.(plan, cycle)}
                   >
