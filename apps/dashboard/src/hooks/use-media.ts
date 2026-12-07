@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { uploadImage } from "@/services/media.service";
 import { toast } from "sonner";
+import type { UploadFolder } from "@/lib/upload-limits";
 
 interface UploadingFile {
   id: string;
@@ -15,7 +16,7 @@ interface UploadingFile {
  * Hook for uploading images to Cloudflare R2 via presigned URLs.
  * Provides upload state and progress tracking.
  */
-export function useImageUpload(storePublicId: string, folder: string = "products") {
+export function useImageUpload(storePublicId: string, folder: UploadFolder = "products") {
   const [uploadingFiles, setUploadingFiles] = useState<UploadingFile[]>([]);
 
   const upload = useCallback(

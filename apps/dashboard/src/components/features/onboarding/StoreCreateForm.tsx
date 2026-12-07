@@ -17,6 +17,7 @@ import type { StoreFormValues } from "@/schemas/onboarding.schema";
 import { useDropzone } from "react-dropzone";
 import { useCallback, useState, useEffect } from "react";
 import { useImageUpload } from "@/hooks/use-media";
+import { MAX_UPLOAD_BYTES, uploadLimitLabel } from "@/lib/upload-limits";
 import type { Store as StoreType } from "@ordexe/shared/types/store";
 import type { ApiError } from "@ordexe/shared/lib/https";
 import Image from "next/image";
@@ -38,7 +39,7 @@ export function StoreCreateForm() {
   // useImageUpload uses the storePublicId from createdStore if available
   const { upload, isUploading, uploadingFiles } = useImageUpload(
     createdStore?.publicId ?? "",
-    "avatar",
+    "logo",
   );
 
   const {
@@ -70,6 +71,11 @@ export function StoreCreateForm() {
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
       const file = acceptedFiles[0];
+      // The upload only starts once the store exists: refuse a file too big for it now.
+      if (file && file.size > MAX_UPLOAD_BYTES.logo) {
+        toast.error(`Upload an image under ${uploadLimitLabel("logo")}`);
+        return;
+      }
       if (file) {
         setLogoFile(file);
         const url = URL.createObjectURL(file);
@@ -154,7 +160,10 @@ export function StoreCreateForm() {
       <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-6">
         {/* Logo Upload Avatar */}
         <div>
-          <Label className="mb-3">Store Logo</Label>
+          <Label className="mb-3">
+            Store Logo
+            <span className="font-normal text-muted-foreground"> (up to {uploadLimitLabel("logo")})</span>
+          </Label>
           <div className="inline-block relative">
             <div
               {...getRootProps()}

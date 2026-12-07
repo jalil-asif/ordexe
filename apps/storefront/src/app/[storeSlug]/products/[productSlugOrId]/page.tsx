@@ -4,7 +4,9 @@ import { ProductDetailsClient } from "@/components/features/storefront/product/P
 import { getCachedPublicLandingData, getCachedPublicProductDetail } from "@ordexe/shared/storefront-api/public";
 import { richTextToPlainText } from "@ordexe/shared/lib/rich-text";
 import { getStorefrontBase } from "@/lib/storefront-base.server";
-import { storefrontOrigin, storefrontPath } from "@ordexe/shared/lib/storefront-path";
+import { storefrontPath, storefrontUrl } from "@ordexe/shared/lib/storefront-path";
+import { pageTitle, SHARE_PLACEHOLDER } from "@ordexe/shared/lib/seo";
+import { breadcrumbs, JsonLd } from "@/components/features/storefront/shared/JsonLd";
 import { orNotFound } from "@/lib/storefront-fetch";
 
 interface PageProps {
@@ -20,29 +22,46 @@ export async function generateMetadata({
   const { storeSlug, productSlugOrId: productSlugOrPublicId } = await params;
   const base = await getStorefrontBase(storeSlug);
   try {
-    const product = await getCachedPublicProductDetail(
-      storeSlug,
-      productSlugOrPublicId,
-    );
+    // Both are per-request deduped with the layout and the page.
+    const [product, landing] = await Promise.all([
+      getCachedPublicProductDetail(storeSlug, productSlugOrPublicId),
+      getCachedPublicLandingData(storeSlug).catch(() => null),
+    ]);
+    const store = landing?.store;
     const canonical = storefrontPath(
       base,
       `/products/${product.slug ?? productSlugOrPublicId}`,
     );
-    // Link previews (WhatsApp, Facebook) show the product's first photo.
+    // Link previews (WhatsApp, Facebook) show the product's first photo,
+    // else what the store shares (its image, else the Ordexe card).
     const firstImage = product.images?.[0];
-    const imageUrl =
-      typeof firstImage === "string" ? firstImage : firstImage?.url;
+    const image =
+      (typeof firstImage === "string" ? firstImage : firstImage?.url) ||
+      store?.seoImage ||
+      SHARE_PLACEHOLDER;
+    const description =
+      richTextToPlainText(product.description, 160) ||
+      `Buy ${product.name} online.`;
     return {
-      title: `${product.name}`,
+      title: store
+        ? { absolute: pageTitle(product.name, store.name, store.showPoweredBy !== false) }
+        : product.name,
+      description,
       alternates: { canonical },
       openGraph: {
+        type: "website",
         url: canonical,
+        siteName: store?.name,
         title: product.name,
-        images: imageUrl ? [imageUrl] : undefined,
+        description,
+        images: [image],
       },
-      description:
-        richTextToPlainText(product.description, 160) ||
-        `Buy ${product.name} online.`,
+      twitter: {
+        card: "summary_large_image",
+        title: product.name,
+        description,
+        images: [image],
+      },
     };
   } catch {
     // The page itself renders the store's not-found page.
@@ -64,9 +83,10 @@ export default async function StorefrontProductsDetailPage({
   ]);
 
   const base = await getStorefrontBase(storeSlug);
-  const url =
-    storefrontOrigin(base) +
-    storefrontPath(base, `/products/${initialProduct.slug ?? productSlugOrPublicId}`);
+  const url = storefrontUrl(
+    base,
+    `/products/${initialProduct.slug ?? productSlugOrPublicId}`,
+  );
   const variantPrices = (initialProduct.variants ?? [])
     .map((v) => Number(v.price))
     .filter((price) => Number.isFinite(price) && price > 0);
@@ -100,13 +120,12 @@ export default async function StorefrontProductsDetailPage({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        // JSON.stringify escapes quotes; "<" is escaped so a product name
-        // cannot close the script tag.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
+      <JsonLd data={jsonLd} />
+      <JsonLd
+        data={breadcrumbs([
+          { name: "Home", url: storefrontUrl(base) },
+          { name: initialProduct.name, url },
+        ])}
       />
       <ProductDetailsClient
         storeSlug={storeSlug}

@@ -90,7 +90,7 @@ export const ImageSectionCard = memo(function ImageSectionCard({
 
         <AppearanceImageDropzone
           label="Section Image"
-          description="Upload an image or banner to showcase on your storefront"
+          description="Upload an image or banner to showcase on your storefront."
           value={currentImageUrl}
           onChange={(url) => {
             updateMutation.mutate({

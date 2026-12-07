@@ -25,6 +25,7 @@ import ProductsPage from "@/app/(app)/admin/stores/[storeId]/products/page";
 import StoreInvoicePage from "@/app/(app)/admin/stores/[storeId]/settings/billing/invoices/[invoiceId]/page";
 import BillingPage from "@/app/(app)/admin/stores/[storeId]/settings/billing/page";
 import DomainSettingsPage from "@/app/(app)/admin/stores/[storeId]/settings/domain/page";
+import SeoSettingsPage from "@/app/(app)/admin/stores/[storeId]/settings/seo/page";
 import GeneralSettingsPage from "@/app/(app)/admin/stores/[storeId]/settings/general/page";
 import TeamLayout from "@/app/(app)/admin/stores/[storeId]/settings/team/layout";
 import NewTeamInvitePage from "@/app/(app)/admin/stores/[storeId]/settings/team/new/page";
@@ -59,6 +60,7 @@ vi.mock("@/components/features/billing/StoreInvoiceView", () => ({ StoreInvoiceV
 vi.mock("@/components/features/csv/CsvHistoryView", () => ({ CsvHistoryView: () => "THE VIEW" }));
 vi.mock("@/components/features/csv/CsvImportView", () => ({ CsvImportView: () => "THE VIEW" }));
 vi.mock("@/components/features/domains/DomainSettingsView", () => ({ DomainSettingsView: () => "THE VIEW" }));
+vi.mock("@/components/features/seo/SeoSettingsView", () => ({ SeoSettingsView: () => "THE VIEW" }));
 vi.mock("@/components/features/stores/settings/SettingsManager", () => ({ SettingsManager: () => "THE VIEW" }));
 vi.mock("@/components/features/team/InviteMemberView", () => ({ InviteMemberView: () => "THE VIEW" }));
 
@@ -131,6 +133,7 @@ const gates: Gate[] = [
   { name: "imports and exports", needs: Permission.CSV_IMPORT, element: () => CsvHistoryPage({ params }) },
   { name: "an import", needs: Permission.CSV_IMPORT, element: () => CsvImportPage({ params }) },
   { name: "domain", needs: Permission.STORES_UPDATE, link: "/settings/domain", element: () => DomainSettingsPage({ params }) },
+  { name: "SEO", needs: Permission.STORES_UPDATE, link: "/settings/seo", element: () => SeoSettingsPage({ params }) },
   { name: "general settings", needs: Permission.STORES_UPDATE, link: "/settings/general", element: () => GeneralSettingsPage({ params }) },
   { name: "invite a member", needs: Permission.INVITES_CREATE, element: () => NewTeamInvitePage({ params }) },
   { name: "the team", needs: Permission.MEMBERS_READ, link: "/settings/team", element: () => TeamLayout({ children }) },

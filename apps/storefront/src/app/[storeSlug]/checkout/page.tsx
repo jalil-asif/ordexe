@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { CheckoutClient } from "@/components/features/storefront/checkout/CheckoutClient";
 import { getCachedPublicCheckoutConfig, getCachedPublicLandingData } from "@ordexe/shared/storefront-api/public";
+import { storePageMetadata } from "@/lib/page-metadata.server";
 
 interface PageProps {
   params: Promise<{
@@ -9,9 +10,12 @@ interface PageProps {
   }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { storeSlug } = await params;
   return {
-    title: `Confirm Order`,
+    ...(await storePageMetadata(storeSlug, "Confirm Order")),
     description:
       "Enter your delivery details and place your order directly via WhatsApp.",
   };

@@ -8,6 +8,8 @@ import { ApiError } from "@ordexe/shared/lib/https";
 import { StorefrontBaseProvider } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 import { getStorefrontBase } from "@/lib/storefront-base.server";
 import { storefrontOrigin, storefrontPath } from "@ordexe/shared/lib/storefront-path";
+import { homeDescription, homeTitle, SHARE_PLACEHOLDER } from "@ordexe/shared/lib/seo";
+import { NOINDEX } from "@/lib/page-metadata.server";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -24,41 +26,46 @@ export async function generateMetadata({
   try {
     const landingData = await getCachedPublicLandingData(storeSlug);
     const store = landingData?.store;
-
-    const brandLogo = store.storeLogo || "/favicon.ico";
     const base = await getStorefrontBase(storeSlug);
+
+    const brand = store.showPoweredBy !== false;
+    const name = store.name || "Storefront";
+    const title = homeTitle(store.seoTitle, name, brand);
+    const description = homeDescription(
+      store.seoDescription || store.description,
+      brand,
+    );
+    // Sharing: the store's image, else the Ordexe card. Tab: its favicon, else its logo.
+    const image = store.seoImage || SHARE_PLACEHOLDER;
+    const icon = store.favicon || store.storeLogo;
 
     return {
       // Canonical host: the custom domain when active, else the subdomain.
       metadataBase: new URL(storefrontOrigin(base)),
       alternates: { canonical: storefrontPath(base, "/") },
-      title: {
-        default: `${store.name || "Storefront"} - Ordexe`,
-        template: `%s | ${store.name || "Storefront"}`,
-      },
-      description:
-        store.description ||
-        `Welcome to ${store.name || "our storefront"}. Explore and shop our online catalog.`,
-      icons:
-        brandLogo !== "/favicon.ico"
-          ? {
-              icon: [
-                { url: brandLogo, type: "image/png", sizes: "32x32" },
-                { url: brandLogo, type: "image/png", sizes: "16x16" },
-                { url: brandLogo, sizes: "any" },
-              ],
-              shortcut: [{ url: brandLogo, type: "image/png" }],
-              apple: [{ url: brandLogo, sizes: "180x180", type: "image/png" }],
-            }
-          : { icon: "/favicon.ico" },
+      title,
+      description,
+      icons: icon
+        ? { icon, shortcut: icon, apple: store.storeLogo || icon }
+        : { icon: "/favicon.ico" },
+      // Every page below inherits this, unless it sets its own robots.
+      robots:
+        store.allowIndexing === false || store.meta?.disableStore
+          ? NOINDEX
+          : undefined,
       openGraph: {
+        type: "website",
         url: storefrontPath(base, "/"),
-        siteName: store.name || "Storefront",
-        title: store.name || "Storefront",
-        description:
-          store.description ||
-          `Welcome to ${store.name || "our storefront"}. Explore and shop our online catalog.`,
-        images: brandLogo !== "/favicon.ico" ? [brandLogo] : [],
+        siteName: name,
+        title,
+        description,
+        images: [image],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        images: [image],
       },
     };
   } catch (error) {

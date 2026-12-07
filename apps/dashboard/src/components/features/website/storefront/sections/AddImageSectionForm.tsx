@@ -56,7 +56,7 @@ export function AddImageSectionForm({ onClose }: AddImageSectionFormProps) {
 
         <AppearanceImageDropzone
           label="Section Image"
-          description="Upload an image or banner to showcase on your storefront"
+          description="Upload an image or banner to showcase on your storefront."
           value={imageUrl}
           onChange={(url) => setImageUrl(url)}
           aspect="banner"

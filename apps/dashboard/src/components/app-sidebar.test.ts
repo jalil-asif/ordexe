@@ -59,16 +59,18 @@ describe("AppSidebar", () => {
     expect(has(html, "/delivery-options")).toBe(false);
     expect(has(html, "/settings/general")).toBe(false);
     expect(has(html, "/settings/domain")).toBe(false);
+    expect(has(html, "/settings/seo")).toBe(false);
     expect(has(html, "/settings/billing")).toBe(false);
     expect(has(html, "/website/storefront")).toBe(false);
     expect(has(html, "/website/appearance")).toBe(false);
   });
 
-  it("follows the permission, not the role: a member who may update the store gets General and Domain", () => {
+  it("follows the permission, not the role: a member who may update the store gets General, Domain and SEO", () => {
     const html = sidebarFor([Permission.STORES_UPDATE]);
 
     expect(has(html, "/settings/general")).toBe(true);
     expect(has(html, "/settings/domain")).toBe(true);
+    expect(has(html, "/settings/seo")).toBe(true);
   });
 
   it("drops a group whose links are all closed, with its heading", () => {

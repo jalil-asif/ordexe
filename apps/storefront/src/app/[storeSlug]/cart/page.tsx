@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { CartClient } from "@/components/features/storefront/cart/CartClient";
 import { getCachedPublicLandingData } from "@ordexe/shared/storefront-api/public";
+import { storePageMetadata } from "@/lib/page-metadata.server";
 
 interface PageProps {
   params: Promise<{
@@ -9,9 +10,12 @@ interface PageProps {
   }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { storeSlug } = await params;
   return {
-    title: `Shopping Bag`,
+    ...(await storePageMetadata(storeSlug, "Shopping Bag")),
     description: "Review your shopping bag and proceed to checkout.",
   };
 }

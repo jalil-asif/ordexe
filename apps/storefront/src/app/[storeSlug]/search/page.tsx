@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SearchResultsClient } from "@/components/features/storefront/search/SearchResultsClient";
+import { storePageMetadata } from "@/lib/page-metadata.server";
 
 interface PageProps {
   params: Promise<{ storeSlug: string }>;
@@ -7,10 +8,12 @@ interface PageProps {
 }
 
 // Result pages are endless variations of the catalog; keep them out of search.
-export const metadata: Metadata = {
-  title: "Search",
-  robots: { index: false, follow: true },
-};
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { storeSlug } = await params;
+  return storePageMetadata(storeSlug, "Search", { index: false, follow: true });
+}
 
 export default async function StorefrontSearchPage({
   params,

@@ -90,6 +90,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       items: [
         { title: "General", url: `${base}/settings/general`, permission: Permission.STORES_UPDATE },
         { title: "Domain", url: `${base}/settings/domain`, permission: Permission.STORES_UPDATE },
+        { title: "SEO", url: `${base}/settings/seo`, permission: Permission.STORES_UPDATE },
         { title: "Delivery", url: `${base}/delivery-options`, permission: Permission.DELIVERY_OPTIONS_READ },
         { title: "Team", url: `${base}/settings/team`, permission: Permission.MEMBERS_READ },
         { title: "Billing", url: `${base}/settings/billing`, permission: Permission.BILLING_READ },

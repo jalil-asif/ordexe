@@ -14,6 +14,7 @@ import {
 import { Label } from "@ordexe/ui/components/label";
 import { useImageUpload } from "@/hooks/use-media";
 import { useCan } from "@/hooks/use-permissions";
+import { uploadLimitLabel, type UploadFolder } from "@/lib/upload-limits";
 import { useDesignStorePublicId } from "../store-design-context";
 
 interface AppearanceImageDropzoneProps {
@@ -22,6 +23,8 @@ interface AppearanceImageDropzoneProps {
   value: string | undefined;
   onChange: (url: string) => void;
   aspect?: "square" | "banner";
+  /** Where it is stored; each folder takes files up to its own size. */
+  folder?: UploadFolder;
   className?: string;
 }
 
@@ -31,13 +34,14 @@ export function AppearanceImageDropzone({
   value,
   onChange,
   aspect = "square",
+  folder = "appearance",
   className,
 }: AppearanceImageDropzoneProps) {
   const storePublicId = useDesignStorePublicId();
   // Someone who only looks sees the image, with no way to drop, replace or remove one.
   const canEdit = useCan();
   const { upload, uploadingFiles, isUploading } =
-    useImageUpload(storePublicId, "appearance");
+    useImageUpload(storePublicId, folder);
 
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
@@ -174,11 +178,9 @@ export function AppearanceImageDropzone({
                   ? "Drop image here to upload..."
                   : "Click or drag image to upload"}
             </p>
-            {description && (
-              <p className="text-[11px] text-muted-foreground mt-0.5 max-w-60 mx-auto">
-                {description}
-              </p>
-            )}
+            <p className="text-[11px] text-muted-foreground mt-0.5 max-w-60 mx-auto">
+              {description} Max {uploadLimitLabel(folder)}.
+            </p>
           </div>
         </div>
       )}
