@@ -15,11 +15,12 @@ import { Label } from "@ordexe/ui/components/label";
 import { Button } from "@ordexe/ui/components/button";
 import { useImageUpload } from "@/hooks/use-media";
 import { useCan } from "@/hooks/use-permissions";
+import { uploadLimitLabel, type UploadFolder } from "@/lib/upload-limits";
 
 interface ImageDropzoneProps {
   storePublicId: string;
   /** The storage folder uploads go to, e.g. "categories". */
-  folder: string;
+  folder: UploadFolder;
   label?: string;
   /** What the image is, shown under its file name. */
   caption: string;
@@ -61,14 +62,16 @@ export function ImageDropzone({
   const { getRootProps, getInputProps, isDragActive, isDragReject } =
     useDropzone({
       onDrop,
-      accept: {
-        "image/jpeg": [".jpg", ".jpeg"],
-        "image/png": [".png"],
-        "image/webp": [".webp"],
-        "image/gif": [".gif"],
-      },
+      accept:
+        folder === "favicon"
+          ? { "image/png": [".png"], "image/x-icon": [".ico"], "image/vnd.microsoft.icon": [".ico"] }
+          : {
+              "image/jpeg": [".jpg", ".jpeg"],
+              "image/png": [".png"],
+              "image/webp": [".webp"],
+              "image/gif": [".gif"],
+            },
       maxFiles: 1,
-      maxSize: 5 * 1024 * 1024, // 5MB
       disabled: isUploading || !canEdit,
     });
 
@@ -201,7 +204,7 @@ export function ImageDropzone({
                   : "Drag an image here or click to select"}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Supports PNG, JPG, WEBP, GIF up to 5MB.
+              {folder === "favicon" ? "Supports PNG and ICO" : "Supports PNG, JPG, WEBP, GIF"} up to {uploadLimitLabel(folder)}.
             </p>
           </div>
         </div>

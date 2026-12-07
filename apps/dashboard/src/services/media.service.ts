@@ -1,4 +1,5 @@
 import { api } from "@ordexe/shared/lib/https";
+import { MAX_UPLOAD_BYTES, uploadLimitLabel, type UploadFolder } from "@/lib/upload-limits";
 import type { UploadUrlRequest, UploadUrlResponse } from "@/types/media";
 
 /**
@@ -38,8 +39,11 @@ export const uploadFileToR2 = async (
 export const uploadImage = async (
   storePublicId: string,
   file: File,
-  folder: string = "products",
+  folder: UploadFolder = "products",
 ): Promise<string> => {
+  if (file.size > MAX_UPLOAD_BYTES[folder]) {
+    throw new Error(`Upload an image under ${uploadLimitLabel(folder)}`);
+  }
   const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_") || "image.jpg";
   const safeContentType = (file.type || "image/jpeg").toLowerCase();
 

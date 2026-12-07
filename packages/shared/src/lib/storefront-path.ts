@@ -40,6 +40,11 @@ export function storefrontOrigin(base: StorefrontBase): string {
   return storefront.origin;
 }
 
+/** Absolute URL of a storefront page, e.g. "https://www.myshop.com/products/shirt". */
+export function storefrontUrl(base: StorefrontBase, path: string = "/"): string {
+  return storefrontOrigin(base) + storefrontPath(base, path);
+}
+
 /**
  * Turns a merchant-entered menu link into an href. External URLs, anchors,
  * mailto: and tel: pass through; in-store paths (with or without a

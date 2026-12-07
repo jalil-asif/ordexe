@@ -7,7 +7,7 @@ import DOMPurify from "isomorphic-dompurify";
  */
 
 const HTML_TAG_PATTERN = /<\/?[a-z][a-z0-9]*(?:\s[^>]*)?>/i;
-const BLOCK_BOUNDARY_PATTERN = /<\/(?:p|h[1-6]|li|blockquote|div)>|<br\s*\/?>/gi;
+const BLOCK_BOUNDARY_PATTERN = /<\/?(?:p|h[1-6]|li|ul|ol|blockquote|div)(?:\s[^>]*)?>|<br\s*\/?>/gi;
 
 const ALLOWED_TAGS = [
   "p",
@@ -82,11 +82,15 @@ export function richTextToPlainText(
   // Insert whitespace at block boundaries so adjacent blocks do not run together.
   const spaced = toRichTextHtml(value).replace(BLOCK_BOUNDARY_PATTERN, " ");
 
-  const text = DOMPurify.sanitize(spaced, {
-    ALLOWED_TAGS: [],
-    ALLOWED_ATTR: [],
-    KEEP_CONTENT: true,
-  })
+  // Read the text, not the HTML: "Tea &amp; Coffee" must come out as "Tea & Coffee".
+  const text = (
+    DOMPurify.sanitize(spaced, {
+      ALLOWED_TAGS: [],
+      ALLOWED_ATTR: [],
+      KEEP_CONTENT: true,
+      RETURN_DOM: true,
+    }).textContent ?? ""
+  )
     .replace(/\s+/g, " ")
     .trim();
 

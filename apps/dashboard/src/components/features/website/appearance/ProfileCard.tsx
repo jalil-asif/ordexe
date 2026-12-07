@@ -21,7 +21,7 @@ export function ProfileCard() {
       <div className="space-y-5">
         <AppearanceImageDropzone
           label="Upload"
-          description="Max 1MB."
+          folder="logo"
           value={activeAvatarUrl}
           onChange={(url: string) => {
             setValue("storeLogo", url, {

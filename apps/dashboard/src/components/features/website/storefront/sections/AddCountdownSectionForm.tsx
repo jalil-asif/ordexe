@@ -95,7 +95,7 @@ export function AddCountdownSectionForm({
 
         <AppearanceImageDropzone
           label="Background/Banner Image (Optional)"
-          description="Upload an image to display behind or alongside your countdown"
+          description="Upload an image to display behind or alongside your countdown."
           value={imageUrl}
           onChange={(url) => setImageUrl(url)}
           aspect="banner"

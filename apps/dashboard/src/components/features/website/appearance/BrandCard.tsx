@@ -105,7 +105,7 @@ export function BrandCard() {
 
         <AppearanceImageDropzone
           label="Hero Banner Image (Optional)"
-          description="Wide image, about 21:9 (e.g. 2100×900); phones show a 16:9 crop. Max 10MB."
+          description="Wide image, about 21:9 (e.g. 2100×900); phones show a 16:9 crop."
           value={bannerImageUrl}
           onChange={(url) =>
             setValue("bannerImage", url, {

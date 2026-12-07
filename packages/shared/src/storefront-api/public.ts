@@ -28,6 +28,19 @@ export const getCachedPublicLandingData = cache((storeSlug: string) =>
   getPublicLandingData(storeSlug)
 );
 
+/** A page's slug and when it last changed, in seconds since 1970. */
+type SitemapEntry = [slug: string, updatedAt: number];
+
+/**
+ * The pages a store's sitemap lists: its active categories and visible
+ * products; null for a store that keeps itself out of search engines.
+ */
+export const getPublicSitemap = (storeSlug: string) =>
+  api.get<{ categories: SitemapEntry[]; products: SitemapEntry[] } | null>(
+    `/s/${encodeURIComponent(storeSlug)}/sitemap`,
+    PUBLIC_REQUEST,
+  );
+
 export const getPublicProducts = (
   storeSlug: string,
   // categoryId: a category's publicId or slug
