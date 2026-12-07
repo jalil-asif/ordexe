@@ -16,6 +16,13 @@ import { TAG_TYPE } from "@ordexe/shared/types/tag";
 import { useProductFilterStore } from "@/store/use-product-filter-store";
 import { PRODUCT_VISIBILITY } from "@ordexe/shared/types/product";
 
+const VISIBILITY_OPTIONS = [
+  { value: PRODUCT_VISIBILITY.VISIBLE, label: "Visible" },
+  { value: PRODUCT_VISIBILITY.HIDDEN, label: "Hidden" },
+  { value: PRODUCT_VISIBILITY.SOLD_OUT, label: "Sold Out" },
+  { value: PRODUCT_VISIBILITY.LOW_STOCK, label: "Low Stock" },
+];
+
 interface ProductsFilterProps {
   storePublicId: string;
 }
@@ -145,45 +152,20 @@ export function ProductsFilter({ storePublicId }: ProductsFilterProps) {
 
             {/* Visibility Section */}
             <FilterSection title="Visibility" defaultOpen={true}>
-              <label className="flex items-center gap-3 py-1 cursor-pointer text-sm font-medium text-foreground/90 hover:text-foreground select-none">
-                <Checkbox
-                  checked={selectedVisibility.includes(PRODUCT_VISIBILITY.VISIBLE)}
-                  onCheckedChange={() =>
-                    toggleItem(
-                      selectedVisibility,
-                      PRODUCT_VISIBILITY.VISIBLE,
-                      setSelectedVisibility,
-                    )
-                  }
-                />
-                <span>Visible</span>
-              </label>
-              <label className="flex items-center gap-3 py-1 cursor-pointer text-sm font-medium text-foreground/90 hover:text-foreground select-none">
-                <Checkbox
-                  checked={selectedVisibility.includes(PRODUCT_VISIBILITY.HIDDEN)}
-                  onCheckedChange={() =>
-                    toggleItem(
-                      selectedVisibility,
-                      PRODUCT_VISIBILITY.HIDDEN,
-                      setSelectedVisibility,
-                    )
-                  }
-                />
-                <span>Hidden</span>
-              </label>
-              <label className="flex items-center gap-3 py-1 cursor-pointer text-sm font-medium text-foreground/90 hover:text-foreground select-none">
-                <Checkbox
-                  checked={selectedVisibility.includes(PRODUCT_VISIBILITY.SOLD_OUT)}
-                  onCheckedChange={() =>
-                    toggleItem(
-                      selectedVisibility,
-                      PRODUCT_VISIBILITY.SOLD_OUT,
-                      setSelectedVisibility,
-                    )
-                  }
-                />
-                <span>Sold Out</span>
-              </label>
+              {VISIBILITY_OPTIONS.map(({ value, label }) => (
+                <label
+                  key={value}
+                  className="flex items-center gap-3 py-1 cursor-pointer text-sm font-medium text-foreground/90 hover:text-foreground select-none"
+                >
+                  <Checkbox
+                    checked={selectedVisibility.includes(value)}
+                    onCheckedChange={() =>
+                      toggleItem(selectedVisibility, value, setSelectedVisibility)
+                    }
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
             </FilterSection>
 
             {/* Tags Section */}

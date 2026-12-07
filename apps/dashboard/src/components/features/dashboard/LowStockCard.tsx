@@ -4,8 +4,9 @@ import Link from "next/link";
 import { Badge } from "@ordexe/ui/components/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@ordexe/ui/components/card";
 import type { DashboardData } from "@/types/dashboard";
+import { LOW_STOCK_THRESHOLD } from "@ordexe/shared/types/product";
 
-/** Tracked stock at 5 or fewer; hidden when nothing is low. */
+/** Tracked stock at LOW_STOCK_THRESHOLD or fewer; hidden when nothing is low. */
 export function LowStockCard({
   storePublicId,
   data,
@@ -23,7 +24,7 @@ export function LowStockCard({
         <p className="text-sm text-muted-foreground">
           {count > items.length
             ? `Lowest ${items.length} of ${count} items`
-            : "5 or fewer left"}
+            : `${LOW_STOCK_THRESHOLD} or fewer left`}
         </p>
       </CardHeader>
       <CardContent>
