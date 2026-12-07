@@ -2,14 +2,18 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircleIcon, TagIcon } from "lucide-react";
 import { Button } from "@ordexe/ui/components/button";
 import { Card, CardContent } from "@ordexe/ui/components/card";
 import { Input } from "@ordexe/ui/components/input";
 import { Label } from "@ordexe/ui/components/label";
 import { formatMoney } from "@ordexe/shared/lib/format";
-import { useValidateDiscountCode } from "@ordexe/shared/storefront-api/hooks";
-import type { DiscountQuotePayload } from "@ordexe/shared/storefront-api/public";
+import {
+  cartQuoteKey,
+  useValidateDiscountCode,
+} from "@ordexe/shared/storefront-api/hooks";
+import type { CartQuotePayload } from "@ordexe/shared/storefront-api/public";
 
 /** The discount the order will get, as quoted by the server. */
 export interface AppliedDiscount {
@@ -24,7 +28,7 @@ export interface AppliedDiscount {
 interface DiscountCodeCardProps {
   storeSlug: string;
   currency: string;
-  items: DiscountQuotePayload["items"];
+  items: CartQuotePayload["items"];
   appliedDiscount: AppliedDiscount | null;
   /** Why the server quote failed: an item or the applied code. */
   notice?: string;
@@ -42,19 +46,22 @@ export function DiscountCodeCard({
   onRemove,
 }: DiscountCodeCardProps) {
   const [discountCode, setDiscountCode] = useState("");
+  const queryClient = useQueryClient();
 
+  // A code the server can't use comes back as an error, so an answer is a code that works.
   const validateMutation = useValidateDiscountCode(storeSlug, {
-    onSuccess: (data) => {
-      if (!data.valid || !data.code) {
-        toast.error(data.message || "This discount code can't be used");
-        return;
-      }
-      onApply(data.code);
+    onSuccess: (quote) => {
+      const code = quote.discount?.code;
+      if (!code) return;
+      // This answer is the quote the form asks for once the code is applied:
+      // keep it there, so applying a code is one request, not two.
+      queryClient.setQueryData(cartQuoteKey(storeSlug, { code, items }), quote);
+      onApply(code);
       setDiscountCode("");
       toast.success("Discount code applied!");
     },
     onError: (err) => {
-      toast.error(err.message || "Could not check the discount code");
+      toast.error(err.message || "This discount code can't be used");
     },
   });
 

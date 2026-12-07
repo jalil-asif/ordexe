@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@ordexe/ui/components/button";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import {
-  useDiscountQuote,
+  useCartQuote,
   usePublicCheckoutConfig,
   usePublicLanding,
 } from "@ordexe/shared/storefront-api/hooks";
@@ -211,7 +211,7 @@ export function CheckoutForm({
 
   const keepsOrderDiscount =
     Boolean(orderDiscount) && appliedCode === (orderDiscount?.code ?? null);
-  const { data: quote } = useDiscountQuote(
+  const { data: quote } = useCartQuote(
     storeSlug,
     { code: appliedCode ?? undefined, items: quoteItems },
     { enabled: !keepsOrderDiscount },
@@ -228,25 +228,26 @@ export function CheckoutForm({
           }
         : null;
     }
-    if (!quote?.valid) return null;
+    if (!quote?.discount) return null;
+    const { code, title, amount, isFreeDelivery } = quote.discount;
     return {
-      code: quote.code,
-      title: quote.title,
-      discountAmount: quote.discountAmount,
-      isFreeDelivery: quote.isFreeDelivery,
-      automatic: quote.automatic,
+      code,
+      title,
+      discountAmount: amount,
+      isFreeDelivery,
+      automatic: code === null,
     };
   }, [keepsOrderDiscount, orderDiscount, quote]);
 
   // An item can't be ordered as is, or the applied code stopped applying.
   const discountNotice =
-    !keepsOrderDiscount && quote && !quote.valid ? quote.message : undefined;
+    !keepsOrderDiscount && quote && !quote.discount ? quote.message : undefined;
   // The server's catalog prices win over the bag's saved ones (0: an item failed).
   const subtotal = (!keepsOrderDiscount && quote?.subtotal) || itemsSubtotal;
   // Only send a code the server currently accepts; an automatic discount
   // is applied by the server without one.
   const discountCodeToSend =
-    appliedCode && (keepsOrderDiscount || quote?.valid)
+    appliedCode && (keepsOrderDiscount || quote?.discount)
       ? appliedCode
       : undefined;
 
@@ -340,6 +341,7 @@ export function CheckoutForm({
               currency={currency}
               brandColor={brandColor}
               cartHref={cartHref}
+              unavailable={quote?.unavailable}
             />
           )}
 

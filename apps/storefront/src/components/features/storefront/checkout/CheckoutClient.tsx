@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -12,8 +12,10 @@ import {
   useCartStore,
   useStoreCartItems,
 } from "@/store/use-cart-store";
+import { useBagCheck } from "@/store/use-bag-check";
+import { PRODUCT_UNAVAILABLE } from "@ordexe/shared/lib/api-errors";
 import {
-  discountQuoteQueryKey,
+  bagQueryKey,
   usePlaceCheckoutOrder,
   usePublicLanding,
 } from "@ordexe/shared/storefront-api/hooks";
@@ -76,6 +78,15 @@ export function CheckoutClient({
   const cartHydrated = useCartHydrated();
   const clearCart = useCartStore((state) => state.clearCart);
 
+  // A line the store can't sell any more is dealt with in the bag, where the
+  // shopper sees which one it is and removes it; checkout never shows it.
+  // The check is the quote the form asks for, so it costs no second request.
+  const { isChecking, gone } = useBagCheck(storeSlug, { withQuantities: true });
+  const hasGone = gone.length > 0;
+  useEffect(() => {
+    if (hasGone) router.replace(sp("/cart"));
+  }, [hasGone, router, sp]);
+
   const { store, brandColor, isLoading } = usePublicLanding(storeSlug, {
     initialData: initialLanding,
   });
@@ -112,11 +123,15 @@ export function CheckoutClient({
       router.push(sp(`/orders/${data.order?.publicId}/send`));
     },
     onError: (err) => {
-      toast.error(err.message || "Failed to place checkout order");
-      // A discount may have changed (used up, expired): re-quote it.
-      queryClient.invalidateQueries({
-        queryKey: discountQuoteQueryKey(storeSlug),
-      });
+      // A product went away since the bag was checked: the bag says which.
+      toast.error(
+        err.code === PRODUCT_UNAVAILABLE
+          ? "An item in your bag is no longer available."
+          : err.message || "Failed to place checkout order",
+      );
+      // A discount may have changed (used up, expired), or a line gone: ask
+      // the server about the bag again.
+      queryClient.invalidateQueries({ queryKey: bagQueryKey(storeSlug) });
     },
   });
 
@@ -146,8 +161,9 @@ export function CheckoutClient({
     });
   };
 
-  // Not "No Items to Checkout" before the bag is read.
-  if (isLoading || isSuccessRedirecting || !cartHydrated) {
+  // Not "No Items to Checkout" before the bag is read, and not the form
+  // before the bag is checked (or while the shopper is sent to fix it).
+  if (isLoading || isSuccessRedirecting || !cartHydrated || isChecking || hasGone) {
     return <CheckoutSkeleton />;
   }
 

@@ -11,14 +11,18 @@ import {
   getPublicProducts,
   getPublicProductDetail,
   getPublicCheckoutConfig,
+  checkAvailability,
+  quoteCart,
   validateDiscountCode,
   placeCheckoutOrder,
   getPublicDeliveryOptions,
   getPublicOrderById,
-  type DiscountQuotePayload,
+  type CartQuotePayload,
+  type ValidateDiscountPayload,
 } from "./public";
 import type {
-  ValidateDiscountResponse,
+  BagLine,
+  CartQuote,
   CheckoutOrderResponse,
   PublicLandingData,
   StorefrontProduct,
@@ -148,41 +152,71 @@ export function usePublicCheckoutConfig(
   };
 }
 
-export type ValidateDiscountCodePayload = DiscountQuotePayload;
+/** Everything the server says about this store's bag: its availability and its quotes. */
+export const bagQueryKey = (storeSlug: string) => ["bag", storeSlug] as const;
 
-export const discountQuoteQueryKey = (storeSlug: string) =>
-  ["discount-quote", storeSlug] as const;
+/** The quote of this bag and code: what `useCartQuote` asks for, and where an applied code's answer is kept. */
+export const cartQuoteKey = (
+  storeSlug: string,
+  payload: CartQuotePayload,
+) => [...bagQueryKey(storeSlug), "quote", payload] as const;
+
+/** Which lines of the bag the store can't sell any more, as `useAvailability` asks. */
+export const availabilityKey = (storeSlug: string, items: BagLine[]) =>
+  [...bagQueryKey(storeSlug), "availability", items] as const;
 
 /**
- * Live discount for the cart, re-quoted when the cart or code changes: the
- * applied code, or the store's automatic discount when there is none.
+ * The lines of the bag the store can't sell any more, and nothing else: what
+ * the bag page needs. Asked again when its lines change, and every time the
+ * page opens: checkout sends the shopper back here when it finds a line gone,
+ * and an answer kept from a moment ago would say nothing is wrong.
  */
-export function useDiscountQuote(
+export function useAvailability(
   storeSlug: string,
-  payload: DiscountQuotePayload,
+  items: BagLine[],
   options: { enabled: boolean },
 ) {
   return useQuery({
-    queryKey: [...discountQuoteQueryKey(storeSlug), payload],
-    queryFn: () => validateDiscountCode(storeSlug, payload),
+    queryKey: availabilityKey(storeSlug, items),
+    queryFn: () => checkAvailability(storeSlug, items),
+    enabled: options.enabled && items.length > 0,
+    refetchOnMount: "always",
+    placeholderData: (previous) => previous,
+  });
+}
+
+/**
+ * The bag priced by the server, asked again when its lines or the applied code
+ * change: prices, the lines the store can't sell, and the discount (the
+ * applied code's, or the automatic one when there is none).
+ */
+export function useCartQuote(
+  storeSlug: string,
+  payload: CartQuotePayload,
+  options: { enabled: boolean },
+) {
+  return useQuery({
+    queryKey: cartQuoteKey(storeSlug, payload),
+    queryFn: () => quoteCart(storeSlug, payload),
     enabled: options.enabled && payload.items.length > 0,
     staleTime: 30_000,
     placeholderData: (previous) => previous,
   });
 }
 
+/** Applying a code: its discount on the bag, or an error saying why it can't be used. */
 export function useValidateDiscountCode(
   storeSlug: string,
   options?: UseMutationOptions<
-    ValidateDiscountResponse,
+    CartQuote,
     ApiError,
-    ValidateDiscountCodePayload
+    ValidateDiscountPayload
   >,
 ) {
   return useMutation<
-    ValidateDiscountResponse,
+    CartQuote,
     ApiError,
-    ValidateDiscountCodePayload
+    ValidateDiscountPayload
   >({
     mutationFn: (payload) => validateDiscountCode(storeSlug, payload),
     ...options,

@@ -5,6 +5,8 @@
 import Link from "next/link";
 import { ShoppingBagIcon } from "lucide-react";
 import { formatMoney } from "@ordexe/shared/lib/format";
+import { isSameLine } from "@ordexe/shared/lib/bag";
+import type { BagLine } from "@ordexe/shared/types/storefront";
 import type { AppliedDiscount } from "./DiscountCodeCard";
 
 interface SummaryItem {
@@ -30,6 +32,8 @@ interface OrderSummaryCardProps {
   brandColor: string;
   /** The "Edit bag" link; hidden without it. */
   cartHref?: string;
+  /** Lines the store can't sell any more, flagged where they are listed. */
+  unavailable?: BagLine[];
 }
 
 export function OrderSummaryCard({
@@ -43,6 +47,7 @@ export function OrderSummaryCard({
   currency,
   brandColor,
   cartHref,
+  unavailable,
 }: OrderSummaryCardProps) {
   const itemsCount = items.reduce((acc, i) => acc + i.quantity, 0);
 
@@ -95,6 +100,11 @@ export function OrderSummaryCard({
                   <p className="text-xs text-muted-foreground font-mono">
                     Qty: {item.quantity} × {formatMoney(item.price, currency)}
                   </p>
+                  {unavailable?.some((line) => isSameLine(line, item)) && (
+                    <p className="text-[11px] font-medium text-destructive">
+                      Not available in the store
+                    </p>
+                  )}
                 </div>
               </div>
               <div

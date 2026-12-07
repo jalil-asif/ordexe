@@ -1,6 +1,6 @@
 import React from "react";
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { persist, type PersistStorage } from "zustand/middleware";
 
 /** Most of one item a shopper can put in the bag: the API's limit per order line. */
 export const MAX_CART_QUANTITY = 20;
@@ -47,6 +47,64 @@ interface CartState {
   getTotalPrice: (storeSlug: string) => number;
   getStoreItems: (storeSlug: string) => CartItem[];
 }
+
+/**
+ * The stores whose bags this tab has read or saved. Only their keys are this
+ * tab's to delete: another tab may have saved a store this one never saw.
+ */
+const known = new Set<string>();
+
+/**
+ * zustand keeps one bag for every store; the browser keeps one key per store,
+ * `ordexe-cart:<storeSlug>`, like the saved customer's `ordexe-customer:<storeSlug>`.
+ * A store's bag can then be seen, and cleared, on its own.
+ */
+const perStoreStorage: PersistStorage<{ items: CartItem[] }> = {
+  getItem: (name) => {
+    try {
+      const items = Object.keys(localStorage)
+        .filter((key) => key.startsWith(`${name}:`))
+        .flatMap((key) => {
+          known.add(key.slice(name.length + 1));
+          try {
+            const bag: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+            return Array.isArray(bag) ? (bag as CartItem[]) : [];
+          } catch {
+            // One unreadable bag is left out, not every store's.
+            return [];
+          }
+        });
+      return { state: { items } };
+    } catch {
+      // No storage (private mode, blocked site data): the bag starts empty.
+      return null;
+    }
+  },
+  setItem: (name, { state }) => {
+    try {
+      const bags = new Map<string, CartItem[]>();
+      for (const item of state.items) {
+        bags.set(item.storeSlug, [...(bags.get(item.storeSlug) ?? []), item]);
+      }
+      for (const [storeSlug, items] of bags) {
+        localStorage.setItem(`${name}:${storeSlug}`, JSON.stringify(items));
+      }
+      // A store whose bag this tab emptied keeps no key.
+      for (const storeSlug of known) {
+        if (!bags.has(storeSlug)) localStorage.removeItem(`${name}:${storeSlug}`);
+      }
+      known.clear();
+      for (const storeSlug of bags.keys()) known.add(storeSlug);
+    } catch {
+      // Not saved: the bag lasts until the tab closes, and checkout still works.
+    }
+  },
+  removeItem: (name) => {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(`${name}:`)) localStorage.removeItem(key);
+    }
+  },
+};
 
 export const useCartStore = create<CartState>()(
   persist(
@@ -122,11 +180,9 @@ export const useCartStore = create<CartState>()(
       },
     }),
     {
-      name: "ordexe-cart-storage",
-      // Version 2: products and variants by publicId again. Bags saved
-      // earlier hold int ids, which checkout would refuse, so they start empty.
-      version: 2,
-      migrate: () => ({ items: [] }),
+      name: "ordexe-cart",
+      storage: perStoreStorage,
+      partialize: ({ items }) => ({ items }),
     }
   )
 );
@@ -170,10 +226,3 @@ export function useStoreCartTotalItems(storeSlug: string): number {
   );
 }
 
-export function useStoreCartTotalPrice(storeSlug: string): number {
-  const items = useStoreCartItems(storeSlug);
-  return React.useMemo(
-    () => items.reduce((acc, curr) => acc + curr.price * curr.quantity, 0),
-    [items]
-  );
-}
