@@ -18,7 +18,7 @@ released together: a web build expects the API from the same release.
 - Tailwind CSS 4 and shadcn/ui (Radix) components
 - TanStack Query for server data, Zustand for client state (cart, list filters, onboarding)
 - React Hook Form with Zod for forms
-- pnpm workspace with Turborepo for tasks; Vitest for the shared package and the dashboard's plan helpers
+- pnpm workspace with Turborepo for tasks; Vitest for the shared package, the dashboard and the storefront
 
 ## Layout
 
@@ -97,7 +97,7 @@ pnpm dev                 # both apps
 pnpm build               # both apps, one after the other (standalone output)
 pnpm lint                # ESLint, whole workspace
 pnpm typecheck           # every app and package
-pnpm test                # Vitest (packages/shared, apps/dashboard)
+pnpm test                # Vitest (packages/shared, apps/dashboard, apps/storefront)
 pnpm check               # lint + typecheck + test: what to run before pushing
 ```
 
