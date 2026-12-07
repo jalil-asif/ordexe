@@ -6,6 +6,7 @@ import { Clock, Gauge, PackageX } from "lucide-react";
 import type { DashboardData } from "@/types/dashboard";
 import moment from "moment";
 import { useUpgradePrompt } from "@/hooks/use-plan-limit-handler";
+import { LOW_STOCK_THRESHOLD, PRODUCT_VISIBILITY } from "@ordexe/shared/types/product";
 
 interface Item {
   key: string;
@@ -55,8 +56,8 @@ export function AttentionRow({
       key: "stock",
       icon: PackageX,
       title: `${data.lowStock.count} ${data.lowStock.count === 1 ? "item is" : "items are"} running low`,
-      detail: "5 or fewer left in stock",
-      href: `${base}/products`,
+      detail: `${LOW_STOCK_THRESHOLD} or fewer left in stock`,
+      href: `${base}/products?visibility=${PRODUCT_VISIBILITY.LOW_STOCK}&sortBy=stock&sortOrder=ASC`,
       tone: data.lowStock.items.some((i) => i.stock <= 0) ? "red" : "amber",
     });
   }

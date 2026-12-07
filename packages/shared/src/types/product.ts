@@ -4,7 +4,11 @@ export const PRODUCT_VISIBILITY = {
   VISIBLE: 'visible',
   HIDDEN: 'hidden',
   SOLD_OUT: 'sold-out',
+  LOW_STOCK: 'low-stock',
 } as const;
+
+/** Tracked stock at or below this is running low: the API's LOW_STOCK_THRESHOLD. */
+export const LOW_STOCK_THRESHOLD = 5;
 
 export type ProductVisibility =
   (typeof PRODUCT_VISIBILITY)[keyof typeof PRODUCT_VISIBILITY];

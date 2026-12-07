@@ -10,7 +10,8 @@ import type {
   CheckoutField,
   PublicLandingData,
   StorefrontProduct,
-  ValidateDiscountResponse,
+  BagLine,
+  CartQuote,
   CheckoutOrderResponse,
   DeliveryOption,
 } from "../types/storefront";
@@ -59,17 +60,42 @@ export const getCachedPublicCheckoutConfig = cache((storeSlug: string) =>
 export const getPublicCheckoutConfig = (storeSlug: string) =>
   api.get<CheckoutField[]>(`/s/${encodeURIComponent(storeSlug)}/checkout-config`, PUBLIC_REQUEST);
 
-export interface DiscountQuotePayload {
+export interface CartQuotePayload {
   code?: string;
   items: { productId: string; variantId?: string; quantity: number }[];
 }
 
-/** Prices the cart on the server; without a code, returns the automatic discount. */
+export type ValidateDiscountPayload = CartQuotePayload & { code: string };
+
+/** Which lines of the bag the store can't sell any more, and nothing else: what the bag page asks. */
+export const checkAvailability = (storeSlug: string, items: BagLine[]) =>
+  api.post<{ unavailable: BagLine[] }>(
+    `/s/${encodeURIComponent(storeSlug)}/check-availability`,
+    { items },
+    PUBLIC_REQUEST,
+  );
+
+/**
+ * Prices the bag on the server: the catalog's prices, the lines the store can't
+ * sell any more (`unavailable`), and the discount: the code's if one is sent,
+ * else the automatic one. What checkout asks.
+ */
+export const quoteCart = (
+  storeSlug: string,
+  payload: CartQuotePayload
+) =>
+  api.post<CartQuote>(
+    `/s/${encodeURIComponent(storeSlug)}/quote`,
+    payload,
+    PUBLIC_REQUEST,
+  );
+
+/** Applying a code: the bag quoted with it, or an error saying why it can't be used. */
 export const validateDiscountCode = (
   storeSlug: string,
-  payload: DiscountQuotePayload
+  payload: ValidateDiscountPayload
 ) =>
-  api.post<ValidateDiscountResponse>(
+  api.post<CartQuote>(
     `/s/${encodeURIComponent(storeSlug)}/validate-discount`,
     payload,
     PUBLIC_REQUEST,

@@ -30,7 +30,7 @@ import {
 } from "@ordexe/ui/components/dropdown-menu";
 import { toast } from "sonner";
 import { useUpdateProduct } from "@/hooks/use-products";
-import type { Product } from "@ordexe/shared/types/product";
+import { LOW_STOCK_THRESHOLD, type Product } from "@ordexe/shared/types/product";
 import { useStore } from "@/hooks/use-stores";
 import { useCan } from "@/hooks/use-permissions";
 import { Permission } from "@/lib/permissions";
@@ -41,6 +41,20 @@ function stockCount(product: Product): number | null {
   if (!product.variants?.length) return product.stock;
   const tracked = product.variants.filter((v) => v.stock !== null);
   return tracked.length ? tracked.reduce((sum, v) => sum + (v.stock ?? 0), 0) : null;
+}
+
+/** Which variant is running low, so a total like 102 doesn't hide it: the one with the least left, and how many others are low too. */
+function LowVariant({ product }: { product: Product }) {
+  const [first, ...others] = (product.variants ?? [])
+    .filter((v) => v.isActive && v.stock !== null && v.stock <= LOW_STOCK_THRESHOLD)
+    .sort((a, b) => (a.stock ?? 0) - (b.stock ?? 0));
+  if (!first) return null;
+  return (
+    <span className="block text-amber-600 dark:text-amber-400">
+      {first.name}: {(first.stock ?? 0) <= 0 ? "out of stock" : `${first.stock} left`}
+      {others.length > 0 && ` (+${others.length} more)`}
+    </span>
+  );
 }
 
 interface ProductsTableProps {
@@ -199,6 +213,7 @@ export function ProductsTable({
                     ) : (
                       <span className="opacity-60">-</span>
                     )}
+                    <LowVariant product={product} />
                   </TableCell>
 
                   {/* Mark as soldout Toggle */}
@@ -367,6 +382,7 @@ export function ProductsTable({
                     <span className="text-foreground font-medium">
                       {stockCount(product) ?? "-"}
                     </span>
+                    <LowVariant product={product} />
                   </div>
                 </div>
 

@@ -219,19 +219,36 @@ export interface PublicLandingData {
   categories: ProductCategory[];
 }
 
-/**
- * Server quote for the cart: the given code, or (without one) the best
- * automatic discount. `message` explains why a code does not apply.
- */
-export interface ValidateDiscountResponse {
-  valid: boolean;
-  automatic: boolean;
+/** A line of the shopper's bag, as the API names it. */
+export interface BagLine {
+  productId: string;
+  variantId?: string;
+}
+
+/** What a discount takes off the bag. */
+export interface QuoteDiscount {
+  /** Null for an automatic discount. */
   code: string | null;
-  title?: string;
-  discountAmount: number;
+  title: string;
+  amount: number;
   isFreeDelivery: boolean;
+}
+
+/**
+ * Server quote for the bag: the catalog's prices and the discount (the
+ * code's if one was sent, else the best automatic one; null when none
+ * applies). `message` says why a code can't be used, or what is wrong with a
+ * line (a minimum, a missing option).
+ */
+export interface CartQuote {
   subtotal: number;
+  discount: QuoteDiscount | null;
   message?: string;
+  /**
+   * Every line of the bag the store can't sell any more (gone, hidden, sold
+   * out, a variant switched off). While there are any, nothing is priced.
+   */
+  unavailable: BagLine[];
 }
 
 export interface CheckoutOrderResponse {
