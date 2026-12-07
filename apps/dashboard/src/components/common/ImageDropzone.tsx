@@ -27,6 +27,8 @@ interface ImageDropzoneProps {
   value: string | null | undefined;
   /** "" when the image is removed. */
   onChange: (url: string) => void;
+  /** Only try the image on this page: nothing is uploaded, and `onChange` gets a link that lives until the page closes. */
+  previewOnly?: boolean;
   className?: string;
 }
 
@@ -38,6 +40,7 @@ export function ImageDropzone({
   caption,
   value,
   onChange,
+  previewOnly,
   className,
 }: ImageDropzoneProps) {
   const { upload, uploadingFiles, isUploading } = useImageUpload(
@@ -51,12 +54,13 @@ export function ImageDropzone({
     async (acceptedFiles: File[]) => {
       if (!acceptedFiles || acceptedFiles.length === 0) return;
       const file = acceptedFiles[0];
+      if (previewOnly) return onChange(URL.createObjectURL(file));
       const publicUrl = await upload(file);
       if (publicUrl) {
         onChange(publicUrl);
       }
     },
-    [upload, onChange],
+    [upload, onChange, previewOnly],
   );
 
   const { getRootProps, getInputProps, isDragActive, isDragReject } =
@@ -137,7 +141,7 @@ export function ImageDropzone({
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-foreground truncate">
-                {value.split("/").pop() || "Uploaded image"}
+                {previewOnly ? "Preview only" : value.split("/").pop() || "Uploaded image"}
               </p>
               <p className="text-[11px] text-muted-foreground mt-0.5">
                 {caption}

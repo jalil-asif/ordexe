@@ -198,15 +198,18 @@ export interface StoreAppearance {
   showCategories?: boolean;
   /** False when the store's plan removes the "Powered by Ordexe" line. */
   showPoweredBy?: boolean;
+  /** False when the plan removes "Ordexe" from the page titles and the home description. */
+  showSeoBranding?: boolean;
   /** The home page title and description the store set (null: use its name and description). */
   seoTitle?: string | null;
   seoDescription?: string | null;
   /** False: every page tells search engines not to index it. */
   allowIndexing?: boolean;
   /**
-   * The image links share: the store's own sharing image, else the SEO
-   * placeholder the API made from its name (null before it is made: use the
-   * plain Ordexe image). The favicon is separate (null: use the logo).
+   * The image every page's links share: the store's own sharing image (on a
+   * plan that removes the SEO branding), else the SEO placeholder the API made
+   * from its name (null before it is made: use the plain Ordexe image). The
+   * favicon is separate (null: use the logo).
    */
   seoImage?: string | null;
   favicon?: string | null;

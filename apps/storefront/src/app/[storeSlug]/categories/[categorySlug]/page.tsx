@@ -38,13 +38,11 @@ export async function generateMetadata({
       (categorySlug === "all"
         ? `Browse all products at ${store.name}.`
         : `Browse all products in ${name} at ${store.name}.`);
-    const image =
-      category?.image ||
-      store.seoImage ||
-      SHARE_PLACEHOLDER;
+    // What the store shares on every page.
+    const image = store.seoImage || SHARE_PLACEHOLDER;
     return {
       title: {
-        absolute: pageTitle(name, store.name, store.showPoweredBy !== false),
+        absolute: pageTitle(name, store.name, store.showSeoBranding !== false),
       },
       description,
       alternates: { canonical },

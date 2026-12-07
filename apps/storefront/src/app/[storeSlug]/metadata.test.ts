@@ -23,7 +23,7 @@ import { generateMetadata as layoutMetadata } from "./layout";
 import { generateMetadata as productMetadata } from "./products/[productSlugOrId]/page";
 import { generateMetadata as categoryMetadata } from "./categories/[categorySlug]/page";
 
-const store = { name: "Shapla", description: "Handmade bags", showPoweredBy: true, storeLogo: "https://cdn/logo.png" };
+const store = { name: "Shapla", description: "Handmade bags", showSeoBranding: true, storeLogo: "https://cdn/logo.png" };
 const params = <T extends object>(rest: T) => ({ params: Promise.resolve({ storeSlug: "shapla", ...rest }) });
 
 describe("the home page's metadata", () => {
@@ -39,7 +39,7 @@ describe("the home page's metadata", () => {
   });
 
   it("falls back to the store's name and description, and drops the brand when the plan removes it", async () => {
-    landing.mockResolvedValue({ store: { ...store, showPoweredBy: false } });
+    landing.mockResolvedValue({ store: { ...store, showSeoBranding: false } });
     const meta = await layoutMetadata(params({}));
 
     expect(meta.title).toBe("Shapla");
@@ -64,7 +64,7 @@ describe("the home page's metadata", () => {
   });
 
   it("shares the Ordexe card on every plan, as a large preview", async () => {
-    landing.mockResolvedValue({ store: { ...store, showPoweredBy: false } });
+    landing.mockResolvedValue({ store: { ...store, showSeoBranding: false } });
     const meta = await layoutMetadata(params({}));
     expect(meta.openGraph?.images).toEqual(["/images/share-placeholder.png"]);
     expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: ["/images/share-placeholder.png"] });
@@ -87,24 +87,26 @@ describe("a product page's metadata", () => {
   });
   const open = () => productMetadata(params({ productSlugOrId: "blue-shirt" }));
 
-  it("is titled Product - Store | Ordexe, and shared by its bare name with its first photo", async () => {
+  it("is titled Product - Store | Ordexe, and shared by its bare name with the store's image, not its photo", async () => {
+    landing.mockResolvedValue({ store: { ...store, seoImage: "https://cdn/share.png" } });
     const meta = await open();
 
     expect(meta.title).toEqual({ absolute: "Blue Shirt - Shapla | Ordexe" });
-    expect(meta.openGraph).toMatchObject({ title: "Blue Shirt", siteName: "Shapla", description: "Soft cotton", images: ["https://cdn/shirt.png"] });
+    expect(meta.openGraph).toMatchObject({ title: "Blue Shirt", siteName: "Shapla", description: "Soft cotton", images: ["https://cdn/share.png"] });
     expect(meta.alternates?.canonical).toBe("/products/blue-shirt");
   });
 
-  it("falls back to the sharing image, then the Ordexe card, when the product has no photo", async () => {
-    product.mockResolvedValue({ name: "Blue Shirt", slug: "blue-shirt", images: [] });
+  it("shares the store's image whether or not the product has a photo, else the plain Ordexe image", async () => {
     expect((await open()).openGraph?.images).toEqual(["/images/share-placeholder.png"]);
 
     landing.mockResolvedValue({ store: { ...store, seoImage: "https://cdn/share.png" } });
     expect((await open()).openGraph?.images).toEqual(["https://cdn/share.png"]);
+    product.mockResolvedValue({ name: "Blue Shirt", slug: "blue-shirt", images: [] });
+    expect((await open()).openGraph?.images).toEqual(["https://cdn/share.png"]);
   });
 
   it("drops the brand when the plan removes it", async () => {
-    landing.mockResolvedValue({ store: { ...store, showPoweredBy: false } });
+    landing.mockResolvedValue({ store: { ...store, showSeoBranding: false } });
     expect((await open()).title).toEqual({ absolute: "Blue Shirt - Shapla" });
   });
 
@@ -121,11 +123,12 @@ describe("a category page's metadata", () => {
     landing.mockResolvedValue({ store, categories: [{ slug: "shirts", publicId: "c1", name: "Shirts", description: null, image: "https://cdn/shirts.png" }] });
   });
 
-  it("is titled Category - Store | Ordexe, with the category's image", async () => {
+  it("is titled Category - Store | Ordexe, with the store's image, not the category's", async () => {
+    landing.mockResolvedValue({ store: { ...store, seoImage: "https://cdn/share.png" }, categories: [{ slug: "shirts", publicId: "c1", name: "Shirts", description: null, image: "https://cdn/shirts.png" }] });
     const meta = await categoryMetadata(params({ categorySlug: "shirts" }));
 
     expect(meta.title).toEqual({ absolute: "Shirts - Shapla | Ordexe" });
-    expect(meta.openGraph).toMatchObject({ title: "Shirts", images: ["https://cdn/shirts.png"] });
+    expect(meta.openGraph).toMatchObject({ title: "Shirts", images: ["https://cdn/share.png"] });
     expect(meta.description).toBe("Browse all products in Shirts at Shapla.");
   });
 
