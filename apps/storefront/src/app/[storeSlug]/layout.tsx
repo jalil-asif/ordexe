@@ -28,14 +28,15 @@ export async function generateMetadata({
     const store = landingData?.store;
     const base = await getStorefrontBase(storeSlug);
 
-    const brand = store.showPoweredBy !== false;
+    const brand = store.showSeoBranding !== false;
     const name = store.name || "Storefront";
     const title = homeTitle(store.seoTitle, name, brand);
     const description = homeDescription(
       store.seoDescription || store.description,
       brand,
     );
-    // Sharing: the store's image, else the Ordexe card. Tab: its favicon, else its logo.
+    // Sharing: the store's image, else its SEO placeholder, else the plain Ordexe
+    // image. Tab: its favicon, else its logo.
     const image = store.seoImage || SHARE_PLACEHOLDER;
     const icon = store.favicon || store.storeLogo;
 

@@ -7,6 +7,7 @@ import {
   Images,
   Package,
   Search,
+  Share2,
   Store,
   Users,
   type LucideIcon,
@@ -27,8 +28,13 @@ export const UPGRADE_COPY: Record<string, { icon: LucideIcon; title: string; lin
   },
   "branding-removal": {
     icon: BadgeCheck,
-    title: "Remove Ordexe branding",
-    line: "Take the Ordexe badge off your storefront and “Ordexe” off your page titles.",
+    title: "Hide the Ordexe badge",
+    line: "Take the Ordexe badge off your storefront.",
+  },
+  "seo-branding-removal": {
+    icon: Share2,
+    title: "Remove SEO branding",
+    line: "Use your own sharing image, and take “Ordexe” off your page titles and descriptions.",
   },
   seo: {
     icon: Search,

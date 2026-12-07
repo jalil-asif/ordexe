@@ -18,7 +18,9 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: () => {}, push:
 const STORE = "store-public-id";
 
 // A feature missing from a plan restricts nothing, so a plan that keeps the brand lists it off.
-const BASIC = { "branding-removal": { enabled: false } };
+const BASIC = { "seo-branding-removal": { enabled: false } };
+const PAID = { "seo-branding-removal": { enabled: true } };
+const DROPZONE = "Drag an image here or click to select";
 
 // Pro is the plan that takes the brand off; the member is the owner, who may change the plan.
 const PLANS = {
@@ -29,7 +31,7 @@ const PLANS = {
       name: "Pro",
       description: null,
       isPopular: true,
-      features: { "branding-removal": { enabled: true } },
+      features: { "seo-branding-removal": { enabled: true } },
       prices: [{ billingCycle: "monthly", unitPrice: "499" }],
     },
   ],
@@ -56,8 +58,8 @@ function seoView(
 }
 
 describe("SeoSettingsView", () => {
-  it("shows the switch, the limits and the sharing fields on a plan that has SEO", () => {
-    const html = seoView(BASIC);
+  it("shows the switch, the limits and the sharing fields on a plan that has SEO and the SEO branding removal", () => {
+    const html = seoView(PAID);
 
     expect(html).toContain("Allow store to appear in public directory and search results");
     expect(html).toContain("Social sharing image and SEO");
@@ -79,11 +81,19 @@ describe("SeoSettingsView", () => {
     expect(html).toContain("Handmade bags | Ordexe");
   });
 
-  it("offers the plan that removes the brand from the title, and only to a plan that keeps it", () => {
-    const html = seoView(BASIC);
+  it("gives every plan the sharing image's dropzone; the plans without the SEO branding removal also get two upgrade banners", () => {
+    const basic = seoView(BASIC);
 
-    expect(html).toContain("Upgrade to Pro");
-    expect(seoView({ "branding-removal": { enabled: true } })).not.toContain("Upgrade to");
+    // One banner at the image, one under the preview, which still shows the brand.
+    expect(basic.split("Upgrade to Pro")).toHaveLength(3);
+    expect(basic).toContain("Preview your own image.");
+    expect(basic).toContain("Remove “Ordexe” branding.");
+    // Both dropzones are there: the image's is free to try, the favicon's is not the plan's to give.
+    expect(basic.split(DROPZONE)).toHaveLength(3);
+
+    const paid = seoView(PAID);
+    expect(paid).not.toContain("Upgrade to");
+    expect(paid.split(DROPZONE)).toHaveLength(3);
   });
 
   it("shows the SEO placeholder made from the store's name where no sharing image is uploaded", () => {
@@ -97,7 +107,7 @@ describe("SeoSettingsView", () => {
   });
 
   it("drops the brand from the preview's text on a plan that removes it, and still shows the SEO placeholder", () => {
-    const html = seoView({ "branding-removal": { enabled: true } });
+    const html = seoView(PAID);
 
     expect(html).toContain("Shapla");
     expect(html).not.toContain("| Ordexe");

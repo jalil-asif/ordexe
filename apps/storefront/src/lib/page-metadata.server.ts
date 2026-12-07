@@ -7,7 +7,7 @@ export const NOINDEX: Metadata["robots"] = { index: false, follow: false };
 
 /**
  * The title ("Page - Store | Ordexe", without the brand on a plan that
- * removes it) and robots of a page with nothing else of its own to say:
+ * removes the SEO branding) and robots of a page with nothing else of its own to say:
  * the bag, checkout, search and orders. `robots` is that page's own rule;
  * a store that turned indexing off, or is closed, overrides it. If the store
  * can't be read the page keeps its plain name.
@@ -21,7 +21,7 @@ export async function storePageMetadata(
     const { store } = await getCachedPublicLandingData(storeSlug);
     const closed = store.allowIndexing === false || store.meta?.disableStore;
     return {
-      title: { absolute: pageTitle(page, store.name, store.showPoweredBy !== false) },
+      title: { absolute: pageTitle(page, store.name, store.showSeoBranding !== false) },
       robots: closed ? NOINDEX : robots,
     };
   } catch {

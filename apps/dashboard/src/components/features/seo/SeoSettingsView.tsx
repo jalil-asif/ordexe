@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Controller, useForm, useWatch, type Control } from "react-hook-form";
 import { toast } from "sonner";
@@ -55,6 +55,10 @@ export function SeoSettingsView({ storePublicId }: { storePublicId: string }) {
 
 function SeoForm({ storePublicId }: { storePublicId: string }) {
   const { data: seo, isLoading, isError } = useStoreSeo(storePublicId);
+  // Own sharing image: the plan's to give, like taking "Ordexe" off the titles.
+  const ownImage = useFeatureEnabled(storePublicId, "seo-branding-removal");
+  // Without that plan the image is only tried in the preview: never in the form, never saved.
+  const [tryImage, setTryImage] = useState("");
   const save = useUpdateStoreSeo(storePublicId);
   const form = useForm<SeoFormValues>({
     defaultValues: {
@@ -93,6 +97,10 @@ function SeoForm({ storePublicId }: { storePublicId: string }) {
 
   const onImage = (name: "seoImage" | "favicon") => (url: string) =>
     setValue(name, url, { shouldDirty: true });
+  const onTryImage = (url: string) => {
+    URL.revokeObjectURL(tryImage);
+    setTryImage(url);
+  };
 
   return (
     <form
@@ -136,13 +144,21 @@ function SeoForm({ storePublicId }: { storePublicId: string }) {
                 <p className="text-xs text-muted-foreground">
                   Shown when your link is shared. 1200 × 630 pixels works best.
                 </p>
+                {ownImage === false && (
+                  <UpgradeBanner
+                    storePublicId={storePublicId}
+                    feature="seo-branding-removal"
+                    message="Preview your own image."
+                  />
+                )}
                 <ImageDropzone
                   storePublicId={storePublicId}
                   folder="seo-image"
                   label=""
-                  caption="Sharing image"
-                  value={seoImage}
-                  onChange={onImage("seoImage")}
+                  caption={ownImage === false ? "Not saved" : "Sharing image"}
+                  value={ownImage === false ? tryImage : seoImage}
+                  onChange={ownImage === false ? onTryImage : onImage("seoImage")}
+                  previewOnly={ownImage === false}
                 />
               </div>
               <div className="space-y-1.5">
@@ -196,7 +212,7 @@ function SeoForm({ storePublicId }: { storePublicId: string }) {
                 />
               </div>
             </div>
-            <LinkPreview storePublicId={storePublicId} control={control} />
+            <LinkPreview storePublicId={storePublicId} control={control} tryImage={tryImage} />
           </div>
         </CardContent>
       </Card>
@@ -212,26 +228,32 @@ function SeoForm({ storePublicId }: { storePublicId: string }) {
 function LinkPreview({
   storePublicId,
   control,
+  tryImage,
 }: {
   storePublicId: string;
   control: Control<SeoFormValues>;
+  /** An image picked on a plan that cannot save it: shown here and nowhere else. */
+  tryImage: string;
 }) {
   const { store } = useStore(storePublicId);
   const { appearance } = useAppearance(storePublicId);
   const { data: seo } = useStoreSeo(storePublicId);
-  const brand = useFeatureEnabled(storePublicId, "branding-removal") !== true;
+  const brandRemoved = useFeatureEnabled(storePublicId, "seo-branding-removal") === true;
   const [seoTitle, seoDescription, seoImage] = useWatch({
     control,
     name: ["seoTitle", "seoDescription", "seoImage"],
   });
   if (!store) return null;
 
-  // What the storefront shares: the uploaded image, else the SEO placeholder
-  // made from the store's name, else (a store without one) the plain Ordexe image.
+  // What the storefront shares on every page: the uploaded image (a plan that
+  // removes the SEO branding; the others only try one here), else the SEO
+  // placeholder made from the store's name, else (a store without one) the
+  // plain Ordexe image.
   const url = getStorefrontUrl(store);
-  const image = seoImage || seo?.seoPlaceholder || SHARE_PLACEHOLDER;
-  const title = homeTitle(seoTitle, store.name, brand);
-  const text = homeDescription(seoDescription || appearance?.description, brand);
+  const image =
+    (brandRemoved ? seoImage : tryImage) || seo?.seoPlaceholder || SHARE_PLACEHOLDER;
+  const title = homeTitle(seoTitle, store.name, !brandRemoved);
+  const text = homeDescription(seoDescription || appearance?.description, !brandRemoved);
   const host = new URL(url).host;
 
   return (
@@ -256,12 +278,12 @@ function LinkPreview({
           <p className="break-all px-1.5 pb-1 pt-2 text-sm text-[#027eb5]">{url}</p>
         </div>
       </div>
-      {/* The brand is in the title and the description; the plan that removes it is the plan with the badge removal. */}
-      {brand && (
+      {/* The image has its banner; this one is for the brand in the title and the description. */}
+      {!brandRemoved && (
         <UpgradeBanner
           storePublicId={storePublicId}
-          feature="branding-removal"
-          message="Remove “Ordexe” from your title and description."
+          feature="seo-branding-removal"
+          message="Remove “Ordexe” branding."
         />
       )}
       <p className="text-xs text-muted-foreground">

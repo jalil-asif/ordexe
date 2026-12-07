@@ -32,19 +32,15 @@ export async function generateMetadata({
       base,
       `/products/${product.slug ?? productSlugOrPublicId}`,
     );
-    // Link previews (WhatsApp, Facebook) show the product's first photo,
-    // else what the store shares (its image, else the Ordexe card).
-    const firstImage = product.images?.[0];
-    const image =
-      (typeof firstImage === "string" ? firstImage : firstImage?.url) ||
-      store?.seoImage ||
-      SHARE_PLACEHOLDER;
+    // Link previews (WhatsApp, Facebook) show what the store shares on every
+    // page: its image, its SEO placeholder, else the plain Ordexe image.
+    const image = store?.seoImage || SHARE_PLACEHOLDER;
     const description =
       richTextToPlainText(product.description, 160) ||
       `Buy ${product.name} online.`;
     return {
       title: store
-        ? { absolute: pageTitle(product.name, store.name, store.showPoweredBy !== false) }
+        ? { absolute: pageTitle(product.name, store.name, store.showSeoBranding !== false) }
         : product.name,
       description,
       alternates: { canonical },

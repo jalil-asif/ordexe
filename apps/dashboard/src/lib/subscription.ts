@@ -201,7 +201,8 @@ const LOSSES: Record<string, (basic: SubscriptionFeatureConfig) => string> = {
   "max-orders": (basic) =>
     `Only ${limitText(basic)} orders per 30 days stay open; extra orders are locked until you upgrade`,
   "branding-removal": () => "The Ordexe badge shows on your storefront again",
-  seo: () => "Your search title, sharing image and favicon stop showing, and the search-engine switch goes back on",
+  "seo-branding-removal": () => "Your own sharing image stops showing, and “Ordexe” is back on your page titles and descriptions",
+  seo: () => "Your search title, description and favicon stop showing, and the search-engine switch goes back on",
   "csv-export": () => "CSV export turns off",
   "csv-import": () => "CSV import turns off",
   "product-images": (basic) =>

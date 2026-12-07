@@ -13,7 +13,7 @@ describe("storePageMetadata", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("titles the page in the store's style, with the brand", async () => {
-    getLanding.mockResolvedValue(landing({ showPoweredBy: true }));
+    getLanding.mockResolvedValue(landing({ showSeoBranding: true }));
     expect(await storePageMetadata("shapla", "Shopping Bag")).toEqual({
       title: { absolute: "Shopping Bag - Shapla | Ordexe" },
       robots: undefined,
@@ -21,7 +21,7 @@ describe("storePageMetadata", () => {
   });
 
   it("drops the brand on a plan that removes it", async () => {
-    getLanding.mockResolvedValue(landing({ showPoweredBy: false }));
+    getLanding.mockResolvedValue(landing({ showSeoBranding: false }));
     expect(await storePageMetadata("shapla", "Confirm Order")).toMatchObject({
       title: { absolute: "Confirm Order - Shapla" },
     });
