@@ -65,6 +65,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     resolveAlias: { moment: "moment/min/moment.min.js" },
   },
+  allowedDevOrigins: process.env.NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN ? [process.env.NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN, `*.${process.env.NEXT_PUBLIC_STOREFRONT_ROOT_DOMAIN}`] : [],
   images: {
     remotePatterns: [
       {
