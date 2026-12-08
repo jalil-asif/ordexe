@@ -78,7 +78,7 @@ describe("sitemap", () => {
     expect(getPublicSitemap).not.toHaveBeenCalled();
   });
 
-  it("lists nothing on a custom domain that redirects to another host", async () => {
+  it("lists nothing on a host that is not the store's canonical one", async () => {
     getRequestHost.mockResolvedValue({
       host: "old.example.com",
       kind: { kind: "custom" },
