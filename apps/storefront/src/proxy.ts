@@ -14,7 +14,9 @@ import { resolveHostCached } from "@/lib/resolve-host-cache";
  * Routes each storefront request by Host:
  *
  * - Store subdomain or custom domain: rewritten to `/<slug>/...` so the
- *   `[storeSlug]` routes render it, or 301 to the store's canonical host.
+ *   `[storeSlug]` routes render it. A store with a custom domain answers on
+ *   both addresses (the Ordexe one never redirects); its pages name the
+ *   custom domain as their canonical address.
  * - Reserved host (`shops.`, `api.`, ...) or unknown custom domain: the
  *   "not connected" page (404).
  * - Apex (development only; the dashboard owns it in production):
@@ -58,10 +60,6 @@ export async function proxy(request: NextRequest) {
 
   const canonicalHost =
     resolved && resolved !== "error" ? resolved.canonicalHost : host;
-  if (canonicalHost !== host) {
-    return redirectTo(storeOrigin(canonicalHost), pathname, search, request.method);
-  }
-
   const url = internalUrl(request);
   url.pathname = pathname === "/" ? `/${slug}` : `/${slug}${pathname}`;
   return NextResponse.rewrite(url, {
@@ -118,8 +116,7 @@ function redirectTo(origin: string, pathname: string, search: string, method: st
   const isRead = method === "GET" || method === "HEAD";
   // 308 keeps the method and body for non-GET requests.
   const response = NextResponse.redirect(`${origin}${pathname}${search}`, isRead ? 301 : 308);
-  // Browsers may cache a 301 indefinitely; bound it so a store that changes
-  // or removes its custom domain is not stranded on the old address.
+  // Browsers may cache a 301 indefinitely; bound it so a later change is picked up.
   response.headers.set("Cache-Control", "public, max-age=3600");
   return response;
 }

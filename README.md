@@ -130,8 +130,9 @@ writes it into `packages/ui`.
   `http://localhost:3001/<slug>`.
 - **Host mode** (production, or `localhost` locally): `<slug>.ordexe.app` and
   merchants' custom domains. `apps/storefront/src/proxy.ts` asks the API which
-  store a host belongs to, redirects to the store's canonical host (its custom
-  domain when connected), and rewrites the request to `/[storeSlug]`.
+  store a host belongs to and rewrites the request to `/[storeSlug]`. A store
+  with a custom domain answers on both addresses; its pages and sitemap name
+  the custom domain (the canonical host) so search engines list one.
   Reserved hosts (`shops.`, `api.`, ...) and unknown domains get the "not
   connected" page. The dashboard never serves store pages.
 

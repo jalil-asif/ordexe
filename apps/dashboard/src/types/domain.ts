@@ -33,17 +33,11 @@ export interface DnsRecordInstruction {
   purpose: "routing" | "ownership";
 }
 
-export interface DnsCheck {
-  status: "ok" | "missing" | "wrong";
-  found: string[];
-}
-
 export interface StoreDomain {
   id: number;
   publicId: string;
   hostname: string;
   status: DomainStatus;
-  isPrimary: boolean;
   isApex: boolean;
   sslStatus: string | null;
   lastCheckedAt: string | null;
@@ -51,5 +45,4 @@ export interface StoreDomain {
   lastError: string | null;
   createdAt: string;
   records: DnsRecordInstruction[];
-  dns: DnsCheck | null;
 }

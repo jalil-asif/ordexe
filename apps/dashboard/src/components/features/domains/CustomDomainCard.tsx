@@ -103,7 +103,7 @@ function ConnectedDomain({
         updated.status === DOMAIN_STATUS.ACTIVE
           ? toast.success(`${updated.hostname} is connected`)
           : toast.info("Not ready yet", {
-              description: updated.lastError ?? "We'll check again every 12 hours.",
+              description: updated.lastError ?? "We'll check again every hour.",
             }),
       onError: (error) => {
         if (handlePlanLimit(error)) return;
@@ -114,7 +114,7 @@ function ConnectedDomain({
   const handleRemove = () => {
     const warning =
       domain.status === DOMAIN_STATUS.ACTIVE
-        ? `Disconnect ${domain.hostname}? Visitors will be sent to your Ordexe address instead.`
+        ? `Disconnect ${domain.hostname}? Your store stays at your Ordexe address.`
         : `Remove ${domain.hostname}?`;
     if (!confirm(warning)) return;
     remove.mutate(domain.publicId, {
@@ -154,7 +154,7 @@ function ConnectedDomain({
           </a>
         </div>
         <p className="text-xs text-muted-foreground">
-          Your store address now redirects here, and SSL renews automatically.
+          Your store opens here too, and SSL renews automatically.
         </p>
         {actions}
       </div>
@@ -216,7 +216,7 @@ function DomainCheckStatus({ domain }: { domain: StoreDomain }) {
         <p>{domain.lastError ?? "DNS changes can take up to 24 hours to spread."}</p>
         {!failed && (
           <p className="mt-1">
-            We check when you open this page and every 12 hours
+            We check when you open this page and every hour
             {domain.lastCheckedAt &&
               ` (last checked ${moment(domain.lastCheckedAt).fromNow()})`}
             .

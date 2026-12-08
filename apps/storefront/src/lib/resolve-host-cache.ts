@@ -19,8 +19,8 @@ const MAX_ENTRIES = 5_000;
 const TIMEOUT_MS = 1_500;
 
 const RESOLVE_BASE_URL = (
-  process.env.STOREFRONT_RESOLVE_BASE_URL ??
-  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  process.env.STOREFRONT_RESOLVE_BASE_URL ||
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
   ""
 ).replace(/\/$/, "");
 
