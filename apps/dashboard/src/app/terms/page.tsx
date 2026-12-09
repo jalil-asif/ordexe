@@ -13,13 +13,13 @@ export const metadata: Metadata = {
 const linkClass = "underline font-medium text-foreground";
 
 // The date matches the Terms version the API stores with each payment
-// (2026-11-09). Change both together.
+// (2026-12-09). Change both together.
 export default function TermsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
       <main className="flex-1">
-        <LegalBanner title="Terms of Service" date="November 9, 2026" />
+        <LegalBanner title="Terms of Service" date="December 9, 2026" />
         <div className="py-16 mx-auto max-w-3xl px-4 md:px-8">
           <div className="space-y-8 text-foreground/80">
             <section>
@@ -70,6 +70,10 @@ export default function TermsPage() {
                 <li>
                   Give us accurate information, including your billing details,
                   and keep it up to date.
+                </li>
+                <li>
+                  You must be at least 18 years old, or otherwise able to make a
+                  binding contract, to use Ordexe.
                 </li>
               </ul>
             </section>
@@ -131,6 +135,15 @@ export default function TermsPage() {
                 </li>
                 <li>
                   <strong>VAT:</strong> we do not charge VAT.
+                </li>
+                <li>
+                  <strong>Offers and promo codes:</strong> we may run offers,
+                  such as a discount, a free period or a promo code. Each offer
+                  has its own conditions, for example only for a first purchase,
+                  only for new accounts, or only for certain plans or billing
+                  periods, and an end date. Only one offer applies to an
+                  invoice. An offer applies to the invoice it is used on and
+                  never changes a period you have already paid for.
                 </li>
                 <li>
                   <strong>Accepting these Terms:</strong> before you pay, you
@@ -211,9 +224,101 @@ export default function TermsPage() {
               </ul>
             </section>
 
+            <section>
+              <h2 className="text-xl font-semibold text-foreground mb-3">
+                6. Plan Limits and When a Plan Ends
+              </h2>
+              <p className="leading-relaxed mb-4">
+                Each plan has its own limits and features, listed on our{" "}
+                <Link href="/pricing" className={linkClass}>
+                  Pricing
+                </Link>{" "}
+                page, such as orders per month, staff accounts, the number of
+                stores and custom domains.
+              </p>
+              <ul className="list-disc pl-5 space-y-2 mb-4">
+                <li>
+                  <strong>Orders on the free Basic plan:</strong> Basic includes
+                  30 orders a month for each store, counted in the same 30-day
+                  periods as billing. This limit never stops a shopper from
+                  placing an order. Orders beyond the limit are locked: you see
+                  only their number, time, total and status; you cannot change,
+                  cancel, delete or export them; and they are left out of your
+                  reports. Moving the store to a paid plan unlocks them.
+                </li>
+                <li>
+                  <strong>Staff accounts:</strong> the number of people who can
+                  manage a store depends on the plan, and the owner counts as
+                  one.
+                </li>
+              </ul>
+              <p className="leading-relaxed mb-4">
+                When a paid plan ends, because it was not renewed, it was
+                cancelled or you moved to Basic, the features beyond Basic
+                stop. In the last 7 days of a paid plan we show a warning in
+                the dashboard. After the plan ends:
+              </p>
+              <ul className="list-disc pl-5 space-y-2 mb-4">
+                <li>
+                  team members beyond what Basic allows are paused at once,
+                  starting with the newest;
+                </li>
+                <li>
+                  if you own more than one store, all but one are paused 7 days
+                  later, unless another of your stores is on a plan that allows
+                  several stores. A paused store&apos;s storefront is offline
+                  and its dashboard is read-only, but billing and deletion still
+                  work. You choose which store stays live; and
+                </li>
+                <li>a custom domain stops working.</li>
+              </ul>
+              <p className="leading-relaxed">
+                Nothing is deleted. When you pay for a plan again, paused team
+                members, stores and custom domains come back.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-xl font-semibold text-foreground mb-3">
+                7. Custom Domains
+              </h2>
+              <p className="leading-relaxed mb-4">
+                A plan that includes a custom domain lets you show your store at
+                your own web address, such as shop.example.com, as well as at
+                its Ordexe address.
+              </p>
+              <ul className="list-disc pl-5 space-y-2">
+                <li>
+                  You must own the domain, or have its owner&apos;s permission
+                  to use it. Buying and renewing it is up to you; Ordexe does
+                  not sell domains.
+                </li>
+                <li>
+                  You add the DNS records shown in the dashboard at your domain
+                  provider. We cannot connect the domain until they are
+                  correct, and we are not responsible for mistakes or delays at
+                  your domain provider.
+                </li>
+                <li>
+                  We use Cloudflare to check the domain and to issue and renew
+                  its HTTPS certificate. This can take some time; the domain is
+                  live once the dashboard shows it as active.
+                </li>
+                <li>
+                  A store can have one custom domain. It stops working when the
+                  plan ends or the store is paused or deleted, as described
+                  above. You can remove it at any time.
+                </li>
+                <li>
+                  We may remove a domain that breaks these Terms or infringes
+                  someone else&apos;s rights.
+                </li>
+              </ul>
+            </section>
+
             <section id="deleting-a-store" className="scroll-mt-20">
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                6. Deleting a Store
+                8. Deleting a Store
               </h2>
               <p className="leading-relaxed mb-4">
                 Only the store owner can delete a store. Deletion is scheduled,
@@ -256,7 +361,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                7. Acceptable Use
+                9. Acceptable Use
               </h2>
               <p className="leading-relaxed mb-4">
                 You must not use Ordexe to:
@@ -288,7 +393,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                8. Your Responsibility to Your Shoppers
+                10. Your Responsibility to Your Shoppers
               </h2>
               <p className="leading-relaxed mb-4">
                 Ordexe provides the software you use to run your store. We are
@@ -309,11 +414,19 @@ export default function TermsPage() {
                   consumer protection and tax laws.
                 </li>
               </ul>
+              <p className="leading-relaxed mt-4">
+                Shoppers place orders on your storefront, and an order can be
+                sent to you on WhatsApp, a service of Meta. Ordexe is not
+                affiliated with or endorsed by WhatsApp or Meta, and
+                WhatsApp&apos;s own terms apply to your use of it. Shoppers
+                currently pay you directly, for example cash on delivery;
+                Ordexe does not handle money between you and your shoppers.
+              </p>
             </section>
 
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                9. Content and Intellectual Property
+                11. Content and Intellectual Property
               </h2>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
@@ -326,6 +439,12 @@ export default function TermsPage() {
                   storefront to shoppers.
                 </li>
                 <li>
+                  Your store&apos;s pages are public. Search engines may list
+                  them unless you turn that off in your store&apos;s SEO
+                  settings. That setting only asks search engines not to list
+                  your pages; it does not make them private.
+                </li>
+                <li>
                   Ordexe owns the Service, including its software, design, name
                   and logo. Using the Service does not give you any rights to
                   them beyond using the Service under these Terms.
@@ -335,7 +454,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                10. Service Availability
+                12. Service Availability
               </h2>
               <p className="leading-relaxed mb-4">
                 We work to keep Ordexe running smoothly, but we do not
@@ -353,7 +472,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                11. Suspension and Termination
+                13. Suspension and Termination
               </h2>
               <p className="leading-relaxed mb-4">
                 We may suspend or close a store or account if you break these
@@ -370,7 +489,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                12. Limitation of Liability
+                14. Limitation of Liability
               </h2>
               <p className="leading-relaxed mb-4">
                 To the extent the laws of Bangladesh allow:
@@ -396,7 +515,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                13. Changes to These Terms
+                15. Changes to These Terms
               </h2>
               <p className="leading-relaxed mb-4">
                 We may update these Terms. Each new version has a new date at
@@ -411,7 +530,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                14. Governing Law
+                16. Governing Law
               </h2>
               <p className="leading-relaxed">
                 These Terms are governed by the laws of Bangladesh.
@@ -420,7 +539,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
-                15. Contact Us
+                17. Contact Us
               </h2>
               <p className="leading-relaxed">
                 If you have any questions about these Terms, please email us at{" "}

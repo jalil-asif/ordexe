@@ -6,7 +6,8 @@ import { LegalBanner } from "@/components/common/LegalBanner";
 
 export const metadata: Metadata = {
   title: "Privacy Policy - Ordexe",
-  description: "Privacy Policy for Ordexe.",
+  description:
+    "How Ordexe collects, uses and protects account, store, billing and shopper data, and the providers it shares data with.",
 };
 
 const linkClass = "underline font-medium text-foreground";
@@ -16,14 +17,14 @@ export default function PrivacyPage() {
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
       <main className="flex-1">
-        <LegalBanner title="Privacy Policy" date="November 9, 2026" />
+        <LegalBanner title="Privacy Policy" date="December 9, 2026" />
         <div className="py-16 mx-auto max-w-3xl px-4 md:px-8">
           <div className="space-y-8 text-foreground/80">
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-3">
                 1. Introduction
               </h2>
-              <p className="leading-relaxed">
+              <p className="leading-relaxed mb-4">
                 Welcome to Ordexe. We respect your privacy and are committed to
                 protecting your personal data. This policy explains what data
                 we collect when you use our website, dashboard and paid plans,
@@ -33,6 +34,10 @@ export default function PrivacyPage() {
                   Terms of Service
                 </Link>
                 .
+              </p>
+              <p className="leading-relaxed">
+                Ordexe is for business owners and their teams. It is not meant
+                for anyone under 18.
               </p>
             </section>
 
@@ -48,8 +53,9 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Store data:</strong> the products, orders, customers,
-                  images and files you add to your store, and the team members
-                  you invite.
+                  images and files you add to your store, the team members you
+                  invite (their email and role) and the custom domain you
+                  connect.
                 </li>
                 <li>
                   <strong>Billing data:</strong> the billing details you enter
@@ -61,11 +67,18 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Technical data:</strong> your IP address, browser type
-                  and version, time zone setting and sign-in data.
+                  and version, time zone setting, sign-in data and the requests
+                  made to our servers, which our server logs record for security
+                  and troubleshooting.
                 </li>
                 <li>
-                  <strong>Usage data:</strong> information about how you use
-                  our website and the Service.
+                  <strong>Cookies and browser storage:</strong> a secure cookie
+                  that keeps you signed in and that scripts on a page cannot
+                  read. We do not use advertising or analytics cookies. Signing
+                  in loads a script from Google, and Cloudflare, which protects
+                  our network, may set its own security cookies. A storefront
+                  keeps a shopper&apos;s shopping bag in their browser&apos;s
+                  storage so that it survives a page reload.
                 </li>
               </ul>
             </section>
@@ -133,6 +146,14 @@ export default function PrivacyPage() {
                 store. Shoppers with questions about their data should contact
                 the store they ordered from.
               </p>
+              <p className="leading-relaxed mt-4">
+                A shopper can send their order to the store on WhatsApp. That
+                message is sent from the shopper&apos;s own device through
+                WhatsApp, under WhatsApp&apos;s own privacy policy, and not
+                through Ordexe. A store&apos;s pages are public: its products,
+                descriptions, prices and images can be seen by anyone and may
+                appear in search engines.
+              </p>
             </section>
 
             <section>
@@ -159,11 +180,19 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Our hosting and storage providers</strong>, such as
-                  Cloudflare, which store and serve the Service and your images.
+                  Cloudflare, which store and serve the Service, protect our
+                  network, issue certificates for custom domains and store your
+                  images.
+                </li>
+                <li>
+                  <strong>Your team:</strong> the people you invite to a store
+                  see that store&apos;s data, as far as their role allows.
                 </li>
               </ul>
               <p className="leading-relaxed mt-4">
-                We may also share data when the law requires it.
+                Some of these providers are outside Bangladesh, so your data may
+                be processed in other countries. We may also share data when the
+                law requires it.
               </p>
             </section>
 
