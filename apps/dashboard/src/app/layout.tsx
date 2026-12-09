@@ -24,7 +24,7 @@ const title = "Ordexe - Your online store, with orders on WhatsApp";
 const description =
   "Launch a mobile-friendly online store in minutes, manage your catalog, and receive customer orders directly in your WhatsApp inbox, with no commissions or transaction fees.";
 const previewImage = {
-  url: "/og-image.png",
+  url: "/images/og-image.jpg",
   width: 1200,
   height: 630,
   alt: "Ordexe: your online store, with orders on WhatsApp",
