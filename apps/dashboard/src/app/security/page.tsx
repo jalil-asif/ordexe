@@ -15,7 +15,7 @@ export default function SecurityPage() {
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
       <main className="flex-1">
-        <LegalBanner title="Security" date="October 18, 2026" />
+        <LegalBanner title="Security" date="December 9, 2026" />
         <div className="py-16 mx-auto max-w-3xl px-4 md:px-8">
           <div className="space-y-8 text-foreground/80">
             <section>
@@ -62,12 +62,14 @@ export default function SecurityPage() {
                   belongs to.
                 </li>
                 <li>
-                  Team members get a role (admin, staff or viewer) that limits
-                  what they can see and change.
+                  Only the store owner can manage billing and plans. Team
+                  members get a role (admin, staff or viewer) that limits what
+                  they can see and change.
                 </li>
                 <li>
                   Your storefront shows shoppers only what they need: prices,
-                  photos and descriptions. Cost prices, stock counts and
+                  photos and descriptions, and whether a product is sold out or
+                  has only a few left. Cost prices, exact stock counts and
                   customer details stay in your dashboard.
                 </li>
                 <li>

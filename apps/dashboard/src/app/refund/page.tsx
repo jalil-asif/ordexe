@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const linkClass = "underline font-medium text-foreground";
 
 // Part of the Terms; the date matches the Terms version the API stores with
-// each payment (2026-11-09). Change both together.
+// each payment (2026-12-09). Change both together.
 export default function RefundPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -21,7 +21,7 @@ export default function RefundPage() {
       <main className="flex-1">
         <LegalBanner
           title="Refund & Cancellation Policy"
-          date="November 9, 2026"
+          date="December 9, 2026"
         />
         <div className="py-16 mx-auto max-w-3xl px-4 md:px-8">
           <div className="space-y-8 text-foreground/80">
