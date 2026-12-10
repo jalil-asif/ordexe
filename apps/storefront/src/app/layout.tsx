@@ -23,6 +23,8 @@ const fontMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Store",
   icons: { icon: "/favicon.ico" },
+  // TEMPORARY, until launch (with the header in next.config.ts): delete this line to go live.
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({

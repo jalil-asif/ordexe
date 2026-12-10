@@ -80,6 +80,12 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       {
+        // TEMPORARY, until launch: no store page reaches search results, whatever
+        // the store's own "allow indexing" says. Delete this entry to go live.
+        source: "/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
         // The API keeps each store's pages a day: crawlers and a CDN may
         // hold the file for an hour.
         source: "/sitemap.xml",

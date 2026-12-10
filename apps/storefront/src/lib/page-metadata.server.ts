@@ -20,11 +20,13 @@ export async function storePageMetadata(
   try {
     const { store } = await getCachedPublicLandingData(storeSlug);
     const closed = store.allowIndexing === false || store.meta?.disableStore;
+    const rule = closed ? NOINDEX : robots;
+    // No rule: leave the key out, so the layouts' robots still apply.
     return {
       title: { absolute: pageTitle(page, store.name, store.showSeoBranding !== false) },
-      robots: closed ? NOINDEX : robots,
+      ...(rule && { robots: rule }),
     };
   } catch {
-    return { title: page, robots };
+    return { title: page, ...(robots && { robots }) };
   }
 }

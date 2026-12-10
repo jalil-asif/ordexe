@@ -49,11 +49,11 @@ export async function generateMetadata({
       icons: icon
         ? { icon, shortcut: icon, apple: store.storeLogo || icon }
         : { icon: "/favicon.ico" },
-      // Every page below inherits this, unless it sets its own robots.
-      robots:
-        store.allowIndexing === false || store.meta?.disableStore
-          ? NOINDEX
-          : undefined,
+      // Every page below inherits this, unless it sets its own robots. An open
+      // store leaves the key out: `robots: undefined` would erase the root layout's.
+      ...(store.allowIndexing === false || store.meta?.disableStore
+        ? { robots: NOINDEX }
+        : {}),
       openGraph: {
         type: "website",
         url: storefrontPath(base, "/"),

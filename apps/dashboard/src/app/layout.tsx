@@ -35,6 +35,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
   title,
   description,
+  // TEMPORARY, until launch (with the header in next.config.ts): delete this line to go live.
+  robots: { index: false, follow: false },
   icons: {
     icon: "/favicon.ico",
   },
