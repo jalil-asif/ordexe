@@ -12,16 +12,14 @@ vi.mock("@/lib/storefront-base.server", () => ({
   getStorefrontBase: async () => ({ mode: "host", slug: "shapla", host: "shapla.ordexe.app" }),
 }));
 // The pages' own components are not under test.
-vi.mock("@/components/features/storefront/shared/StorefrontHeader", () => ({ StorefrontHeader: () => null }));
-vi.mock("@/components/features/storefront/shared/StorefrontFooter", () => ({ StorefrontFooter: () => null }));
 vi.mock("@/components/features/storefront/shared/StorefrontBaseProvider", () => ({ StorefrontBaseProvider: () => null }));
 vi.mock("@/components/features/storefront/product/ProductDetails", () => ({ ProductDetails: () => null }));
 vi.mock("@/components/features/storefront/category/CategoryProducts", () => ({ CategoryProducts: () => null }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("not found"); } }));
 
 import { generateMetadata as layoutMetadata } from "./layout";
-import { generateMetadata as productMetadata } from "./products/[productSlugOrId]/page";
-import { generateMetadata as categoryMetadata } from "./categories/[categorySlug]/page";
+import { generateMetadata as productMetadata } from "./(shop)/products/[productSlugOrId]/page";
+import { generateMetadata as categoryMetadata } from "./(shop)/categories/[categorySlug]/page";
 
 const store = { name: "Shapla", description: "Handmade bags", showSeoBranding: true, storeLogo: "https://cdn/logo.png" };
 const params = <T extends object>(rest: T) => ({ params: Promise.resolve({ storeSlug: "shapla", ...rest }) });
