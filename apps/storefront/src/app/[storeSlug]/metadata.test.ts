@@ -15,8 +15,8 @@ vi.mock("@/lib/storefront-base.server", () => ({
 vi.mock("@/components/features/storefront/shared/StorefrontHeader", () => ({ StorefrontHeader: () => null }));
 vi.mock("@/components/features/storefront/shared/StorefrontFooter", () => ({ StorefrontFooter: () => null }));
 vi.mock("@/components/features/storefront/shared/StorefrontBaseProvider", () => ({ StorefrontBaseProvider: () => null }));
-vi.mock("@/components/features/storefront/product/ProductDetailsClient", () => ({ ProductDetailsClient: () => null }));
-vi.mock("@/components/features/storefront/category/CategoryProductsClient", () => ({ CategoryProductsClient: () => null }));
+vi.mock("@/components/features/storefront/product/ProductDetails", () => ({ ProductDetails: () => null }));
+vi.mock("@/components/features/storefront/category/CategoryProducts", () => ({ CategoryProducts: () => null }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("not found"); } }));
 
 import { generateMetadata as layoutMetadata } from "./layout";

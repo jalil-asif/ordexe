@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
-import { CategoryProductsClient } from "@/components/features/storefront/category/CategoryProductsClient";
+import { CategoryProducts } from "@/components/features/storefront/category/CategoryProducts";
 import { getCachedPublicCategoryProducts, getCachedPublicLandingData } from "@ordexe/shared/storefront-api/public";
 import { getStorefrontBase } from "@/lib/storefront-base.server";
 import { storefrontPath, storefrontUrl } from "@ordexe/shared/lib/storefront-path";
@@ -98,11 +98,13 @@ export default async function StorefrontCategoriesPage({ params }: PageProps) {
           },
         ])}
       />
-      <CategoryProductsClient
+      <CategoryProducts
         storeSlug={storeSlug}
         categorySlug={categorySlug}
-        initialProducts={initialProducts}
-        initialLanding={initialLanding}
+        category={category}
+        landing={initialLanding}
+        products={initialProducts}
+        base={base}
       />
     </>
   );

@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
-import { ProductDetailsClient } from "@/components/features/storefront/product/ProductDetailsClient";
+import { ProductDetails } from "@/components/features/storefront/product/ProductDetails";
 import { getCachedPublicLandingData, getCachedPublicProductDetail } from "@ordexe/shared/storefront-api/public";
 import { richTextToPlainText } from "@ordexe/shared/lib/rich-text";
 import { getStorefrontBase } from "@/lib/storefront-base.server";
@@ -71,35 +71,35 @@ export default async function StorefrontProductsDetailPage({
   const { storeSlug, productSlugOrId: productSlugOrPublicId } = await params;
 
   // Both fetches are per-request deduped: the product with generateMetadata,
-  // the landing data with the storefront layout. Hydrating the client queries
-  // means the page renders with content immediately instead of skeletons.
-  const [initialProduct, initialLanding] = await Promise.all([
+  // the landing data with the storefront layout. The landing data gives the
+  // currency, so an outage shows the error page, not prices in the wrong one.
+  const [product, landing, base] = await Promise.all([
     orNotFound(getCachedPublicProductDetail(storeSlug, productSlugOrPublicId)),
-    getCachedPublicLandingData(storeSlug).catch(() => null),
+    orNotFound(getCachedPublicLandingData(storeSlug)),
+    getStorefrontBase(storeSlug),
   ]);
 
-  const base = await getStorefrontBase(storeSlug);
   const url = storefrontUrl(
     base,
-    `/products/${initialProduct.slug ?? productSlugOrPublicId}`,
+    `/products/${product.slug ?? productSlugOrPublicId}`,
   );
-  const variantPrices = (initialProduct.variants ?? [])
+  const variantPrices = (product.variants ?? [])
     .map((v) => Number(v.price))
     .filter((price) => Number.isFinite(price) && price > 0);
   // Product rich results in search: name, photos, price and availability.
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: initialProduct.name,
-    image: (initialProduct.images ?? [])
+    name: product.name,
+    image: (product.images ?? [])
       .map((img) => (typeof img === "string" ? img : img.url))
       .filter(Boolean),
     description:
-      richTextToPlainText(initialProduct.description, 5000) || undefined,
+      richTextToPlainText(product.description, 5000) || undefined,
     offers: {
       url,
-      priceCurrency: initialLanding?.store?.currency || "BDT",
-      availability: initialProduct.isSoldOut
+      priceCurrency: landing.store.currency || "BDT",
+      availability: product.isSoldOut
         ? "https://schema.org/OutOfStock"
         : "https://schema.org/InStock",
       // With variants the shopper pays a variant's price: give the range.
@@ -110,7 +110,7 @@ export default async function StorefrontProductsDetailPage({
             highPrice: Math.max(...variantPrices),
             offerCount: variantPrices.length,
           }
-        : { "@type": "Offer", price: Number(initialProduct.price ?? 0) }),
+        : { "@type": "Offer", price: Number(product.price ?? 0) }),
     },
   };
 
@@ -120,14 +120,14 @@ export default async function StorefrontProductsDetailPage({
       <JsonLd
         data={breadcrumbs([
           { name: "Home", url: storefrontUrl(base) },
-          { name: initialProduct.name, url },
+          { name: product.name, url },
         ])}
       />
-      <ProductDetailsClient
+      <ProductDetails
         storeSlug={storeSlug}
-        productSlugOrPublicId={productSlugOrPublicId}
-        initialProduct={initialProduct}
-        initialLanding={initialLanding}
+        product={product}
+        landing={landing}
+        base={base}
       />
     </>
   );
