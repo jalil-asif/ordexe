@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { MenuIcon, MessageCircle } from "lucide-react";
-import { Button } from "@ordexe/ui/components/button";
+import { buttonVariants } from "@ordexe/ui/components/button";
 import {
   Sheet,
   SheetContent,
@@ -68,15 +68,18 @@ export function StorefrontHeader({
               {/* Hamburger Menu for Mobile */}
               <div className="md:hidden flex items-center">
                 <Sheet>
-                  <SheetTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="shrink-0 -ml-2 text-foreground"
-                    >
-                      <MenuIcon className="size-5" />
-                      <span className="sr-only">Toggle menu</span>
-                    </Button>
+                  {/* No asChild around a <Button>: the dev server hands the
+                      browser that child in a form the trigger cannot use, and the
+                      button is not drawn at all. */}
+                  <SheetTrigger
+                    className={buttonVariants({
+                      variant: "ghost",
+                      size: "icon",
+                      className: "shrink-0 -ml-2 text-foreground",
+                    })}
+                  >
+                    <MenuIcon className="size-5" />
+                    <span className="sr-only">Toggle menu</span>
                   </SheetTrigger>
                   <SheetContent
                     side="left"
