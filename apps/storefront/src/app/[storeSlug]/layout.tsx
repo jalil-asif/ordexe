@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StorefrontHeader } from "@/components/features/storefront/shared/StorefrontHeader";
 import { StorefrontFooter } from "@/components/features/storefront/shared/StorefrontFooter";
+import { HideOnCart } from "@/components/features/storefront/shared/HideOnCart";
 import { getCachedPublicLandingData } from "@ordexe/shared/storefront-api/public";
 import { ApiError } from "@ordexe/shared/lib/https";
 import { StorefrontBaseProvider } from "@/components/features/storefront/shared/StorefrontBaseProvider";
@@ -125,7 +126,9 @@ export default async function StorefrontLayout({
           categories={landingData?.categories}
         />
         <div className="flex-1 flex flex-col">{children}</div>
-        <StorefrontFooter storeSlug={storeSlug} store={store} />
+        <HideOnCart>
+          <StorefrontFooter store={store} />
+        </HideOnCart>
       </div>
     </StorefrontBaseProvider>
   );

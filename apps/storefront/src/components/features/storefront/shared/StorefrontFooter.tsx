@@ -1,51 +1,14 @@
-"use client";
-
-import React from "react";
-import { usePathname } from "next/navigation";
-import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
-import { Skeleton } from "@ordexe/ui/components/skeleton";
 import type { StoreAppearance } from "@ordexe/shared/types/storefront";
 import Image from "next/image";
 import { APP_URL } from "@ordexe/shared/lib/constants";
 import { StoreSocialLinks } from "./StoreSocialLinks";
-import moment from "moment";
 
 // Absolute: the storefront may be on a store subdomain or custom domain.
 const ORDEXE_URL = APP_URL || "https://ordexe.app";
 
-interface StorefrontFooterProps {
-  storeSlug: string;
-  store?: StoreAppearance;
-}
-
-export function StorefrontFooter({
-  storeSlug,
-  store: propStore,
-}: StorefrontFooterProps) {
-  const pathname = usePathname();
-  const isCartPage = Boolean(pathname?.endsWith("/cart"));
-
-  const { store: fetchedStore, isLoading } = usePublicLanding(storeSlug, {
-    enabled: !propStore && !isCartPage,
-  });
-
-  if (isCartPage) {
-    return null;
-  }
-
-  const store = propStore || fetchedStore;
-
-  if (!store) {
-    if (isLoading) {
-      return (
-        <footer className="border-t border-border py-6 mt-auto bg-subtle/20 text-center text-xs text-muted-foreground space-y-2">
-          <Skeleton className="h-4 w-32 mx-auto" />
-          <Skeleton className="h-3 w-48 mx-auto" />
-        </footer>
-      );
-    }
-    return null;
-  }
+// Nothing to show when the layout could not read the store (an outage).
+export function StorefrontFooter({ store }: { store?: StoreAppearance }) {
+  if (!store) return null;
 
   return (
     <footer className="border-t border-border py-6 mt-auto bg-subtle/20 text-center text-xs text-muted-foreground space-y-3">
@@ -54,7 +17,7 @@ export function StorefrontFooter({
         storeName={store.name}
       />
       <p className="font-semibold text-foreground">
-        &copy; {moment().year()} - {store.name}
+        &copy; {new Date().getFullYear()} - {store.name}
       </p>
       {store.showPoweredBy !== false && (
         <a
