@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthGuard } from "@/components/guards/AuthGuard";
 import { FullPageLoader } from "@/components/guards/FullPageLoader";
 import { UpgradeDialog } from "@/components/features/billing/UpgradeDialog";
+
+// The signed-in app is never for search results.
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 /**
  * Protects all routes under the (app) route group,
