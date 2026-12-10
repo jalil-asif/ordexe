@@ -1,19 +1,18 @@
 "use client";
 
-import { StorefrontEmptyState } from "@/components/features/storefront/shared/StorefrontEmptyState";
-import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import dynamic from "next/dynamic";
+import { DEFAULT_BRAND_COLOR } from "@ordexe/shared/lib/constants";
+import { useStoreSummary } from "@/components/features/storefront/shared/StoreSummaryProvider";
 
-// A missing product or category inside a store: shown with the store's
-// header and footer, with a way back to the store. An unknown store falls
-// through to the app's not-found page.
-export default function StoreNotFound() {
-  const sp = useStorefrontPath();
-  return (
-    <StorefrontEmptyState
-      icon="🔍"
-      title="We couldn't find that"
-      description="It may have been removed, or the link may be wrong."
-      backHref={sp()}
-    />
-  );
+// The store's colour, held until the page's own code has loaded, so a slow phone
+// sees the store and not a blank page.
+function Waiting() {
+  const store = useStoreSummary();
+  return <main className="min-h-dvh" style={{ backgroundColor: store?.brandColor ?? DEFAULT_BRAND_COLOR }} />;
 }
+
+// A missing page inside a store. Its code is loaded only when a 404 is drawn: a not-found file is part
+// of every page of the app, so a page written out here would weigh on all of them.
+export default dynamic(() => import("@/components/features/storefront/shared/StoreNotFoundPage"), {
+  loading: Waiting,
+});

@@ -64,6 +64,16 @@ describe("the store header, as the server renders it", () => {
     expect(html).not.toContain("SystemHome");
   });
 
+  // The dev server once drew neither of these, because each sat in an
+  // `asChild` slot holding a child the server built. This test only keeps both
+  // in the page; it cannot reproduce that, which takes the real dev server.
+  it("has the mobile menu button and the menu bar's Home link", () => {
+    const html = render(aStore());
+
+    expect(html).toMatch(/<button[^>]*>(?:(?!<\/button>)[\s\S])*Toggle menu/);
+    expect(html).toMatch(/<a [^>]*href="\/shapla"[^>]*>Home<\/a>/);
+  });
+
   // The category links sit in the dropdown and the mobile menu, which draw
   // only once opened; here the page can only show that the menu is there.
   it("has a Categories menu only when the store has categories", () => {
