@@ -13,7 +13,7 @@ import {
   type StorefrontProduct,
 } from "@ordexe/shared/types/storefront";
 import type { Paginated } from "@ordexe/shared/types/pagination";
-import { ProductCard } from "../shared/ProductCard";
+import { ProductCard, productPath } from "../shared/ProductCard";
 import { StorefrontEmptyState } from "../shared/StorefrontEmptyState";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
@@ -130,9 +130,11 @@ export function CategoryProductsClient({
               key={product.id}
               storeSlug={storeSlug}
               product={product}
+              href={sp(productPath(product))}
               layout={STOREFRONT_SECTION_LAYOUT.GRID}
               brandColor={brandColor}
               currency={currency}
+              disableCheckout={store.meta?.disableCheckout}
             />
           ))}
         </div>

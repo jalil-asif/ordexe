@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { usePublicProducts } from "@ordexe/shared/storefront-api/hooks";
-import { ProductCard } from "../shared/ProductCard";
+import { ProductCard, productPath } from "../shared/ProductCard";
+import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, FreeMode } from "swiper/modules";
 import "swiper/css";
@@ -17,6 +18,7 @@ interface RelatedProductsSectionProps {
   excludeProductId: number;
   brandColor: string;
   currency: string;
+  disableCheckout?: boolean;
 }
 
 export function RelatedProductsSection({
@@ -25,7 +27,9 @@ export function RelatedProductsSection({
   excludeProductId,
   brandColor,
   currency,
+  disableCheckout,
 }: RelatedProductsSectionProps) {
+  const sp = useStorefrontPath();
   const { data: relatedProductsResponse } = usePublicProducts(storeSlug, {
     categoryId,
   });
@@ -56,9 +60,11 @@ export function RelatedProductsSection({
               key={p.id}
               storeSlug={storeSlug}
               product={p}
+              href={sp(productPath(p))}
               layout={STOREFRONT_SECTION_LAYOUT.GRID}
               brandColor={brandColor}
               currency={currency}
+              disableCheckout={disableCheckout}
             />
           ))}
         </div>
@@ -82,9 +88,11 @@ export function RelatedProductsSection({
                   <ProductCard
                     storeSlug={storeSlug}
                     product={p}
+                    href={sp(productPath(p))}
                     layout={STOREFRONT_SECTION_LAYOUT.GRID}
                     brandColor={brandColor}
                     currency={currency}
+                    disableCheckout={disableCheckout}
                   />
                 </div>
               </SwiperSlide>

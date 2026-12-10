@@ -1,16 +1,15 @@
-"use client";
-
 import { ProductCategory } from "@ordexe/shared/types/product";
 import { MediaImage } from "@ordexe/ui/components/media-image";
 import Link from "next/link";
-import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { storefrontPath, type StorefrontBase } from "@ordexe/shared/lib/storefront-path";
 
 const ProductCategories = ({
   categories,
+  base,
 }: {
   categories: ProductCategory[];
+  base: StorefrontBase;
 }) => {
-  const sp = useStorefrontPath();
   return (
     <div className="px-4 mt-8">
       <h2 className="text-xl font-semibold text-center">Shop by category</h2>
@@ -19,7 +18,7 @@ const ProductCategories = ({
           {categories?.map((category) => (
             <div key={category.id} className="flex flex-col items-center">
               <Link
-                href={sp(`/categories/${category.slug || category.publicId}`)}
+                href={storefrontPath(base, `/categories/${category.slug || category.publicId}`)}
                 className="h-15 sm:h-25 w-15 sm:w-25 rounded-2xl overflow-hidden shadow block"
               >
                 {category.image ? (

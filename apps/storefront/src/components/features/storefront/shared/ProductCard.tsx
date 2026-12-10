@@ -1,47 +1,42 @@
-"use client";
-
-import React, { useState } from "react";
-import { PlusIcon, CheckIcon, ShoppingCart } from "lucide-react";
-import { Button } from "@ordexe/ui/components/button";
-import { Badge } from "@ordexe/ui/components/badge";
-import { useCartStore, useStoreCartItems } from "@/store/use-cart-store";
+import Link from "next/link";
+import { MediaImage } from "@ordexe/ui/components/media-image";
+import { formatMoney, getBrandColor, perUnit } from "@ordexe/shared/lib/format";
+import { DEFAULT_BRAND_COLOR } from "@ordexe/shared/lib/constants";
+import { richTextToPlainText } from "@ordexe/shared/lib/rich-text";
 import {
   STOREFRONT_SECTION_LAYOUT,
-  type StorefrontSectionLayout,
   type StorefrontProduct,
-  type StorefrontProductVariant,
+  type StorefrontSectionLayout,
 } from "@ordexe/shared/types/storefront";
-import { MediaImage } from "@ordexe/ui/components/media-image";
-import Link from "next/link";
-import { formatMoney, getBrandColor, perUnit } from "@ordexe/shared/lib/format";
-import { DEFAULT_BRAND_COLOR, SUCCESS_COLOR } from "@ordexe/shared/lib/constants";
-import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
-import { richTextToPlainText } from "@ordexe/shared/lib/rich-text";
-import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { AddToBagButton, InBagBadge } from "./ProductCardBag";
 
-export type ProductVariant = StorefrontProductVariant;
+/** Where a product lives in its store; the caller adds the store's base. */
+export const productPath = (product: StorefrontProduct) =>
+  `/products/${product.slug || product.publicId}`;
 
 interface ProductCardProps {
   storeSlug: string;
   product: StorefrontProduct;
+  /** The product's address, built with the store's base. */
+  href: string;
   layout?: StorefrontSectionLayout;
   brandColor?: string;
   currency?: string;
+  /** The store is closed for orders: no add button. */
+  disableCheckout?: boolean;
 }
 
+// No "use client": the page's server components render the card, and only the
+// bag parts (ProductCardBag) reach the browser.
 export function ProductCard({
   storeSlug,
   product,
+  href,
   layout = STOREFRONT_SECTION_LAYOUT.GRID,
   brandColor = DEFAULT_BRAND_COLOR,
   currency = "BDT",
+  disableCheckout = false,
 }: ProductCardProps) {
-  const sp = useStorefrontPath();
-  const addItem = useCartStore((state) => state.addItem);
-  const items = useStoreCartItems(storeSlug);
-  const [addedEffect, setAddedEffect] = useState(false);
-  const { store } = usePublicLanding(storeSlug);
-
   const safeBrandColor = getBrandColor(brandColor);
 
   const rawPrice = product.price ?? product.originalPrice ?? 0;
@@ -61,44 +56,36 @@ export function ProductCard({
 
   const isSoldOut = Boolean(product.isSoldOut);
 
-  // Check how many of this product are already in cart
-  const cartQty = items
-    .filter((i) => i.productId === product.publicId)
-    .reduce((acc, curr) => acc + curr.quantity, 0);
-
-  const handleAddToCart = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const defaultVariant =
-      product.variants?.find((v) => !v.isSoldOut) ?? product.variants?.[0];
-
-    const rawVariantPrice = defaultVariant?.price ?? rawPrice;
-    const itemPrice =
-      typeof rawVariantPrice === "number"
-        ? rawVariantPrice
-        : Number(rawVariantPrice) || 0;
-
-    addItem({
-      productId: product.publicId,
-      variantId: defaultVariant?.publicId,
-      name: product.name,
-      variantName: defaultVariant?.name,
-      price: itemPrice,
-      image: firstImage || undefined,
-      storeSlug,
-      maxQuantity:
-        (defaultVariant ? defaultVariant.stockLeft : product.stockLeft) ??
-        undefined,
-    });
-
-    setAddedEffect(true);
-    setTimeout(() => setAddedEffect(false), 600);
-  };
+  // What the add button puts in the bag: the first option in stock, if any.
+  const defaultVariant =
+    product.variants?.find((v) => !v.isSoldOut) ?? product.variants?.[0];
+  const rawLinePrice = defaultVariant?.price ?? rawPrice;
+  const addToBag = !disableCheckout && !isSoldOut && (
+    <AddToBagButton
+      line={{
+        productId: product.publicId,
+        variantId: defaultVariant?.publicId,
+        name: product.name,
+        variantName: defaultVariant?.name,
+        price:
+          typeof rawLinePrice === "number"
+            ? rawLinePrice
+            : Number(rawLinePrice) || 0,
+        image: firstImage || undefined,
+        storeSlug,
+        maxQuantity:
+          (defaultVariant ? defaultVariant.stockLeft : product.stockLeft) ??
+          undefined,
+      }}
+      layout={layout}
+      color={safeBrandColor}
+    />
+  );
 
   if (layout === STOREFRONT_SECTION_LAYOUT.LIST) {
     return (
       <Link
-        href={sp(`/products/${product.slug || product.publicId}`)}
+        href={href}
         className="flex items-center justify-between gap-3 border-b border-border pb-4 mb-4 last:border-0"
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -115,14 +102,11 @@ export function ProductCard({
             ) : (
               <span className="text-xl">🛍️</span>
             )}
-            {cartQty > 0 && (
-              <Badge
-                variant="secondary"
-                className="absolute top-1 right-1 px-1.5 py-0 text-[10px] font-mono font-semibold"
-              >
-                {cartQty}
-              </Badge>
-            )}
+            <InBagBadge
+              storeSlug={storeSlug}
+              productId={product.publicId}
+              layout={layout}
+            />
           </div>
 
           <div className="min-w-0 flex-1 space-y-1">
@@ -148,40 +132,15 @@ export function ProductCard({
         </div>
 
         {/* Action Button */}
-        {!store?.meta?.disableCheckout && isSoldOut && <SoldOutLabel />}
-        {!store?.meta?.disableCheckout && !isSoldOut && (
-          <Button
-            onClick={handleAddToCart}
-            size="sm"
-            className="gap-1 shrink-0"
-            style={{
-              backgroundColor: addedEffect ? SUCCESS_COLOR : safeBrandColor,
-              color: "#FFFFFF",
-            }}
-          >
-            {addedEffect ? (
-              <>
-                <CheckIcon className="size-4 animate-in zoom-in" />
-                <span>Added</span>
-              </>
-            ) : (
-              <>
-                <PlusIcon className="size-4" />
-                <span>Add</span>
-              </>
-            )}
-          </Button>
-        )}
+        {!disableCheckout && isSoldOut && <SoldOutLabel />}
+        {addToBag}
       </Link>
     );
   }
 
   // GRID View
   return (
-    <Link
-      href={sp(`/products/${product.slug || product.publicId}`)}
-      className="rounded-2xl overflow-hidden h-full block"
-    >
+    <Link href={href} className="rounded-2xl overflow-hidden h-full block">
       {/* Image Header */}
       <div className="aspect-square w-full bg-subtle rounded-2xl overflow-hidden relative flex items-center justify-center ">
         {firstImage ? (
@@ -195,14 +154,11 @@ export function ProductCard({
         ) : (
           <span className="text-3xl">🛍️</span>
         )}
-        {cartQty > 0 && (
-          <Badge
-            variant="secondary"
-            className="absolute top-2 right-2 px-1.5 py-0.5 text-xs font-mono font-semibold"
-          >
-            {cartQty} in bag
-          </Badge>
-        )}
+        <InBagBadge
+          storeSlug={storeSlug}
+          productId={product.publicId}
+          layout={layout}
+        />
       </div>
 
       {/* Card Content */}
@@ -229,27 +185,8 @@ export function ProductCard({
             </span>
           )}
         </p>
-        {!store?.meta?.disableCheckout && isSoldOut && <SoldOutLabel />}
-        {!store?.meta?.disableCheckout && !isSoldOut && (
-          <Button
-            onClick={handleAddToCart}
-            size="sm"
-            className="gap-1 shrink-0"
-            style={{
-              backgroundColor: addedEffect ? SUCCESS_COLOR : safeBrandColor,
-              color: "#FFFFFF",
-            }}
-          >
-            {addedEffect ? (
-              <CheckIcon className="size-4 animate-in zoom-in" />
-            ) : (
-              <>
-                <ShoppingCart className="size-4" />
-                <span>Add</span>
-              </>
-            )}
-          </Button>
-        )}
+        {!disableCheckout && isSoldOut && <SoldOutLabel />}
+        {addToBag}
       </div>
     </Link>
   );

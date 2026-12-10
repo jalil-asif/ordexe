@@ -1,5 +1,6 @@
-import { StorefrontClient } from "@/components/features/storefront/landing/StorefrontClient";
+import { StorefrontHome } from "@/components/features/storefront/landing/StorefrontHome";
 import { getCachedPublicLandingData } from "@ordexe/shared/storefront-api/public";
+import { getStorefrontBase } from "@/lib/storefront-base.server";
 import { orNotFound } from "@/lib/storefront-fetch";
 
 export default async function StorefrontPage({
@@ -9,11 +10,10 @@ export default async function StorefrontPage({
 }) {
   const { storeSlug } = await params;
 
-  const initialLandingData = await orNotFound(
-    getCachedPublicLandingData(storeSlug),
-  );
+  const [landing, base] = await Promise.all([
+    orNotFound(getCachedPublicLandingData(storeSlug)),
+    getStorefrontBase(storeSlug),
+  ]);
 
-  return (
-    <StorefrontClient storeSlug={storeSlug} initialData={initialLandingData} />
-  );
+  return <StorefrontHome storeSlug={storeSlug} landing={landing} base={base} />;
 }
