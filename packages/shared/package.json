@@ -15,9 +15,10 @@
   },
   "dependencies": {
     "axios": "catalog:",
-    "isomorphic-dompurify": "catalog:",
+    "htmlparser2": "catalog:",
     "libphonenumber-js": "catalog:",
     "numbro": "catalog:",
+    "sanitize-html": "catalog:",
     "zod": "catalog:"
   },
   "peerDependencies": {
@@ -27,6 +28,7 @@
   "devDependencies": {
     "@tanstack/react-query": "catalog:",
     "@types/react": "catalog:",
+    "@types/sanitize-html": "catalog:",
     "react": "catalog:",
     "typescript": "catalog:",
     "vitest": "^4.0.0"

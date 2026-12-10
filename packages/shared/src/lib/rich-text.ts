@@ -1,35 +1,14 @@
-import DOMPurify from "isomorphic-dompurify";
+import { Parser } from "htmlparser2";
 
 /**
- * Product descriptions are stored as sanitized HTML produced by the rich text
- * editor. Older records hold plain text, so every reader goes through
- * these helpers instead of touching the raw string.
+ * Product descriptions are stored as HTML produced by the rich text editor.
+ * Older records hold plain text, so every reader goes through these helpers
+ * instead of touching the raw string. To render the HTML, clean it first with
+ * sanitizeRichText (rich-text-sanitize.ts, server only).
  */
 
 const HTML_TAG_PATTERN = /<\/?[a-z][a-z0-9]*(?:\s[^>]*)?>/i;
 const BLOCK_BOUNDARY_PATTERN = /<\/?(?:p|h[1-6]|li|ul|ol|blockquote|div)(?:\s[^>]*)?>|<br\s*\/?>/gi;
-
-const ALLOWED_TAGS = [
-  "p",
-  "br",
-  "strong",
-  "b",
-  "em",
-  "i",
-  "u",
-  "s",
-  "del",
-  "a",
-  "h2",
-  "h3",
-  "ul",
-  "ol",
-  "li",
-  "blockquote",
-  "hr",
-];
-
-const ALLOWED_ATTRIBUTES = ["href", "target", "rel"];
 
 function isRichTextHtml(value: string): boolean {
   return HTML_TAG_PATTERN.test(value);
@@ -63,13 +42,23 @@ export function toRichTextHtml(value: string | null | undefined): string {
   return isRichTextHtml(value) ? value : plainTextToHtml(value);
 }
 
-/** Strips every tag and attribute that the editor cannot produce. Safe to render as HTML. */
-export function sanitizeRichText(value: string | null | undefined): string {
-  if (!value) return "";
-  return DOMPurify.sanitize(toRichTextHtml(value), {
-    ALLOWED_TAGS,
-    ALLOWED_ATTR: ALLOWED_ATTRIBUTES,
+/** The text a reader sees: tags gone, entities decoded ("&amp;" becomes "&"), script and style dropped. */
+function htmlToText(html: string): string {
+  let text = "";
+  let inScriptOrStyle = false;
+  const parser = new Parser({
+    onopentag: (name) => {
+      if (name === "script" || name === "style") inScriptOrStyle = true;
+    },
+    onclosetag: (name) => {
+      if (name === "script" || name === "style") inScriptOrStyle = false;
+    },
+    ontext: (chunk) => {
+      if (!inScriptOrStyle) text += chunk;
+    },
   });
+  parser.end(html);
+  return text;
 }
 
 /** Plain-text version for previews, share sheets and meta descriptions. */
@@ -82,17 +71,7 @@ export function richTextToPlainText(
   // Insert whitespace at block boundaries so adjacent blocks do not run together.
   const spaced = toRichTextHtml(value).replace(BLOCK_BOUNDARY_PATTERN, " ");
 
-  // Read the text, not the HTML: "Tea &amp; Coffee" must come out as "Tea & Coffee".
-  const text = (
-    DOMPurify.sanitize(spaced, {
-      ALLOWED_TAGS: [],
-      ALLOWED_ATTR: [],
-      KEEP_CONTENT: true,
-      RETURN_DOM: true,
-    }).textContent ?? ""
-  )
-    .replace(/\s+/g, " ")
-    .trim();
+  const text = htmlToText(spaced).replace(/\s+/g, " ").trim();
 
   if (maxLength === undefined || text.length <= maxLength) return text;
   return `${text.slice(0, maxLength - 1).trimEnd()}…`;
