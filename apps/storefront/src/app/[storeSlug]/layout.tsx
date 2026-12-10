@@ -1,13 +1,11 @@
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { StorefrontHeader } from "@/components/features/storefront/shared/StorefrontHeader";
-import { HeaderRetry } from "@/components/features/storefront/shared/HeaderRetry";
-import { StorefrontFooter } from "@/components/features/storefront/shared/StorefrontFooter";
-import { HideOnCart } from "@/components/features/storefront/shared/HideOnCart";
 import { getCachedPublicLandingData } from "@ordexe/shared/storefront-api/public";
 import { ApiError } from "@ordexe/shared/lib/https";
 import { StorefrontBaseProvider } from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { StoreSummaryProvider } from "@/components/features/storefront/shared/StoreSummaryProvider";
+import { getBrandColor } from "@ordexe/shared/lib/format";
 import { getStorefrontBase } from "@/lib/storefront-base.server";
 import { storefrontOrigin, storefrontPath } from "@ordexe/shared/lib/storefront-path";
 import { homeDescription, homeTitle, SHARE_PLACEHOLDER } from "@ordexe/shared/lib/seo";
@@ -81,6 +79,11 @@ export async function generateMetadata({
   }
 }
 
+/**
+ * Around every page of a store, its 404 page included: the base address, the
+ * store's summary for that 404 page, and the "unavailable" screen. The banner,
+ * header and footer are in (shop), so the 404 page has none of them.
+ */
 export default async function StorefrontLayout({
   children,
   params,
@@ -93,14 +96,12 @@ export default async function StorefrontLayout({
     landingData = await getCachedPublicLandingData(storeSlug);
   } catch (error) {
     // No such store: the 404 page, whichever page of it was asked for. Any
-    // other failure (an outage) is left to the client components to retry; the
-    // header's own retry is HeaderRetry.
+    // other failure (an outage) is left to the pages to retry; the header's
+    // own retry is HeaderRetry.
     if (error instanceof ApiError && error.status === 404) notFound();
   }
 
-  const store = landingData?.store;
-
-  if (store?.meta?.disableStore) {
+  if (landingData?.store?.meta?.disableStore) {
     return (
       <StorefrontBaseProvider value={base}>
         <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 text-center">
@@ -113,33 +114,17 @@ export default async function StorefrontLayout({
     );
   }
 
+  const summary = landingData
+    ? {
+        name: landingData.store.name,
+        logo: landingData.store.storeLogo,
+        brandColor: getBrandColor(landingData.store.brandColor),
+      }
+    : null;
+
   return (
     <StorefrontBaseProvider value={base}>
-      <div className="min-h-screen bg-background text-foreground flex flex-col">
-        {store?.meta?.disableCheckout && (
-          <div className="bg-destructive text-white text-center py-2 px-4 text-sm font-medium">
-            Temporarily closed
-          </div>
-        )}
-        {/* The header is drawn on the server. A copy that fetched the store in
-            the browser would cost every page the phone library, so while the
-            API is down the server is asked again instead. */}
-        {landingData ? (
-          <StorefrontHeader
-            storeSlug={storeSlug}
-            base={base}
-            store={landingData.store}
-            menus={landingData.menus}
-            categories={landingData.categories}
-          />
-        ) : (
-          <HeaderRetry />
-        )}
-        <div className="flex-1 flex flex-col">{children}</div>
-        <HideOnCart>
-          <StorefrontFooter store={store} />
-        </HideOnCart>
-      </div>
+      <StoreSummaryProvider value={summary}>{children}</StoreSummaryProvider>
     </StorefrontBaseProvider>
   );
 }

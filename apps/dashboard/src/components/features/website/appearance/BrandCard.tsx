@@ -16,7 +16,12 @@ function toValidHex(color: string | undefined): string {
 }
 
 export function BrandCard() {
-  const { control, register, setValue } = useFormContext<StoreAppearance>();
+  const {
+    control,
+    register,
+    setValue,
+    formState: { errors },
+  } = useFormContext<StoreAppearance>();
 
   const currentBrandColor =
     useWatch({ control, name: "brandColor" }) || DEFAULT_BRAND_COLOR;
@@ -46,6 +51,7 @@ export function BrandCard() {
                 onChange={(e) =>
                   setValue("brandColor", e.target.value.toUpperCase(), {
                     shouldDirty: true,
+                    shouldValidate: true,
                   })
                 }
                 className="absolute inset-0 opacity-0 size-full cursor-pointer scale-150"
@@ -54,11 +60,22 @@ export function BrandCard() {
             </div>
             <input
               type="text"
-              {...register("brandColor")}
+              {...register("brandColor", {
+                // The API takes the same: six digits. The storefront reads no other form.
+                pattern: {
+                  value: /^#[0-9a-fA-F]{6}$/,
+                  message: "Use a hex color like #0066FF",
+                },
+              })}
               placeholder="#000000"
               className="w-full bg-transparent font-mono text-sm uppercase text-foreground focus:outline-none border-none p-0"
             />
           </div>
+          {errors.brandColor && (
+            <p role="alert" className="text-xs text-destructive">
+              {errors.brandColor.message}
+            </p>
+          )}
 
           <div className=" space-y-2.5">
             <Label className="text-xs text-subtle-foreground block">
@@ -76,6 +93,7 @@ export function BrandCard() {
                     onClick={() =>
                       setValue("brandColor", color.value, {
                         shouldDirty: true,
+                        shouldValidate: true,
                       })
                     }
                     className={`rounded-full transition-all cursor-pointer shrink-0 ${

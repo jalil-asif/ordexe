@@ -1,5 +1,6 @@
-import { createElement, isValidElement, type ReactNode } from "react";
+import { createElement, type ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "@ordexe/shared/lib/https";
 
 const landing = vi.fn();
 
@@ -9,52 +10,85 @@ vi.mock("@ordexe/shared/storefront-api/public", () => ({
 vi.mock("@/lib/storefront-base.server", () => ({
   getStorefrontBase: async () => ({ mode: "host", slug: "shapla", host: "shapla.ordexe.app" }),
 }));
-// The pieces are not under test; they only need to be told apart.
-vi.mock("@/components/features/storefront/shared/StorefrontHeader", () => ({ StorefrontHeader: () => null }));
-vi.mock("@/components/features/storefront/shared/StorefrontFooter", () => ({ StorefrontFooter: () => null }));
 vi.mock("@/components/features/storefront/shared/StorefrontBaseProvider", () => ({ StorefrontBaseProvider: () => null }));
+vi.mock("@/components/features/storefront/shared/StoreSummaryProvider", () => ({ StoreSummaryProvider: () => null }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("not found"); } }));
 
 import StorefrontLayout from "./layout";
-import { StorefrontHeader } from "@/components/features/storefront/shared/StorefrontHeader";
-import { HeaderRetry } from "@/components/features/storefront/shared/HeaderRetry";
+import { StorefrontBaseProvider } from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { StoreSummaryProvider } from "@/components/features/storefront/shared/StoreSummaryProvider";
 
-/** Every element type in the tree the layout returns, without rendering it. */
-const typesIn = (node: ReactNode): unknown[] =>
-  Array.isArray(node)
-    ? node.flatMap(typesIn)
-    : isValidElement(node)
-      ? [node.type, ...typesIn((node.props as { children?: ReactNode }).children)]
-      : [];
+type Tree = ReactElement<{ value?: unknown; children?: unknown }>;
 
 const open = async () =>
-  typesIn(
-    await StorefrontLayout({
-      children: createElement("main", null, "the page"),
-      params: Promise.resolve({ storeSlug: "shapla" }),
-    }),
-  );
+  (await StorefrontLayout({
+    children: createElement("main", null, "the page"),
+    params: Promise.resolve({ storeSlug: "shapla" }),
+  })) as Tree;
 
-describe("the store layout", () => {
+/** The summary the layout hands to the 404 page, and the page it wraps. */
+const inside = async () => {
+  const summary = (await open()).props.children as Tree;
+  return { summary, page: summary.props.children as ReactElement };
+};
+
+describe("the layout around every page of a store, its 404 page too", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("draws the header above the page when the store loaded", async () => {
+  it("passes the page through, with no header or footer of its own", async () => {
     landing.mockResolvedValue({ store: { name: "Shapla" }, menus: [], categories: [] });
 
-    const types = await open();
+    const tree = await open();
+    const { summary, page } = await inside();
 
-    expect(types).toContain(StorefrontHeader);
-    expect(types).not.toContain(HeaderRetry);
-    expect(types).toContain("main");
+    expect(tree.type).toBe(StorefrontBaseProvider);
+    expect(summary.type).toBe(StoreSummaryProvider);
+    expect(page.type).toBe("main");
   });
 
-  it("still draws the page while the API is down, and asks again for the header", async () => {
+  it("hands the 404 page the store's name, logo and colour", async () => {
+    landing.mockResolvedValue({
+      store: { name: "Shapla", storeLogo: "https://img.example/l.png", brandColor: "#0f766e" },
+      menus: [],
+      categories: [],
+    });
+
+    const { summary } = await inside();
+
+    expect(summary.props.value).toEqual({
+      name: "Shapla",
+      logo: "https://img.example/l.png",
+      brandColor: "#0f766e",
+    });
+  });
+
+  it("falls back to Ordexe's colour when the store set none", async () => {
+    landing.mockResolvedValue({ store: { name: "Shapla" }, menus: [], categories: [] });
+
+    expect(((await inside()).summary.props.value as { brandColor: string }).brandColor).toMatch(/^#/);
+  });
+
+  it("still passes the page through while the API is down, with no summary", async () => {
     landing.mockRejectedValue(new Error("down"));
 
-    const types = await open();
+    const { summary, page } = await inside();
 
-    expect(types).not.toContain(StorefrontHeader);
-    expect(types).toContain(HeaderRetry);
-    expect(types).toContain("main");
+    expect(summary.props.value).toBeNull();
+    expect(page.type).toBe("main");
+  });
+
+  it("answers 404 for a store that does not exist", async () => {
+    landing.mockRejectedValue(new ApiError({ message: "Store not found" }, 404));
+
+    await expect(open()).rejects.toThrow("not found");
+  });
+
+  it("shows 'unavailable' instead of the page when the store is switched off", async () => {
+    landing.mockResolvedValue({ store: { name: "Shapla", meta: { disableStore: true } }, menus: [], categories: [] });
+
+    const tree = JSON.stringify(await open(), (_key, value) => (typeof value === "function" ? undefined : value));
+
+    expect(tree).toContain("Store Unavailable");
+    expect(tree).not.toContain("the page");
   });
 });
