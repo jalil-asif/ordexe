@@ -11,7 +11,7 @@ import { StoreSocialLinks } from "./StoreSocialLinks";
 import moment from "moment";
 
 // Absolute: the storefront may be on a store subdomain or custom domain.
-const SIGNUP_URL = `${APP_URL || "https://ordexe.app"}/signup`;
+const ORDEXE_URL = APP_URL || "https://ordexe.app";
 
 interface StorefrontFooterProps {
   storeSlug: string;
@@ -58,7 +58,7 @@ export function StorefrontFooter({
       </p>
       {store.showPoweredBy !== false && (
         <a
-          href={SIGNUP_URL}
+          href={ORDEXE_URL}
           target="_blank"
           rel="noopener"
           className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground shadow-2xs transition-colors hover:bg-subtle"
