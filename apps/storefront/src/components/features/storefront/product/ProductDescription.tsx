@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
-import { RichTextContent } from "@ordexe/ui/components/rich-text-content";
 import { cn } from "@ordexe/ui/lib/utils";
 
-/** The description cut to three lines, with a toggle when it runs longer. */
-export function ProductDescription({ value }: { value: string }) {
+/**
+ * The description cut to three lines, with a toggle when it runs longer. The
+ * text is rendered by the server and passed in, so only this toggle is client code.
+ */
+export function ProductDescription({ children }: { children: ReactNode }) {
   const textRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [overflows, setOverflows] = useState(false);
@@ -14,7 +16,7 @@ export function ProductDescription({ value }: { value: string }) {
   useEffect(() => {
     const text = textRef.current;
     if (text) setOverflows(text.scrollHeight > text.clientHeight + 1);
-  }, [value]);
+  }, [children]);
 
   return (
     <div className="flex items-end gap-3">
@@ -22,10 +24,7 @@ export function ProductDescription({ value }: { value: string }) {
         ref={textRef}
         className={cn("min-w-0 flex-1", !expanded && "line-clamp-3")}
       >
-        <RichTextContent
-          value={value}
-          className="text-muted-foreground prose-p:my-1 [&>:first-child]:mt-0"
-        />
+        {children}
       </div>
       {(overflows || expanded) && (
         <button

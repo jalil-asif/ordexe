@@ -2,14 +2,11 @@
 
 import {
   useQuery,
-  useInfiniteQuery,
   useMutation,
   type UseMutationOptions,
 } from "@tanstack/react-query";
 import {
   getPublicLandingData,
-  getPublicProducts,
-  getPublicProductDetail,
   getPublicCheckoutConfig,
   checkAvailability,
   quoteCart,
@@ -25,7 +22,6 @@ import type {
   CartQuote,
   CheckoutOrderResponse,
   PublicLandingData,
-  StorefrontProduct,
   CheckoutField,
 } from "../types/storefront";
 import type { ApiError } from "../lib/https";
@@ -62,74 +58,6 @@ export function usePublicLanding(
     isError,
     error,
   };
-}
-
-type PublicProductsResponse = Awaited<ReturnType<typeof getPublicProducts>>;
-
-export function usePublicProducts(
-  storeSlug: string,
-  query?: {
-    /** A category's publicId or slug. */
-    categoryId?: string;
-    search?: string;
-    page?: number;
-    limit?: number;
-  },
-  options?: { initialData?: PublicProductsResponse | null },
-) {
-  return useQuery({
-    queryKey: ["public-products", storeSlug, query] as const,
-    queryFn: () => getPublicProducts(storeSlug, query),
-    enabled: Boolean(storeSlug),
-    staleTime: 60 * 1000,
-    initialData: options?.initialData ?? undefined,
-  });
-}
-
-/**
- * A category's products a page at a time, for "Load more". `initialPage` is
- * the first page as rendered on the server.
- */
-export function usePublicProductPages(
-  storeSlug: string,
-  /** A category id or slug, or "all". */
-  categoryId: string,
-  options?: {
-    initialPage?: PublicProductsResponse | null;
-    /** Product name search; the query is off while it is blank. */
-    search?: string;
-  },
-) {
-  const initialPage = options?.initialPage;
-  const search = options?.search?.trim() || undefined;
-  const isSearch = options?.search !== undefined;
-  return useInfiniteQuery({
-    queryKey: ["public-product-pages", storeSlug, categoryId, search] as const,
-    queryFn: ({ pageParam }) =>
-      getPublicProducts(storeSlug, { categoryId, search, page: pageParam }),
-    initialPageParam: 1,
-    getNextPageParam: (last) =>
-      last.meta.currentPage < last.meta.totalPages ? last.meta.currentPage + 1 : undefined,
-    enabled: Boolean(storeSlug) && (!isSearch || Boolean(search)),
-    staleTime: 60 * 1000,
-    initialData: initialPage
-      ? { pages: [initialPage], pageParams: [1] }
-      : undefined,
-  });
-}
-
-export function usePublicProductDetail(
-  storeSlug: string,
-  productSlugOrPublicId: string,
-  options?: { initialData?: StorefrontProduct | null },
-) {
-  return useQuery({
-    queryKey: ["public-product", storeSlug, productSlugOrPublicId] as const,
-    queryFn: () => getPublicProductDetail(storeSlug, productSlugOrPublicId),
-    enabled: Boolean(storeSlug && productSlugOrPublicId),
-    staleTime: 60 * 1000,
-    initialData: options?.initialData ?? undefined,
-  });
 }
 
 export function usePublicCheckoutConfig(
