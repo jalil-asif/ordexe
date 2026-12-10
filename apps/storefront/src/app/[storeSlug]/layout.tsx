@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StorefrontHeader } from "@/components/features/storefront/shared/StorefrontHeader";
+import { HeaderRetry } from "@/components/features/storefront/shared/HeaderRetry";
 import { StorefrontFooter } from "@/components/features/storefront/shared/StorefrontFooter";
 import { HideOnCart } from "@/components/features/storefront/shared/HideOnCart";
 import { getCachedPublicLandingData } from "@ordexe/shared/storefront-api/public";
@@ -92,7 +93,8 @@ export default async function StorefrontLayout({
     landingData = await getCachedPublicLandingData(storeSlug);
   } catch (error) {
     // No such store: the 404 page, whichever page of it was asked for. Any
-    // other failure (an outage) is left to the client components to retry.
+    // other failure (an outage) is left to the client components to retry; the
+    // header's own retry is HeaderRetry.
     if (error instanceof ApiError && error.status === 404) notFound();
   }
 
@@ -119,12 +121,20 @@ export default async function StorefrontLayout({
             Temporarily closed
           </div>
         )}
-        <StorefrontHeader
-          storeSlug={storeSlug}
-          store={store}
-          menus={landingData?.menus}
-          categories={landingData?.categories}
-        />
+        {/* The header is drawn on the server. A copy that fetched the store in
+            the browser would cost every page the phone library, so while the
+            API is down the server is asked again instead. */}
+        {landingData ? (
+          <StorefrontHeader
+            storeSlug={storeSlug}
+            base={base}
+            store={landingData.store}
+            menus={landingData.menus}
+            categories={landingData.categories}
+          />
+        ) : (
+          <HeaderRetry />
+        )}
         <div className="flex-1 flex flex-col">{children}</div>
         <HideOnCart>
           <StorefrontFooter store={store} />

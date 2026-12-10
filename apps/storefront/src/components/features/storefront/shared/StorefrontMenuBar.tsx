@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import {
   NavigationMenu,
@@ -11,24 +9,20 @@ import {
 } from "@ordexe/ui/components/navigation-menu";
 import type { ProductCategory } from "@ordexe/shared/types/product";
 import type { StoreMenu } from "@ordexe/shared/types/storefront";
-import {
-  useStorefrontBase,
-  useStorefrontPath,
-} from "@/components/features/storefront/shared/StorefrontBaseProvider";
-import { resolveStoreLink } from "@ordexe/shared/lib/storefront-path";
+import { resolveStoreLink, storefrontPath, type StorefrontBase } from "@ordexe/shared/lib/storefront-path";
 
 interface StorefrontMenuBarProps {
+  base: StorefrontBase;
   categories: ProductCategory[];
   /** Merchant-added links only. System menus (Home, Category) are rendered here explicitly. */
   menus?: StoreMenu[];
 }
 
 export function StorefrontMenuBar({
+  base,
   categories,
   menus = [],
 }: StorefrontMenuBarProps) {
-  const sp = useStorefrontPath();
-  const base = useStorefrontBase();
   return (
     <div className="hidden md:block border-t border-border/50 bg-subtle/50">
       <div className="max-w-4xl mx-auto px-4 py-1 flex items-center">
@@ -39,7 +33,7 @@ export function StorefrontMenuBar({
                 asChild
                 className="px-4.5 leading-none py-2.5"
               >
-                <Link href={sp()}>Home</Link>
+                <Link href={storefrontPath(base, "/")}>Home</Link>
               </NavigationMenuLink>
             </NavigationMenuItem>
 
@@ -55,7 +49,7 @@ export function StorefrontMenuBar({
                       <li key={category.id}>
                         <NavigationMenuLink asChild>
                           <Link
-                            href={sp(`/categories/${
+                            href={storefrontPath(base, `/categories/${
                               category.slug || category.publicId
                             }`)}
                           >
