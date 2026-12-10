@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SearchResultsClient } from "@/components/features/storefront/search/SearchResultsClient";
+import { SearchResults } from "@/components/features/storefront/search/SearchResults";
 import { storePageMetadata } from "@/lib/page-metadata.server";
 
 interface PageProps {
@@ -23,5 +23,5 @@ export default async function StorefrontSearchPage({
   const { q } = await searchParams;
   const query = (Array.isArray(q) ? q[0] : q)?.slice(0, 100) ?? "";
 
-  return <SearchResultsClient storeSlug={storeSlug} query={query} />;
+  return <SearchResults storeSlug={storeSlug} query={query} />;
 }
