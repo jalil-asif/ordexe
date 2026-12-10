@@ -323,6 +323,7 @@ export function ProductDetailsClient({
         excludeProductId={product.id}
         brandColor={brandColor}
         currency={currency}
+        disableCheckout={store?.meta?.disableCheckout}
       />
     </main>
   );

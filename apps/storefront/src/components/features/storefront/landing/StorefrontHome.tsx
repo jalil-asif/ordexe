@@ -1,27 +1,24 @@
-"use client";
-
 import { MediaImage } from "@ordexe/ui/components/media-image";
 import Link from "next/link";
-import { usePublicLanding } from "@ordexe/shared/storefront-api/hooks";
-import { Skeleton } from "@ordexe/ui/components/skeleton";
 import {
   STOREFRONT_SECTION_LAYOUT,
   STOREFRONT_SECTION_TYPE,
   type PublicLandingData,
 } from "@ordexe/shared/types/storefront";
-import { ProductCard } from "../shared/ProductCard";
-import { notFound } from "next/navigation";
+import { ProductCard, productPath } from "../shared/ProductCard";
 import { SectionCountdown } from "../shared/SectionCountdown";
 import ProductCategories from "./ProductCategories";
 import { Card, CardContent } from "@ordexe/ui/components/card";
 import { Button } from "@ordexe/ui/components/button";
+import { getBrandColor } from "@ordexe/shared/lib/format";
 import { safeHref, safeMediaUrl } from "@ordexe/shared/lib/safe-url";
 import { linkEmbed, linkHost } from "@ordexe/shared/lib/link-preview";
-import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
+import { storefrontPath, type StorefrontBase } from "@ordexe/shared/lib/storefront-path";
 
-interface StorefrontClientProps {
+interface StorefrontHomeProps {
   storeSlug: string;
-  initialData?: PublicLandingData | null;
+  landing: PublicLandingData;
+  base: StorefrontBase;
 }
 
 interface StoreSection {
@@ -37,40 +34,14 @@ interface StoreSection {
   featureProducts?: boolean;
 }
 
-export function StorefrontClient({
-  storeSlug,
-  initialData,
-}: StorefrontClientProps) {
-  const {
-    store,
-    sections,
-    categories,
-    brandColor,
-    currency,
-    isLoading,
-    isError,
-  } = usePublicLanding(storeSlug, { initialData });
-  const sp = useStorefrontPath();
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background space-y-6">
-        <Skeleton className="h-20 w-full" />
-        <div className="max-w-4xl mx-auto px-4 space-y-8">
-          <Skeleton className="h-40 w-full rounded-2xl" />
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <Skeleton className="h-60 rounded-2xl" />
-            <Skeleton className="h-60 rounded-2xl" />
-            <Skeleton className="h-60 rounded-2xl" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (isError || !store) {
-    notFound();
-  }
+/**
+ * The store's home page. Rendered on the server: only the countdown and the
+ * bag parts of a product card reach the browser.
+ */
+export function StorefrontHome({ storeSlug, landing, base }: StorefrontHomeProps) {
+  const { store, sections, categories } = landing;
+  const brandColor = getBrandColor(store.brandColor);
+  const currency = store.currency || "BDT";
 
   return (
     <div
@@ -95,7 +66,7 @@ export function StorefrontClient({
         </div>
       )}
       {store.showCategories && categories.length > 0 && (
-        <ProductCategories categories={categories} />
+        <ProductCategories categories={categories} base={base} />
       )}
 
       {/* Main Content Layout Sections */}
@@ -287,9 +258,11 @@ export function StorefrontClient({
                       key={product.id}
                       storeSlug={storeSlug}
                       product={product}
+                      href={storefrontPath(base, productPath(product))}
                       layout={section.layout}
                       brandColor={brandColor}
                       currency={currency}
+                      disableCheckout={store.meta?.disableCheckout}
                     />
                   ))}
                 </div>
@@ -298,7 +271,12 @@ export function StorefrontClient({
                 {config.featureProducts && section.category && (
                   <div className="flex justify-center">
                     <Button asChild variant="outline">
-                      <Link href={sp(`/categories/${section.category.slug}`)}>
+                      <Link
+                        href={storefrontPath(
+                          base,
+                          `/categories/${section.category.slug}`,
+                        )}
+                      >
                         View all
                       </Link>
                     </Button>

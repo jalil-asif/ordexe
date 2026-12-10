@@ -5,7 +5,7 @@ import { usePublicLanding, usePublicProductPages } from "@ordexe/shared/storefro
 import { Button } from "@ordexe/ui/components/button";
 import { Skeleton } from "@ordexe/ui/components/skeleton";
 import { STOREFRONT_SECTION_LAYOUT } from "@ordexe/shared/types/storefront";
-import { ProductCard } from "../shared/ProductCard";
+import { ProductCard, productPath } from "../shared/ProductCard";
 import { useStorefrontPath } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 
 interface SearchResultsClientProps {
@@ -16,7 +16,7 @@ interface SearchResultsClientProps {
 /** Products whose name matches the query, with "Load more". */
 export function SearchResultsClient({ storeSlug, query }: SearchResultsClientProps) {
   const sp = useStorefrontPath();
-  const { brandColor, currency } = usePublicLanding(storeSlug);
+  const { store, brandColor, currency } = usePublicLanding(storeSlug);
   const {
     data,
     isLoading,
@@ -79,9 +79,11 @@ export function SearchResultsClient({ storeSlug, query }: SearchResultsClientPro
               key={product.id}
               storeSlug={storeSlug}
               product={product}
+              href={sp(productPath(product))}
               layout={STOREFRONT_SECTION_LAYOUT.GRID}
               brandColor={brandColor}
               currency={currency}
+              disableCheckout={store?.meta?.disableCheckout}
             />
           ))}
         </div>
