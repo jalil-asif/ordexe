@@ -96,6 +96,15 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // A product page may sit in a shared cache (the CDN) for 2 hours, so a
+        // price or stock change can show up to 2 hours late. Browsers always
+        // ask again. Checkout re-prices the bag on the server.
+        source: "/products/:productSlugOrId",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=0, s-maxage=7200" },
+        ],
+      },
     ];
   },
 };
