@@ -19,7 +19,9 @@ catalog:
   "@tailwindcss/postcss": ^4.3.3
   axios: ^1.20.0
   zod: ^4.3.6
-  isomorphic-dompurify: ^4.5.0
+  sanitize-html: ^2.18.2
+  "@types/sanitize-html": ^2.16.2
+  htmlparser2: ^12.0.0
   radix-ui: ^1.4.3
   lucide-react: ^1.8.0
   class-variance-authority: ^0.7.1
@@ -48,4 +50,4 @@ allowBuilds:
 # Security patches for transitive dependencies; drop once upstream ships them.
 overrides:
   "@babel/core": ^7.29.6 # via next > styled-jsx; sourceMappingURL file read
-  source-map-js: ^1.2.2 # via isomorphic-dompurify > jsdom; source map DoS
+  source-map-js: ^1.2.2 # via postcss; source map DoS
