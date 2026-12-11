@@ -96,15 +96,6 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      {
-        // Vercel's CDN may keep a product page for 2 hours, so a price or stock
-        // change can show up to 2 hours late. Browsers still ask every time
-        // (the page keeps its no-store). Checkout re-prices the bag on the server.
-        // Not Cache-Control: on Vercel the page's own no-store overrides a
-        // Cache-Control set here. On another server, send CDN-Cache-Control.
-        source: "/products/:productSlugOrId",
-        headers: [{ key: "Vercel-CDN-Cache-Control", value: "max-age=7200" }],
-      },
     ];
   },
 };
