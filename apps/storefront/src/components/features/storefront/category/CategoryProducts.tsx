@@ -37,24 +37,24 @@ export function CategoryProducts({
 
   return (
     <main className="max-w-4xl mx-auto px-4 py-6 w-full flex-1 space-y-6 pb-28">
-      {/* Category Header */}
-      <div className="mb-5 border-b border-border pb-5 flex items-center justify-between ">
-        <div>
-          <h1 className="text-lg sm:text-xl font-bold text-foreground capitalize">
+      {/* Category Header: the count sits on the title's line, so a long description keeps the full width */}
+      <div className="mb-5 border-b border-border pb-5">
+        <div className="flex items-baseline justify-between gap-3">
+          <h1 className="min-w-0 text-lg sm:text-xl font-bold text-foreground capitalize break-words">
             {categoryName}
           </h1>
-          {category?.description && (
-            <p className="text-sm text-muted-foreground mt-1">
-              {category.description}
-            </p>
-          )}
+          <span
+            className="shrink-0 whitespace-nowrap text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-subtle text-foreground border border-border/80"
+            style={{ borderColor: `${brandColor}33` }}
+          >
+            {total} {total === 1 ? "item" : "items"}
+          </span>
         </div>
-        <span
-          className="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-subtle text-foreground border border-border/80"
-          style={{ borderColor: `${brandColor}33` }}
-        >
-          {total} {total === 1 ? "item" : "items"}
-        </span>
+        {category?.description && (
+          <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
+            {category.description}
+          </p>
+        )}
       </div>
 
       {/* Products Grid */}
