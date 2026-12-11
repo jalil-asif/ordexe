@@ -12,13 +12,15 @@ vi.mock("@/lib/storefront-base.server", () => ({
 }));
 vi.mock("@/components/features/storefront/shared/StorefrontBaseProvider", () => ({ StorefrontBaseProvider: () => null }));
 vi.mock("@/components/features/storefront/shared/StoreSummaryProvider", () => ({ StoreSummaryProvider: () => null }));
+vi.mock("nextjs-toploader", () => ({ default: () => null }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("not found"); } }));
 
+import NextTopLoader from "nextjs-toploader";
 import StorefrontLayout from "./layout";
 import { StorefrontBaseProvider } from "@/components/features/storefront/shared/StorefrontBaseProvider";
 import { StoreSummaryProvider } from "@/components/features/storefront/shared/StoreSummaryProvider";
 
-type Tree = ReactElement<{ value?: unknown; children?: unknown }>;
+type Tree = ReactElement<{ value?: unknown; children?: unknown; color?: unknown }>;
 
 const open = async () =>
   (await StorefrontLayout({
@@ -26,10 +28,10 @@ const open = async () =>
     params: Promise.resolve({ storeSlug: "shapla" }),
   })) as Tree;
 
-/** The summary the layout hands to the 404 page, and the page it wraps. */
+/** The progress bar, the summary the layout hands to the 404 page, and the page it wraps. */
 const inside = async () => {
-  const summary = (await open()).props.children as Tree;
-  return { summary, page: summary.props.children as ReactElement };
+  const [bar, summary] = (await open()).props.children as Tree[];
+  return { bar, summary, page: summary.props.children as ReactElement };
 };
 
 describe("the layout around every page of a store, its 404 page too", () => {
@@ -62,6 +64,15 @@ describe("the layout around every page of a store, its 404 page too", () => {
     });
   });
 
+  it("draws the progress bar between pages in the store's colour", async () => {
+    landing.mockResolvedValue({ store: { name: "Shapla", brandColor: "#0f766e" }, menus: [], categories: [] });
+
+    const { bar } = await inside();
+
+    expect(bar.type).toBe(NextTopLoader);
+    expect(bar.props.color).toBe("#0f766e");
+  });
+
   it("falls back to Ordexe's colour when the store set none", async () => {
     landing.mockResolvedValue({ store: { name: "Shapla" }, menus: [], categories: [] });
 
@@ -71,10 +82,11 @@ describe("the layout around every page of a store, its 404 page too", () => {
   it("still passes the page through while the API is down, with no summary", async () => {
     landing.mockRejectedValue(new Error("down"));
 
-    const { summary, page } = await inside();
+    const { bar, summary, page } = await inside();
 
     expect(summary.props.value).toBeNull();
     expect(page.type).toBe("main");
+    expect(bar.props.color).toMatch(/^#/);
   });
 
   it("answers 404 for a store that does not exist", async () => {

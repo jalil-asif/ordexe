@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter, DM_Sans } from "next/font/google";
+import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
 import { APP_URL } from "@ordexe/shared/lib/constants";
 import { cn } from "@ordexe/ui/lib/utils";
@@ -73,6 +74,7 @@ export default function RootLayout({
       )}
     >
       <body className="min-h-full flex flex-col">
+        <NextTopLoader color="var(--primary)" showSpinner={false} />
         <QueryProvider>
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster />

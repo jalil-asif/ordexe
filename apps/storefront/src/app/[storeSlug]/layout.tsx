@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import NextTopLoader from "nextjs-toploader";
 import { getCachedPublicLandingData } from "@ordexe/shared/storefront-api/public";
 import { ApiError } from "@ordexe/shared/lib/https";
 import { StorefrontBaseProvider } from "@/components/features/storefront/shared/StorefrontBaseProvider";
@@ -114,16 +115,19 @@ export default async function StorefrontLayout({
     );
   }
 
+  const brandColor = getBrandColor(landingData?.store?.brandColor);
   const summary = landingData
     ? {
         name: landingData.store.name,
         logo: landingData.store.storeLogo,
-        brandColor: getBrandColor(landingData.store.brandColor),
+        brandColor,
       }
     : null;
 
   return (
     <StorefrontBaseProvider value={base}>
+      {/* The bar between pages, in the store's brand color. */}
+      <NextTopLoader color={brandColor} showSpinner={false} />
       <StoreSummaryProvider value={summary}>{children}</StoreSummaryProvider>
     </StorefrontBaseProvider>
   );
