@@ -40,6 +40,12 @@ export async function generateMetadata({
     // image. Tab: its favicon, else its logo.
     const image = store.seoImage || SHARE_PLACEHOLDER;
     const icon = store.favicon || store.storeLogo;
+    // The store's ownership checks. `other` writes each value as <meta name content>,
+    // escaped, so a name with two values (two Search Console owners) gives two tags.
+    const other: Record<string, string[]> = {};
+    for (const { name, content } of store.customMeta ?? []) {
+      (other[name] ??= []).push(content);
+    }
 
     return {
       // Canonical host: the custom domain when active, else the subdomain.
@@ -55,6 +61,7 @@ export async function generateMetadata({
       ...(store.allowIndexing === false || store.meta?.disableStore
         ? { robots: NOINDEX }
         : {}),
+      other,
       openGraph: {
         type: "website",
         url: storefrontPath(base, "/"),

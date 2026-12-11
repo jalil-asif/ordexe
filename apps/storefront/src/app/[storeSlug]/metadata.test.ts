@@ -44,6 +44,31 @@ describe("the home page's metadata", () => {
     expect(meta.description).toBe("Handmade bags");
   });
 
+  it("adds the store's ownership meta tags as name and content, and nothing when it has none", async () => {
+    landing.mockResolvedValue({ store: { ...store, customMeta: [{ name: "google-site-verification", content: "abc_123" }] } });
+    expect((await layoutMetadata(params({}))).other).toEqual({ "google-site-verification": ["abc_123"] });
+
+    landing.mockResolvedValue({ store });
+    expect((await layoutMetadata(params({}))).other).toEqual({});
+  });
+
+  it("gives one value per tag when a name is used again, in order", async () => {
+    landing.mockResolvedValue({
+      store: {
+        ...store,
+        customMeta: [
+          { name: "google-site-verification", content: "ownerOne1" },
+          { name: "msvalidate.01", content: "b1" },
+          { name: "google-site-verification", content: "ownerTwo2" },
+        ],
+      },
+    });
+    expect((await layoutMetadata(params({}))).other).toEqual({
+      "google-site-verification": ["ownerOne1", "ownerTwo2"],
+      "msvalidate.01": ["b1"],
+    });
+  });
+
   it("sends no description at all when the store has none", async () => {
     landing.mockResolvedValue({ store: { ...store, description: null } });
     expect((await layoutMetadata(params({}))).description).toBeUndefined();

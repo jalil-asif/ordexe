@@ -32,6 +32,7 @@ interface SeoFormValues {
   seoTitle: string;
   seoDescription: string;
   allowIndexing: boolean;
+  customMeta: string;
   seoImage: string;
   favicon: string;
 }
@@ -65,6 +66,7 @@ function SeoForm({ storePublicId }: { storePublicId: string }) {
       seoTitle: "",
       seoDescription: "",
       allowIndexing: true,
+      customMeta: "",
       seoImage: "",
       favicon: "",
     },
@@ -81,6 +83,7 @@ function SeoForm({ storePublicId }: { storePublicId: string }) {
       seoTitle: seo.seoTitle ?? "",
       seoDescription: seo.seoDescription ?? "",
       allowIndexing: seo.allowIndexing,
+      customMeta: seo.customMeta ?? "",
       seoImage: seo.seoImage ?? "",
       favicon: seo.favicon ?? "",
     });
@@ -107,7 +110,11 @@ function SeoForm({ storePublicId }: { storePublicId: string }) {
       onSubmit={form.handleSubmit((values) =>
         save.mutate(values, {
           onSuccess: () => toast.success("SEO settings saved"),
-          onError: toastMutationError,
+          // A refused tag is said under the field, not in a toast.
+          onError: (error) =>
+            error.fields?.customMeta
+              ? form.setError("customMeta", { message: error.fields.customMeta })
+              : toastMutationError(error),
         }),
       )}
       className="space-y-6"
@@ -213,6 +220,45 @@ function SeoForm({ storePublicId }: { storePublicId: string }) {
               </div>
             </div>
             <LinkPreview storePublicId={storePublicId} control={control} tryImage={tryImage} />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="space-y-4">
+          <div className="space-y-1">
+            <h3 className="text-base font-semibold">Custom code</h3>
+            <p className="text-sm text-muted-foreground">
+              Paste the meta tag a service gives you to prove you own your store, like Google Search Console. Google
+              can check your store address or your custom domain.
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="custom-meta" className="text-sm font-medium">
+              Meta tags in head
+            </Label>
+            <Textarea
+              id="custom-meta"
+              rows={4}
+              spellCheck={false}
+              placeholder='<meta name="google-site-verification" content="..." />'
+              className="min-h-24 font-mono text-xs"
+              aria-invalid={Boolean(form.formState.errors.customMeta)}
+              {...register("customMeta")}
+            />
+            <p className="text-xs text-muted-foreground">
+              Accepted: site verification tags for Google, Bing, Yandex, Pinterest, Facebook, Naver and Baidu, and a
+              keywords tag. Need another?{" "}
+              <a href="mailto:support@ordexe.app" className="text-primary hover:underline">
+                Email support
+              </a>{" "}
+              and we will check it.
+            </p>
+            {form.formState.errors.customMeta && (
+              <p role="alert" className="text-sm text-destructive">
+                {form.formState.errors.customMeta.message}
+              </p>
+            )}
           </div>
         </CardContent>
       </Card>

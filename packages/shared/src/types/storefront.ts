@@ -205,6 +205,8 @@ export interface StoreAppearance {
   seoDescription?: string | null;
   /** False: every page tells search engines not to index it. */
   allowIndexing?: boolean;
+  /** Ownership meta tags the store added (Google Search Console...), already checked by the API. */
+  customMeta?: { name: string; content: string }[];
   /**
    * The image every page's links share: the store's own sharing image (on a
    * plan that removes the SEO branding), else the SEO placeholder the API made

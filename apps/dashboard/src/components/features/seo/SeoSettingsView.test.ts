@@ -73,6 +73,18 @@ describe("SeoSettingsView", () => {
     expect(html).not.toContain(`data-disabled=""`);
   });
 
+  it("has a Custom code card for site verification tags on every plan with SEO, and says which are accepted", () => {
+    for (const html of [seoView(PAID), seoView(BASIC)]) {
+      expect(html).toContain("Custom code");
+      expect(html).toContain("Meta tags in head");
+      expect(html).toContain("google-site-verification");
+      expect(html).toContain("Google, Bing, Yandex, Pinterest, Facebook, Naver and Baidu, and a keywords tag");
+      // Any other service: who to ask.
+      expect(html).toContain(`href="mailto:support@ordexe.app"`);
+    }
+    expect(seoView({ seo: { enabled: false } })).not.toContain("Custom code");
+  });
+
   it("previews the link in a WhatsApp chat with the brand, the store's name and its description", () => {
     const html = seoView(BASIC);
 
